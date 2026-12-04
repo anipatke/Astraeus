@@ -192,8 +192,8 @@ describe("the scale check's views (T-476)", () => {
       expect(shown).toHaveLength(count);
       shown.forEach(({ row, k }, j) => {
         expect(point(members.positionsKm, j)).toEqual(point(plain.positionsKm, k));
-        expect(members.sizesPx[j]).toBe(plain.sizesPx[k]);
-        expect(members.sizesPx[j]).toBeCloseTo(sizePxFromG(row[7]), 5);
+        expect(members.sizesPx![j]).toBe(plain.sizesPx![k]);
+        expect(members.sizesPx![j]).toBeCloseTo(sizePxFromG(row[7]), 5);
         rgbFromBpRp(row[8]).forEach((c, i) => expect(members.colors[j * 3 + i]).toBeCloseTo(c, 5));
       });
     }
@@ -232,7 +232,7 @@ describe("the scale check's views (T-476)", () => {
       const along =
         (p[0] * CENTRE_PC[0] + p[1] * CENTRE_PC[1] + p[2] * CENTRE_PC[2]) / (Math.hypot(...p) * HR24_CENTRE.distPc);
       expect(along).toBeCloseTo(1, 12);
-      expect(ruler.sizesPx[k]).toBe((k + 1) % 10 === 0 ? 7 : 3);
+      expect(ruler.sizesPx![k]).toBe((k + 1) % 10 === 0 ? 7 : 3);
     }
     expect(ruler.selectable!.map((card) => card.label)).toEqual(["10 pc", "20 pc", "30 pc", "40 pc"]);
     const outline = byId(sets, SPHERE_ID).positionsKm;

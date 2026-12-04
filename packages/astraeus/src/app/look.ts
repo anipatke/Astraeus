@@ -21,7 +21,9 @@ export type LookParam =
   | "markerpx"
   | "featurepx"
   | "loadfade"
-  | "desktop";
+  | "desktop"
+  | "pointmax"
+  | "pointmin";
 
 /** How a look is written: a number in a range, an `on`/`off` switch, a switch the address can only turn off, a CSS colour text or a font-family text. */
 export type LookKind =
@@ -51,6 +53,9 @@ const interfaceColour = (name: string): LookField => ({
   param: null,
   spec: { kind: "colour" },
 });
+
+/** The largest fixed-point size a look may set, in CSS px (the drawer's sliders reach it too). */
+export const POINT_PX_LIMIT = 32;
 
 /** Every look. The one table; the order is the order of `LookInput`. */
 export const LOOK_FIELDS: readonly LookField[] = [
@@ -93,7 +98,16 @@ export const LOOK_FIELDS: readonly LookField[] = [
   range(["interface", "textSizePx"], null, INTERFACE_LOOK_LIMITS.textSizePx.min, INTERFACE_LOOK_LIMITS.textSizePx.max),
   range(["interface", "radiusPx"], null, INTERFACE_LOOK_LIMITS.radiusPx.min, INTERFACE_LOOK_LIMITS.radiusPx.max),
   range(["interface", "motionMs"], null, INTERFACE_LOOK_LIMITS.motionMs.min, INTERFACE_LOOK_LIMITS.motionMs.max),
+  // The fixed points' sizes for weight 1 and 0 (O-104 T-479, I-213): live, with Developer drawer sliders.
+  range(["pointMaxPx"], "pointmax", 0, POINT_PX_LIMIT),
+  range(["pointMinPx"], "pointmin", 0, POINT_PX_LIMIT),
 ];
+
+/** The fixed points' sizes in force (a look, or the live controls, which hold the same keys), defaults filled in. */
+export const pointPxOf = (look: Pick<LookInput, "pointMaxPx" | "pointMinPx">) => ({
+  pointMaxPx: look.pointMaxPx ?? 6,
+  pointMinPx: look.pointMinPx ?? 1,
+});
 
 /** The name a look is called in a message: `sunGlow.sizePx`. */
 export const lookName = (field: LookField): string => field.path.join(".");

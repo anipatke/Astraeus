@@ -84,20 +84,20 @@ describe("the star size controls", () => {
     (variant) => {
       const sets = setsOfScene(() => buildHyadesScene({ rows }, record, { variant, sizes: SMALL, pictures: PICTURES }));
       const base = byId(sets, MEMBERS_ID);
-      rows.forEach((row, k) => expect(base.sizesPx[k]).toBeCloseTo(sizePxFromG(row[7], SMALL), 6));
-      expect(byId(sets, ALDEBARAN_ID).sizesPx[0]).toBe(6);
+      rows.forEach((row, k) => expect(base.sizesPx![k]).toBeCloseTo(sizePxFromG(row[7], SMALL), 6));
+      expect(byId(sets, ALDEBARAN_ID).sizesPx![0]).toBe(6);
       if (variant === "B") {
         const halo = byId(sets, `${MEMBERS_ID}-halo`);
-        rows.forEach((row, k) => expect(halo.sizesPx[k]).toBeCloseTo(5 * sizePxFromG(row[7], SMALL), 6));
+        rows.forEach((row, k) => expect(halo.sizesPx![k]).toBeCloseTo(5 * sizePxFromG(row[7], SMALL), 6));
       }
       if (variant === "C") {
         const core = byId(sets, `${MEMBERS_ID}-rich-core`);
         const spikes = byId(sets, `${MEMBERS_ID}-rich-spikes`);
-        expect(Math.max(...core.sizesPx)).toBeCloseTo(sizePxFromG(brightestG, SMALL), 6);
-        expect(Math.max(...spikes.sizesPx)).toBeCloseTo(sizePxFromG(brightestG, SMALL) * 5 * 1.8, 6);
+        expect(Math.max(...core.sizesPx!)).toBeCloseTo(sizePxFromG(brightestG, SMALL), 6);
+        expect(Math.max(...spikes.sizesPx!)).toBeCloseTo(sizePxFromG(brightestG, SMALL) * 5 * 1.8, 6);
       }
       const defaults = setsOfScene(() => buildHyadesScene({ rows }, record, { variant, pictures: PICTURES }));
-      expect(byId(defaults, MEMBERS_ID).sizesPx[0]).toBeCloseTo(sizePxFromG(rows[0]![7]), 6);
+      expect(byId(defaults, MEMBERS_ID).sizesPx![0]).toBeCloseTo(sizePxFromG(rows[0]![7]), 6);
     },
   );
 
@@ -108,14 +108,14 @@ describe("the star size controls", () => {
         { id: "s", label: "S", provenance: { sourceType: "illustrative", sources: ["x"], accuracy: "x", notes: "x" } },
         stars,
         PICTURES,
-      ).at(-1)!.sizesPx[0],
+      ).at(-1)!.sizesPx![0],
     ).toBeCloseTo(sizePxFromG(stars.gMag[0]!), 6);
     const group = {
       id: "s",
       label: "S",
       provenance: { sourceType: "illustrative" as const, sources: ["x"], accuracy: "x", notes: "x" },
     };
-    expect(hybridSets(group, stars, brightestIndices(stars.gMag, 50), PICTURES, SMALL)[0]!.sizesPx[0]).toBeCloseTo(
+    expect(hybridSets(group, stars, brightestIndices(stars.gMag, 50), PICTURES, SMALL)[0]!.sizesPx![0]).toBeCloseTo(
       sizePxFromG(stars.gMag[0]!, SMALL),
       6,
     );
@@ -174,7 +174,10 @@ describe("the star size controls", () => {
         pictures: PICTURES,
       }),
     );
-    expect(Math.max(...byId(next, MEMBERS_ID).sizesPx)).toBeCloseTo(sizePxFromG(brightestG, { maxPx: 7, minPx: 2 }), 5);
+    expect(Math.max(...byId(next, MEMBERS_ID).sizesPx!)).toBeCloseTo(
+      sizePxFromG(brightestG, { maxPx: 7, minPx: 2 }),
+      5,
+    );
   });
 });
 
@@ -188,7 +191,7 @@ describe("the Earth marker", () => {
       const marker = byId(sets, EARTH_MARKER_ID);
       expect([...marker.positionsKm]).toEqual([0, 0, 0]);
       expect([...marker.colors].map((c) => Math.round(c * 255))).toEqual([0x3e, 0xe6, 0xc8]);
-      expect([...marker.sizesPx]).toEqual([EARTH_MARKER_SIZE_PX]); // not from the star mapping: the size controls leave it alone
+      expect([...marker.sizesPx!]).toEqual([EARTH_MARKER_SIZE_PX]); // not from the star mapping: the size controls leave it alone
       expect(EARTH_MARKER_SIZE_PX).toBeGreaterThan(MIN_SIZE_PX);
       expect(marker.listed).toBe(false);
       expect(marker.selectable).toEqual([
@@ -199,8 +202,8 @@ describe("the Earth marker", () => {
       expect(marker.blending).toBeUndefined();
       // Not a star: the members' sets and C's subset are the same with or without it.
       const without = hyadesSets({ rows }, record, variant, () => PICTURES, undefined, SMALL);
-      expect(sets.filter((set) => set.id !== EARTH_MARKER_ID).map((set) => [set.id, set.sizesPx.length])).toEqual(
-        without.map((set) => [set.id, set.sizesPx.length]),
+      expect(sets.filter((set) => set.id !== EARTH_MARKER_ID).map((set) => [set.id, set.sizesPx!.length])).toEqual(
+        without.map((set) => [set.id, set.sizesPx!.length]),
       );
     },
   );

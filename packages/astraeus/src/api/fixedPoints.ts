@@ -35,8 +35,12 @@ export interface FixedPointsInput {
   readonly positionsKm: Float64Array | readonly number[];
   /** r, g, b per point, sRGB from 0 to 1. */
   readonly colors: Float32Array | readonly number[];
-  /** Each point's size in CSS px. */
-  readonly sizesPx: Float32Array | readonly number[];
+  /** Each point's size in CSS px; or give `sizeWeights`. */
+  readonly sizesPx?: Float32Array | readonly number[];
+  /** Each point's size, 0 to 1: looks `pointMinPx` to `pointMaxPx`. */
+  readonly sizeWeights?: Float32Array | readonly number[];
+  /** Draws every point this many times its size, above 0 (default 1): a layer over another set that follows the same sliders. */
+  readonly sizeScale?: number;
   /** A picture (URL or data URL) each point is drawn with in place of the round dot. */
   readonly picture?: string;
   /** "additive" adds each point's light to what is behind it (default "normal"). */
@@ -74,16 +78,21 @@ function numbers<T extends Float64Array | Float32Array>(
 type Bad = (message: string) => SceneError;
 
 /** The positions, colours and sizes as typed copies, checked against one another. */
-function checkArrays(input: FixedPointsInput, bad: Bad): Pick<FixedPointsLayer, "positionsKm" | "colors" | "sizesPx"> {
+function checkArrays(input: FixedPointsInput, bad: Bad) {
   const positionsKm = numbers(input.positionsKm, Float64Array, () => true);
   const count = (positionsKm?.length ?? 0) / 3;
   if (positionsKm === null || count < 1 || !Number.isInteger(count))
     throw bad("positionsKm must list x, y, z in km (finite numbers) for at least one point");
   const colors = numbers(input.colors, Float32Array, (c) => fine(c, 0, 1));
   if (colors?.length !== 3 * count) throw bad(`colors must list r, g, b from 0 to 1 for each of the ${count} points`);
-  const sizesPx = numbers(input.sizesPx, Float32Array, (s) => s > 0);
-  if (sizesPx?.length !== count) throw bad(`sizesPx must list a size above 0 for each of the ${count} points`);
-  return { positionsKm, colors, sizesPx };
+  const weighted = input.sizeWeights !== undefined;
+  const sizes = numbers(weighted ? input.sizeWeights : input.sizesPx, Float32Array, (s) =>
+    weighted ? s <= 1 && s >= 0 : s > 0,
+  );
+  if (sizes?.length !== count || (weighted && input.sizesPx !== undefined))
+    throw bad(`give sizesPx above 0 or sizeWeights from 0 to 1 for each of the ${count} points`);
+  if (!fine(input.sizeScale ?? 1, Number.MIN_VALUE)) throw bad("sizeScale must be above 0");
+  return { positionsKm, colors, ...(weighted ? { sizeWeights: sizes } : { sizesPx: sizes }) };
 }
 
 /** The picture, blending and flicker. */
@@ -164,12 +173,12 @@ export class FixedPointsPlan {
     const arrays = checkArrays(input, bad);
     checkLook(input, bad);
     if (typeof input.provenance !== "object" || input.provenance === null) throw bad("the set needs a provenance");
-    const ids = checkSelectable(id, input.selectable ?? [], arrays.sizesPx.length, bad);
+    const ids = checkSelectable(id, input.selectable ?? [], arrays.positionsKm.length / 3, bad);
     for (const each of ids)
       if (this.#taken(each))
         throw new SceneError("duplicate-id", `addFixedPoints("${id}"): "${each}" is already in the scene`);
     for (const each of ids) this.#ids.add(each);
-    const { positionsKm: _p, colors: _c, sizesPx: _s, ...rest } = input;
+    const { positionsKm: _p, colors: _c, sizesPx: _s, sizeWeights: _w, ...rest } = input;
     const copy: FixedPointsInput = { ...frozenCopy({ ...rest, selectable: input.selectable ?? [] }), ...arrays };
     const flicker = copy.flicker;
     this.#sets.set(id, {
@@ -178,6 +187,7 @@ export class FixedPointsPlan {
       layer: {
         id,
         ...arrays,
+        ...(copy.sizeScale === undefined ? {} : { sizeScale: copy.sizeScale }),
         ...(copy.picture === undefined ? {} : { picture: copy.picture }),
         additive: copy.blending === "additive",
         ...(flicker === undefined

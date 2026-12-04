@@ -187,8 +187,8 @@ describe("variant B: the glow on every star", () => {
 
   it("keeps Star Explorer's ratios and opacities on the shared mapping's size: core = A's dot, halo 5x, spikes 1.8x the halo; core white", () => {
     rows.forEach(([, , , , , , , gMag, bpRp], k) => {
-      expect(members.core.sizesPx[k]).toBeCloseTo(sizePxFromG(gMag), 9);
-      expect(members.halo.sizesPx[k]).toBeCloseTo(5 * sizePxFromG(gMag), 9);
+      expect(members.core.sizesPx![k]).toBeCloseTo(sizePxFromG(gMag), 9);
+      expect(members.halo.sizesPx![k]).toBeCloseTo(5 * sizePxFromG(gMag), 9);
       expect([0, 1, 2].map((i) => members.core.colors[k * 3 + i])).toEqual([1, 1, 1]);
       rgbFromBpRp(bpRp).forEach((c, i) =>
         expect(toLinear(members.halo.colors[k * 3 + i]!)).toBeCloseTo(HALO_BASE_OPACITY * toLinear(c), 9),
@@ -196,7 +196,7 @@ describe("variant B: the glow on every star", () => {
     });
     const bright = memberG.flatMap((g, k) => (g <= SPIKE_MAX_G_MAG ? [k] : []));
     expect(bright).toHaveLength(5);
-    bright.forEach((k, j) => expect(members.spikes.sizesPx[j]).toBeCloseTo(5 * 1.8 * sizePxFromG(memberG[k]!), 9));
+    bright.forEach((k, j) => expect(members.spikes.sizesPx![j]).toBeCloseTo(5 * 1.8 * sizePxFromG(memberG[k]!), 9));
     expect(members.spikes.sizesPx).toHaveLength(5);
     bright.forEach((k, j) =>
       rgbFromBpRp(rows[k]![8]).forEach((c, i) =>
@@ -236,7 +236,7 @@ describe("variant C: dots for all, the glow on a curated subset", () => {
           const sets = build();
           expect(sets[0]!.sizesPx).toHaveLength(n); // every star a dot
           const core = sets.find((set) => set.id === "stress-rich-core");
-          expect(core?.sizesPx.length ?? 0).toBe(count);
+          expect(core?.sizesPx!.length ?? 0).toBe(count);
           const spikes = sets.some((set) => set.id === "stress-rich-spikes") ? 1 : 0;
           expect(sets.length).toBe(count === 0 ? 1 : 3 + spikes); // dots, then halo, spikes when any star is bright enough, core
         }

@@ -80,7 +80,7 @@ import { experienceInView, hiddenByView, hiddenWithShownSpans, viewById } from "
 import { cameraIdsOf } from "../presentation/storyPanels";
 import type { RingLook } from "../assets/rings";
 import { baseGlowOf, glowLookOf, markerSettingsOf } from "./bodyDraw";
-import { resolveLook } from "./look";
+import { pointPxOf, resolveLook } from "./look";
 import {
   applyLook,
   desktopPicturesOf,
@@ -341,6 +341,7 @@ function initialSceneControls(
     storyMarkers,
     featureMarkers: featureMarkerSpecs(definition.experience.bodyFeatures),
     featureMinBodyPx: featureMinBodyPxOf(runtime.look),
+    ...pointPxOf(runtime.look),
     get selectedObjectId() {
       return selection.id(); // read through: the viewer's one selection, never a copy (an own enumerable property, which the draw rule's `for...in` finds)
     },
@@ -545,6 +546,7 @@ export function App({
   const [milkyWayBrightness, setMilkyWayBrightness] = useState(runtime.sky.milkyWayBrightness);
   const [loadFade, setLoadFade] = useState(() => bootFadeSeconds(runtime.look));
   const [markerPx, setMarkerPx] = useState(() => controls.current.bodyMarker.minSpherePx);
+  const [pointPx, setPointPx] = useState(() => pointPxOf(controls.current));
   const [storyAutoOpen, setStoryAutoOpen] = useState(storyStartOf(storySet).autoOpen);
   const [storyPauseSeconds, setStoryPauseSeconds] = useState(storyStartOf(storySet).pauseSeconds);
   const [panelRequest, setPanelRequest] = useState<{
@@ -993,6 +995,7 @@ export function App({
       setSkyVisible(read.skyVisible);
       if (read.sunGlow !== undefined) setGlowShown({ ...controls.current.glowLook! });
       setMarkerPx(read.markerSwapRadiusPx);
+      setPointPx(pointPxOf(read));
       setLoadFade(read.loadFadeSeconds);
       setSkyColoursShown(controls.current.skyColours);
       setLabelStyleShown(controls.current.labelStyle);
@@ -1021,6 +1024,7 @@ export function App({
     milkyWayOn,
     glowShown,
     markerPx,
+    pointPx,
     loadFade,
     orbitShown,
     setLook,
@@ -1054,6 +1058,8 @@ export function App({
             setUpChoice,
             markerPx,
             setMarkerPx,
+            pointPx,
+            setPointPx,
             loadFade,
             setLoadFade,
             loopOn,

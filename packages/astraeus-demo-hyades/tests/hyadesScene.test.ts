@@ -70,7 +70,7 @@ describe("the Hyades scene, variant A", () => {
   it("sizes and colours every dot through the shared mapping", () => {
     const [members] = setsOf().sets;
     rows.forEach(([, , , , , , , gMag, bpRp], k) => {
-      expect(members!.sizesPx[k]).toBeCloseTo(sizePxFromG(gMag), 5);
+      expect(members!.sizesPx![k]).toBeCloseTo(sizePxFromG(gMag), 5);
       rgbFromBpRp(bpRp).forEach((c, i) => expect(members!.colors[k * 3 + i]).toBeCloseTo(c, 5));
     });
   });

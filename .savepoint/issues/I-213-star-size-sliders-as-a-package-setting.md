@@ -18,6 +18,14 @@ history:
     actor: {role: owner, session: morning-o103-20261205}
     kind: observed
     note: 'Owner, 2026-12-05, scoping the lean public addFixedPoints Goal: "no include the sliders in scope" (overrides the 2026-12-04 "leave the sliders ... out of this pass"). The next Goal carries this Issue.'
+  - at: '2026-12-04T21:23:06Z'
+    actor: {role: executor, session: build-t479-20261205}
+    kind: repair_attempted
+    note: 'O-104 T-479: FixedPointsInput.sizeWeights (0 to 1, in place of sizesPx, which stays for fixed-px sets) drawn between two new looks pointMaxPx (default 6) and pointMinPx (default 1), 0 to 32 px, in the one look table with address keys pointmax/pointmin and two Developer drawer sliders (Camera and view, shown when the scene has fixed points); a change reaches the shader uniform in the next frame through placeFixedPoints with no rebuild. Proof re-run on a made-up configuration: tests/fixedPointsSizes.test.ts (check at the call, setLook to live controls, frame stage on the same view; a px set unaffected) and tests/look.test.ts (API-06 cases for both keys) pass. Unverified: the sliders in a browser (owner looks at T-480); budgets red pending owner: engine first download 531,958 gzip vs branch cap 531,820, API reference page 48,047 vs 48,000.'
+  - at: '2026-12-04T21:39:28Z'
+    actor: {role: executor, session: build-t479-20261205}
+    kind: repair_attempted
+    note: 'O-104 T-479, after owner decisions relayed by the coordinator: per-set FixedPointsInput.sizeScale (above 0, default 1; owner "Add the multiplier (Recommended)", API-04 unitless entry) so a layer over a weighted set follows the sliders; API reference page gzip limit 48,000 -> 48,500 (owner "Raise it by 0.5 KB"; page 48,105). Proof re-run: tests/fixedPointsSizes.test.ts (11 tests, incl. a sizeScale 5 layer whose radius goes 15 -> 25 px with the sliders on the same view) and the 141-file focused set pass (2,354 tests). Engine first download 1,854,690 raw / 531,993 gzip, over the branch gzip cap 531,820, left for T-481 (owner "Fold into the step-5 raise"). Unverified: the sliders in a browser (owner looks at T-480).'
 ---
 
 # I-213: Star size sliders as a package setting

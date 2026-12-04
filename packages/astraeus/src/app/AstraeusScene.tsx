@@ -201,6 +201,9 @@ export interface SceneControls {
   loadFadeSeconds?: number;
   /** Whether wide screens draw the larger desktop pictures: set when the viewer is built, read back by `look`. */
   desktopPictures: boolean;
+  /** The fixed points' sizes for weight 1 and 0 (live; the looks of the same names). Absent: the defaults. */
+  pointMaxPx?: number;
+  pointMinPx?: number;
 }
 
 export type SceneReadout = DebugReadout;

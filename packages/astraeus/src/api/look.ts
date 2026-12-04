@@ -103,6 +103,10 @@ export interface LookInput {
   readonly sheetMaxPercent?: number;
   /** The look of the viewer's own interface. Default: see `InterfaceLook`. No page address parameter. */
   readonly interface?: InterfaceLook;
+  /** Px of a `sizeWeights` 1 point, 0 to 32. Default 6. */
+  readonly pointMaxPx?: number;
+  /** Px of a `sizeWeights` 0 point, 0 to 32. Default 1. */
+  readonly pointMinPx?: number;
 }
 
 /** The looks a running viewer shows, every one filled in (`ViewerHandle.look`): the scene's `setLook`, the page address and the Developer drawer laid over the defaults. `sunGlow` is absent in a scene without the Sun. */
@@ -136,4 +140,6 @@ export interface LookRead {
   readonly sheetMaxPercent: number;
   /** The interface look in force, every one filled in. */
   readonly interface: Required<InterfaceLook>;
+  readonly pointMaxPx: number;
+  readonly pointMinPx: number;
 }

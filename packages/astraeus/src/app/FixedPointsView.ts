@@ -19,15 +19,17 @@ import type { FixedPointsLayer } from "./experienceDefinition";
 import { dotMaterial } from "./dotMaterial";
 import type { FloatingOrigin } from "./floatingOrigin";
 import { eqjToRenderVector, TRACK_LAYER, type RenderVector } from "./renderCoordinates";
+import { pointPxOf } from "./look";
+import type { LookInput } from "../api/look";
 
 /** How often a twinkling set asks for a frame by itself (O-104): a still scene draws at this rate, not every frame; a moving one draws every frame anyway. */
 export const TWINKLE_STEPS_PER_SECOND = 12;
 
-/** Inserted into three's point vertex shader: a size per point, an optional brightness wobble, and an in-front point kept inside the clip volume (a point nearer than the near plane still draws). */
+/** Inserted into three's point vertex shader: a size per point (`uSize.x + uSize.y * pointSize` px), an optional brightness wobble, and an in-front point kept inside the clip volume (a point nearer than the near plane still draws). */
 export const FIXED_POINTS_GLSL = {
-  head: "attribute float pointSize;\nuniform vec2 uFlicker;\nvoid main() {",
+  head: "attribute float pointSize;\nuniform vec2 uFlicker;\nuniform vec2 uSize;\nvoid main() {",
   color: "#include <color_vertex>\nvColor *= 1.0 + uFlicker.x * sin(uFlicker.y + float(gl_VertexID) * 2.39996);",
-  size: "gl_PointSize = size * pointSize;",
+  size: "gl_PointSize = size * (uSize.x + uSize.y * pointSize);",
   clip: "#include <project_vertex>\nif (gl_Position.w > 0.0) gl_Position.z = clamp(gl_Position.z, -gl_Position.w, gl_Position.w);",
 };
 
@@ -49,6 +51,9 @@ export class FixedPointsView {
   readonly #local: Float64Array;
   readonly #index: Map<string, number>;
   readonly #flicker = { value: [0, 0] };
+  /** The px a point of size 0 has, and the px added per unit of size: from the looks for a weighted set, else (0, 1); both times `sizeScale`. */
+  readonly #size = { value: [0, 0] };
+  readonly #sizes: Float32Array;
   /** The offset last written into the 32-bit positions (centre minus floating origin); NaN: never written. */
   readonly #written: [number, number, number] = [Number.NaN, 0, 0];
   #policyId = "";
@@ -62,7 +67,8 @@ export class FixedPointsView {
   readonly #projected = new Vector3();
 
   constructor(readonly layer: FixedPointsLayer) {
-    const count = layer.sizesPx.length;
+    this.#sizes = layer.sizeWeights ?? layer.sizesPx!;
+    const count = this.#sizes.length;
     this.#local = new Float64Array(3 * count);
     this.#index = new Map(layer.members.map(({ id, index }) => [id, index]));
     this.screen = layer.members.map(() => ({ x: 0, y: 0, radiusPx: 0, visible: false }));
@@ -76,7 +82,7 @@ export class FixedPointsView {
     this.#positions = new BufferAttribute(new Float32Array(3 * count), 3);
     geometry.setAttribute("position", this.#positions);
     geometry.setAttribute("color", new BufferAttribute(colors, 3));
-    geometry.setAttribute("pointSize", new BufferAttribute(layer.sizesPx, 1));
+    geometry.setAttribute("pointSize", new BufferAttribute(this.#sizes, 1));
     const picture = layer.picture === undefined ? undefined : new TextureLoader().load(layer.picture); // the default loading manager wakes the draw rule when it arrives
     if (picture !== undefined) picture.colorSpace = SRGBColorSpace;
     const material = dotMaterial({
@@ -132,8 +138,8 @@ export class FixedPointsView {
 
   /**
    * Rewrites the 32-bit positions about the floating origin whenever the centre or the origin moved (subtracted in Float64, so a point the camera is flown to stays exact),
-   * moves the wobble on by `delta` seconds (none under reduced motion) and finds the selectable points on screen. Returns whether the picture changed by itself:
-   * a rewrite, a change of wobble amount, or a wobble step (at most `TWINKLE_STEPS_PER_SECOND`, so a twinkling set does not keep a still scene drawing every frame).
+   * takes the point sizes from `look` (live), moves the wobble on by `delta` seconds (none under reduced motion) and finds the selectable points on screen. Returns whether the picture changed by itself:
+   * a rewrite, a size change, a change of wobble amount, or a wobble step (at most `TWINKLE_STEPS_PER_SECOND`, so a twinkling set does not keep a still scene drawing every frame).
    */
   place(
     origin: FloatingOrigin,
@@ -142,9 +148,16 @@ export class FixedPointsView {
     heightPx: number,
     delta: number,
     reducedMotion: boolean,
+    look: Pick<LookInput, "pointMaxPx" | "pointMinPx"> = {},
   ): boolean {
     const offset = origin.toLocal(this.#centre);
-    let changed = false;
+    const { pointMaxPx, pointMinPx } = pointPxOf(look);
+    const size = this.#size.value;
+    const scale = this.layer.sizeScale ?? 1;
+    const [low, per] = this.layer.sizeWeights ? [pointMinPx, pointMaxPx - pointMinPx] : [0, 1];
+    let changed = size[0] !== low * scale || size[1] !== per * scale;
+    size[0] = low * scale;
+    size[1] = per * scale;
     if (offset.some((v, k) => v !== this.#written[k])) {
       const out = this.#positions.array as Float32Array;
       for (let i = 0; i < out.length; i += 1) out[i] = this.#local[i]! + offset[i % 3]!;
@@ -170,7 +183,7 @@ export class FixedPointsView {
       const screen = this.screen[i]!;
       screen.x = ((p.x + 1) / 2) * widthPx;
       screen.y = ((1 - p.y) / 2) * heightPx;
-      screen.radiusPx = this.layer.sizesPx[index]! / 2;
+      screen.radiusPx = (size[0]! + size[1]! * this.#sizes[index]!) / 2;
       screen.visible = this.group.visible && p.z > -1 && p.z < 1 && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1;
     });
     return changed || step;
@@ -206,6 +219,7 @@ export class FixedPointsView {
 
   #patch(shader: WebGLProgramParametersWithUniforms): void {
     shader.uniforms.uFlicker = this.#flicker;
+    shader.uniforms.uSize = this.#size;
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", FIXED_POINTS_GLSL.head)
       .replace("#include <color_vertex>", FIXED_POINTS_GLSL.color)

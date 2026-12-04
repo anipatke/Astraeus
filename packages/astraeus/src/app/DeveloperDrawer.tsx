@@ -15,6 +15,7 @@ import type { SceneControls, SceneRuntime } from "./AstraeusScene";
 import { ORBIT_LOOK_LIMITS, type OrbitLook } from "../assets/orbitLook";
 import { INTERNAL_LOOK_COLOURS, type InterfaceLookRead } from "../shell/look/interfaceLook";
 import { shareViewLink } from "./address";
+import { POINT_PX_LIMIT } from "./look";
 import type { CameraView } from "./viewLink";
 import {
   LabelSettings,
@@ -103,6 +104,9 @@ export interface DeveloperDrawerProps {
     readonly setUpChoice: (choice: ViewUp) => void;
     readonly markerPx: number;
     readonly setMarkerPx: (value: number) => void;
+    /** The fixed points' sizes for weight 1 and 0 (the looks `pointMaxPx`, `pointMinPx`). */
+    readonly pointPx: { readonly pointMaxPx: number; readonly pointMinPx: number };
+    readonly setPointPx: (sizes: { readonly pointMaxPx: number; readonly pointMinPx: number }) => void;
     readonly loadFade: number;
     readonly setLoadFade: (value: number) => void;
     readonly loopOn: boolean;
@@ -156,7 +160,7 @@ export default function DeveloperDrawer({
 }: DeveloperDrawerProps) {
   const { hud, frames, fpsHistory, fills, viewNow } = useDrawerReadouts(runtime, controls, readout);
   const { upChoice, setUpChoice, markerPx, setMarkerPx, loadFade, setLoadFade, loopOn, setLoopOn, scale } = camera;
-  const { offered, viewLink } = camera;
+  const { offered, viewLink, pointPx, setPointPx } = camera;
   const { glow: timelineGlow, setGlow: setTimelineGlow, accent, story } = timeline;
   const { present: orbitPresent, shown: orbitShown, set: setOrbit, reset: resetOrbit } = orbit;
   const { layout: phoneLayout, own: phoneLayoutOwn, setOwn: setPhoneLayout, setSheetShown, setInterfaceShown } = phone;
@@ -258,6 +262,30 @@ export default function DeveloperDrawer({
                   setMarkerPx(value);
                 }}
               />
+              {runtime.fixedPoints?.length
+                ? (
+                    [
+                      ["pointMaxPx", "Largest point (px)", "point-max-value"],
+                      ["pointMinPx", "Smallest point (px)", "point-min-value"],
+                    ] as const
+                  ).map(([key, label, testId]) => (
+                    <SettingSlider
+                      key={key}
+                      label={label}
+                      ariaLabel={label}
+                      testId={testId}
+                      display={pointPx[key].toFixed(2)}
+                      min={0}
+                      max={POINT_PX_LIMIT}
+                      step={0.25}
+                      value={pointPx[key]}
+                      onChange={(value) => {
+                        controls.current[key] = value;
+                        setPointPx({ ...pointPx, [key]: value });
+                      }}
+                    />
+                  ))
+                : null}
               <SettingSlider
                 label="Loading fade (s, next load)"
                 ariaLabel="Loading fade"

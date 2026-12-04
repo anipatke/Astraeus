@@ -260,11 +260,12 @@ export function syncFixedPoints(ctx: Pick<FrameContext, "fixedPoints" | "control
   for (const view of ctx.fixedPoints ?? []) view.sync(placed.absoluteOf(view.layer.center), ctx.controls.policy);
 }
 
-/** Stage 5c: writes each fixed-point set about the floating origin, moves its wobble on and finds its selectable points on screen; a set that changed by itself draws that frame (a step, not a wake: a twinkle alone does not keep a still scene drawing every frame). */
+/** Stage 5c: writes each fixed-point set about the floating origin, sizes its points from the live looks, moves its wobble on and finds its selectable points on screen; a set that changed by itself draws that frame (a step, not a wake: a twinkle alone does not keep a still scene drawing every frame). */
 export function placeFixedPoints(ctx: FrameContext): void {
   const { origin, camera, size, delta, state } = ctx;
   for (const view of ctx.fixedPoints ?? [])
-    if (view.place(origin, camera, size.width, size.height, delta, prefersReducedMotion())) state.steps += 1;
+    if (view.place(origin, camera, size.width, size.height, delta, prefersReducedMotion(), ctx.controls))
+      state.steps += 1;
 }
 
 /** Stage 3: steps the camera's target, moves the origin, places the bodies and poses the camera. The first frame uses the start view and hides the boot loader. */

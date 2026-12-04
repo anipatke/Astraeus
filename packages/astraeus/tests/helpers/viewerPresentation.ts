@@ -26,6 +26,8 @@ export const FAKE_LOOK: LookRead = {
   time: { zone: "UTC", precision: "second" },
   sheetMaxPercent: 50,
   interface: { ...DEFAULT_INTERFACE_LOOK },
+  pointMaxPx: 6,
+  pointMinPx: 1,
 };
 export const FAKE_PRESENTATION = { scale: "true-scale", look: FAKE_LOOK, switches: {} } as const;
 

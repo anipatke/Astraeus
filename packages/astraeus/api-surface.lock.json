@@ -3066,8 +3066,18 @@
         },
         {
           "name": "sizesPx",
-          "optional": false,
-          "signature": "readonly number[] | Float32Array<ArrayBufferLike>"
+          "optional": true,
+          "signature": "readonly number[] | Float32Array<ArrayBufferLike> | undefined"
+        },
+        {
+          "name": "sizeWeights",
+          "optional": true,
+          "signature": "readonly number[] | Float32Array<ArrayBufferLike> | undefined"
+        },
+        {
+          "name": "sizeScale",
+          "optional": true,
+          "signature": "number | undefined"
         },
         {
           "name": "picture",
@@ -3389,6 +3399,16 @@
           "name": "interface",
           "optional": true,
           "signature": "InterfaceLook | undefined"
+        },
+        {
+          "name": "pointMaxPx",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "pointMinPx",
+          "optional": true,
+          "signature": "number | undefined"
         }
       ]
     },
@@ -3471,6 +3491,16 @@
           "name": "interface",
           "optional": false,
           "signature": "Required<InterfaceLook>"
+        },
+        {
+          "name": "pointMaxPx",
+          "optional": false,
+          "signature": "number"
+        },
+        {
+          "name": "pointMinPx",
+          "optional": false,
+          "signature": "number"
         }
       ]
     },

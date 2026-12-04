@@ -11,7 +11,7 @@ import type { SceneControls } from "./AstraeusScene";
 import { baseGlowOf, glowLookOf, markerSettingsOf, type GlowLook } from "./bodyDraw";
 import type { ExperienceDefinition } from "./experienceDefinition";
 import { featureMinBodyPxOf } from "./FeatureMarkers";
-import { resolveLook } from "./look";
+import { pointPxOf, resolveLook } from "./look";
 import type { DisplaySwitchItem } from "../shell/DisplaySwitches";
 import { resolveSkySettings } from "./skyModel";
 import { labelStyleOf } from "./labelStyle";
@@ -63,6 +63,7 @@ export function lookReadOf(controls: SceneControls): LookRead {
     time: { ...controls.timeLook },
     sheetMaxPercent: controls.sheetMaxPercent,
     interface: { ...controls.interfaceLook },
+    ...pointPxOf(controls),
   };
 }
 
@@ -91,6 +92,7 @@ export function lookReadFrom(
     time: { ...timeLookOf(look) },
     sheetMaxPercent: look.sheetMaxPercent ?? DEFAULT_PHONE_LAYOUT.sheetMaxPercent,
     interface: interfaceLookOf(look),
+    ...pointPxOf(look),
   };
 }
 
@@ -120,6 +122,7 @@ export function applyLook(
   controls.timeLook = timeLookOf(look);
   controls.sheetMaxPercent = look.sheetMaxPercent ?? DEFAULT_PHONE_LAYOUT.sheetMaxPercent;
   controls.interfaceLook = interfaceLookOf(look);
+  Object.assign(controls, pointPxOf(look));
   return lookReadOf(controls);
 }
 

@@ -12,6 +12,8 @@
     "loadfade": "LookInput.loadFadeSeconds",
     "desktop": "LookInput.desktopPictures",
     "markerpx": "LookInput.markerSwapRadiusPx",
+    "pointmax": "LookInput.pointMaxPx",
+    "pointmin": "LookInput.pointMinPx",
     "milkyway": "LookInput.milkyWay",
     "milkywaybrightness": "LookInput.milkyWayBrightness",
     "sky": "LookInput.skyVisible",

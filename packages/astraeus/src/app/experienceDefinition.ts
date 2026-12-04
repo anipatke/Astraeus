@@ -270,7 +270,11 @@ export interface FixedPointsLayer {
   readonly center: BodyId;
   readonly positionsKm: Float64Array;
   readonly colors: Float32Array;
-  readonly sizesPx: Float32Array;
+  /** Each point's size: in px, or as a weight from 0 to 1 between the looks `pointMinPx` and `pointMaxPx`; one of the two. */
+  readonly sizesPx?: Float32Array;
+  readonly sizeWeights?: Float32Array;
+  /** Multiplies every size (default 1). */
+  readonly sizeScale?: number;
   readonly picture?: string;
   readonly additive: boolean;
   readonly flicker?: { readonly amountFraction: number; readonly periodSeconds: number };
