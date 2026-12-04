@@ -88,3 +88,5 @@ Test setup changes forced by removing variant A: hyadesScene.test.ts `build()` n
 - `check:public-build` red at HEAD (rolldown-runtime chunk not in the page sets), not from this Task.
 
 Coordinator wave gate (orchestrate-o104-20261205): `npm run typecheck && npm run lint && npm test` exit 0; 377 files, 5932 passed, 2 skipped. check:public-build red is I-217 (arrived with T-479), repaired separately. Awaiting the owner look (owner_validation required).
+
+Owner look (orchestrate-o104-20261205): the owner opened `http://localhost:5490/app.html?experience=hyades` at 3e2cbd98 and said "love it". Acceptance is recorded against the Full Objective Check once its Check id exists.
