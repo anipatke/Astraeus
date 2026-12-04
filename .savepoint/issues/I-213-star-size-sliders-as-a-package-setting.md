@@ -14,6 +14,10 @@ history:
     actor: {role: planner, session: orchestrate-o103-20261204}
     kind: observed
     note: 'Owner, after tuning the Hyades demo sliders (O-103 T-473): "I think this cofigurable slider is great, should be part of the package".'
+  - at: '2026-12-04T20:24:01Z'
+    actor: {role: owner, session: morning-o103-20261205}
+    kind: observed
+    note: 'Owner, 2026-12-05, scoping the lean public addFixedPoints Goal: "no include the sliders in scope" (overrides the 2026-12-04 "leave the sliders ... out of this pass"). The next Goal carries this Issue.'
 ---
 
 # I-213: Star size sliders as a package setting
