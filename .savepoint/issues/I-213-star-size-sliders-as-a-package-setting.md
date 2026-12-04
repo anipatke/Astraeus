@@ -11,7 +11,7 @@ tasks: [T-473]
 guardrail_ids: [API-06]
 history:
   - at: '2026-12-04T09:22:04Z'
-    actor: {role: coordinator, session: orchestrate-o103-20261204}
+    actor: {role: planner, session: orchestrate-o103-20261204}
     kind: observed
     note: 'Owner, after tuning the Hyades demo sliders (O-103 T-473): "I think this cofigurable slider is great, should be part of the package".'
 ---
