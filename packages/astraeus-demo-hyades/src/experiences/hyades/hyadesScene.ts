@@ -1,9 +1,21 @@
-// The Hyades renderer spike, variant A (O-103 T-472): the 927 Hunt & Reffert 2024 members as plain round dots, seen from Earth, on the public API only (`astraeus`) and its experimental `addFixedPoints`.
+// The Hyades renderer spike (O-103): the 927 Hunt & Reffert 2024 members seen from Earth, on the public API only (`astraeus`) and its experimental `addFixedPoints`.
 // The scene is centred on Earth: the points are measured from the scene's centre, so Earth at the centre puts the opening view exactly where a visitor stands (the Sun, 1 au away, is not in the scene; at 47 pc that offset is far below a pixel).
-// Dots: size from G and colour from BP-RP through `starMapping.ts`, the mapping every later variant shares. No picture, no blending, no flicker. Aldebaran is its own set, a foreground star and not one of the 927.
-import { Scene, earth, type FixedPointInput, type Provenance } from "astraeus";
+// Three renderers (T-473, `starGlow.ts`), chosen with the scene's picker: A plain dots (T-472), B Star Explorer's glow on every star, C dots with the glow on the members at G <= 6.
+// Every variant sizes and colours through `starMapping.ts`. Aldebaran is its own sets, a foreground star and not one of the 927; it follows the members' magnitude rule (glow in B and C, spikes) but is never counted in C's 5% ceiling.
+import { Scene, earth, type CameraPose, type FixedPointInput, type FixedPointsInput, type Provenance } from "astraeus";
 import { catalogueToPositionsKm, distancePc, memberEntries, type MemberRow } from "../../catalogue";
-import { dotsFromPhotometry, gaiaFromJohnson } from "../../starMapping";
+import {
+  dotSet,
+  glowSets,
+  indicesAtOrBrighter,
+  variantSets,
+  type StarGroup,
+  type Stars,
+  type Variant,
+} from "../../starGlow";
+import { getStarPictures, type StarPictures } from "../../starGlowTextures";
+import { gaiaFromJohnson } from "../../starMapping";
+import { variantPicker } from "./variantSwitch";
 
 /** The member data file's shape (data/hyades-hr24.json). */
 export interface HyadesSnapshot {
@@ -28,6 +40,18 @@ export const ALDEBARAN_ID = "hyades-aldebaran";
 export const HYADES_EPOCH = "2016-01-01T12:00:00Z";
 /** Where the view opens: the median member direction (T-471) in J2000 degrees, 40 degrees across so the cluster and its halo fill the view. */
 export const OPENING = { direction: { raDeg: 68.97, decDeg: 15.85 }, fovDeg: 40 } as const;
+/** Variant C's curated subset: the members at or brighter than this G (42 of the 927, under the 5% ceiling of 46). */
+export const RICH_MAX_G_MAG = 6;
+
+/** How the scene is drawn and where it opens. */
+export interface HyadesOptions {
+  /** The renderer (default A). */
+  readonly variant?: Variant;
+  /** Opens at this pose (the camera a switch carried over) instead of the Earth view toward the cluster. */
+  readonly startView?: CameraPose;
+  /** The glow pictures for B and C (default: drawn on the page's canvas, `getStarPictures`). */
+  readonly pictures?: StarPictures;
+}
 
 /** The five member cards: stars cross-matched by position (within 0.3 arcmin) and magnitude in the 927 (T-472 evidence). `gaiaDr3` is the matched Gaia DR3 id. */
 export const TEST_STARS = [
@@ -58,6 +82,15 @@ const aldebaranProvenance: Provenance = {
   notes: "A foreground star about 20 pc away. Not a Hyades member and not one of the 927.",
 };
 
+const aldebaranCard: FixedPointInput = {
+  index: 0,
+  id: "aldebaran",
+  label: "Aldebaran",
+  description:
+    "Aldebaran (HIP 21421) is a foreground star about 20 pc away, in front of the Hyades. It is NOT a cluster member and is not one of the 927. A red-orange giant.",
+  showLabel: true,
+};
+
 /** The member set's cards: the five test stars found in the member rows by Gaia DR3 id. */
 function memberCards(entries: ReturnType<typeof memberEntries>): FixedPointInput[] {
   return TEST_STARS.map((star) => {
@@ -71,44 +104,72 @@ function memberCards(entries: ReturnType<typeof memberEntries>): FixedPointInput
   });
 }
 
-/** The scene: the members (927 dots), Aldebaran (one dot), the Earth view toward the cluster, no sky, time frozen at J2016.0. */
-export function buildHyadesScene(snapshot: HyadesSnapshot, aldebaran: AldebaranRecord): Scene {
-  if (aldebaran.member) throw new RangeError("Aldebaran is a foreground star and must not be flagged a member");
+/** The sets of one variant: the members (cards on the base set, rich subset G <= 6 in C) then Aldebaran (its card on its base set; in C its dot plus the glow, outside the ceiling). */
+export function hyadesSets(
+  snapshot: HyadesSnapshot,
+  aldebaran: AldebaranRecord,
+  variant: Variant,
+  pictures: () => StarPictures,
+): FixedPointsInput[] {
   const entries = memberEntries(snapshot.rows);
-  const dots = dotsFromPhotometry(entries);
+  const members: Stars = {
+    positionsKm: catalogueToPositionsKm(entries),
+    gMag: entries.map((entry) => entry.gMag),
+    bpRp: entries.map((entry) => entry.bpRp),
+  };
+  const memberGroup: StarGroup = {
+    id: MEMBERS_ID,
+    label: "Hyades members (927)",
+    provenance: memberProvenance,
+    selectable: memberCards(entries),
+  };
   const star = gaiaFromJohnson(aldebaran.vMag, aldebaran.bMinusV);
-  const aldebaranDots = dotsFromPhotometry([star]);
-  const scene = new Scene()
-    .addBody(earth)
-    .addFixedPoints({
-      id: MEMBERS_ID,
-      label: "Hyades members (927)",
-      plane: "EQJ",
-      positionsKm: catalogueToPositionsKm(entries),
-      ...dots,
-      selectable: memberCards(entries),
-      provenance: memberProvenance,
-    })
-    .addFixedPoints({
-      id: ALDEBARAN_ID,
-      label: "Aldebaran (foreground)",
-      plane: "EQJ",
-      positionsKm: catalogueToPositionsKm([aldebaran]),
-      ...aldebaranDots,
-      selectable: [
-        {
-          index: 0,
-          id: "aldebaran",
-          label: "Aldebaran",
-          description:
-            "Aldebaran (HIP 21421) is a foreground star about 20 pc away, in front of the Hyades. It is NOT a cluster member and is not one of the 927. A red-orange giant.",
-          showLabel: true,
-        },
-      ],
-      provenance: aldebaranProvenance,
-    })
-    .setLook({ skyVisible: false })
-    .setTimeline({ none: true, at: HYADES_EPOCH });
-  scene.camera.lookOut("earth", OPENING);
+  const foreground: Stars = {
+    positionsKm: catalogueToPositionsKm([aldebaran]),
+    gMag: [star.gMag],
+    bpRp: [star.bpRp],
+  };
+  const aldebaranGroup: StarGroup = {
+    id: ALDEBARAN_ID,
+    label: "Aldebaran (foreground)",
+    provenance: aldebaranProvenance,
+    selectable: [aldebaranCard],
+  };
+  if (variant === "A") return [dotSet(memberGroup, members), dotSet(aldebaranGroup, foreground)];
+  const glow = pictures();
+  const rich = indicesAtOrBrighter(members.gMag, RICH_MAX_G_MAG);
+  const aldebaranSets =
+    variant === "B"
+      ? variantSets("B", aldebaranGroup, foreground, glow)
+      : [
+          dotSet(aldebaranGroup, foreground),
+          ...glowSets(
+            foreground,
+            glow,
+            {
+              prefix: `${ALDEBARAN_ID}-rich`,
+              coreId: `${ALDEBARAN_ID}-rich-core`,
+              coreLabel: "Aldebaran (foreground): core",
+            },
+            aldebaranGroup,
+          ),
+        ];
+  return [...variantSets(variant, memberGroup, members, glow, rich), ...aldebaranSets];
+}
+
+/** The scene: the members (927 stars), Aldebaran (one), the variant switch, the Earth view toward the cluster (or the carried pose), no sky, time frozen at J2016.0. */
+export function buildHyadesScene(
+  snapshot: HyadesSnapshot,
+  aldebaran: AldebaranRecord,
+  options: HyadesOptions = {},
+): Scene {
+  if (aldebaran.member) throw new RangeError("Aldebaran is a foreground star and must not be flagged a member");
+  const variant = options.variant ?? "A";
+  const scene = new Scene().addBody(earth);
+  for (const set of hyadesSets(snapshot, aldebaran, variant, () => options.pictures ?? getStarPictures()))
+    scene.addFixedPoints(set);
+  scene.setLook({ skyVisible: false }).setTimeline({ none: true, at: HYADES_EPOCH }).setPicker(variantPicker(variant));
+  if (options.startView === undefined) scene.camera.lookOut("earth", OPENING);
+  else scene.camera.setStartView(options.startView);
   return scene;
 }

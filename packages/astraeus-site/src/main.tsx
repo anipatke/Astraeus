@@ -1,4 +1,4 @@
-import { SceneError, mount, type DataSource, type MountedScene, type Scene } from "astraeus";
+import { SceneError, mount, type CameraPose, type DataSource, type MountedScene, type Scene } from "astraeus";
 import { dataSource as pictureData } from "astraeus-data";
 import { PLANET_SYSTEMS } from "astraeus-demo-planets/experiences/planets/planetSystems";
 import { createAddressNavigation, switchAddress } from "./addressNavigation";
@@ -34,6 +34,8 @@ interface Built {
   /** O-065 T-298: a control the site draws beside the viewer over the handle (the sky-figure trace buttons); returns what removes it. */
   readonly hostControl?: (host: HTMLElement, handle: MountedScene) => () => void;
 }
+/** The camera a variant switch carries to the next scene (O-103 T-473, the Hyades spike); taken by the next build. */
+let carriedCamera: CameraPose | undefined;
 const own = (scene: Scene, extra: readonly DataSource[] = []): Built => ({ scene, data: [pictureData, ...extra] });
 const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD__
   ? {}
@@ -62,18 +64,28 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
       },
       "synthetic-group-labels": async () =>
         own((await import("./synthetic/syntheticGroupLabelsScene")).buildSyntheticGroupLabelsScene()),
-      // The Hyades renderer spike (O-103 T-472): real Gaia data, local only, so it sits with the made-up ones that a public build leaves out. `?experience=hyades`.
+      // The Hyades renderer spike (O-103 T-472): real Gaia data, local only, so it sits with the made-up ones that a public build leaves out. `?experience=hyades` (`&variant=B` or `C` for the other renderers).
+      // T-473: the scene's picker switches A/B/C; a press opens the variant's address and the new scene starts at the camera pose read at the press.
       hyades: async () => {
-        const [{ buildHyadesScene, HYADES_LABEL }, snapshot, aldebaran, credits] = await Promise.all([
+        const [{ buildHyadesScene, HYADES_LABEL }, switcher, snapshot, aldebaran, credits] = await Promise.all([
           import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
+          import("astraeus-demo-hyades/experiences/hyades/variantSwitch"),
           import("astraeus-demo-hyades/data/hyades-hr24.json"),
           import("astraeus-demo-hyades/data/aldebaran.json"),
           import("astraeus-demo-hyades/credits/hyades.md?raw"),
         ]);
+        const startView = carriedCamera;
+        carriedCamera = undefined;
+        const variant = switcher.variantFromSearch(window.location.search);
         return {
-          ...own(buildHyadesScene(snapshot.default as never, aldebaran.default)),
+          ...own(buildHyadesScene(snapshot.default as never, aldebaran.default, { variant, startView })),
           label: HYADES_LABEL,
           credits: credits.default,
+          hostControl: (_host, handle) =>
+            switcher.onVariantPick(handle, (chosen, camera) => {
+              carriedCamera = camera;
+              navigation.open(switchAddress(window.location.href, switcher.VARIANT_PARAM, chosen));
+            }),
         };
       },
       "synthetic-probe": async () => own((await import("./synthetic/syntheticProbeScene")).buildSyntheticProbeScene()),
