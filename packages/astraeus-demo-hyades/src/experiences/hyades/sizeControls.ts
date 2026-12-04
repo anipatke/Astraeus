@@ -1,4 +1,4 @@
-// The live star size controls of the Hyades spike (O-103 T-473, owner 2026-12-04: "Add a live size slider (Recommended)"): two sliders in the Camera panel for the ends of the
+// The live star size controls of the Hyades spike (O-103 T-473, owner 2026-12-04: "Add a live size slider (Recommended)"): two sliders in the bar's Sizes panel (`hyadesBar.ts`) for the ends of the
 // shared size scale (`starMapping.ts`: the brightest and the faintest star), which A, B and C all follow (B and C's glow keeps Star Explorer's ratios from the core).
 // The shelf has no slider part, so they live in a `customBlock` the host fills. The layer cannot resize points live, so a release reopens the scene with the new sizes in the
 // address (`&maxPx=9&minPx=2`), carrying the camera, the variant and the membership like every other switch.

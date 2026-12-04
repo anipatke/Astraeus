@@ -65,29 +65,38 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
       "synthetic-group-labels": async () =>
         own((await import("./synthetic/syntheticGroupLabelsScene")).buildSyntheticGroupLabelsScene()),
       // The Hyades renderer spike (O-103 T-472): real Gaia data, local only, so it sits with the made-up ones that a public build leaves out. `?experience=hyades` (`&variant=B` or `C` for the other renderers).
-      // T-473: the scene's picker switches A/B/C; a press opens the variant's address and the new scene starts at the camera pose read at the press.
+      // T-473: the variant is chosen by address only (default C, the owner's design; A and B for the benchmark); the bar has the membership toggle (the picker), Fly to core, Fly to Earth and Sizes.
       // T-476: `&scale=side-core|side-all|earth-core|earth-all` (or `&scale=1`) opens the developer scale check: display aids, the scale picker in place of the renderer switch, side-on turned by the host.
-      // T-473 (owner, "Main cluster, all 927 as toggle"): the main cluster (within 9 pc of the centre) unless `&members=all`; the Camera panel's two buttons switch it, keeping the camera and the variant.
-      // T-473 (owner, "Add a live size slider"): `&maxPx=&minPx=` set the star size scale; the Camera panel's sliders reopen with the new sizes on release, keeping the rest.
+      // T-473 (owner, "Main cluster, all 927 as toggle"): the main cluster (within 9 pc of the centre) unless `&members=all`; the bar's toggle (the picker) switches it, keeping the camera, the variant and the sizes.
+      // T-473 (owner, "Add a live size slider"): `&maxPx=&minPx=` set the star size scale; the bar's Sizes panel sliders reopen with the new sizes on release, keeping the rest. The Earth marker is on.
       hyades: async () => {
-        const [{ buildHyadesScene, HYADES_LABEL }, switcher, scaling, members, sizing, snapshot, aldebaran, credits] =
-          await Promise.all([
-            import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
-            import("astraeus-demo-hyades/experiences/hyades/variantSwitch"),
-            import("astraeus-demo-hyades/experiences/hyades/scaleCheck"),
-            import("astraeus-demo-hyades/experiences/hyades/membership"),
-            import("astraeus-demo-hyades/experiences/hyades/sizeControls"),
-            import("astraeus-demo-hyades/data/hyades-hr24.json"),
-            import("astraeus-demo-hyades/data/aldebaran.json"),
-            import("astraeus-demo-hyades/credits/hyades.md?raw"),
-          ]);
+        const [
+          { buildHyadesScene, FLY_TARGETS, HYADES_LABEL },
+          switcher,
+          scaling,
+          members,
+          sizing,
+          bar,
+          snapshot,
+          aldebaran,
+          credits,
+        ] = await Promise.all([
+          import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
+          import("astraeus-demo-hyades/experiences/hyades/variantSwitch"),
+          import("astraeus-demo-hyades/experiences/hyades/scaleCheck"),
+          import("astraeus-demo-hyades/experiences/hyades/membership"),
+          import("astraeus-demo-hyades/experiences/hyades/sizeControls"),
+          import("astraeus-demo-hyades/experiences/hyades/hyadesBar"),
+          import("astraeus-demo-hyades/data/hyades-hr24.json"),
+          import("astraeus-demo-hyades/data/aldebaran.json"),
+          import("astraeus-demo-hyades/credits/hyades.md?raw"),
+        ]);
         const startView = carriedCamera;
         carriedCamera = undefined;
         const variant = switcher.variantFromSearch(window.location.search);
         const scale = scaling.scaleFromSearch(window.location.search);
         const membership = members.membershipFromSearch(window.location.search);
         const sizes = sizing.sizesFromSearch(window.location.search);
-        const rows = (snapshot.default as unknown as { rows: Parameters<typeof members.rowsShown>[0] }).rows;
         return {
           ...own(
             buildHyadesScene(snapshot.default as never, aldebaran.default, {
@@ -96,6 +105,7 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
               scale,
               membership,
               sizes,
+              earthMarker: true,
             }),
           ),
           label: HYADES_LABEL,
@@ -108,12 +118,10 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
               };
               const here = () => window.location.href;
               const stops = [
-                switcher.onVariantPick(handle, (chosen, camera) =>
-                  reopen(switchAddress(here(), switcher.VARIANT_PARAM, chosen), camera),
-                ),
-                members.onMembershipAction(handle, rows, membership, (chosen, camera) =>
+                members.onMembershipPick(handle, (chosen, camera) =>
                   reopen(switchAddress(here(), members.MEMBERS_PARAM, chosen), camera),
                 ),
+                bar.onFly(handle, FLY_TARGETS),
                 sizing.onSizeChange(handle, sizes, (chosen, camera) =>
                   reopen(sizing.sizesAddress(here(), chosen), camera),
                 ),

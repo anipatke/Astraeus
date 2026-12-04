@@ -178,7 +178,7 @@ describe("the scale check's views (T-476)", () => {
       expect(scene.picker?.id).toBe(SCALE_PARAM);
       expect(scene.picker?.value).toBe(mode);
     }
-    expect(captured().scene.picker?.id).toBe("variant");
+    expect(captured().scene.picker?.id).toBe("members"); // the normal bar's picker is the membership toggle since the owner took A/B/C off the bar (T-473)
   });
 
   it("leaves members out for 'inside 9 pc' (459) and never moves or resizes one: each drawn member is its plain-scene self", () => {

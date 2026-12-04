@@ -18,7 +18,7 @@ The Hyades scene offers a quick A/B/C switch that keeps the camera. B ports Star
 
 ## User Check
 
-The owner opens `http://localhost:5490/app.html?experience=hyades` (`&variant=B` or `C`, or the A/B/C picker; the main cluster of 459 by default, `&members=all` or the Camera panel's "All catalogue candidates (927)" button for all; star sizes with the Camera panel's two sliders or `&maxPx=9&minPx=2`; away from Earth the blue-green "Earth" marker; desktop and phone), switches A/B/C in the Earth view and on an orbit through the core, and judges bright-star clarity, clutter, tapping a star, and whether glow or twinkle adds anything.
+The owner opens `http://localhost:5490/app.html?experience=hyades` on desktop and phone. It opens in variant C, the owner's design; `&variant=A` or `&variant=B` gives the others for the benchmark and the review. The bar holds the "Main cluster / All 927" toggle, "Fly to core", "Fly to Earth" and "Sizes" (the two size sliders, defaults 6 and 1 px; also `&maxPx=&minPx=`). Away from Earth, a blue-green "Earth" marker shows where the view is from. The owner judges bright-star clarity, clutter and tapping a star.
 
 ## Done When
 
@@ -118,6 +118,33 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
   - › "fill the viewer's block once ready …": the handed-over sizes are { 7, 1 } (the faintest is the new default 1).
 - `tests/hyadesScene.test.ts` reads the constants, so it needed no change.
 - Gates: typecheck, eslint and prettier on the two files clean; `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests`: 50 files, 550 passed.
+
+**Bar (owner, 2026-12-04): "but lets remove A /B /C from the header C is the design we want, I want the main cluster /all as a toggle and Fly to core adn fly to earth on the top bar. slider can be another button that opens just the slides".**
+- C is the owner's visual choice. The A/B/C comparison still runs in T-474 as the brief says, so A and B stay reachable by address.
+- **Variant:** no visible A/B/C control. `variantFromSearch` defaults to C (`DEFAULT_VARIANT`), and `&variant=A|B|C` is still honoured. `variantPicker` and `onVariantPick` are removed. `buildHyadesScene`'s own default stays A, so T-472's tests are unchanged.
+- **Toggle:** the scene's picker is now the membership toggle (`membershipPicker`): "Main cluster (459)" / "All 927", with short labels "Main" / "All" for a phone. A press reopens with the camera carried (`onMembershipPick`). This replaces the Camera panel's two `actions` buttons (`membershipBlock` and `onMembershipAction` removed).
+- **Fly buttons** (`hyadesBar.ts`):
+  - "Fly to core" (short "Core") and "Fly to Earth" (short "Earth") are panel buttons; the shelf has no plain bar-button part.
+  - `onFly` hears the visitor open one, closes it again at once (`setOpen(false)`) and calls `setCamera` with `FLY_TARGETS`: the members' middle from 10 pc, or the opening Earth view. Every press works.
+  - Each panel holds a one-line explainer ("Flying to the cluster core."), seen at most for a moment.
+- **Sizes:** "Sizes" opens a panel holding only the slider block.
+- **Camera panel:** removed from the normal scene, and "Close to γ Tauri" was dropped with it. The scale check (`&scale=`) keeps T-476's Camera panel (which still has "Close to γ Tauri") and its scale picker.
+- **Fit:** the bar has the toggle plus three buttons with short labels. Not verified on screen at 1280x720 or 375x667: the bar's own collapsing (short labels, the picker going to the phone drawer) is the engine's, and the coordinator looks.
+- **Correction to my earlier handoff:** the site was **not** turning the Earth marker on. Prettier had wrapped the options object, so my `earthMarker: true` edit never applied, and the earlier evidence wrongly said it was on. It is on now in `main.tsx`.
+- **Tests:** `tests/hyadesBar.test.ts` (new, 5 tests):
+  - › "holds the main/all toggle, Fly to core, Fly to Earth and Sizes, with short labels for a phone; no A/B/C switch and no Camera panel" (all three variants);
+  - › "opens the Sizes panel with the two sliders' block only";
+  - › "flies to the cluster core (10 pc from the members' middle) and back to the opening Earth view";
+  - › "keeps T-476's Camera panel and scale picker in the scale check, without the bar's parts";
+  - › "turns a fly button's press into the camera move once the viewer is ready, closing its panel again, every time".
+- **Tests:** `tests/hyadesVariants.test.ts`:
+  - › "opens C without a variant in the address and still honours A and B there …";
+  - › "a toggle press hands the next scene … which it opens at exactly" (sky and orbit poses);
+  - › "is a two-state toggle in the bar's picker …".
+
+  These replace the A/B/C picker and Camera-panel tests.
+- **Changed expectation:** `tests/hyadesScale.test.ts` › "builds and passes scene.check in every mode …": the normal scene's picker id is now "members", was "variant" (assertion only, setup untouched).
+- **Gates:** typecheck, eslint and prettier on the 9 changed files clean; `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests`: 51 files, 554 passed. No engine change, no browser run.
 
 **Done When → evidence.**
 

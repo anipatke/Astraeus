@@ -1,7 +1,7 @@
 // The Hyades renderer spike (O-103): the 927 Hunt & Reffert 2024 members seen from Earth, on the public API only (`astraeus`) and its experimental `addFixedPoints`.
 // The scene is centred on Earth: the points are measured from the scene's centre, so Earth at the centre puts the opening view exactly where a visitor stands (the Sun, 1 au away, is not in the scene; at 47 pc that offset is far below a pixel).
-// Three renderers (T-473, `starGlow.ts`), chosen with the scene's picker: A plain dots (T-472), B Star Explorer's glow on every star, C dots with the glow on the brightest members
-// at G <= 6, at most 5% of those shown. Which members: the main cluster (within 9 pc of the HR24 centre) or all 927 (`membership.ts`, the Camera panel's buttons).
+// Three renderers (T-473, `starGlow.ts`), chosen by address (`&variant=`; the site opens C, the owner's design): A plain dots (T-472), B Star Explorer's glow on every star, C dots with the glow on the brightest members
+// at G <= 6, at most 5% of those shown. Which members: the main cluster (within 9 pc of the HR24 centre) or all 927 (`membership.ts`, the bar's toggle).
 // Every variant sizes and colours through `starMapping.ts`. Aldebaran is its own sets, a foreground star and not one of the 927; it follows the members' magnitude rule (glow in B and C, spikes) but is never counted in C's 5% ceiling.
 import {
   Scene,
@@ -37,9 +37,8 @@ import {
   sideOnAidSets,
   type ScaleMode,
 } from "./scaleCheck";
-import { variantPicker } from "./variantSwitch";
-import { membershipBlock, membershipText, rowsShown, type Membership } from "./membership";
-import { sizeBlock } from "./sizeControls";
+import { membershipPicker, membershipText, rowsShown, type Membership } from "./membership";
+import { BAR_PARTS, type FlyTargets } from "./hyadesBar";
 
 /** The member data file's shape (data/hyades-hr24.json). */
 export interface HyadesSnapshot {
@@ -182,40 +181,38 @@ const earthMarker: FixedPointsInput = {
 /** One parsec in the camera's orbit distance unit (Earth radii, 6,371 km). */
 const PARSEC_EARTH_RADII = KM_PER_PARSEC / 6371;
 
-/** The Camera panel: back to the Earth view, out to the cluster's middle (10 pc out), and in close to γ Tauri (1 pc), where the close-up brightening shows; in the scale check, its own view too. */
-function cameraPanel(scale: ScaleMode | undefined, allRows: readonly MemberRow[]) {
-  const orbit = (focus: string, pc: number) => ({
-    focus,
-    azimuthDeg: 0,
-    elevationDeg: 20,
-    distance: pc * PARSEC_EARTH_RADII,
-  });
+const orbit = (focus: string, pc: number) => ({
+  focus,
+  azimuthDeg: 0,
+  elevationDeg: 20,
+  distance: pc * PARSEC_EARTH_RADII,
+});
+
+/** Where the bar's fly buttons take the camera: the cluster's middle from 10 pc out, and the opening view from Earth. */
+export const FLY_TARGETS: FlyTargets = { core: orbit(MEMBERS_ID, 10), earth: { lookOut: "earth", ...OPENING } };
+
+/** The scale check's Camera panel (T-476; the normal scene has the bar's fly buttons instead): the Earth view, the cluster core, close to γ Tauri, and its own view. */
+function cameraPanel(scale: ScaleMode) {
   return panel({
     id: "hyades-camera",
     button: { label: "Camera", shortLabel: "Cam" },
-    title: "Camera, stars shown and sizes",
+    title: "Camera",
     blocks: [
       actions({
         id: "hyades-fly",
         actions: [
-          { id: "earth-view", label: "From Earth (the opening view)", camera: { lookOut: "earth", ...OPENING } },
-          { id: "cluster-core", label: "Fly to the cluster core", camera: orbit(MEMBERS_ID, 10) },
+          { id: "earth-view", label: "From Earth (the opening view)", camera: FLY_TARGETS.earth },
+          { id: "cluster-core", label: "Fly to the cluster core", camera: FLY_TARGETS.core },
           { id: "near-gamma", label: "Close to γ Tauri", camera: orbit("gamma-tau", 1) },
-          ...(scale === undefined
-            ? []
-            : [
-                isSideOn(scale)
-                  ? { id: "scale-side-on", label: "Side-on (scale check)", camera: SIDE_ON_CAMERA }
-                  : {
-                      id: "scale-earth",
-                      label: "From Earth, on the HR24 centre (scale check)",
-                      camera: { lookOut: "earth", ...EARTH_SCALE_VIEW },
-                    },
-              ]),
+          isSideOn(scale)
+            ? { id: "scale-side-on", label: "Side-on (scale check)", camera: SIDE_ON_CAMERA }
+            : {
+                id: "scale-earth",
+                label: "From Earth, on the HR24 centre (scale check)",
+                camera: { lookOut: "earth", ...EARTH_SCALE_VIEW },
+              },
         ],
       }),
-      // Which members: main cluster or all, and the star sizes (not in the scale check, which has its own choice).
-      ...(scale === undefined ? [membershipBlock(allRows), sizeBlock] : []),
     ],
   });
 }
@@ -238,7 +235,7 @@ export function hyadesSets(
   const memberGroup: StarGroup = {
     id: MEMBERS_ID,
     label: memberText.label,
-    // No set label or menu item: a label at the members' middle crowded out the card stars' labels; the camera menu and the Camera panel still fly to the set.
+    // No set label or menu item: a label at the members' middle crowded out the card stars' labels; the camera menu and the bar's Fly to core still fly to the set.
     listed: false,
     provenance: { ...memberProvenance, notes: memberText.notes },
     selectable: memberCards(entries),
@@ -334,9 +331,10 @@ export function buildHyadesScene(
   scene
     .setLook({ skyVisible: false })
     .setTimeline({ none: true, at: HYADES_EPOCH })
-    .setPicker(scale === undefined ? variantPicker(variant) : scalePicker(scale));
+    .setPicker(scale === undefined ? membershipPicker(snapshot.rows, options.membership ?? "all") : scalePicker(scale));
   scene.camera.setFocusChoices([MEMBERS_ID]).setFollowChoices([]);
-  scene.addParts([cameraPanel(scale, snapshot.rows)]);
+  // The normal scene's bar: the membership toggle (the picker), Fly to core, Fly to Earth and Sizes; the scale check keeps T-476's Camera panel.
+  scene.addParts(scale === undefined ? [...BAR_PARTS] : [cameraPanel(scale)]);
   // The side-on camera stands at a display-aid point, which an opening camera cannot name: the scale check opens from Earth and the host turns it side-on (`showSideOn`).
   if (scale !== undefined) scene.camera.lookOut("earth", EARTH_SCALE_VIEW);
   else if (options.startView === undefined) scene.camera.lookOut("earth", OPENING);

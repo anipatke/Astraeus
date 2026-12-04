@@ -1,6 +1,6 @@
 // O-103 T-473: Star Explorer's glow (B), the hybrid (C) and the A/B/C switch, on the real snapshot and the synthetic stress sets.
 import { describe, expect, it, vi } from "vitest";
-import { Scene, type CameraPose, type FixedPointsInput, type PickChange } from "astraeus";
+import { type CameraPose, type FixedPointsInput, type PickChange } from "astraeus";
 import snapshot from "../data/hyades-hr24.json";
 import aldebaran from "../data/aldebaran.json";
 import type { MemberRow } from "../src/catalogue";
@@ -14,12 +14,7 @@ import {
   hyadesSets,
   type AldebaranRecord,
 } from "../src/experiences/hyades/hyadesScene";
-import {
-  VARIANT_PARAM,
-  onVariantPick,
-  variantFromSearch,
-  variantPicker,
-} from "../src/experiences/hyades/variantSwitch";
+import { DEFAULT_VARIANT, variantFromSearch } from "../src/experiences/hyades/variantSwitch";
 import {
   HALO_BASE_OPACITY,
   SPIKE_BASE_OPACITY,
@@ -43,10 +38,11 @@ import {
 } from "../src/starGlowTextures";
 import { rgbFromBpRp, sizePxFromG } from "../src/starMapping";
 import {
-  MEMBERSHIP_BLOCK_ID,
+  MEMBERS_PARAM,
   membershipFromSearch,
+  membershipPicker,
   membershipText,
-  onMembershipAction,
+  onMembershipPick,
   rowsShown,
 } from "../src/experiences/hyades/membership";
 import { fromCentrePc } from "../src/experiences/hyades/scaleCheck";
@@ -288,17 +284,14 @@ describe("every variant", () => {
   });
 });
 
-describe("the A/B/C switch keeps the camera", () => {
-  it("offers A, B and C in the scene's picker and reads the variant from the address", () => {
-    const scene = buildHyadesScene({ rows }, record, { variant: "C", pictures: PICTURES });
-    expect(variantPicker("C")).toMatchObject({ id: VARIANT_PARAM, value: "C" });
-    expect(variantPicker("C").options.map((option) => option.value)).toEqual(["A", "B", "C"]);
-    expect(scene).toBeInstanceOf(Scene);
-    expect(["?experience=hyades&variant=B", "?variant=C", "?variant=Z", ""].map(variantFromSearch)).toEqual([
+describe('the variant by address (owner: "C is the design we want"), and a switch keeps the camera', () => {
+  it("opens C without a variant in the address and still honours A and B there (the benchmark and the review need them)", () => {
+    expect(DEFAULT_VARIANT).toBe("C");
+    expect(["?experience=hyades&variant=B", "?variant=A", "?variant=Z", ""].map(variantFromSearch)).toEqual([
       "B",
+      "A",
       "C",
-      "A",
-      "A",
+      "C",
     ]);
   });
 
@@ -308,21 +301,26 @@ describe("the A/B/C switch keeps the camera", () => {
       "an orbit pose about a member card",
       { focus: "gamma-tau", azimuthDeg: 120.5, elevationDeg: -20, distance: 4.2e9 },
     ],
-  ])("a press hands the next scene %s, which it opens at exactly", (_, pose) => {
+  ])("a toggle press hands the next scene %s, which it opens at exactly", (_, pose) => {
     let press: ((change: PickChange) => void) | undefined;
     const handle = {
       camera: pose,
       onPick: vi.fn((listener: (change: PickChange) => void) => ((press = listener), () => undefined)),
     };
     const open = vi.fn();
-    onVariantPick(handle, open);
-    press!({ picker: "other", value: "B" });
-    press!({ picker: VARIANT_PARAM, value: "Z" });
+    onMembershipPick(handle, open);
+    press!({ picker: "other", value: "all" });
+    press!({ picker: MEMBERS_PARAM, value: "Z" });
     expect(open).not.toHaveBeenCalled();
-    press!({ picker: VARIANT_PARAM, value: "B" });
-    expect(open).toHaveBeenCalledWith("B", pose);
-    const [variant, carried] = open.mock.calls[0]!;
-    const next = buildHyadesScene({ rows }, record, { variant, startView: carried, pictures: PICTURES });
+    press!({ picker: MEMBERS_PARAM, value: "all" });
+    expect(open).toHaveBeenCalledWith("all", pose);
+    const [membership, carried] = open.mock.calls[0]!;
+    const next = buildHyadesScene({ rows }, record, {
+      variant: "C",
+      membership,
+      startView: carried,
+      pictures: PICTURES,
+    });
     expect(next.camera.pose).toEqual(pose);
     expect(() => next.check()).not.toThrow();
   });
@@ -356,20 +354,6 @@ describe("repair after the owner's look (2026-12-04): labels, menu and the Camer
       expect(shown).toEqual(TEST_STARS.map((star) => star.id));
       expect(byId(setsOf(variant), ALDEBARAN_ID).label).toBe("Aldebaran (foreground)");
     }
-  });
-
-  it("offers the camera menu only Focus on the members, and a Camera panel: back to the Earth view, the cluster core (10 pc), close to γ Tau (1 pc)", () => {
-    const focus = vi.spyOn(Object.getPrototypeOf(new Scene().camera) as Scene["camera"], "setFocusChoices");
-    const parts = vi.spyOn(Scene.prototype, "addParts");
-    const scene = buildHyadesScene({ rows }, record, { variant: "C", pictures: PICTURES });
-    expect(focus).toHaveBeenCalledWith([MEMBERS_ID]);
-    expect(scene.camera.followChoices).toEqual([]);
-    expect(JSON.stringify(parts.mock.calls[0]![0])).toMatch(
-      /hyades-camera.*earth-view.*lookOut.*cluster-core.*hyades-members.*near-gamma.*gamma-tau/,
-    );
-    focus.mockRestore();
-    parts.mockRestore();
-    expect(() => scene.check()).not.toThrow(); // the actions' camera targets are checked against the scene
   });
 });
 
@@ -441,34 +425,16 @@ describe("main cluster by default, all 927 as a toggle (owner, 2026-12-04)", () 
     expect(byId(mainSets("A"), MEMBERS_ID).provenance.notes).toBe(shown.notes);
   });
 
-  it("the Camera panel's buttons switch it once the viewer is ready: the shown one greyed, the other hands over the choice and the camera", async () => {
-    const pose: CameraPose = { focus: "gamma-tau", azimuthDeg: 10, elevationDeg: 5, distance: 1e9 };
-    let press: ((change: { part: string; action: string }) => void) | undefined;
-    const control = { setEnabled: vi.fn(), onAction: vi.fn((l: typeof press) => ((press = l), () => undefined)) };
-    let ready!: () => void;
-    const handle = {
-      camera: pose,
-      ready: new Promise<void>((resolve) => (ready = resolve)),
-      part: vi.fn(() => control),
-    };
-    const open = vi.fn();
-    onMembershipAction(handle as never, rows, "main", open);
-    expect(handle.part).not.toHaveBeenCalled(); // not before ready
-    ready();
-    await handle.ready;
-    await Promise.resolve();
-    expect(handle.part).toHaveBeenCalledWith(expect.objectContaining({ id: MEMBERSHIP_BLOCK_ID }));
-    expect(control.setEnabled).toHaveBeenCalledWith("main", false);
-    press!({ part: MEMBERSHIP_BLOCK_ID, action: "main" });
-    expect(open).not.toHaveBeenCalled();
-    press!({ part: MEMBERSHIP_BLOCK_ID, action: "all" });
-    expect(open).toHaveBeenCalledWith("all", pose);
-    const next = buildHyadesScene({ rows }, record, {
-      variant: "B",
-      membership: "all",
-      startView: pose,
-      pictures: PICTURES,
+  it("is a two-state toggle in the bar's picker: main or all, short labels for a phone, the shown one pressed", () => {
+    expect(membershipPicker(rows, "main")).toEqual({
+      id: MEMBERS_PARAM,
+      label: "Stars shown",
+      options: [
+        { value: "main", label: "Main cluster (459)", shortLabel: "Main" },
+        { value: "all", label: "All 927", shortLabel: "All" },
+      ],
+      value: "main",
     });
-    expect(next.camera.pose).toEqual(pose);
+    expect(membershipPicker(rows, "all").value).toBe("all");
   });
 });

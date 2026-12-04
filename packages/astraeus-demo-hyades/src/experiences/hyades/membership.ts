@@ -1,7 +1,7 @@
 // Which Hyades stars the spike shows (O-103 T-473, owner 2026-12-04: "Main cluster, all 927 as toggle (Recommended)"): by default the main cluster, the HR24 members within
 // 9 pc of the HR24 centre (the scale check's sphere, `rowsInsideSphere`: one rule, one place); "all" shows the whole 927-star catalogue list.
-// The choice is two buttons in the Camera panel (an existing `actions` part), carried in the address (`&members=all`) and kept, with the camera, across a variant switch.
-import { actions, type CameraPose, type ViewerHandle } from "astraeus";
+// The choice is the bar's picker (owner: "I want the main cluster /all as a toggle"), carried in the address (`&members=all`); a press reopens with the camera carried.
+import type { CameraPose, PickerInput, ViewerHandle } from "astraeus";
 import { memberEntries, type MemberRow } from "../../catalogue";
 import { SPHERE_PC, rowsInsideSphere } from "./scaleCheck";
 
@@ -9,8 +9,6 @@ import { SPHERE_PC, rowsInsideSphere } from "./scaleCheck";
 export const MEMBERS_PARAM = "members";
 export const MEMBERSHIPS = ["main", "all"] as const;
 export type Membership = (typeof MEMBERSHIPS)[number];
-/** The id of the Camera panel's membership buttons. */
-export const MEMBERSHIP_BLOCK_ID = "hyades-members-shown";
 
 /** The membership a page address asks for: `members=all` is all 927; anything else the main cluster. */
 export function membershipFromSearch(search: string): Membership {
@@ -48,43 +46,26 @@ export function membershipText(rows: readonly MemberRow[], membership: Membershi
       };
 }
 
-/** The Camera panel's two membership buttons (no camera move; the host reopens the scene with the other membership). */
-export function membershipBlock(rows: readonly MemberRow[]) {
-  return actions({
-    id: MEMBERSHIP_BLOCK_ID,
-    actions: [
-      { id: "main", label: `Main cluster (${rowsInsideSphere(rows).length})` },
-      { id: "all", label: `All catalogue candidates (${rows.length})` },
+/** The bar's two-state toggle: the main cluster or all, with the shown one pressed (short labels for a phone's bar). */
+export function membershipPicker(rows: readonly MemberRow[], shown: Membership): PickerInput {
+  return {
+    id: MEMBERS_PARAM,
+    label: "Stars shown",
+    options: [
+      { value: "main", label: `Main cluster (${rowsInsideSphere(rows).length})`, shortLabel: "Main" },
+      { value: "all", label: `All ${rows.length}`, shortLabel: "All" },
     ],
-  });
+    value: shown,
+  };
 }
 
-/**
- * Wires the buttons for one viewer once it is ready (`part` needs a drawn viewer): the shown membership's button is greyed; a press on the other hands `open` the choice and
- * the camera pose now. Returns what stops it.
- */
-export function onMembershipAction(
-  handle: Pick<ViewerHandle, "part" | "camera"> & { readonly ready: Promise<void> },
-  rows: readonly MemberRow[],
-  shown: Membership,
+/** Listens to the toggle: a press on the other choice hands `open` it and the camera pose now. Returns what stops it. */
+export function onMembershipPick(
+  handle: Pick<ViewerHandle, "onPick" | "camera">,
   open: (membership: Membership, camera: CameraPose | undefined) => void,
 ): () => void {
-  let stopped = false;
-  let stop: (() => void) | undefined;
-  void handle.ready.then(
-    () => {
-      if (stopped) return;
-      const control = handle.part(membershipBlock(rows));
-      control.setEnabled(shown, false);
-      stop = control.onAction(({ action }) => {
-        const chosen = MEMBERSHIPS.find((membership) => membership === action);
-        if (chosen !== undefined && chosen !== shown) open(chosen, handle.camera);
-      });
-    },
-    () => undefined,
-  );
-  return () => {
-    stopped = true;
-    stop?.();
-  };
+  return handle.onPick(({ picker, value }) => {
+    const chosen = MEMBERSHIPS.find((membership) => membership === value);
+    if (picker === MEMBERS_PARAM && chosen !== undefined) open(chosen, handle.camera);
+  });
 }
