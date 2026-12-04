@@ -8,7 +8,7 @@ status: planned
 
 An internal, local-only Hyades demo draws the same real 927-member snapshot three switchable ways: A, Astraeus's own points; B, Star Explorer's core, halo and spike treatment; C, Astraeus points with the rich look on at most 5% of stars. The owner gets matched visuals and device timings at 1,000, 2,000 and 5,000 stars to choose a stellar renderer. This Goal is a spike: it ends at a review checkpoint, and the choice is the owner's.
 
-Reopened 2026-12-05 (owner: "Reopen G-029") for the outcome of the comparison. The chosen renderer, C, lands on main as a lean public `addFixedPoints` API with live star-size settings, and the Hyades demo moves to main in C only (O-104). A separate Pleiades project then tests whether that API is enough.
+Reopened 2026-12-05 (owner: "Reopen G-029") for the outcome of the comparison. The chosen renderer, C, lands on main as a lean public `addFixedPoints` API with live star-size settings, and the Hyades demo moves to main in C only (O-104). Then the Hyades demo goes on the public site as the landing page's fourth demo, and both land on main in one merge (O-105; owner: "lets hold off merge until we put it up on the public site"). A separate Pleiades project then tests whether that API is enough.
 
 ## Why
 

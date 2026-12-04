@@ -1,0 +1,59 @@
+---
+id: T-485
+title: Check and land both on main
+objective: O-105
+status: planned
+depends_on: [{task: T-482, requires: clear}, {task: T-484, requires: clear}]
+owner_validation: {required: true}
+planned_by: {role: planner, session: plan-o105-20261205}
+---
+
+# Check and land both on main
+
+## Outcome
+
+Design.md is reconciled from the O-105 drift notes, a Full Objective Check of O-105 is CLEAR, and, with the owner's go-ahead, branch `o103-hyades-renderer-spike` fast-forwards to main and is pushed. That one merge lands O-104 and O-105 together, and Vercel updates the live site.
+
+## User Check
+
+The owner approves the merge after the Full Check. After the push, the owner can open https://astraeus.anipatke.com/ once Vercel has deployed, to see the four cards and the public Hyades demo.
+
+## Done When
+
+- Design.md: `Core layers and demos` says Hyades is public and names its credits; the codebase map row follows; `Size budgets are split` notes any new page limit.
+- The Full Objective Check of O-105 is CLEAR. If O-104's C-230 needs reassessment for the new commits, the checker records it.
+- The merge and push are recorded with the owner's quote, here and in T-481.
+
+## Context Files
+
+All O-105 Task Drift Notes; `.savepoint/Design.md` under the headings named above; `.savepoint/objectives/O-104-fixed-points-on-main/tasks/T-481-settle-the-size-limit-and-land-on-main.md`.
+
+## Design References
+
+`.savepoint/Design.md` under `Core layers and demos`, `Size budgets are split`.
+
+## Guardrails
+
+TEST-01..04.
+
+## Implementation Plan
+
+1. Reconcile Design.
+2. Run the Full Check.
+3. Merge and push with the owner's go-ahead.
+
+## Boundaries
+
+No npm publish or release.
+
+## Technical Verification
+
+Full Objective Check per `docs/agents/verification.md`.
+
+## Technical Evidence
+
+Pending execution.
+
+## Drift Notes
+
+Pending.
