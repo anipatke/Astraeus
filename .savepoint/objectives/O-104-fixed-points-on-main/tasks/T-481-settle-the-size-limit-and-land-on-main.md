@@ -2,7 +2,8 @@
 id: T-481
 objective: O-104
 title: Settle the size limit and land on main
-status: planned
+status: in_progress
+stage: build
 check_waiver: {task: T-481, reason: 'Owner said "orchestrate 104" (G-029, 2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o104-20261205}, recorded_at: '2026-12-04T20:55:09Z'}
 depends_on: [{task: T-480, requires: clear}]
 owner_validation: {required: true}
@@ -54,8 +55,14 @@ Full Objective Check per `docs/agents/verification.md`.
 
 ## Technical Evidence
 
-Pending execution.
+Coordinator (orchestrate-o104-20261205), acting for this step:
+- Measured after T-477..T-480 and the I-217 repair: `npm run measure:example` first download 1,854,690 B raw / 531,993 B gzip (main cap 1,850,000 / 531,000; branch cap 1,854,800 / 531,820).
+- Owner decision (2026-12-05), asked with the measured numbers: "Raise to 1,855,000 / 532,100 (Recommended)" (measured plus ~300 B raw / ~100 B gzip for the publish runner's zlib, ~55 B worse than local per G-028). The alternative offered was "Trim first, then raise".
+- `ENGINE_LIMIT` in `packages/astraeus-site/tools/validate/engine-budget.mjs` set to 1,855,000 / 532,100 with the quote; the O-103 branch-only note replaced. The cap pin in `packages/astraeus-site/tests/publicBuild.test.ts` moved to the same values (22 tests pass). `npm run check:pack`: pass ("engine budget: 1854690 B raw (limit 1855000), 531993 B gzip (limit 532100)").
+- CHANGELOG 0.14.0 heading no longer says branch-only; its size line states the new limit.
+- Design.md reconciled from the T-477..T-480 Drift Notes: codebase-map row for `astraeus-demo-hyades`; `A lighter frame loop` (twinkle steps); `Size budgets are split` (new cap, apiReference 48,500, leaf `renderCoordinates.ts`, I-217 runtime-only chunk rule); `Core layers and demos` (Fixed points public, two size forms and `sizeScale`, shared checks in `api/inputChecks.ts`, `cardFault`, `pointSets`; Hyades demo in C only); `Headless use and looks as settings` (point-size looks). T-477's `inputChecks.ts` note: reflected under Fixed points. T-480's note that a host cannot open the Developer drawer: recorded as a known gap.
+- Pending: the owner's look at T-480, the Full Objective Check, and the owner's merge go-ahead.
 
 ## Drift Notes
 
-Pending.
+None beyond the reconciliation above.
