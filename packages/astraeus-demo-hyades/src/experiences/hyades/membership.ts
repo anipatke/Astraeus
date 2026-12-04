@@ -3,7 +3,7 @@
 // The choice is the bar's picker (owner: "I want the main cluster /all as a toggle"), carried in the address (`&members=all`); a press reopens with the camera carried.
 import type { CameraPose, PickerInput, ViewerHandle } from "astraeus";
 import { memberEntries, type MemberRow } from "../../catalogue";
-import { SPHERE_PC, rowsInsideSphere } from "./scaleCheck";
+import { SPHERE_PC, rowsInsideSphere } from "./centre";
 
 /** The address parameter. */
 export const MEMBERS_PARAM = "members";

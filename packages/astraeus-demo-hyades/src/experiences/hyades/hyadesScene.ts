@@ -1,43 +1,15 @@
-// The Hyades renderer spike (O-103): the 927 Hunt & Reffert 2024 members seen from Earth, on the public API only (`astraeus`) and its experimental `addFixedPoints`.
+// The Hyades demo (O-103, trimmed at O-104 T-480): the 927 Hunt & Reffert 2024 members seen from Earth, on the public API only (`astraeus`) and its `addFixedPoints`.
 // The scene is centred on Earth: the points are measured from the scene's centre, so Earth at the centre puts the opening view exactly where a visitor stands (the Sun, 1 au away, is not in the scene; at 47 pc that offset is far below a pixel).
-// Three renderers (T-473, `starGlow.ts`), chosen by address (`&variant=`; the site opens C, the owner's design): A plain dots (T-472), B Star Explorer's glow on every star, C dots with the glow on the brightest members
-// at G <= 6, at most 5% of those shown. Which members: the main cluster (within 9 pc of the HR24 centre) or all 927 (`membership.ts`, the bar's toggle).
-// Every variant sizes and colours through `starMapping.ts`. Aldebaran is its own sets, a foreground star and not one of the 927; it follows the members' magnitude rule (glow in B and C, spikes) but is never counted in C's 5% ceiling.
-import {
-  Scene,
-  actions,
-  earth,
-  panel,
-  type CameraPose,
-  type FixedPointInput,
-  type FixedPointsInput,
-  type Provenance,
-} from "astraeus";
+// The renderer is the owner's choice C (T-473, `starGlow.ts`): dots with the glow on the brightest members at G <= 6, at most 5% of those shown. Which members: the main cluster (within 9 pc of
+// the HR24 centre) or all 927 (`membership.ts`, the bar's toggle). Sizes are weights the engine turns into pixels through its look settings (`pointMaxPx`, `pointMinPx`, 6 and 1 by default).
+// Aldebaran is its own sets, a foreground star and not one of the 927; it follows the members' magnitude rule (glow, spikes) but is never counted in the 5% ceiling.
+import { Scene, earth, type CameraPose, type FixedPointInput, type FixedPointsInput, type Provenance } from "astraeus";
 import { KM_PER_PARSEC, catalogueToPositionsKm, distancePc, memberEntries, type MemberRow } from "../../catalogue";
-import {
-  dotSet,
-  glowSets,
-  curatedRichIndices,
-  variantSets,
-  type StarGroup,
-  type Stars,
-  type Variant,
-} from "../../starGlow";
+import { dotSet, glowSets, curatedRichIndices, hybridSets, type StarGroup, type Stars } from "../../starGlow";
 import { getStarPictures, type StarPictures } from "../../starGlowTextures";
-import { DEFAULT_SIZES, gaiaFromJohnson, type StarSizes } from "../../starMapping";
-import {
-  EARTH_SCALE_VIEW,
-  SIDE_ON_CAMERA,
-  earthAidFigures,
-  isCoreOnly,
-  isSideOn,
-  rowsInsideSphere,
-  scaleMeasures,
-  scalePicker,
-  sideOnAidSets,
-  type ScaleMode,
-} from "./scaleCheck";
+import { gaiaFromJohnson } from "../../starMapping";
 import { membershipPicker, membershipText, rowsShown, type Membership } from "./membership";
+import type { PointSizes } from "./sizeControls";
 import { BAR_PARTS, type FlyTargets } from "./hyadesBar";
 import { MOON_SWITCH, hyadesMoon } from "./moonToggle";
 
@@ -64,26 +36,22 @@ export const ALDEBARAN_ID = "hyades-aldebaran";
 export const HYADES_EPOCH = "2016-01-01T12:00:00Z";
 /** Where the view opens: the median member direction (T-471) in J2000 degrees, 40 degrees across so the cluster and its halo fill the view. */
 export const OPENING = { direction: { raDeg: 68.97, decDeg: 15.85 }, fovDeg: 40 } as const;
-/** Variant C's curated subset: the members at or brighter than this G (42 of the 927, under the 5% ceiling of 46). */
+/** The glow's curated subset: the members at or brighter than this G (42 of the 927, under the 5% ceiling of 46). */
 export const RICH_MAX_G_MAG = 6;
 
 /** How the scene is drawn and where it opens. */
 export interface HyadesOptions {
-  /** The renderer (default A). */
-  readonly variant?: Variant;
   /** Opens at this pose (the camera a switch carried over) instead of the Earth view toward the cluster. */
   readonly startView?: CameraPose;
-  /** The glow pictures for B and C (default: drawn on the page's canvas, `getStarPictures`). */
+  /** The glow pictures for the glow (default: drawn on the page's canvas, `getStarPictures`). */
   readonly pictures?: StarPictures;
-  /** The developer scale check (T-476, `scaleCheck.ts`): its view and members, its display aids and its picker in place of the renderer switch. Absent: the normal scene. */
-  readonly scale?: ScaleMode;
-  /** Draws the Earth marker (default false, as T-472 and T-476 built the scene; the site turns it on). Never in the side-on scale view, which has its own Earth mark. */
+  /** The star sizes a rebuild carries over (the visitor's slider values); absent: the engine's defaults. */
+  readonly pointSizes?: PointSizes;
+  /** Draws the Earth marker (default false, as T-472 and T-476 built the scene; the site turns it on). */
   readonly earthMarker?: boolean;
-  /** Starts the bar's Moon toggle on (default off); the normal scene only. */
+  /** Starts the bar's Moon toggle on (default off). */
   readonly moon?: boolean;
-  /** The two ends of the star size scale (default `DEFAULT_SIZES`, 9 and 2 px), for every variant alike. */
-  readonly sizes?: StarSizes;
-  /** Which members (default "all", the whole catalogue as T-472 drew it; the site opens "main" unless the address says `members=all`). Ignored in the scale check, which picks its own. */
+  /** Which members (default "all", the whole catalogue as T-472 drew it; the site opens "main" unless the address says `members=all`). */
   readonly membership?: Membership;
 }
 
@@ -105,12 +73,11 @@ const memberProvenance: Provenance = {
     "ICRS positions at J2016.0; each distance is 1/parallax, every parallax error under 10%. Dot colour is from BP-RP and size from G through a display mapping, not a measured colour.",
   notes: "All 927 members of the catalogue, 386 of them inside the tidal radius.",
 };
-/** The member set's name and provenance notes: all 927, or (scale check) the ones inside 9 pc of the centre. */
+/** The member set's name and provenance notes. */
 interface MemberText {
   readonly label: string;
   readonly notes: string;
 }
-const ALL_MEMBERS: MemberText = { label: "Hyades members (927)", notes: memberProvenance.notes };
 const aldebaranProvenance: Provenance = {
   sourceType: "observed",
   sources: [
@@ -152,7 +119,7 @@ export const EARTH_MARKER_RGB = [0x3e / 255, 0xe6 / 255, 0xc8 / 255] as const; /
 export const EARTH_MARKER_SIZE_PX = 6;
 /**
  * Where the stars are seen from, once the camera has left Earth (owner: "earth needs a label"): one bright blue-green point at the scene's centre with the label "Earth".
- * A display aid, not a star: its own unlisted set, never counted, never sized by the star mapping, the same in every variant. From the opening view the camera stands at
+ * A display aid, not a star: its own unlisted set, never counted, never sized by the star mapping, From the opening view the camera stands at
  * this point, which is then behind the near plane: neither the point nor its label is drawn there.
  */
 const earthMarker: FixedPointsInput = {
@@ -194,40 +161,12 @@ const orbit = (focus: string, pc: number) => ({
 /** Where the bar's fly buttons take the camera: the cluster's middle from 10 pc out, and the opening view from Earth. */
 export const FLY_TARGETS: FlyTargets = { core: orbit(MEMBERS_ID, 10), earth: { lookOut: "earth", ...OPENING } };
 
-/** The scale check's Camera panel (T-476; the normal scene has the bar's fly buttons instead): the Earth view, the cluster core, close to γ Tauri, and its own view. */
-function cameraPanel(scale: ScaleMode) {
-  return panel({
-    id: "hyades-camera",
-    button: { label: "Camera", shortLabel: "Cam" },
-    title: "Camera",
-    blocks: [
-      actions({
-        id: "hyades-fly",
-        actions: [
-          { id: "earth-view", label: "From Earth (the opening view)", camera: FLY_TARGETS.earth },
-          { id: "cluster-core", label: "Fly to the cluster core", camera: FLY_TARGETS.core },
-          { id: "near-gamma", label: "Close to γ Tauri", camera: orbit("gamma-tau", 1) },
-          isSideOn(scale)
-            ? { id: "scale-side-on", label: "Side-on (scale check)", camera: SIDE_ON_CAMERA }
-            : {
-                id: "scale-earth",
-                label: "From Earth, on the HR24 centre (scale check)",
-                camera: { lookOut: "earth", ...EARTH_SCALE_VIEW },
-              },
-        ],
-      }),
-    ],
-  });
-}
-
-/** The sets of one variant: the members (cards on the base set, rich subset G <= 6 in C) then Aldebaran (its card on its base set; in C its dot plus the glow, outside the ceiling). */
+/** The sets: the members (cards on the base set, rich subset G <= 6 with the glow) then Aldebaran (its card on its base set; its dot plus the glow, outside the ceiling). */
 export function hyadesSets(
   snapshot: HyadesSnapshot,
   aldebaran: AldebaranRecord,
-  variant: Variant,
   pictures: () => StarPictures,
-  memberText: MemberText = ALL_MEMBERS,
-  sizes: StarSizes = DEFAULT_SIZES,
+  memberText: MemberText,
 ): FixedPointsInput[] {
   const entries = memberEntries(snapshot.rows);
   const members: Stars = {
@@ -255,99 +194,60 @@ export function hyadesSets(
     provenance: aldebaranProvenance,
     selectable: [aldebaranCard],
   };
-  if (variant === "A") return [dotSet(memberGroup, members, sizes), dotSet(aldebaranGroup, foreground, sizes)];
   const glow = pictures();
   const rich = curatedRichIndices(members.gMag, RICH_MAX_G_MAG);
-  const aldebaranSets =
-    variant === "B"
-      ? variantSets("B", aldebaranGroup, foreground, glow, [], sizes)
-      : [
-          dotSet(aldebaranGroup, foreground, sizes),
-          ...glowSets(
-            foreground,
-            glow,
-            {
-              prefix: `${ALDEBARAN_ID}-rich`,
-              coreId: `${ALDEBARAN_ID}-rich-core`,
-              coreLabel: "Aldebaran (foreground): core",
-              coreIsBase: false,
-            },
-            aldebaranGroup,
-            undefined,
-            sizes,
-          ),
-        ];
-  return [...variantSets(variant, memberGroup, members, glow, rich, sizes), ...aldebaranSets];
+  return [
+    ...hybridSets(memberGroup, members, rich, glow),
+    dotSet(aldebaranGroup, foreground),
+    ...glowSets(
+      foreground,
+      glow,
+      {
+        prefix: `${ALDEBARAN_ID}-rich`,
+        coreId: `${ALDEBARAN_ID}-rich-core`,
+        coreLabel: "Aldebaran (foreground): core",
+        coreIsBase: false,
+      },
+      aldebaranGroup,
+    ),
+  ];
 }
 
-/** The members shown and what their set says: the scale check's own choice, else the membership (default all). */
-function shownMembers(
-  all: readonly MemberRow[],
-  options: HyadesOptions,
-): { rows: readonly MemberRow[]; memberText: MemberText } {
-  const scale = options.scale;
-  if (scale === undefined) {
-    const membership = options.membership ?? "all";
-    return { rows: rowsShown(all, membership), memberText: membershipText(all, membership) };
-  }
-  if (!isCoreOnly(scale)) return { rows: all, memberText: ALL_MEMBERS };
-  const rows = rowsInsideSphere(all);
-  return {
-    rows,
-    memberText: {
-      label: `Hyades members inside 9 pc of the centre (${rows.length} of ${all.length})`,
-      notes: `Scale check: the ${rows.length} of the ${all.length} members within 9 pc of the HR24 cluster centre; the others are left out, none is moved.`,
-    },
-  };
+/** The Earth marker (when asked) and the Moon reference behind the bar's "Moon" button (`hyadesBar.ts`), which flips the built-in sky-figures switch (this is the scene's only figure); the switch itself
+ * sits in the Developer drawer only, so the bar shows the named button rather than the switch's icon (owner, 2026-12-04). */
+function addAids(scene: Scene, options: HyadesOptions): void {
+  if (options.earthMarker === true) scene.addFixedPoints(earthMarker);
+  scene
+    .addSkyFigures([hyadesMoon])
+    .setSwitches({ [MOON_SWITCH]: { place: "developer", on: options.moon === true, label: "Moon" } });
 }
 
-/** The display aids: the Earth marker when asked (not side-on, which has its own Earth mark), and the scale check's aids. */
-function addAids(scene: Scene, options: HyadesOptions, shown: number, all: readonly MemberRow[]): void {
-  const scale = options.scale;
-  if (options.earthMarker === true && (scale === undefined || !isSideOn(scale))) scene.addFixedPoints(earthMarker);
-  if (scale === undefined) {
-    // The Moon reference behind the bar's "Moon" button (`hyadesBar.ts`), which flips the built-in sky-figures switch (this is the scene's only figure); the switch itself
-    // sits in the Developer drawer only, so the bar shows the named button rather than the switch's icon (owner, 2026-12-04).
-    scene
-      .addSkyFigures([hyadesMoon])
-      .setSwitches({ [MOON_SWITCH]: { place: "developer", on: options.moon === true, label: "Moon" } });
-    return;
-  }
-  if (isSideOn(scale)) for (const set of sideOnAidSets(shown, scaleMeasures(all))) scene.addFixedPoints(set);
-  else scene.addSkyFigures(earthAidFigures());
-}
-
-/** The scene: the members (927 stars), Aldebaran (one), the variant switch, the Earth view toward the cluster (or the carried pose), no sky, time frozen at J2016.0. */
+/** The scene: the members (927 stars or the main cluster), Aldebaran (one), the bar, the Earth view toward the cluster (or the carried pose), no sky, time frozen at J2016.0. */
 export function buildHyadesScene(
   snapshot: HyadesSnapshot,
   aldebaran: AldebaranRecord,
   options: HyadesOptions = {},
 ): Scene {
   if (aldebaran.member) throw new RangeError("Aldebaran is a foreground star and must not be flagged a member");
-  const variant = options.variant ?? "A";
-  const scale = options.scale;
-  const { rows, memberText } = shownMembers(snapshot.rows, options);
+  const membership = options.membership ?? "all";
+  const rows = rowsShown(snapshot.rows, membership);
   const scene = new Scene().addBody(earth);
   for (const set of hyadesSets(
     { rows },
     aldebaran,
-    variant,
     () => options.pictures ?? getStarPictures(),
-    memberText,
-    options.sizes,
+    membershipText(snapshot.rows, membership),
   ))
     scene.addFixedPoints(set);
-  addAids(scene, options, rows.length, snapshot.rows);
+  addAids(scene, options);
   scene
-    .setLook({ skyVisible: false })
+    .setLook({ skyVisible: false, ...options.pointSizes })
     .setTimeline({ none: true, at: HYADES_EPOCH })
-    .setPicker(scale === undefined ? membershipPicker(snapshot.rows, options.membership ?? "all") : scalePicker(scale));
+    .setPicker(membershipPicker(snapshot.rows, membership));
   scene.camera.setFocusChoices([MEMBERS_ID]).setFollowChoices([]);
-  // The normal scene's bar: the membership toggle (the picker), Fly to core, Fly to Earth and Sizes; the scale check keeps T-476's Camera panel.
-  scene.addParts(scale === undefined ? [...BAR_PARTS] : [cameraPanel(scale)]);
-  // The side-on camera stands at a display-aid point, which an opening camera cannot name: the scale check opens from Earth and the host turns it side-on (`showSideOn`).
-  if (scale !== undefined) scene.camera.lookOut("earth", EARTH_SCALE_VIEW);
-  else if (options.startView === undefined) scene.camera.lookOut("earth", OPENING);
+  // The bar: the membership toggle (the picker), Fly to core, Fly to Earth, Moon and Sizes.
+  scene.addParts([...BAR_PARTS]);
+  if (options.startView === undefined) scene.camera.lookOut("earth", OPENING);
   else scene.camera.setStartView(options.startView);
   return scene;
 }

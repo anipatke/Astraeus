@@ -4,7 +4,7 @@
 // hide a figure by camera position, so the host keeps it to the Earth view: leaving it turns the switch off, and turning it on away from Earth flies back to the Earth view.
 // The state rides in the address (`&moon=1`), so the other switches (which reopen the scene) keep it.
 import type { CameraPose, CameraTarget, SkyFigureInput, ViewerHandle } from "astraeus";
-import { moonFigure } from "./scaleCheck";
+import { moonFigure } from "./centre";
 
 /** The address parameter, and the display switch the toggle is. */
 export const MOON_PARAM = "moon";

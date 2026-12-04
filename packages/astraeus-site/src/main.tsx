@@ -9,6 +9,7 @@ import { addSkyTraceControl } from "./skyTraceControl";
 import { chooseEntry } from "./entryChoice";
 import { pickerOf } from "./listChoice";
 import type { PlanetEntry } from "./planetChoice";
+import type { PointSizes } from "astraeus-demo-hyades/experiences/hyades/sizeControls";
 import { showerEntryName, type ShowerEntry } from "./showerSwitch";
 
 const app = document.querySelector<HTMLElement>("#app");
@@ -34,8 +35,10 @@ interface Built {
   /** O-065 T-298: a control the site draws beside the viewer over the handle (the sky-figure trace buttons); returns what removes it. */
   readonly hostControl?: (host: HTMLElement, handle: MountedScene) => () => void;
 }
-/** The camera a variant switch carries to the next scene (O-103 T-473, the Hyades spike); taken by the next build. */
+/** The camera a membership switch carries to the next scene (O-103 T-473, the Hyades spike); taken by the next build. */
 let carriedCamera: CameraPose | undefined;
+/** The star sizes a membership switch carries (the Sizes sliders' values). */
+let carriedSizes: PointSizes | undefined;
 const own = (scene: Scene, extra: readonly DataSource[] = []): Built => ({ scene, data: [pictureData, ...extra] });
 const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD__
   ? {}
@@ -64,16 +67,11 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
       },
       "synthetic-group-labels": async () =>
         own((await import("./synthetic/syntheticGroupLabelsScene")).buildSyntheticGroupLabelsScene()),
-      // The Hyades renderer spike (O-103 T-472): real Gaia data, local only, so it sits with the made-up ones that a public build leaves out. `?experience=hyades` (`&variant=B` or `C` for the other renderers).
-      // T-473: the variant is chosen by address only (default C, the owner's design; A and B for the benchmark); the bar has the membership toggle (the picker), Fly to core, Fly to Earth and Sizes.
-      // T-476: `&scale=side-core|side-all|earth-core|earth-all` (or `&scale=1`) opens the developer scale check: display aids, the scale picker in place of the renderer switch, side-on turned by the host.
-      // T-473 (owner, "Main cluster, all 927 as toggle"): the main cluster (within 9 pc of the centre) unless `&members=all`; the bar's toggle (the picker) switches it, keeping the camera, the variant and the sizes.
-      // T-473 (owner, "Add a live size slider"): `&maxPx=&minPx=` set the star size scale; the bar's Sizes panel sliders reopen with the new sizes on release, keeping the rest. The Earth marker is on. `&moon=1` starts the bar's Moon switch on (Earth view only).
+      // The Hyades demo (O-103, trimmed at O-104 T-480): real Gaia data, local only, so it sits with the made-up ones that a public build leaves out. `?experience=hyades`; the bar has the membership toggle (the picker), Fly to core, Fly to Earth, Moon and Sizes.
+      // The main cluster (within 9 pc of the centre) unless `&members=all`; the toggle reopens with the camera carried. The Sizes sliders set the engine's point size looks live (`&pointmax=`, `&pointmin=` in the address). The Earth marker is on. `&moon=1` starts the Moon switch on (Earth view only).
       hyades: async () => {
         const [
           { buildHyadesScene, FLY_TARGETS, HYADES_LABEL },
-          switcher,
-          scaling,
           members,
           sizing,
           bar,
@@ -83,8 +81,6 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
           credits,
         ] = await Promise.all([
           import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
-          import("astraeus-demo-hyades/experiences/hyades/variantSwitch"),
-          import("astraeus-demo-hyades/experiences/hyades/scaleCheck"),
           import("astraeus-demo-hyades/experiences/hyades/membership"),
           import("astraeus-demo-hyades/experiences/hyades/sizeControls"),
           import("astraeus-demo-hyades/experiences/hyades/hyadesBar"),
@@ -95,19 +91,16 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
         ]);
         const startView = carriedCamera;
         carriedCamera = undefined;
-        const variant = switcher.variantFromSearch(window.location.search);
-        const scale = scaling.scaleFromSearch(window.location.search);
+        const pointSizes = carriedSizes;
+        carriedSizes = undefined;
         const membership = members.membershipFromSearch(window.location.search);
-        const sizes = sizing.sizesFromSearch(window.location.search);
         const moon = moonToggle.moonFromSearch(window.location.search);
         return {
           ...own(
             buildHyadesScene(snapshot.default as never, aldebaran.default, {
-              variant,
               startView,
-              scale,
+              pointSizes,
               membership,
-              sizes,
               moon,
               earthMarker: true,
             }),
@@ -115,33 +108,24 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
           label: HYADES_LABEL,
           credits: credits.default,
           hostControl: (_host, handle) => {
-            if (scale === undefined) {
-              const reopen = (address: string, camera: CameraPose | undefined) => {
-                carriedCamera = camera;
-                navigation.open(address);
-              };
-              const here = () => window.location.href;
-              const stops = [
-                members.onMembershipPick(handle, (chosen, camera) =>
-                  reopen(switchAddress(here(), members.MEMBERS_PARAM, chosen), camera),
-                ),
-                bar.onFly(handle, FLY_TARGETS),
-                bar.onMoonButton(handle),
-                // The Moon switch is live: its state goes into the address in place, so a later reopen keeps it.
-                moonToggle.onMoon(handle, FLY_TARGETS.earth, (on) =>
-                  window.history.replaceState(null, "", moonToggle.moonAddress(here(), on)),
-                ),
-                sizing.onSizeChange(handle, sizes, (chosen, camera) =>
-                  reopen(sizing.sizesAddress(here(), chosen), camera),
-                ),
-              ];
-              return () => stops.forEach((stop) => stop());
-            }
+            const reopen = (address: string, camera: CameraPose | undefined) => {
+              carriedCamera = camera;
+              carriedSizes = sizing.pointSizesOf(handle.look);
+              navigation.open(address);
+            };
+            const here = () => window.location.href;
             const stops = [
-              scaling.onScalePick(handle, (mode) =>
-                navigation.open(switchAddress(window.location.href, scaling.SCALE_PARAM, mode)),
+              members.onMembershipPick(handle, (chosen, camera) =>
+                reopen(switchAddress(here(), members.MEMBERS_PARAM, chosen), camera),
               ),
-              ...(scaling.isSideOn(scale) ? [scaling.showSideOn(handle)] : []),
+              bar.onFly(handle, FLY_TARGETS),
+              bar.onMoonButton(handle),
+              // The Moon switch is live: its state goes into the address in place, so a later reopen keeps it.
+              moonToggle.onMoon(handle, FLY_TARGETS.earth, (on) =>
+                window.history.replaceState(null, "", moonToggle.moonAddress(here(), on)),
+              ),
+              // The Sizes sliders set the engine's point size looks live (`setLook`).
+              sizing.onSizeChange(handle),
             ];
             return () => stops.forEach((stop) => stop());
           },
@@ -304,34 +288,10 @@ function show(built: Built): void {
     }
   });
 }
-/**
- * The Hyades renderer benchmark (O-103 T-474): `?experience=hyades&bench=1` (`&cells=`, `&pose=`), local only like the Hyades entry, so a public build leaves it out.
- * It mounts each cell's scene in turn in place of the one scene (packages/astraeus-demo-hyades/BENCH.md).
- */
-const startHyadesBench = __PUBLIC_BUILD__
-  ? undefined
-  : async (): Promise<void> => {
-      const [{ runHyadesBench }, snapshot, aldebaran] = await Promise.all([
-        import("astraeus-demo-hyades/experiences/hyades/benchPage"),
-        import("astraeus-demo-hyades/data/hyades-hr24.json"),
-        import("astraeus-demo-hyades/data/aldebaran.json"),
-      ]);
-      const reach = cover.claim();
-      await runHyadesBench({
-        host,
-        mount: (scene) => mount(host, scene, { data: [pictureData] }),
-        snapshot: snapshot.default as never,
-        aldebaran: aldebaran.default,
-        search: window.location.search,
-        onFirstDraw: () => hideBootLoader(reach, DEFAULT_FADE_SECONDS),
-      });
-    };
-const params = new URLSearchParams(window.location.search);
 window.addEventListener("popstate", navigation.popped);
-(startHyadesBench !== undefined && params.get("experience") === "hyades" && params.get("bench") === "1"
-  ? startHyadesBench()
-  : build().then(show)
-).catch((error: unknown) => {
-  cover.fail();
-  throw error;
-});
+build()
+  .then(show)
+  .catch((error: unknown) => {
+    cover.fail();
+    throw error;
+  });

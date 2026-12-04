@@ -1,9 +1,10 @@
-// O-103 T-472: the Hyades scene (variant A) and the shared star mapping, on the real snapshot (927 members) and the Aldebaran record.
+// O-103 T-472 (trimmed at O-104 T-480): the Hyades scene and the shared star mapping, on the real snapshot (927 members) and the Aldebaran record.
 import { describe, expect, it, vi } from "vitest";
 import { Scene, type FixedPointsInput } from "astraeus";
 import snapshot from "../data/hyades-hr24.json";
 import aldebaran from "../data/aldebaran.json";
 import type { MemberRow } from "../src/catalogue";
+import type { StarPictures } from "../src/starGlowTextures";
 import {
   ALDEBARAN_ID,
   HYADES_EPOCH,
@@ -13,18 +14,12 @@ import {
   buildHyadesScene,
   type AldebaranRecord,
 } from "../src/experiences/hyades/hyadesScene";
-import {
-  BRIGHTEST_G_MAG,
-  FAINTEST_G_MAG,
-  MAX_SIZE_PX,
-  MIN_SIZE_PX,
-  gaiaFromJohnson,
-  rgbFromBpRp,
-  sizePxFromG,
-} from "../src/starMapping";
+import { BRIGHTEST_G_MAG, FAINTEST_G_MAG, gaiaFromJohnson, rgbFromBpRp, sizeWeightFromG } from "../src/starMapping";
 
 const rows = snapshot.rows as unknown as MemberRow[];
-const build = (): Scene => buildHyadesScene({ rows }, aldebaran as AldebaranRecord);
+// The scene always draws the glow, which needs its pictures: stand-ins here, as the other Hyades tests do.
+const PICTURES: StarPictures = { core: "data:,c", halo: "data:,h", spikes: "data:,s" };
+const build = (): Scene => buildHyadesScene({ rows }, aldebaran as AldebaranRecord, { pictures: PICTURES });
 
 /** The sets the scene hands `addFixedPoints`, captured at the public call (the engine's own layer types stay out of this test). */
 function setsOf(): { scene: Scene; sets: FixedPointsInput[] } {
@@ -41,37 +36,36 @@ function setsOf(): { scene: Scene; sets: FixedPointsInput[] } {
   }
 }
 
-describe("the Hyades scene, variant A", () => {
+describe("the Hyades scene", () => {
   it("builds and passes scene.check", () => {
     expect(() => build().check()).not.toThrow();
   });
 
   it("draws 927 members as one set and Aldebaran as a separate one-point set, not counted in the 927", () => {
     const { sets } = setsOf();
-    const [members, star] = sets;
-    expect(sets).toHaveLength(2);
-    expect(members!.id).toBe(MEMBERS_ID);
-    expect(members!.sizesPx).toHaveLength(927);
-    expect(members!.colors).toHaveLength(927 * 3);
-    expect(members!.positionsKm).toHaveLength(927 * 3);
-    expect(star!.id).toBe(ALDEBARAN_ID);
-    expect(star!.sizesPx).toHaveLength(1);
-    expect(star!.positionsKm).toHaveLength(3);
+    const members = sets.find((set) => set.id === MEMBERS_ID)!;
+    const star = sets.find((set) => set.id === ALDEBARAN_ID)!;
+    expect(members.sizeWeights).toHaveLength(927);
+    expect(members.colors).toHaveLength(927 * 3);
+    expect(members.positionsKm).toHaveLength(927 * 3);
+    expect(star.sizeWeights).toHaveLength(1);
+    expect(star.positionsKm).toHaveLength(3);
   });
 
-  it("is plain dots: no picture, no additive blending, no flicker", () => {
+  it("draws the base sets as plain dots (no picture, no additive blending, no flicker); only the glow sets have them", () => {
     for (const set of setsOf().sets) {
-      expect(set.picture).toBeUndefined();
-      expect(set.blending).toBeUndefined();
-      expect(set.flicker).toBeUndefined();
+      const glow = set.id.includes("-rich-");
+      expect(set.picture === undefined).toBe(!glow);
+      expect(set.blending === undefined).toBe(!glow);
+      if (!glow) expect(set.flicker).toBeUndefined();
     }
   });
 
   it("sizes and colours every dot through the shared mapping", () => {
-    const [members] = setsOf().sets;
+    const members = setsOf().sets.find((set) => set.id === MEMBERS_ID)!;
     rows.forEach(([, , , , , , , gMag, bpRp], k) => {
-      expect(members!.sizesPx![k]).toBeCloseTo(sizePxFromG(gMag), 5);
-      rgbFromBpRp(bpRp).forEach((c, i) => expect(members!.colors[k * 3 + i]).toBeCloseTo(c, 5));
+      expect(members.sizeWeights![k]).toBeCloseTo(sizeWeightFromG(gMag), 5);
+      rgbFromBpRp(bpRp).forEach((c, i) => expect(members.colors[k * 3 + i]).toBeCloseTo(c, 5));
     });
   });
 
@@ -95,9 +89,11 @@ describe("the Hyades scene, variant A", () => {
   });
 
   it("has a card for each of the five members (their own Gaia DR3 rows) and for Aldebaran, who is marked a non-member", () => {
-    const [members, star] = setsOf().sets;
-    expect(members!.selectable!.map((m) => m.id)).toEqual(TEST_STARS.map((t) => t.id));
-    for (const [k, point] of members!.selectable!.entries()) {
+    const { sets } = setsOf();
+    const members = sets.find((set) => set.id === MEMBERS_ID)!;
+    const star = sets.find((set) => set.id === ALDEBARAN_ID)!;
+    expect(members.selectable!.map((m) => m.id)).toEqual(TEST_STARS.map((t) => t.id));
+    for (const [k, point] of members.selectable!.entries()) {
       expect(rows[point.index]![0]).toBe(TEST_STARS[k]!.gaiaDr3);
       expect(point.description).toContain(`Gaia DR3 ${TEST_STARS[k]!.gaiaDr3}`);
     }
@@ -106,16 +102,18 @@ describe("the Hyades scene, variant A", () => {
   });
 
   it("refuses an Aldebaran flagged as a member", () => {
-    expect(() => buildHyadesScene({ rows }, { ...(aldebaran as AldebaranRecord), member: true })).toThrow(/foreground/);
+    expect(() =>
+      buildHyadesScene({ rows }, { ...(aldebaran as AldebaranRecord), member: true }, { pictures: PICTURES }),
+    ).toThrow(/foreground/);
   });
 });
 
 describe("the shared star mapping", () => {
   it("is linear in G between the two limits, clamped, and brighter is bigger", () => {
-    expect(sizePxFromG(BRIGHTEST_G_MAG - 2)).toBe(MAX_SIZE_PX);
-    expect(sizePxFromG(FAINTEST_G_MAG + 5)).toBe(MIN_SIZE_PX);
-    expect(sizePxFromG(9)).toBeCloseTo((MAX_SIZE_PX + MIN_SIZE_PX) / 2, 9);
-    expect(sizePxFromG(4)).toBeGreaterThan(sizePxFromG(10));
+    expect(sizeWeightFromG(BRIGHTEST_G_MAG - 2)).toBe(1);
+    expect(sizeWeightFromG(FAINTEST_G_MAG + 5)).toBe(0);
+    expect(sizeWeightFromG(9)).toBeCloseTo(0.5, 9);
+    expect(sizeWeightFromG(4)).toBeGreaterThan(sizeWeightFromG(10));
   });
 
   it("goes from blue-white through white to orange as BP-RP rises, within 0 to 1", () => {

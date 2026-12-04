@@ -1,9 +1,9 @@
-// The Hyades spike's three renderers as `addFixedPoints` sets (O-103 T-473): A plain dots, B Star Explorer's glow on every star, C plain dots with the glow on a curated few.
+// The Hyades demo's renderer as `addFixedPoints` sets (O-103 T-473, trimmed to C at O-104 T-480): plain dots with Star Explorer's glow on a curated few.
 // The glow's sizes, opacities and twinkle are Star Explorer's (the owner's own project), src/features/starMap/starGlow.ts and StarGlow.tsx, ported unchanged where the batched layer allows;
 // the adaptations (one batched set per picture instead of three sprites per star, sizes from the shared mapping, the twinkle's shape, no focus softness) are listed in T-473's Drift Notes.
-// Every size and colour comes out of the shared mapping (`starMapping.ts`), so all three variants have the same exposure.
+// Every size is a weight from the shared mapping (`starMapping.ts`) that the engine turns into pixels through the look settings `pointMaxPx` and `pointMinPx`; the glow's ratios are the sets' `sizeScale`.
 import type { FixedPointInput, FixedPointsInput, Provenance } from "astraeus";
-import { DEFAULT_SIZES, dotsFromPhotometry, rgbFromBpRp, sizePxFromG, type StarSizes } from "./starMapping";
+import { dotsFromPhotometry, rgbFromBpRp, sizeWeightFromG } from "./starMapping";
 import type { StarPictures } from "./starGlowTextures";
 
 /** Star Explorer's ratios: the halo is 5 times the core, the spikes 1.8 times the halo. */
@@ -22,11 +22,8 @@ export const TWINKLE = { amountFraction: TWINKLE_AMOUNT, periodSeconds: (2 * Mat
  * Here: G at or brighter than 4, which in the Hyades is the five giants and θ² Tau (γ, δ¹, ε, θ¹, θ²) plus Aldebaran.
  */
 export const SPIKE_MAX_G_MAG = 4;
-/** Variant C draws the glow on at most this fraction of the rendered stars (rounded down). */
+/** The glow is drawn on at most this fraction of the rendered stars (rounded down). */
 export const RICH_FRACTION = 0.05;
-
-export type Variant = "A" | "B" | "C";
-export const VARIANTS: readonly Variant[] = ["A", "B", "C"];
 
 /** Stars to draw: x, y, z in km per star (EQJ, from the scene's centre), and each star's Gaia G and BP-RP. A `SyntheticStressSet` has this shape. */
 export interface Stars {
@@ -57,7 +54,7 @@ export function dimmedSrgb(rgb: readonly number[], opacity: number): [number, nu
   ];
 }
 
-/** The largest number of stars variant C may draw with the glow, for this many rendered stars. */
+/** The largest number of stars the glow may draw with the glow, for this many rendered stars. */
 export function richCeiling(rendered: number): number {
   return Math.floor(RICH_FRACTION * rendered);
 }
@@ -80,15 +77,15 @@ const shared = (group: StarGroup) => ({ plane: "EQJ", provenance: group.provenan
 const unlisted = { listed: false } as const;
 const listing = (group: StarGroup) => (group.listed === false ? unlisted : {});
 
-/** Variant A's set: one plain round dot per star, sized and coloured by the shared mapping. */
-export function dotSet(group: StarGroup, stars: Stars, sizes: StarSizes = DEFAULT_SIZES): FixedPointsInput {
+/** One plain round dot per star, sized (by weight) and coloured by the shared mapping. */
+export function dotSet(group: StarGroup, stars: Stars): FixedPointsInput {
   return {
     ...shared(group),
     ...listing(group),
     id: group.id,
     label: group.label,
     positionsKm: stars.positionsKm,
-    ...dotsFromPhotometry(photometry(stars), sizes),
+    ...dotsFromPhotometry(photometry(stars)),
     ...(group.selectable === undefined ? {} : { selectable: group.selectable }),
   };
 }
@@ -96,6 +93,7 @@ export function dotSet(group: StarGroup, stars: Stars, sizes: StarSizes = DEFAUL
 /**
  * Star Explorer's glow on every one of `stars`, as at most three batched sets in its draw order: halo (star colour at 0.9, 5 × core, twinkling),
  * spikes (star colour at 0.8, 1.8 × halo, only stars at or brighter than G 4, steady as in Star Explorer) and core (white, the shared mapping's dot size, twinkling).
+ * All three use the same size weights; the halo and spikes are the core's size times the set's `sizeScale` (5 and 5 × 1.8).
  * `coreId` and `coreLabel` name the core set, which carries `selectable`; it is the group's base set (listed as the group says) when
  * `coreIsBase`, else unlisted like the halo (`<prefix>-halo`) and spikes (`<prefix>-spikes`). No star bright enough: no spikes set.
  */
@@ -105,9 +103,8 @@ export function glowSets(
   names: { readonly prefix: string; readonly coreId: string; readonly coreLabel: string; readonly coreIsBase: boolean },
   group: StarGroup,
   selectable?: readonly FixedPointInput[],
-  sizes: StarSizes = DEFAULT_SIZES,
 ): FixedPointsInput[] {
-  const core = Array.from(stars.gMag, (gMag) => sizePxFromG(gMag, sizes));
+  const core = Array.from(stars.gMag, sizeWeightFromG);
   const colours = Array.from(stars.bpRp, rgbFromBpRp);
   const look = { ...shared(group), blending: "additive" } as const;
   const halo: FixedPointsInput = {
@@ -117,7 +114,8 @@ export function glowSets(
     label: `${group.label}: halo`,
     positionsKm: stars.positionsKm,
     colors: colours.flatMap((rgb) => dimmedSrgb(rgb, HALO_BASE_OPACITY)),
-    sizesPx: core.map((size) => size * HALO_TO_CORE_SIZE),
+    sizeWeights: core,
+    sizeScale: HALO_TO_CORE_SIZE,
     picture: pictures.halo,
     flicker: TWINKLE,
   };
@@ -133,7 +131,8 @@ export function glowSets(
             label: `${group.label}: spikes`,
             positionsKm: starsAt(stars, spiky).positionsKm,
             colors: spiky.flatMap((k) => dimmedSrgb(colours[k]!, SPIKE_BASE_OPACITY)),
-            sizesPx: spiky.map((k) => core[k]! * HALO_TO_CORE_SIZE * SPIKES_TO_HALO_SIZE),
+            sizeWeights: spiky.map((k) => core[k]!),
+            sizeScale: HALO_TO_CORE_SIZE * SPIKES_TO_HALO_SIZE,
             picture: pictures.spikes,
           },
         ];
@@ -144,7 +143,7 @@ export function glowSets(
     label: names.coreLabel,
     positionsKm: stars.positionsKm,
     colors: core.flatMap(() => [1, 1, 1]),
-    sizesPx: core,
+    sizeWeights: core,
     picture: pictures.core,
     flicker: TWINKLE,
     ...(selectable === undefined ? {} : { selectable }),
@@ -152,25 +151,8 @@ export function glowSets(
   return [halo, ...spikes, coreSet];
 }
 
-/** Variant B: the glow on every star (three sets however many stars); the core set takes the group's id and the selectable stars. */
-export function richSets(
-  group: StarGroup,
-  stars: Stars,
-  pictures: StarPictures,
-  sizes: StarSizes = DEFAULT_SIZES,
-): FixedPointsInput[] {
-  return glowSets(
-    stars,
-    pictures,
-    { prefix: group.id, coreId: group.id, coreLabel: group.label, coreIsBase: true },
-    group,
-    group.selectable,
-    sizes,
-  );
-}
-
 /**
- * Variant C: every star as a plain dot (the group's id and selectable stars), and the glow on the stars at `richIndices` only (`<id>-rich-*` sets).
+ * Every star as a plain dot (the group's id and selectable stars), and the glow on the stars at `richIndices` only (`<id>-rich-*` sets).
  * More than `richCeiling(rendered)` rich stars, or an index that is not a star, throws a RangeError. None: the dots alone.
  */
 export function hybridSets(
@@ -178,7 +160,6 @@ export function hybridSets(
   stars: Stars,
   richIndices: readonly number[],
   pictures: StarPictures,
-  sizes: StarSizes = DEFAULT_SIZES,
 ): FixedPointsInput[] {
   const rendered = stars.gMag.length;
   if (richIndices.length > richCeiling(rendered))
@@ -199,10 +180,8 @@ export function hybridSets(
           pictures,
           { prefix, coreId: `${prefix}-core`, coreLabel: `${group.label}: core`, coreIsBase: false },
           group,
-          undefined,
-          sizes,
         );
-  return [dotSet(group, stars, sizes), ...rich];
+  return [dotSet(group, stars), ...rich];
 }
 
 /** The indices of the stars at or brighter than `limitG`, in star order (the Hyades curated subset: G ≤ 6). */
@@ -210,7 +189,7 @@ export function indicesAtOrBrighter(gMag: ArrayLike<number>, limitG: number): nu
   return Array.from(gMag, (g, k) => (g <= limitG ? k : -1)).filter((k) => k >= 0);
 }
 
-/** Variant C's curated subset: the stars at or brighter than `limitG`, the brightest first, at most `richCeiling(rendered)` of them; in star order. */
+/** The curated glow subset: the stars at or brighter than `limitG`, the brightest first, at most `richCeiling(rendered)` of them; in star order. */
 export function curatedRichIndices(gMag: ArrayLike<number>, limitG: number): number[] {
   const candidates = indicesAtOrBrighter(gMag, limitG);
   const keep = new Set(
@@ -222,7 +201,7 @@ export function curatedRichIndices(gMag: ArrayLike<number>, limitG: number): num
   return candidates.filter((k) => keep.has(k));
 }
 
-/** The indices of the `count` brightest stars (smallest G; ties by index): the stress-count hook for variant C (0, 50, 100, 250, or 500 at 10,000). */
+/** The indices of the `count` brightest stars (smallest G; ties by index): the stress-count hook (0, 50, 100, 250, or 500 at 10,000). */
 export function brightestIndices(gMag: ArrayLike<number>, count: number): number[] {
   if (!Number.isInteger(count) || count < 0 || count > gMag.length)
     throw new RangeError(`count must be a whole number from 0 to ${gMag.length}`);
@@ -231,18 +210,4 @@ export function brightestIndices(gMag: ArrayLike<number>, count: number): number
     .slice(0, count)
     .map(([, k]) => k)
     .sort((a, b) => a - b);
-}
-
-/** The sets one variant draws for a group: A dots, B the glow on every star, C dots plus the glow on `richIndices`; all sized by `sizes`. */
-export function variantSets(
-  variant: Variant,
-  group: StarGroup,
-  stars: Stars,
-  pictures: StarPictures,
-  richIndices: readonly number[] = [],
-  sizes: StarSizes = DEFAULT_SIZES,
-): FixedPointsInput[] {
-  if (variant === "A") return [dotSet(group, stars, sizes)];
-  if (variant === "B") return richSets(group, stars, pictures, sizes);
-  return hybridSets(group, stars, richIndices, pictures, sizes);
 }

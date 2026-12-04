@@ -58,30 +58,28 @@ function barOf(options: Parameters<typeof buildHyadesScene>[2]) {
 }
 
 describe("the Hyades bar", () => {
-  it("holds the main/all toggle, Fly to core, Fly to Earth, Moon and Sizes, with short labels for a phone; no A/B/C switch and no Camera panel", () => {
-    for (const variant of ["A", "B", "C"] as const) {
-      const { parts, picker, scene } = barOf({ variant, membership: "main" });
-      expect(picker).toHaveLength(1);
-      expect(picker[0]!.id).toBe(MEMBERS_PARAM);
-      expect(picker[0]!.options.map((option) => [option.value, option.shortLabel])).toEqual([
-        ["main", "Main"],
-        ["all", "All"],
-      ]);
-      expect(picker[0]!.value).toBe("main");
-      expect(parts.map((part) => [part.id, part.button?.label, part.button?.shortLabel])).toEqual([
-        [FLY_CORE_ID, "Fly to core", "Core"],
-        [FLY_EARTH_ID, "Fly to Earth", "Earth"],
-        [MOON_BUTTON_ID, "Moon", "Moon"],
-        [SIZES_PANEL_ID, "Sizes", undefined],
-      ]);
-      expect(JSON.stringify(parts)).not.toMatch(/hyades-camera|near-gamma|variant/);
-      expect(scene.camera.followChoices).toEqual([]);
-      expect(() => scene.check()).not.toThrow();
-    }
+  it("holds the main/all toggle, Fly to core, Fly to Earth, Moon and Sizes, with short labels for a phone; no renderer switch and no Camera panel", () => {
+    const { parts, picker, scene } = barOf({ membership: "main" });
+    expect(picker).toHaveLength(1);
+    expect(picker[0]!.id).toBe(MEMBERS_PARAM);
+    expect(picker[0]!.options.map((option) => [option.value, option.shortLabel])).toEqual([
+      ["main", "Main"],
+      ["all", "All"],
+    ]);
+    expect(picker[0]!.value).toBe("main");
+    expect(parts.map((part) => [part.id, part.button?.label, part.button?.shortLabel])).toEqual([
+      [FLY_CORE_ID, "Fly to core", "Core"],
+      [FLY_EARTH_ID, "Fly to Earth", "Earth"],
+      [MOON_BUTTON_ID, "Moon", "Moon"],
+      [SIZES_PANEL_ID, "Sizes", undefined],
+    ]);
+    expect(JSON.stringify(parts)).not.toMatch(/hyades-camera|near-gamma/);
+    expect(scene.camera.followChoices).toEqual([]);
+    expect(() => scene.check()).not.toThrow();
   });
 
   it("opens the Sizes panel with the two sliders' block only", () => {
-    const { raw } = barOf({ variant: "C" });
+    const { raw } = barOf({});
     expect(raw).toContain(sizesPanel);
     expect(BAR_PARTS).toEqual([flyCore, flyEarth, moonButton, sizesPanel]);
     const panel = JSON.parse(JSON.stringify(sizesPanel)) as { blocks?: unknown[] };
@@ -92,12 +90,6 @@ describe("the Hyades bar", () => {
   it("flies to the cluster core (10 pc from the members' middle) and back to the opening Earth view", () => {
     expect(FLY_TARGETS.core).toMatchObject({ focus: MEMBERS_ID, elevationDeg: 20 });
     expect(FLY_TARGETS.earth).toEqual({ lookOut: "earth", ...OPENING });
-  });
-
-  it("keeps T-476's Camera panel and scale picker in the scale check, without the bar's parts", () => {
-    const { parts, picker } = barOf({ scale: "earth-all" });
-    expect(parts.map((part) => part.id)).toEqual(["hyades-camera"]);
-    expect(picker[0]!.id).toBe("scale");
   });
 
   it("turns a fly button's press into the camera move once the viewer is ready, closing its panel again, every time", async () => {

@@ -1,4 +1,4 @@
-// Star Explorer's three glow pictures, ported unchanged for the Hyades spike's variants B and C (O-103 T-473).
+// Star Explorer's three glow pictures, ported unchanged for the Hyades demo's glow (O-103 T-473).
 // Source: Star Explorer (the owner's own project), src/features/starMap/starGlowTextures.ts. The canvases, their sizes, gradient stops, rays and line width are the same;
 // the only change is the hand-over: each canvas becomes a PNG data URL (what `addFixedPoints`' `picture` takes) instead of a three.js CanvasTexture, so the engine stays star-agnostic.
 

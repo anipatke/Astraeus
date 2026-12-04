@@ -1,7 +1,7 @@
 // The Hyades spike's bar (O-103 T-473, owner 2026-12-04: "I want the main cluster /all as a toggle and Fly to core adn fly to earth on the top bar. slider can be another
 // button that opens just the slides"): beside the membership toggle (the picker, `membership.ts`), three bar buttons made of existing parts.
 // "Fly to core" and "Fly to Earth" are panel buttons whose press the host turns into a camera move (`onFly`): the panel is closed again at once, so the button acts as a button.
-// "Sizes" opens a panel holding only the two size sliders (`sizeControls.ts`). "Moon" (owner, 2026-12-04: a text button like Fly to core and Sizes, not the switch's icon) is a panel
+// "Sizes" opens a panel holding only the two size sliders (`sizeControls.ts`), mapped onto the engine look settings through `setLook`. "Moon" (owner, 2026-12-04: a text button like Fly to core and Sizes, not the switch's icon) is a panel
 // button the same way: its press flips the Moon switch (`moonToggle.ts`, placed in the Developer drawer only, so the bar shows this one named button).
 import { explainer, panel, type CameraTarget, type ViewerHandle } from "astraeus";
 import { MOON_SWITCH } from "./moonToggle";

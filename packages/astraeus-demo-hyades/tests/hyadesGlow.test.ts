@@ -1,4 +1,4 @@
-// O-103 T-473: Star Explorer's glow (B), the hybrid (C) and the A/B/C switch, on the real snapshot and the synthetic stress sets.
+// O-103 T-473, trimmed at O-104 T-480: Star Explorer's glow on the curated subset (the one renderer), the membership toggle and the carried camera, on the real snapshot and the synthetic stress sets.
 import { describe, expect, it, vi } from "vitest";
 import { type CameraPose, type FixedPointsInput, type PickChange } from "astraeus";
 import snapshot from "../data/hyades-hr24.json";
@@ -14,7 +14,6 @@ import {
   hyadesSets,
   type AldebaranRecord,
 } from "../src/experiences/hyades/hyadesScene";
-import { DEFAULT_VARIANT, variantFromSearch } from "../src/experiences/hyades/variantSwitch";
 import {
   HALO_BASE_OPACITY,
   SPIKE_BASE_OPACITY,
@@ -24,8 +23,6 @@ import {
   dimmedSrgb,
   hybridSets,
   richCeiling,
-  richSets,
-  type Variant,
 } from "../src/starGlow";
 import {
   CORE_STOPS,
@@ -36,7 +33,7 @@ import {
   type CanvasMaker,
   type StarPictures,
 } from "../src/starGlowTextures";
-import { rgbFromBpRp, sizePxFromG } from "../src/starMapping";
+import { rgbFromBpRp, sizeWeightFromG } from "../src/starMapping";
 import {
   MEMBERS_PARAM,
   membershipFromSearch,
@@ -45,7 +42,7 @@ import {
   onMembershipPick,
   rowsShown,
 } from "../src/experiences/hyades/membership";
-import { fromCentrePc } from "../src/experiences/hyades/scaleCheck";
+import { fromCentrePc } from "../src/experiences/hyades/centre";
 import { catalogueToPositionsKm, memberEntries } from "../src/catalogue";
 import { STRESS_COUNTS, makeSyntheticStressSet } from "../src/stress";
 
@@ -56,7 +53,7 @@ const PICTURES: StarPictures = {
   halo: "data:image/png;base64,halo",
   spikes: "data:image/png;base64,spikes",
 };
-const setsOf = (variant: Variant): FixedPointsInput[] => hyadesSets({ rows }, record, variant, () => PICTURES);
+const setsOf = (): FixedPointsInput[] => hyadesSets({ rows }, record, () => PICTURES, membershipText(rows, "all"));
 const byId = (sets: FixedPointsInput[], id: string): FixedPointsInput => sets.find((set) => set.id === id)!;
 const toLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const memberG = rows.map((row) => row[7]);
@@ -160,24 +157,27 @@ describe("Star Explorer's pictures, ported unchanged", () => {
   });
 });
 
-describe("variant B: the glow on every star", () => {
-  const sets = setsOf("B");
+describe("the glow on the curated subset", () => {
+  const sets = setsOf();
   const members = {
-    halo: byId(sets, `${MEMBERS_ID}-halo`),
-    spikes: byId(sets, `${MEMBERS_ID}-spikes`),
-    core: byId(sets, MEMBERS_ID),
+    halo: byId(sets, `${MEMBERS_ID}-rich-halo`),
+    spikes: byId(sets, `${MEMBERS_ID}-rich-spikes`),
+    core: byId(sets, `${MEMBERS_ID}-rich-core`),
   };
+  const richIndices = memberG.flatMap((g, k) => (g <= RICH_MAX_G_MAG ? [k] : []));
 
-  it("draws halo, spikes and core per group (members, then Aldebaran), all additive with the ported pictures", () => {
+  it("draws the dots, then halo, spikes and core per group (members, then Aldebaran), the glow additive with the ported pictures", () => {
     expect(sets.map((set) => set.id)).toEqual([
-      `${MEMBERS_ID}-halo`,
-      `${MEMBERS_ID}-spikes`,
       MEMBERS_ID,
-      `${ALDEBARAN_ID}-halo`,
-      `${ALDEBARAN_ID}-spikes`,
+      `${MEMBERS_ID}-rich-halo`,
+      `${MEMBERS_ID}-rich-spikes`,
+      `${MEMBERS_ID}-rich-core`,
       ALDEBARAN_ID,
+      `${ALDEBARAN_ID}-rich-halo`,
+      `${ALDEBARAN_ID}-rich-spikes`,
+      `${ALDEBARAN_ID}-rich-core`,
     ]);
-    for (const set of sets) expect(set.blending).toBe("additive");
+    for (const set of sets) expect(set.blending).toBe(set.id.includes("-rich-") ? "additive" : undefined);
     expect([members.halo.picture, members.spikes.picture, members.core.picture]).toEqual([
       PICTURES.halo,
       PICTURES.spikes,
@@ -185,24 +185,29 @@ describe("variant B: the glow on every star", () => {
     ]);
   });
 
-  it("keeps Star Explorer's ratios and opacities on the shared mapping's size: core = A's dot, halo 5x, spikes 1.8x the halo; core white", () => {
-    rows.forEach(([, , , , , , , gMag, bpRp], k) => {
-      expect(members.core.sizesPx![k]).toBeCloseTo(sizePxFromG(gMag), 9);
-      expect(members.halo.sizesPx![k]).toBeCloseTo(5 * sizePxFromG(gMag), 9);
-      expect([0, 1, 2].map((i) => members.core.colors[k * 3 + i])).toEqual([1, 1, 1]);
+  it("keeps Star Explorer's ratios and opacities: every layer uses the shared mapping's size weight, the halo is 5x and the spikes 5 x 1.8x through sizeScale; core white", () => {
+    expect(members.core.sizeScale).toBeUndefined();
+    expect(members.halo.sizeScale).toBe(5);
+    expect(members.spikes.sizeScale).toBe(5 * 1.8);
+    expect(byId(sets, MEMBERS_ID).sizeScale).toBeUndefined();
+    richIndices.forEach((k, j) => {
+      const [bpRp, weight] = [rows[k]![8], sizeWeightFromG(memberG[k]!)];
+      expect(members.core.sizeWeights![j]).toBeCloseTo(weight, 6);
+      expect(members.halo.sizeWeights![j]).toBeCloseTo(weight, 6);
+      expect([0, 1, 2].map((i) => members.core.colors[j * 3 + i])).toEqual([1, 1, 1]);
       rgbFromBpRp(bpRp).forEach((c, i) =>
-        expect(toLinear(members.halo.colors[k * 3 + i]!)).toBeCloseTo(HALO_BASE_OPACITY * toLinear(c), 9),
+        expect(toLinear(members.halo.colors[j * 3 + i]!)).toBeCloseTo(HALO_BASE_OPACITY * toLinear(c), 6),
       );
     });
-    const bright = memberG.flatMap((g, k) => (g <= SPIKE_MAX_G_MAG ? [k] : []));
+    const bright = richIndices.filter((k) => memberG[k]! <= SPIKE_MAX_G_MAG);
     expect(bright).toHaveLength(5);
-    bright.forEach((k, j) => expect(members.spikes.sizesPx![j]).toBeCloseTo(5 * 1.8 * sizePxFromG(memberG[k]!), 9));
-    expect(members.spikes.sizesPx).toHaveLength(5);
-    bright.forEach((k, j) =>
+    expect(members.spikes.sizeWeights).toHaveLength(5);
+    bright.forEach((k, j) => {
+      expect(members.spikes.sizeWeights![j]).toBeCloseTo(sizeWeightFromG(memberG[k]!), 6);
       rgbFromBpRp(rows[k]![8]).forEach((c, i) =>
-        expect(toLinear(members.spikes.colors[j * 3 + i]!)).toBeCloseTo(SPIKE_BASE_OPACITY * toLinear(c), 9),
-      ),
-    );
+        expect(toLinear(members.spikes.colors[j * 3 + i]!)).toBeCloseTo(SPIKE_BASE_OPACITY * toLinear(c), 6),
+      );
+    });
     expect([HALO_BASE_OPACITY, SPIKE_BASE_OPACITY]).toEqual([0.9, 0.8]);
     expect(dimmedSrgb([1, 1, 1], 1)).toEqual([1, 1, 1].map((c) => expect.closeTo(c, 12)));
   });
@@ -213,19 +218,9 @@ describe("variant B: the glow on every star", () => {
     expect(members.halo.flicker).toBe(TWINKLE);
     expect(members.spikes.flicker).toBeUndefined();
   });
-
-  it("does not grow its draw count with the star count: the same three sets for 1,000 and 10,000 stress points", () => {
-    const counts = STRESS_COUNTS.map((n) => richSets(group, makeSyntheticStressSet(n), PICTURES).length);
-    expect(counts).toEqual(STRESS_COUNTS.map(() => 3));
-    expect(richSets(group, makeSyntheticStressSet(10000), PICTURES).map((set) => set.id)).toEqual([
-      "stress-halo",
-      "stress-spikes",
-      "stress",
-    ]);
-  });
 });
 
-describe("variant C: dots for all, the glow on a curated subset", () => {
+describe("dots for all, the glow on a curated subset", () => {
   it("never draws the glow on more than floor(5% of rendered) stars: at or under the ceiling builds, one over throws", () => {
     for (const n of STRESS_COUNTS) {
       const stars = makeSyntheticStressSet(n);
@@ -234,9 +229,9 @@ describe("variant C: dots for all, the glow on a curated subset", () => {
         if (count > richCeiling(n)) expect(build).toThrow(RangeError);
         else {
           const sets = build();
-          expect(sets[0]!.sizesPx).toHaveLength(n); // every star a dot
+          expect(sets[0]!.sizeWeights).toHaveLength(n); // every star a dot
           const core = sets.find((set) => set.id === "stress-rich-core");
-          expect(core?.sizesPx!.length ?? 0).toBe(count);
+          expect(core?.sizeWeights!.length ?? 0).toBe(count);
           const spikes = sets.some((set) => set.id === "stress-rich-spikes") ? 1 : 0;
           expect(sets.length).toBe(count === 0 ? 1 : 3 + spikes); // dots, then halo, spikes when any star is bright enough, core
         }
@@ -252,20 +247,20 @@ describe("variant C: dots for all, the glow on a curated subset", () => {
   });
 
   it("for the Hyades is exactly the 42 members at G <= 6, under the ceiling of 46; Aldebaran keeps its glow but is outside the count", () => {
-    const sets = setsOf("C");
+    const sets = setsOf();
     const dots = byId(sets, MEMBERS_ID);
     expect(dots.picture).toBeUndefined();
-    expect(dots.sizesPx).toHaveLength(927);
+    expect(dots.sizeWeights).toHaveLength(927);
     const rich = byId(sets, `${MEMBERS_ID}-rich-core`);
     const expected = memberG.flatMap((g, k) => (g <= RICH_MAX_G_MAG ? [k] : []));
     expect(expected).toHaveLength(42);
-    expect(rich.sizesPx).toHaveLength(42);
+    expect(rich.sizeWeights).toHaveLength(42);
     expect(42).toBeLessThanOrEqual(richCeiling(927));
     expected.forEach((k, j) =>
       [0, 1, 2].forEach((i) => expect(rich.positionsKm[j * 3 + i]).toBe(dots.positionsKm[k * 3 + i])),
     );
-    expect(byId(sets, `${MEMBERS_ID}-rich-halo`).sizesPx).toHaveLength(42);
-    expect(byId(sets, `${MEMBERS_ID}-rich-spikes`).sizesPx).toHaveLength(5);
+    expect(byId(sets, `${MEMBERS_ID}-rich-halo`).sizeWeights).toHaveLength(42);
+    expect(byId(sets, `${MEMBERS_ID}-rich-spikes`).sizeWeights).toHaveLength(5);
     expect(sets.filter((set) => set.id.startsWith(ALDEBARAN_ID)).map((set) => set.id)).toEqual([
       ALDEBARAN_ID,
       `${ALDEBARAN_ID}-rich-halo`,
@@ -275,26 +270,16 @@ describe("variant C: dots for all, the glow on a curated subset", () => {
   });
 });
 
-describe("every variant", () => {
-  it.each(["A", "B", "C"] as const)("variant %s builds, passes scene.check and keeps the same six cards", (variant) => {
-    const scene = buildHyadesScene({ rows }, record, { variant, pictures: PICTURES });
+describe("the scene", () => {
+  it("builds, passes scene.check and keeps the same six cards", () => {
+    const scene = buildHyadesScene({ rows }, record, { pictures: PICTURES });
     expect(() => scene.check()).not.toThrow();
-    const cards = setsOf(variant).flatMap((set) => (set.selectable ?? []).map((point) => point.id));
+    const cards = setsOf().flatMap((set) => (set.selectable ?? []).map((point) => point.id));
     expect(cards).toEqual([...TEST_STARS.map((star) => star.id), "aldebaran"]);
   });
 });
 
-describe('the variant by address (owner: "C is the design we want"), and a switch keeps the camera', () => {
-  it("opens C without a variant in the address and still honours A and B there (the benchmark and the review need them)", () => {
-    expect(DEFAULT_VARIANT).toBe("C");
-    expect(["?experience=hyades&variant=B", "?variant=A", "?variant=Z", ""].map(variantFromSearch)).toEqual([
-      "B",
-      "A",
-      "C",
-      "C",
-    ]);
-  });
-
+describe("a membership switch keeps the camera", () => {
   it.each<[string, CameraPose]>([
     ["a sky pose from Earth", { lookOut: "earth", raDeg: 66.5, decDeg: 16.25, fovDeg: 12.5 }],
     [
@@ -316,7 +301,6 @@ describe('the variant by address (owner: "C is the design we want"), and a switc
     expect(open).toHaveBeenCalledWith("all", pose);
     const [membership, carried] = open.mock.calls[0]!;
     const next = buildHyadesScene({ rows }, record, {
-      variant: "C",
       membership,
       startView: carried,
       pictures: PICTURES,
@@ -326,7 +310,7 @@ describe('the variant by address (owner: "C is the design we want"), and a switc
   });
 
   it("opens in the Earth view toward the cluster when nothing is carried", () => {
-    const pose = buildHyadesScene({ rows }, record, { variant: "B", pictures: PICTURES }).camera.pose;
+    const pose = buildHyadesScene({ rows }, record, { pictures: PICTURES }).camera.pose;
     expect(pose).toMatchObject({
       lookOut: "earth",
       raDeg: expect.closeTo(OPENING.direction.raDeg, 9),
@@ -336,31 +320,24 @@ describe('the variant by address (owner: "C is the design we want"), and a switc
   });
 });
 
-describe("repair after the owner's look (2026-12-04): labels, menu and the Camera panel", () => {
-  it.each(["A", "B", "C"] as const)(
-    "variant %s: the glow's extra sets and the members' base set are unlisted (no menu item, no label)",
-    (variant) => {
-      const sets = setsOf(variant);
-      const listed = sets.filter((set) => set.listed !== false).map((set) => set.id);
-      expect(listed).toEqual([ALDEBARAN_ID]); // the members' base set is unlisted too (its middle label crowded the card labels)
-    },
-  );
+describe("repair after the owner's look (2026-12-04): labels and menu", () => {
+  it("the glow's extra sets and the members' base set are unlisted (no menu item, no label)", () => {
+    const listed = setsOf()
+      .filter((set) => set.listed !== false)
+      .map((set) => set.id);
+    expect(listed).toEqual([ALDEBARAN_ID]); // the members' base set is unlisted too (its middle label crowded the card labels)
+  });
 
   it("labels Aldebaran once (its set's label) and keeps the five member card labels", () => {
-    for (const variant of ["A", "B", "C"] as const) {
-      const shown = setsOf(variant).flatMap((set) =>
-        (set.selectable ?? []).filter((p) => p.showLabel).map((p) => p.id),
-      );
-      expect(shown).toEqual(TEST_STARS.map((star) => star.id));
-      expect(byId(setsOf(variant), ALDEBARAN_ID).label).toBe("Aldebaran (foreground)");
-    }
+    const shown = setsOf().flatMap((set) => (set.selectable ?? []).filter((p) => p.showLabel).map((p) => p.id));
+    expect(shown).toEqual(TEST_STARS.map((star) => star.id));
+    expect(byId(setsOf(), ALDEBARAN_ID).label).toBe("Aldebaran (foreground)");
   });
 });
 
 describe("main cluster by default, all 927 as a toggle (owner, 2026-12-04)", () => {
   const main = rowsShown(rows, "main");
-  const mainSets = (variant: Variant) =>
-    hyadesSets({ rows: main }, record, variant, () => PICTURES, membershipText(rows, "main"));
+  const mainSets = () => hyadesSets({ rows: main }, record, () => PICTURES, membershipText(rows, "main"));
 
   it("the main cluster is the 459 members within 9 pc of the HR24 centre (from the drawn positions); all is the 927; the address picks", () => {
     expect(main).toHaveLength(459);
@@ -375,41 +352,39 @@ describe("main cluster by default, all 927 as a toggle (owner, 2026-12-04)", () 
     ]);
   });
 
-  it("keeps the five member cards (all inside 9 pc) and Aldebaran, outside the count, in every variant", () => {
+  it("keeps the five member cards (all inside 9 pc) and Aldebaran, outside the count", () => {
     const radii = fromCentrePc(catalogueToPositionsKm(memberEntries(rows)));
     for (const star of TEST_STARS) {
       const k = rows.findIndex((row) => String(row[0]) === star.gaiaDr3);
       expect(radii[k]!).toBeLessThan(9);
     }
-    for (const variant of ["A", "B", "C"] as const) {
-      const sets = mainSets(variant);
-      expect(sets.flatMap((set) => (set.selectable ?? []).map((p) => p.id))).toEqual([
-        ...TEST_STARS.map((star) => star.id),
-        "aldebaran",
-      ]);
-      expect(byId(sets, ALDEBARAN_ID).sizesPx).toHaveLength(1);
-      expect(sets.filter((set) => set.positionsKm.length === 459 * 3).length).toBeGreaterThan(0);
-      const scene = buildHyadesScene({ rows }, record, { variant, membership: "main", pictures: PICTURES });
-      expect(() => scene.check()).not.toThrow();
-    }
+    const sets = mainSets();
+    expect(sets.flatMap((set) => (set.selectable ?? []).map((p) => p.id))).toEqual([
+      ...TEST_STARS.map((star) => star.id),
+      "aldebaran",
+    ]);
+    expect(byId(sets, ALDEBARAN_ID).sizeWeights).toHaveLength(1);
+    expect(sets.filter((set) => set.positionsKm.length === 459 * 3).length).toBeGreaterThan(0);
+    const scene = buildHyadesScene({ rows }, record, { membership: "main", pictures: PICTURES });
+    expect(() => scene.check()).not.toThrow();
   });
 
-  it("variant C: the brightest at G <= 6, capped at floor(5%): 22 of the main cluster's 34 (down to G 5.51), all 42 of the 927", () => {
+  it("the glow: the brightest at G <= 6, capped at floor(5%): 22 of the main cluster's 34 (down to G 5.51), all 42 of the 927", () => {
     const mainG = main.map((row) => row[7]);
     const bright = mainG.filter((g) => g <= RICH_MAX_G_MAG);
     expect(bright).toHaveLength(34);
     expect(richCeiling(459)).toBe(22);
-    const rich = byId(mainSets("C"), `${MEMBERS_ID}-rich-core`);
-    expect(rich.sizesPx).toHaveLength(22);
+    const rich = byId(mainSets(), `${MEMBERS_ID}-rich-core`);
+    expect(rich.sizeWeights).toHaveLength(22);
     const kept = [...bright].sort((a, b) => a - b).slice(0, 22);
     expect(kept[21]).toBeCloseTo(5.511, 3);
-    const dots = byId(mainSets("C"), MEMBERS_ID);
+    const dots = byId(mainSets(), MEMBERS_ID);
     const chosen = mainG.flatMap((g, k) => (g <= kept[21]! ? [k] : []));
     expect(chosen).toHaveLength(22);
     chosen.forEach((k, j) =>
       [0, 1, 2].forEach((i) => expect(rich.positionsKm[j * 3 + i]).toBe(dots.positionsKm[k * 3 + i])),
     );
-    expect(byId(setsOf("C"), `${MEMBERS_ID}-rich-core`).sizesPx).toHaveLength(42);
+    expect(byId(setsOf(), `${MEMBERS_ID}-rich-core`).sizeWeights).toHaveLength(42);
   });
 
   it("says which set is shown, the 9 pc rule, and that the outer candidates (median membership probability about 0.27) are not called tidal-tail members", () => {
@@ -422,7 +397,7 @@ describe("main cluster by default, all 927 as a toggle (owner, 2026-12-04)", () 
     const all = membershipText(rows, "all");
     expect(all.label).toBe("Hyades: all catalogue candidates (927)");
     expect(all.notes).toMatch(/Shown: all 927 catalogue candidates/);
-    expect(byId(mainSets("A"), MEMBERS_ID).provenance.notes).toBe(shown.notes);
+    expect(byId(mainSets(), MEMBERS_ID).provenance.notes).toBe(shown.notes);
   });
 
   it("is a two-state toggle in the bar's picker: main or all, short labels for a phone, the shown one pressed", () => {

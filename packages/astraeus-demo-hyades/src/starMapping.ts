@@ -1,44 +1,15 @@
-// The one place the Hyades spike turns a star's magnitude and colour into a dot's size and colour (O-103). Variant A (T-472) uses it as is; variants B and C (T-473) reuse these
-// constants and functions unchanged, so every variant has the same "exposure" and only the way the light is drawn differs.
+// The one place the Hyades demo turns a star's magnitude and colour into a dot's size weight and colour (O-103). The weight (0 faint to 1 bright) is the engine's `sizeWeights`;
+// the engine turns it into pixels through the look settings `pointMaxPx` and `pointMinPx` (6 and 1 by default; O-104 T-479).
 // Inputs are on the Gaia G / BP-RP scale. A star without Gaia photometry (Aldebaran, saturated in Gaia) is first put on that scale by `gaiaFromJohnson`.
 
-/** Size of the brightest dot, in CSS px (a star at or brighter than `BRIGHTEST_G_MAG`). 9 until the owner tuned it: "I think for this demo 6px and 1px looks good" (2026-12-04). */
-export const MAX_SIZE_PX = 6;
-/** Size of the faintest dot, in CSS px (a star at or fainter than `FAINTEST_G_MAG`). 2 until the same tuning. */
-export const MIN_SIZE_PX = 1;
-/** The G magnitude drawn at `MAX_SIZE_PX` (the brightest Hyades member in the snapshot is G 3.28). */
+/** The G magnitude drawn at weight 1 (the brightest Hyades member in the snapshot is G 3.28). */
 export const BRIGHTEST_G_MAG = 3;
-/** The G magnitude drawn at `MIN_SIZE_PX` (the faintest member in the snapshot is G 20.6; the spike's dots never go below this size). */
+/** The G magnitude drawn at weight 0 (the faintest member in the snapshot is G 20.6; the spike's dots never go below this size). */
 export const FAINTEST_G_MAG = 15;
 
-/** The two ends of the size scale, in CSS px: the owner tunes them live (T-473, "Add a live size slider"); every variant takes them from here. */
-export interface StarSizes {
-  readonly maxPx: number;
-  readonly minPx: number;
-}
-export const DEFAULT_SIZES: StarSizes = { maxPx: MAX_SIZE_PX, minPx: MIN_SIZE_PX };
-/** The ranges the size controls offer (CSS px) and their step. */
-export const SIZE_RANGES = {
-  maxPx: { low: 4, high: 16, step: 0.5 },
-  minPx: { low: 0.5, high: 4, step: 0.25 },
-} as const;
-
-/** Sizes held inside their ranges, on their steps; a missing or non-numeric value takes the default. */
-export function clampSizes(sizes: { readonly maxPx?: unknown; readonly minPx?: unknown }): StarSizes {
-  const one = (key: keyof StarSizes): number => {
-    const { low, high, step } = SIZE_RANGES[key];
-    const value = Number(sizes[key]);
-    if (sizes[key] === undefined || sizes[key] === null || sizes[key] === "" || !Number.isFinite(value))
-      return DEFAULT_SIZES[key];
-    return Math.min(high, Math.max(low, Math.round(value / step) * step));
-  };
-  return { maxPx: one("maxPx"), minPx: one("minPx") };
-}
-
-/** Dot size in CSS px from G: linear in magnitude between the two limits above, clamped, between `sizes.minPx` (faint) and `sizes.maxPx` (bright). */
-export function sizePxFromG(gMag: number, sizes: StarSizes = DEFAULT_SIZES): number {
-  const fraction = (FAINTEST_G_MAG - gMag) / (FAINTEST_G_MAG - BRIGHTEST_G_MAG);
-  return sizes.minPx + (sizes.maxPx - sizes.minPx) * Math.min(1, Math.max(0, fraction));
+/** Size weight from G: linear in magnitude between the two limits above, clamped, 0 (faint) to 1 (bright). */
+export function sizeWeightFromG(gMag: number): number {
+  return Math.min(1, Math.max(0, (FAINTEST_G_MAG - gMag) / (FAINTEST_G_MAG - BRIGHTEST_G_MAG)));
 }
 
 /** BP-RP stops and the sRGB colour (0 to 1) drawn at each: blue-white for hot stars through white and yellow to orange-red; linear between stops, held outside. A display choice, not a measured colour. */
@@ -85,19 +56,16 @@ export function gaiaFromJohnson(vMag: number, bMinusV: number): { gMag: number; 
   return { gMag, bpRp };
 }
 
-/** Per-star colours (r, g, b) and sizes (px) for a list of G and BP-RP values, in the layouts `addFixedPoints` takes. */
-export function dotsFromPhotometry(
-  stars: readonly { gMag: number; bpRp: number }[],
-  sizes: StarSizes = DEFAULT_SIZES,
-): {
+/** Per-star colours (r, g, b) and size weights for a list of G and BP-RP values, in the layouts `addFixedPoints` takes. */
+export function dotsFromPhotometry(stars: readonly { gMag: number; bpRp: number }[]): {
   colors: Float32Array;
-  sizesPx: Float32Array;
+  sizeWeights: Float32Array;
 } {
   const colors = new Float32Array(stars.length * 3);
-  const sizesPx = new Float32Array(stars.length);
+  const sizeWeights = new Float32Array(stars.length);
   stars.forEach((star, k) => {
     colors.set(rgbFromBpRp(star.bpRp), k * 3);
-    sizesPx[k] = sizePxFromG(star.gMag, sizes);
+    sizeWeights[k] = sizeWeightFromG(star.gMag);
   });
-  return { colors, sizesPx };
+  return { colors, sizeWeights };
 }

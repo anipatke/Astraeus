@@ -15,7 +15,7 @@ import {
   moonFromSearch,
   onMoon,
 } from "../src/experiences/hyades/moonToggle";
-import { HR24_CENTRE } from "../src/experiences/hyades/scaleCheck";
+import { HR24_CENTRE } from "../src/experiences/hyades/centre";
 import type { StarPictures } from "../src/starGlowTextures";
 
 const rows = snapshot.rows as unknown as MemberRow[];
@@ -76,19 +76,13 @@ describe("the Moon reference", () => {
   ] as const)(
     'sits behind the Moon switch, placed in the Developer drawer only so the bar shows the "Moon" text button (options %j: on %s), the scene\'s only figure, outside the stars',
     (options, on) => {
-      const { scene, figures, switches, points } = callsOf({ variant: "C", ...options });
+      const { scene, figures, switches, points } = callsOf(options);
       expect(figures).toEqual([hyadesMoon]);
       expect(switches).toEqual([{ [MOON_SWITCH]: { place: "developer", on, label: "Moon" } }]);
       expect(() => scene.check()).not.toThrow();
-      expect(points.map((set) => set.id)).toEqual(callsOf({ variant: "C" }).points.map((set) => set.id));
+      expect(points.map((set) => set.id)).toEqual(callsOf({}).points.map((set) => set.id));
     },
   );
-
-  it("is not in the scale check (which keeps its own Moon marker)", () => {
-    const { figures, switches } = callsOf({ scale: "earth-all", moon: true });
-    expect(figures.map((figure) => figure.id)).not.toContain(MOON_FIGURE_ID);
-    expect(switches).toEqual([]);
-  });
 
   it("round-trips through the address: moon=1 on, otherwise off; other parameters kept", () => {
     const href = "http://localhost:5490/app.html?experience=hyades&members=all";
