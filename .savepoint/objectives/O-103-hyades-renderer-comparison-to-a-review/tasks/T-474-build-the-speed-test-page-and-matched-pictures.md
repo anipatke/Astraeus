@@ -146,6 +146,21 @@ Labels on screen: 7 for the main cluster, 6 for all candidates, 0 in the stress 
 
 Limitation: frame times are capped at refresh, so the desktop cannot rank the variants. The phone run is the discriminating test.
 
+### Owner phone results (pasted 2026-12-04T10:34:01Z run)
+
+The owner said "looks all smooth" and pasted the table. The phone was Android 10 ("K"), Chrome 158 Mobile, ANGLE OpenGL ES 3.2 on an ARM Mali-G715, canvas 448x867 CSS px (896x1734 device px), pixel ratio 2 (devicePixelRatio 3 capped at 2), a 60 Hz display, and reduced motion off.
+
+Every one of the 22 cells gave median 16.7 ms and p95 16.8 ms, with the same figures for the orbit alone. That is the 60 Hz refresh cap: no variant dropped frames at any count up to the 10k stretch.
+
+Frames per cell were 654–660 against about 660 expected. The A and C0 cells counted 654–658 and the B and Cmax cells 660. That is within jitter, and no p95 shows it.
+
+Draw calls match the desktop. Labels: 7 for the main cluster, and 5, 4 and 5 (A, B, C) for all candidates.
+
+Limitations:
+- The Mali-G715 is a recent high-end phone GPU, so a mid- or low-end phone was not tested.
+- Frame times cap at refresh, so the phone shows no headroom difference between variants. GPU time per frame was not measured; the engine exposes no timer query.
+- Both devices ran a single run each.
+
 ## Drift Notes
 
 For Design.md `Core layers and demos`, deferred to the integration Task T-475:
