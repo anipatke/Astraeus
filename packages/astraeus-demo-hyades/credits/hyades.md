@@ -14,7 +14,8 @@ Used only by the O-103 renderer comparison spike. The package is private and is 
 - Units: RA and Dec in degrees; parallax and its error in mas; G and BP-RP in mag.
 - Membership: every Hunt & Reffert member of Melotte 25, 927 stars (`clusters.N`). 386 of them (`inrt = 1`) are inside the tidal radius; `Prob` and `inrt` are kept per row so a consumer can filter.
 - Depth: each star's distance is 1/parallax (27.6 to 112 pc). Every parallax error is under 10% of its parallax, so no depth is assumed or modelled.
-- Colour and size come from G and BP-RP, not from this package.
+- Colour and size come from G and BP-RP through `src/starMapping.ts` (one display mapping shared by every spike variant; the colour is a display choice, not a measured colour).
+- Aldebaran has no Gaia G or BP-RP, so `gaiaFromJohnson` converts its V 0.87 and B-V 1.538 with the Gaia DR3 documentation's photometric relations (Table 5.9, from the Riello et al. 2021 Gaia EDR3 photometric calibration, A&A 649, A3): BP-RP = 1.89 and G = 0.19 (scatter about 0.07 mag in colour). The coefficients were read from the documentation page by a summarising tool and not compared with the printed table.
 - Aldebaran is a foreground star (`member: false`), about 20.4 pc away.
 - ICRS is treated as EQJ when converting to km (they differ by under 0.1 arcsec).
 - `src/stress.ts` is synthetic (`provenance.sourceType: "illustrative"`): made-up points shaped like the cluster, never data.

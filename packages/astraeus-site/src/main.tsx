@@ -62,6 +62,20 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
       },
       "synthetic-group-labels": async () =>
         own((await import("./synthetic/syntheticGroupLabelsScene")).buildSyntheticGroupLabelsScene()),
+      // The Hyades renderer spike (O-103 T-472): real Gaia data, local only, so it sits with the made-up ones that a public build leaves out. `?experience=hyades`.
+      hyades: async () => {
+        const [{ buildHyadesScene, HYADES_LABEL }, snapshot, aldebaran, credits] = await Promise.all([
+          import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
+          import("astraeus-demo-hyades/data/hyades-hr24.json"),
+          import("astraeus-demo-hyades/data/aldebaran.json"),
+          import("astraeus-demo-hyades/credits/hyades.md?raw"),
+        ]);
+        return {
+          ...own(buildHyadesScene(snapshot.default as never, aldebaran.default)),
+          label: HYADES_LABEL,
+          credits: credits.default,
+        };
+      },
       "synthetic-probe": async () => own((await import("./synthetic/syntheticProbeScene")).buildSyntheticProbeScene()),
       // The journey reads Earth, Jupiter and Saturn from the planet series (`mount` loads it); its moons come from data sources like the Jupiter and Saturn packages', handed to `mount` as a host hands them.
       "synthetic-journey": async () => {

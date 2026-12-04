@@ -8,6 +8,7 @@
   "dependencies": {
     "astraeus": "*",
     "astraeus-demo-apollo11": "*",
+    "astraeus-demo-hyades": "*",
     "astraeus-demo-planets": "*",
     "astraeus-demo-showers": "*",
     "astraeus-data": "*"
