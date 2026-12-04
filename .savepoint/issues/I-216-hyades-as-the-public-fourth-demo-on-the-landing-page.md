@@ -12,6 +12,10 @@ history:
     actor: {role: owner, session: orchestrate-o104-20261205}
     kind: observed
     note: 'Owner: "we need to update the main astraeus landing page with a 4th demo"; asked when, chose "Right after this lands (Recommended)" — after O-104 merges to main, not inside O-104.'
+  - at: '2026-12-04T22:22:38Z'
+    actor: {role: owner, session: orchestrate-o104-20261205}
+    kind: observed
+    note: 'Owner: "lets hold off merge until we put it up on the public site" (O-104 stays unmerged until this is built on branch o103-hyades-renderer-spike), then "on 2, lets publish as a 2 x grid" (the four demo cards in a 2 by 2 grid on the landing page).'
 ---
 
 # I-216: Hyades as the public fourth demo on the landing page
@@ -30,5 +34,5 @@ The landing page (`packages/astraeus-site/index.html`, section `#demos`, "Three 
 
 - The star-catalogue licence terms are read and recorded in the credits before the demo goes public.
 - The public build includes `?experience=hyades`, and the publicBuild test is updated to match.
-- The landing page shows four demo cards with a Hyades picture, the heading and og:description no longer say "three", and there are no overlaps at 375x667 or 1280x720.
+- The landing page shows four demo cards in a 2 by 2 grid (owner: "lets publish as a 2 x grid") with a Hyades picture, the heading and og:description no longer say "three", and there are no overlaps at 375x667 or 1280x720.
 - The owner judges the look on localhost:5490.

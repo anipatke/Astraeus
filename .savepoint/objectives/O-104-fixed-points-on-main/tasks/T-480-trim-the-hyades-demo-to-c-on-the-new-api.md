@@ -2,11 +2,10 @@
 id: T-480
 objective: O-104
 title: Trim the Hyades demo to C on the new API
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-480, reason: 'Owner said "orchestrate 104" (G-029, 2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o104-20261205}, recorded_at: '2026-12-04T20:55:09Z'}
 depends_on: [{task: T-479, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-230, accepted_by: {role: owner, session: orchestrate-o104-20261205}}
 planned_by: {role: planner, session: plan-o104-20261205}
 ---
 
@@ -90,3 +89,5 @@ Test setup changes forced by removing variant A: hyadesScene.test.ts `build()` n
 Coordinator wave gate (orchestrate-o104-20261205): `npm run typecheck && npm run lint && npm test` exit 0; 377 files, 5932 passed, 2 skipped. check:public-build red is I-217 (arrived with T-479), repaired separately. Awaiting the owner look (owner_validation required).
 
 Owner look (orchestrate-o104-20261205): the owner opened `http://localhost:5490/app.html?experience=hyades` at 3e2cbd98 and said "love it". Acceptance is recorded against the Full Objective Check once its Check id exists.
+
+Owner acceptance recorded against C-230 (CLEAR): the owner's look, "love it". Marked done by the coordinator under the owner's "orchestrate 104".

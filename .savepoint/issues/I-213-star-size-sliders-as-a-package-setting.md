@@ -2,13 +2,20 @@
 id: I-213
 title: Star size sliders as a package setting
 type: other
-status: open
+status: resolved
 source:
   kind: report
   actor: {role: owner, session: orchestrate-o103-20261204}
   at: '2026-12-04T09:22:04Z'
 tasks: [T-473]
+checks: [C-230]
 guardrail_ids: [API-06]
+resolution:
+  disposition: verified
+  check: C-230
+  actor: {role: checker, session: check-o104-20261205}
+  at: '2026-12-04T22:30:22Z'
+  reason: 'C-230 CLEAR: public looks pointMaxPx/pointMinPx (0..32 px, defaults 6/1) in the one look table with address pointmax/pointmin (API-06 mapping test green), Developer drawer sliders, applied live with no rebuild on made-up sets (fixedPointsSizes.test.ts plus an independent probe: radius 3 -> 10 px on the same view, idle twinkle back to 12 frames/s); budgets owner-approved (apiReference 48,500 gzip; engine 1,855,000 / 532,100).'
 history:
   - at: '2026-12-04T09:22:04Z'
     actor: {role: planner, session: orchestrate-o103-20261204}
@@ -26,6 +33,11 @@ history:
     actor: {role: executor, session: build-t479-20261205}
     kind: repair_attempted
     note: 'O-104 T-479, after owner decisions relayed by the coordinator: per-set FixedPointsInput.sizeScale (above 0, default 1; owner "Add the multiplier (Recommended)", API-04 unitless entry) so a layer over a weighted set follows the sliders; API reference page gzip limit 48,000 -> 48,500 (owner "Raise it by 0.5 KB"; page 48,105). Proof re-run: tests/fixedPointsSizes.test.ts (11 tests, incl. a sizeScale 5 layer whose radius goes 15 -> 25 px with the sliders on the same view) and the 141-file focused set pass (2,354 tests). Engine first download 1,854,690 raw / 531,993 gzip, over the branch gzip cap 531,820, left for T-481 (owner "Fold into the step-5 raise"). Unverified: the sliders in a browser (owner looks at T-480).'
+  - at: '2026-12-04T22:30:22Z'
+    actor: {role: checker, session: check-o104-20261205}
+    kind: rechecked
+    note: 'Verified by the Full Objective Check C-230 (CLEAR).'
+    check: C-230
 ---
 
 # I-213: Star size sliders as a package setting

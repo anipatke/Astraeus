@@ -66,3 +66,5 @@ Coordinator (orchestrate-o104-20261205), acting for this step:
 ## Drift Notes
 
 None beyond the reconciliation above.
+
+Owner (2026-12-05, during the Full Check): "lets hold off merge until we put it up on the public site". The merge to main waits until I-216 (Hyades as the public fourth demo) is built on this branch.
