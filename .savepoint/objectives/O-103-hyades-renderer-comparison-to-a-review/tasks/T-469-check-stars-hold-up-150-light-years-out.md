@@ -2,8 +2,7 @@
 id: T-469
 objective: O-103
 title: Check stars hold up 150 light-years out
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-469, reason: 'Owner said "orchestrate O103" (G-029, 2026-12-04): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o103-20261204}, recorded_at: '2026-12-04T07:20:29Z'}
 depends_on: []
 owner_validation: {required: false}
