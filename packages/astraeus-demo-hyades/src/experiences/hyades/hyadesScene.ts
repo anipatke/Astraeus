@@ -24,6 +24,18 @@ import {
 } from "../../starGlow";
 import { getStarPictures, type StarPictures } from "../../starGlowTextures";
 import { gaiaFromJohnson } from "../../starMapping";
+import {
+  EARTH_SCALE_VIEW,
+  SIDE_ON_CAMERA,
+  earthAidFigures,
+  isCoreOnly,
+  isSideOn,
+  rowsInsideSphere,
+  scaleMeasures,
+  scalePicker,
+  sideOnAidSets,
+  type ScaleMode,
+} from "./scaleCheck";
 import { variantPicker } from "./variantSwitch";
 
 /** The member data file's shape (data/hyades-hr24.json). */
@@ -60,6 +72,8 @@ export interface HyadesOptions {
   readonly startView?: CameraPose;
   /** The glow pictures for B and C (default: drawn on the page's canvas, `getStarPictures`). */
   readonly pictures?: StarPictures;
+  /** The developer scale check (T-476, `scaleCheck.ts`): its view and members, its display aids and its picker in place of the renderer switch. Absent: the normal scene. */
+  readonly scale?: ScaleMode;
 }
 
 /** The five member cards: stars cross-matched by position (within 0.3 arcmin) and magnitude in the 927 (T-472 evidence). `gaiaDr3` is the matched Gaia DR3 id. */
@@ -80,6 +94,12 @@ const memberProvenance: Provenance = {
     "ICRS positions at J2016.0; each distance is 1/parallax, every parallax error under 10%. Dot colour is from BP-RP and size from G through a display mapping, not a measured colour.",
   notes: "All 927 members of the catalogue, 386 of them inside the tidal radius.",
 };
+/** The member set's name and provenance notes: all 927, or (scale check) the ones inside 9 pc of the centre. */
+interface MemberText {
+  readonly label: string;
+  readonly notes: string;
+}
+const ALL_MEMBERS: MemberText = { label: "Hyades members (927)", notes: memberProvenance.notes };
 const aldebaranProvenance: Provenance = {
   sourceType: "observed",
   sources: [
@@ -117,8 +137,8 @@ function memberCards(entries: ReturnType<typeof memberEntries>): FixedPointInput
 /** One parsec in the camera's orbit distance unit (Earth radii, 6,371 km). */
 const PARSEC_EARTH_RADII = KM_PER_PARSEC / 6371;
 
-/** The Camera panel: back to the Earth view, out to the cluster's middle (10 pc out), and in close to γ Tauri (1 pc), where the close-up brightening shows. */
-function cameraPanel() {
+/** The Camera panel: back to the Earth view, out to the cluster's middle (10 pc out), and in close to γ Tauri (1 pc), where the close-up brightening shows; in the scale check, its own view too. */
+function cameraPanel(scale: ScaleMode | undefined) {
   const orbit = (focus: string, pc: number) => ({
     focus,
     azimuthDeg: 0,
@@ -136,6 +156,17 @@ function cameraPanel() {
           { id: "earth-view", label: "From Earth (the opening view)", camera: { lookOut: "earth", ...OPENING } },
           { id: "cluster-core", label: "Fly to the cluster core", camera: orbit(MEMBERS_ID, 10) },
           { id: "near-gamma", label: "Close to γ Tauri", camera: orbit("gamma-tau", 1) },
+          ...(scale === undefined
+            ? []
+            : [
+                isSideOn(scale)
+                  ? { id: "scale-side-on", label: "Side-on (scale check)", camera: SIDE_ON_CAMERA }
+                  : {
+                      id: "scale-earth",
+                      label: "From Earth, on the HR24 centre (scale check)",
+                      camera: { lookOut: "earth", ...EARTH_SCALE_VIEW },
+                    },
+              ]),
         ],
       }),
     ],
@@ -148,6 +179,7 @@ export function hyadesSets(
   aldebaran: AldebaranRecord,
   variant: Variant,
   pictures: () => StarPictures,
+  memberText: MemberText = ALL_MEMBERS,
 ): FixedPointsInput[] {
   const entries = memberEntries(snapshot.rows);
   const members: Stars = {
@@ -157,10 +189,10 @@ export function hyadesSets(
   };
   const memberGroup: StarGroup = {
     id: MEMBERS_ID,
-    label: "Hyades members (927)",
+    label: memberText.label,
     // No set label or menu item: a label at the members' middle crowded out the card stars' labels; the camera menu and the Camera panel still fly to the set.
     listed: false,
-    provenance: memberProvenance,
+    provenance: { ...memberProvenance, notes: memberText.notes },
     selectable: memberCards(entries),
   };
   const star = gaiaFromJohnson(aldebaran.vMag, aldebaran.bMinusV);
@@ -206,13 +238,30 @@ export function buildHyadesScene(
 ): Scene {
   if (aldebaran.member) throw new RangeError("Aldebaran is a foreground star and must not be flagged a member");
   const variant = options.variant ?? "A";
+  const scale = options.scale;
+  const rows = scale !== undefined && isCoreOnly(scale) ? rowsInsideSphere(snapshot.rows) : snapshot.rows;
+  const memberText: MemberText =
+    rows === snapshot.rows
+      ? ALL_MEMBERS
+      : {
+          label: `Hyades members inside 9 pc of the centre (${rows.length} of ${snapshot.rows.length})`,
+          notes: `Scale check: the ${rows.length} of the ${snapshot.rows.length} members within 9 pc of the HR24 cluster centre; the others are left out, none is moved.`,
+        };
   const scene = new Scene().addBody(earth);
-  for (const set of hyadesSets(snapshot, aldebaran, variant, () => options.pictures ?? getStarPictures()))
+  for (const set of hyadesSets({ rows }, aldebaran, variant, () => options.pictures ?? getStarPictures(), memberText))
     scene.addFixedPoints(set);
-  scene.setLook({ skyVisible: false }).setTimeline({ none: true, at: HYADES_EPOCH }).setPicker(variantPicker(variant));
+  if (scale !== undefined && isSideOn(scale))
+    for (const set of sideOnAidSets(rows.length, scaleMeasures(snapshot.rows))) scene.addFixedPoints(set);
+  if (scale !== undefined && !isSideOn(scale)) scene.addSkyFigures(earthAidFigures());
+  scene
+    .setLook({ skyVisible: false })
+    .setTimeline({ none: true, at: HYADES_EPOCH })
+    .setPicker(scale === undefined ? variantPicker(variant) : scalePicker(scale));
   scene.camera.setFocusChoices([MEMBERS_ID]).setFollowChoices([]);
-  scene.addParts([cameraPanel()]);
-  if (options.startView === undefined) scene.camera.lookOut("earth", OPENING);
+  scene.addParts([cameraPanel(scale)]);
+  // The side-on camera stands at a display-aid point, which an opening camera cannot name: the scale check opens from Earth and the host turns it side-on (`showSideOn`).
+  if (scale !== undefined) scene.camera.lookOut("earth", EARTH_SCALE_VIEW);
+  else if (options.startView === undefined) scene.camera.lookOut("earth", OPENING);
   else scene.camera.setStartView(options.startView);
   return scene;
 }

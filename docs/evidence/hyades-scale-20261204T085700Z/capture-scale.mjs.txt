@@ -1,0 +1,29 @@
+// O-103 T-476 owner-requested screenshots of the Hyades scale check (an explicit owner ask; kept out of tools/validate, whose driver guard forbids screenshots).
+// Usage: node capture-scale.mjs <out-dir>. Needs the owner preview on localhost:5490. One browser, one page at a time.
+import { chromium } from "/home/user/code/Astraeus/node_modules/playwright-core/index.mjs";
+import fs from "node:fs";
+const out = process.argv[2];
+fs.mkdirSync(out, { recursive: true });
+const shots = [
+  ["side-on-inside-9pc", "side-core"],
+  ["side-on-all-927", "side-all"],
+  ["earth-view-grid-moon", "earth-all"],
+];
+const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const log = [];
+try {
+  for (const [name, mode] of shots) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") log.push(`${name} ${m.type()}: ${m.text()}`); });
+    page.on("pageerror", (e) => log.push(`${name} pageerror: ${e.message}`));
+    const url = `http://localhost:5490/app.html?experience=hyades&scale=${mode}`;
+    await page.goto(url, { waitUntil: "load" });
+    await page.waitForTimeout(15000);
+    await page.screenshot({ path: `${out}/${name}.png` });
+    log.push(`${name}: ${url} captured ${new Date().toISOString()}`);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  fs.writeFileSync(`${out}/capture-log.txt`, log.join("\n") + "\n");
+}

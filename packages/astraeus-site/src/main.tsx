@@ -66,26 +66,40 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
         own((await import("./synthetic/syntheticGroupLabelsScene")).buildSyntheticGroupLabelsScene()),
       // The Hyades renderer spike (O-103 T-472): real Gaia data, local only, so it sits with the made-up ones that a public build leaves out. `?experience=hyades` (`&variant=B` or `C` for the other renderers).
       // T-473: the scene's picker switches A/B/C; a press opens the variant's address and the new scene starts at the camera pose read at the press.
+      // T-476: `&scale=side-core|side-all|earth-core|earth-all` (or `&scale=1`) opens the developer scale check: display aids, the scale picker in place of the renderer switch, side-on turned by the host.
       hyades: async () => {
-        const [{ buildHyadesScene, HYADES_LABEL }, switcher, snapshot, aldebaran, credits] = await Promise.all([
-          import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
-          import("astraeus-demo-hyades/experiences/hyades/variantSwitch"),
-          import("astraeus-demo-hyades/data/hyades-hr24.json"),
-          import("astraeus-demo-hyades/data/aldebaran.json"),
-          import("astraeus-demo-hyades/credits/hyades.md?raw"),
-        ]);
+        const [{ buildHyadesScene, HYADES_LABEL }, switcher, scaling, snapshot, aldebaran, credits] = await Promise.all(
+          [
+            import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
+            import("astraeus-demo-hyades/experiences/hyades/variantSwitch"),
+            import("astraeus-demo-hyades/experiences/hyades/scaleCheck"),
+            import("astraeus-demo-hyades/data/hyades-hr24.json"),
+            import("astraeus-demo-hyades/data/aldebaran.json"),
+            import("astraeus-demo-hyades/credits/hyades.md?raw"),
+          ],
+        );
         const startView = carriedCamera;
         carriedCamera = undefined;
         const variant = switcher.variantFromSearch(window.location.search);
+        const scale = scaling.scaleFromSearch(window.location.search);
         return {
-          ...own(buildHyadesScene(snapshot.default as never, aldebaran.default, { variant, startView })),
+          ...own(buildHyadesScene(snapshot.default as never, aldebaran.default, { variant, startView, scale })),
           label: HYADES_LABEL,
           credits: credits.default,
-          hostControl: (_host, handle) =>
-            switcher.onVariantPick(handle, (chosen, camera) => {
-              carriedCamera = camera;
-              navigation.open(switchAddress(window.location.href, switcher.VARIANT_PARAM, chosen));
-            }),
+          hostControl: (_host, handle) => {
+            if (scale === undefined)
+              return switcher.onVariantPick(handle, (chosen, camera) => {
+                carriedCamera = camera;
+                navigation.open(switchAddress(window.location.href, switcher.VARIANT_PARAM, chosen));
+              });
+            const stops = [
+              scaling.onScalePick(handle, (mode) =>
+                navigation.open(switchAddress(window.location.href, scaling.SCALE_PARAM, mode)),
+              ),
+              ...(scaling.isSideOn(scale) ? [scaling.showSideOn(handle)] : []),
+            ];
+            return () => stops.forEach((stop) => stop());
+          },
         };
       },
       "synthetic-probe": async () => own((await import("./synthetic/syntheticProbeScene")).buildSyntheticProbeScene()),
