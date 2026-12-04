@@ -1,17 +1,20 @@
 // The owner's preview on localhost:5490 (I-201): one command that always serves the checkout as it is now.
 //   npm run preview:owner
+//   npm run preview:owner -- --lan   (opt-in: also serve on this machine's network addresses, for a phone on the same Wi-Fi; packages/astraeus-demo-hyades/BENCH.md)
 // It stops an earlier preview started by this command, starts the site dev server with a fresh dependency cache (`--force`), and restarts it whenever the
 // checkout's commit or branch changes under it (a branch switch, checkout, rebase or new commit), so the preview never serves a mix of two versions.
 // Must not: run for browser checks (they start their own servers on other ports) or touch git state.
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { networkInterfaces, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PORT = 5490;
 const PID_FILE = join(tmpdir(), "astraeus-owner-preview.pid");
 const POLL_MS = 2000;
+/** `--lan`: listen on every address (vite `--host 0.0.0.0`) instead of localhost only. Off by default. */
+const LAN = process.argv.slice(2).includes("--lan");
 
 /** The commit and branch the checkout is on, e.g. "o089-slim 4727f062…"; a change means the files under the server may have changed all at once. */
 function checkoutState() {
@@ -37,7 +40,8 @@ let stopping = false;
 
 function startServer() {
   const vite = join(ROOT, "node_modules", ".bin", "vite");
-  server = spawn(vite, ["packages/astraeus-site", "--port", String(PORT), "--strictPort", "--force"], {
+  const host = LAN ? ["--host", "0.0.0.0"] : [];
+  server = spawn(vite, ["packages/astraeus-site", "--port", String(PORT), "--strictPort", "--force", ...host], {
     cwd: ROOT,
     stdio: "inherit",
   });
@@ -74,6 +78,13 @@ process.on("SIGTERM", () => shutdown(0));
 
 let state = checkoutState();
 console.log(`owner-preview: serving ${state} on http://localhost:${PORT}/`);
+if (LAN) {
+  const addresses = Object.values(networkInterfaces())
+    .flat()
+    .filter((entry) => entry?.family === "IPv4" && !entry.internal)
+    .map((entry) => `http://${entry.address}:${PORT}/`);
+  console.log(`owner-preview: --lan: also on ${addresses.join(", ")} (a phone uses the PC's Wi-Fi/LAN address)`);
+}
 startServer();
 setInterval(() => {
   let next;

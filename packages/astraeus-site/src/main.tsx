@@ -303,10 +303,34 @@ function show(built: Built): void {
     }
   });
 }
+/**
+ * The Hyades renderer benchmark (O-103 T-474): `?experience=hyades&bench=1` (`&cells=`, `&pose=`), local only like the Hyades entry, so a public build leaves it out.
+ * It mounts each cell's scene in turn in place of the one scene (packages/astraeus-demo-hyades/BENCH.md).
+ */
+const startHyadesBench = __PUBLIC_BUILD__
+  ? undefined
+  : async (): Promise<void> => {
+      const [{ runHyadesBench }, snapshot, aldebaran] = await Promise.all([
+        import("astraeus-demo-hyades/experiences/hyades/benchPage"),
+        import("astraeus-demo-hyades/data/hyades-hr24.json"),
+        import("astraeus-demo-hyades/data/aldebaran.json"),
+      ]);
+      const reach = cover.claim();
+      await runHyadesBench({
+        host,
+        mount: (scene) => mount(host, scene, { data: [pictureData] }),
+        snapshot: snapshot.default as never,
+        aldebaran: aldebaran.default,
+        search: window.location.search,
+        onFirstDraw: () => hideBootLoader(reach, DEFAULT_FADE_SECONDS),
+      });
+    };
+const params = new URLSearchParams(window.location.search);
 window.addEventListener("popstate", navigation.popped);
-build()
-  .then(show)
-  .catch((error: unknown) => {
-    cover.fail();
-    throw error;
-  });
+(startHyadesBench !== undefined && params.get("experience") === "hyades" && params.get("bench") === "1"
+  ? startHyadesBench()
+  : build().then(show)
+).catch((error: unknown) => {
+  cover.fail();
+  throw error;
+});

@@ -1,0 +1,89 @@
+{
+  "purpose": "Matched captures of the Hyades renderer variants (O-103 T-474): visuals only, software rendering, not timing evidence.",
+  "script": "packages/astraeus-demo-hyades/tools/capture-bench.mjs",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "pixelRatio": 1,
+  "reducedMotion": true,
+  "browser": "chromium 147.0.7727.15 headless, --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader",
+  "poses": {
+    "earth": "the Earth view (bench path at 0 ms)",
+    "mid": "halfway round the orbit of the core (bench path at Earth hold + orbit / 2: azimuth 180, 10 pc, 20 deg up)"
+  },
+  "shots": [
+    {
+      "cell": "A-main",
+      "pose": "earth",
+      "file": "A-main-earth.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=A-main&pose=earth"
+    },
+    {
+      "cell": "A-main",
+      "pose": "mid",
+      "file": "A-main-mid.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=A-main&pose=mid"
+    },
+    {
+      "cell": "B-main",
+      "pose": "earth",
+      "file": "B-main-earth.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=B-main&pose=earth"
+    },
+    {
+      "cell": "B-main",
+      "pose": "mid",
+      "file": "B-main-mid.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=B-main&pose=mid"
+    },
+    {
+      "cell": "C-main",
+      "pose": "earth",
+      "file": "C-main-earth.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=C-main&pose=earth"
+    },
+    {
+      "cell": "C-main",
+      "pose": "mid",
+      "file": "C-main-mid.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=C-main&pose=mid"
+    },
+    {
+      "cell": "A-2k",
+      "pose": "earth",
+      "file": "A-2k-earth.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=A-2k&pose=earth"
+    },
+    {
+      "cell": "A-2k",
+      "pose": "mid",
+      "file": "A-2k-mid.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=A-2k&pose=mid"
+    },
+    {
+      "cell": "B-2k",
+      "pose": "earth",
+      "file": "B-2k-earth.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=B-2k&pose=earth"
+    },
+    {
+      "cell": "B-2k",
+      "pose": "mid",
+      "file": "B-2k-mid.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=B-2k&pose=mid"
+    },
+    {
+      "cell": "Cmax-2k",
+      "pose": "earth",
+      "file": "Cmax-2k-earth.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=Cmax-2k&pose=earth"
+    },
+    {
+      "cell": "Cmax-2k",
+      "pose": "mid",
+      "file": "Cmax-2k-mid.png",
+      "address": "http://localhost:5490/app.html?experience=hyades&bench=1&cells=Cmax-2k&pose=mid"
+    }
+  ]
+}
