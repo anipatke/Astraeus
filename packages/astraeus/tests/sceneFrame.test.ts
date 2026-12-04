@@ -33,7 +33,7 @@ import {
 import { DEFAULT_BODY_SET_LOOK } from "../src/app/bodySet";
 import { SkyFiguresView } from "../src/app/SkyFiguresView";
 import { EQUATORIAL_UP } from "../src/app/viewUp";
-import { FixedPointsView } from "../src/app/FixedPointsView";
+import { FixedPointsView, TWINKLE_STEPS_PER_SECOND } from "../src/app/FixedPointsView";
 
 import { makeContext, T0 } from "./helpers/frameContext";
 
@@ -661,21 +661,24 @@ describe("fixed-point stages (2b syncFixedPoints, 5c placeFixedPoints; O-103 T-4
     expect(b[2]).toBeCloseTo(moon[2] - local[1], 6); // EQJ y is render -z
   });
 
-  it("5c writes the set about the origin and wakes the draw rule only when that changed or the set wobbles", () => {
+  it("5c writes the set about the origin and asks for that frame only when that changed or the wobble steps (O-104: a step, not a wake)", () => {
     const { ctx } = makeContext();
     const still = fixedView();
     const frame = { ...ctx, fixedPoints: [still] };
     syncFixedPoints(frame, placeScene(frame, T0));
-    const wakes = frame.state.wakes;
+    const { wakes, steps } = frame.state;
     placeFixedPoints(frame);
-    expect(frame.state.wakes).toBe(wakes + 1);
+    expect(frame.state.steps).toBe(steps + 1);
     placeFixedPoints(frame);
-    expect(frame.state.wakes).toBe(wakes + 1);
+    expect(frame.state.steps).toBe(steps + 1);
     const wobbling = { ...frame, fixedPoints: [fixedView({ amountFraction: 0.2, periodSeconds: 2 })] };
     syncFixedPoints(wobbling, placeScene(wobbling, T0));
     placeFixedPoints(wobbling);
-    placeFixedPoints(wobbling);
-    expect(frame.state.wakes).toBe(wakes + 3);
+    placeFixedPoints(wobbling); // 16 ms on: under one twinkle step
+    expect(frame.state.steps).toBe(steps + 2);
+    placeFixedPoints({ ...wobbling, delta: 1 / TWINKLE_STEPS_PER_SECOND });
+    expect(frame.state.steps).toBe(steps + 3);
+    expect(frame.state.wakes).toBe(wakes);
   });
 
   it("a frame without sets runs both stages as no-ops", () => {

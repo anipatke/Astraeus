@@ -552,14 +552,13 @@ export class Scene {
   /**
    * Adds points at fixed places about a body, drawn as one batch: each point with its own position (EQJ km from `center`, default the scene's centre), sRGB colour and size in CSS px, as round dots or a
    * host `picture`, optionally added light (`blending: "additive"`) and a slow brightness wobble (`flicker`, off under reduced motion). The set is one menu item and focus target; the `selectable`
-   * points answer a tap with the usual card. Several calls make several batches. A malformed set throws `bad-fixed-points`; a repeated id `duplicate-id`.
-   * @experimental The input may change in a minor release.
+   * points answer a tap with a body-set member's card. Several calls make several batches. A malformed set throws `bad-fixed-points`; a repeated id `duplicate-id`.
    * @example
    * scene.addFixedPoints({ id: "cloud", label: "Cloud", plane: "EQJ", positionsKm: [1e9, 0, 0, 0, 1e9, 0], colors: [1, 1, 1, 1, 0.8, 0.6], sizesPx: [3, 2], selectable: [{ index: 0, id: "cloud-a", label: "Point A" }], provenance: { sourceType: "illustrative", sources: ["Made up"], accuracy: "Not real.", notes: "" } });
    */
   addFixedPoints(input: FixedPointsInput): this {
     this.#editable();
-    this.#fixedPoints.add(frozenCopy(input));
+    this.#fixedPoints.add(input); // the plan keeps its own copy (API-04), the number lists copied once
     return this;
   }
 

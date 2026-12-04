@@ -222,8 +222,8 @@ export interface PickFrame {
   readonly labelTargets?: readonly { readonly id: string }[];
   /** The canvas whose top left the candidates are measured from. */
   readonly canvas: { getBoundingClientRect(): { readonly left: number; readonly top: number } };
-  /** Body sets: each member that is on screen is a candidate. */
-  readonly bodySetViews: readonly {
+  /** The batched sets whose points a tap can select (body sets and fixed-point sets): each listed point that is on screen is a candidate. */
+  readonly pointSets: readonly {
     readonly layer: { readonly members: readonly { readonly id: string }[] };
     readonly screen: readonly {
       readonly x: number;
@@ -234,7 +234,7 @@ export interface PickFrame {
   }[];
 }
 
-/** The tap targets of one frame: listed catalogued bodies on screen (with their shown name), the shown name of any other listed object (label only), the shown names of the host's labels that select something, and visible body-set members. */
+/** The tap targets of one frame: listed catalogued bodies on screen (with their shown name), the shown name of any other listed object (label only), the shown names of the host's labels that select something, and the visible points of the batched sets (body-set members, selectable fixed points). */
 export function pickCandidatesOf(frame: PickFrame): PickCandidate[] {
   const box = frame.canvas.getBoundingClientRect();
   const out: PickCandidate[] = [];
@@ -284,7 +284,7 @@ export function pickCandidatesOf(frame: PickFrame): PickCandidate[] {
     const label = shownName(target.id);
     if (label !== null) nameOnly(target.id, label);
   }
-  for (const view of frame.bodySetViews) {
+  for (const view of frame.pointSets) {
     view.layer.members.forEach((member, index) => {
       const screen = view.screen[index];
       if (screen?.visible === true) out.push({ id: member.id, x: screen.x, y: screen.y, radiusPx: screen.radiusPx });

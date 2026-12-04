@@ -79,6 +79,8 @@ export interface FrameState {
   framesDrawn: number;
   /** Bumped by anything that can change the picture without the clock, camera or controls moving (a finished load or a restored context). */
   wakes: number;
+  /** Bumped by a picture that changes by itself in steps (a fixed-point set's rewrite or twinkle step): that one frame draws, without restarting the idle grace. */
+  steps: number;
   /** What the last drawn frame looked like, for `decideDraw`. */
   readonly drawn: DrawnMemo;
   /** Whether the page asked for the browser-check readouts (`diagnosticsRequested`, read once at creation). */
@@ -97,6 +99,7 @@ export interface DrawnMemo {
   size: string;
   controls: Map<string, unknown>;
   wakes: number;
+  steps: number;
   mounted: number;
   /** Frames since anything last asked for a draw. */
   quietFrames: number;
@@ -115,7 +118,17 @@ export function createFrameState(policyId: ScalePolicy["id"], onFirstDraw?: () =
     drawThisFrame: true,
     framesDrawn: 0,
     wakes: 0,
-    drawn: { timeUtcMs: Number.NaN, pose: [], size: "", controls: new Map(), wakes: 0, mounted: -1, quietFrames: 0 },
+    steps: 0,
+    drawn: {
+      timeUtcMs: Number.NaN,
+      pose: [],
+      size: "",
+      controls: new Map(),
+      wakes: 0,
+      steps: 0,
+      mounted: -1,
+      quietFrames: 0,
+    },
     diagnostics: diagnosticsRequested(),
     canvasBox: { left: 0, top: 0 },
   };
@@ -247,11 +260,11 @@ export function syncFixedPoints(ctx: Pick<FrameContext, "fixedPoints" | "control
   for (const view of ctx.fixedPoints ?? []) view.sync(placed.absoluteOf(view.layer.center), ctx.controls.policy);
 }
 
-/** Stage 5c: writes each fixed-point set about the floating origin, moves its wobble on and finds its selectable points on screen; a set that changed by itself wakes the draw rule. */
+/** Stage 5c: writes each fixed-point set about the floating origin, moves its wobble on and finds its selectable points on screen; a set that changed by itself draws that frame (a step, not a wake: a twinkle alone does not keep a still scene drawing every frame). */
 export function placeFixedPoints(ctx: FrameContext): void {
   const { origin, camera, size, delta, state } = ctx;
   for (const view of ctx.fixedPoints ?? [])
-    if (view.place(origin, camera, size.width, size.height, delta, prefersReducedMotion())) state.wakes += 1;
+    if (view.place(origin, camera, size.width, size.height, delta, prefersReducedMotion())) state.steps += 1;
 }
 
 /** Stage 3: steps the camera's target, moves the origin, places the bodies and poses the camera. The first frame uses the start view and hides the boot loader. */
@@ -505,7 +518,7 @@ function hostPlacerOf(state: FrameState, labels: SceneControls["hostLabels"]): H
 }
 
 /** What a tap can land on among the batched sets: the shown body sets and this viewer's fixed-point sets. */
-function tapSets(ctx: FrameContext, bodySets: readonly BodySetView[]): PickFrame["bodySetViews"] {
+function tapSets(ctx: FrameContext, bodySets: readonly BodySetView[]): PickFrame["pointSets"] {
   return ctx.fixedPoints?.length ? [...bodySets, ...ctx.fixedPoints] : bodySets;
 }
 
@@ -552,7 +565,7 @@ export function updateOverlays(ctx: FrameContext, t: number, step: CameraStep, h
     labelRects: layers.sceneLabels.current?.shownRects,
     labelTargets: step.targets.hostLabels?.tapTargets,
     canvas: { getBoundingClientRect: () => state.canvasBox },
-    bodySetViews: tapSets(ctx, shown.bodySetViews),
+    pointSets: tapSets(ctx, shown.bodySetViews),
   });
   // Sky figures are projected only when a tap asks, from this frame's camera and shown names (no per-frame work).
   state.skyFigures = () =>
@@ -634,12 +647,14 @@ export interface DrawInputs {
   readonly inputChanged: boolean;
   /** Frames since any of the above was last true. */
   readonly quietFrames: number;
+  /** A picture that changes by itself took a step since the last frame (`FrameState.steps`): this frame draws, and `quietFrames` runs on. */
+  readonly stepped?: boolean;
 }
 
-/** The rule: draw while anything moves or changed, and for a short grace after; stop only when paused and idle. */
+/** The rule: draw while anything moves or changed, and for a short grace after, and on a frame a self-changing picture stepped; stop only when paused and idle. */
 export function shouldDrawFrame(inputs: DrawInputs): boolean {
   const active = inputs.clockPlaying || inputs.timeChanged || inputs.cameraMoving || inputs.inputChanged;
-  return active || inputs.quietFrames < IDLE_GRACE_FRAMES;
+  return active || inputs.stepped === true || inputs.quietFrames < IDLE_GRACE_FRAMES;
 }
 
 /** Whether the camera's tweens have reached their targets. */
@@ -706,13 +721,15 @@ export function readDrawInputs(ctx: FrameContext, t: number): DrawInputs {
     mounted !== memo.mounted;
   memo.size = size;
   memo.wakes = state.wakes;
+  const stepped = state.steps !== memo.steps;
+  memo.steps = state.steps;
   memo.mounted = mounted;
   const timeChanged = t !== memo.timeUtcMs;
   memo.timeUtcMs = t;
   const clockPlaying = ctx.runtime.clock.playing;
   const active = clockPlaying || timeChanged || cameraMoving || inputChanged;
   memo.quietFrames = active ? 0 : memo.quietFrames + 1;
-  return { clockPlaying, timeChanged, cameraMoving, inputChanged, quietFrames: memo.quietFrames };
+  return { clockPlaying, timeChanged, cameraMoving, inputChanged, quietFrames: memo.quietFrames, stepped };
 }
 
 /** Stage 8: decides whether the renderer draws this frame. */

@@ -173,7 +173,7 @@ function canvasWithLabel(): {
       labelRects: new Map([["both", LABEL_RECT]]),
       labelTargets: new HostLabelPlacer(controls().hostLabels!).tapTargets,
       canvas,
-      bodySetViews: [],
+      pointSets: [],
     }),
     hoverPoint: null,
   };

@@ -5,6 +5,9 @@ export type RenderVector = [x: number, y: number, z: number] & { readonly [frame
 /** A quaternion in the drawing library's axes; tagged like `RenderVector`. */
 export type RenderQuaternion = [x: number, y: number, z: number, w: number] & { readonly [frameTag]?: "render" };
 
+/** Drawn after Earth and Moon so overlays are never swallowed by a body in a compressed scale (a leaf here, so a lazy chunk can import it). */
+export const TRACK_LAYER = 3;
+
 /**
  * Fixed render-axis conversion: EQJ (x, y, z) -> Three.js (x, z, -y).
  * It is a proper rotation (determinant +1), so EQJ handedness is preserved.

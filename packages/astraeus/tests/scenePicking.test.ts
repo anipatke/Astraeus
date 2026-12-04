@@ -108,7 +108,7 @@ describe("pickCandidatesOf", () => {
     heightPx: 400,
     labelRects: new Map([["alpha", { left: 430, top: 110, right: 480, bottom: 126 }]]),
     canvas,
-    bodySetViews: [
+    pointSets: [
       {
         layer: { members: [{ id: "m0" }, { id: "m1" }] },
         screen: [

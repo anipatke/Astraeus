@@ -1,24 +1,28 @@
-// Points at fixed places (`Scene.addFixedPoints`, experimental): the input, its check at the call, and what the viewer draws from it.
+// Points at fixed places (`Scene.addFixedPoints`): the input, its check and one copy at the call, and what the viewer draws from it.
 import type { BodyId } from "../core/body";
 import type { Provenance } from "../core/provenance";
 import type { ExperienceObject } from "../shell/experience";
 import type { FixedPointsLayer } from "../app/experienceDefinition";
 import type { BodyRef } from "./bodies";
-import { idOf } from "./bodySetChecks";
+import type { BodySetMemberInput } from "./bodySetInput";
+import { cardFault, idOf } from "./bodySetChecks";
 import { SceneError } from "./errors";
-import { isText } from "./inputChecks";
+import { frozenCopy } from "./frozenCopy";
+import { isObject, isText } from "./inputChecks";
 
-/** One point of a set that a tap can select: its index in the set, its own id (a focus target with the usual card) and the card's words. */
-export interface FixedPointInput {
+/** One point of a set that a tap can select: its index in the set, its own id (a focus target) and a body-set member's card fields. */
+export interface FixedPointInput extends Pick<
+  BodySetMemberInput,
+  "description" | "facts" | "knownLimitations" | "provenance"
+> {
   readonly index: number;
   readonly id: string;
   readonly label: string;
-  readonly description?: string;
   /** Puts the point's name in the label layer (default false: the name shows only on its card). */
   readonly showLabel?: boolean;
 }
 
-/** A set of points at fixed places, drawn as one batch (`Scene.addFixedPoints`). Experimental: the shape may change in a minor release. */
+/** A set of points at fixed places, drawn as one batch (`Scene.addFixedPoints`). */
 export interface FixedPointsInput {
   /** The set's id: one object menu item and a focus target framed by the set's extent. */
   readonly id: string;
@@ -43,14 +47,14 @@ export interface FixedPointsInput {
   readonly listed?: boolean;
   /** The points a tap can select. Absent: none. */
   readonly selectable?: readonly FixedPointInput[];
-  /** Shown on the set's card and each selectable point's card. */
+  /** Shown on the set's card and on a selectable point's card that has none. */
   readonly provenance: Provenance;
 }
 
 const fine = (value: unknown, low: number, high = Infinity): boolean =>
   typeof value === "number" && value >= low && value <= high;
 
-/** A finite-number copy of a list of `per` numbers per point, or the reason it is refused. */
+/** A typed copy of a list of finite numbers each passing `each` (the one copy the scene keeps), or null when one does not. */
 function numbers<T extends Float64Array | Float32Array>(
   value: unknown,
   make: new (length: number) => T,
@@ -103,6 +107,10 @@ function checkSelectable(id: string, selectable: unknown, count: number, bad: Ba
     if (!isText(point.id) || !isText(point.label)) throw bad("a selectable point needs a non-empty id and label");
     if (point.description !== undefined && !isText(point.description))
       throw bad(`point "${point.id}": description must be a non-empty text`);
+    const fault = cardFault(point);
+    if (fault !== undefined) throw bad(`point "${point.id}": ${fault}`);
+    if (point.provenance !== undefined && !isObject(point.provenance))
+      throw bad(`point "${point.id}": provenance must be an object`);
     if (point.showLabel !== undefined && typeof point.showLabel !== "boolean")
       throw bad(`point "${point.id}": showLabel must be true or false`);
     if (ids.has(point.id)) throw bad(`point id "${point.id}" appears twice`);
@@ -147,7 +155,7 @@ export class FixedPointsPlan {
     return [...this.#ids];
   }
 
-  /** Checks a set at the call (API-04, API-05) and keeps a copy. */
+  /** Checks a set at the call (API-05) and keeps its own copy (API-04): the number lists once, as typed arrays, and the rest frozen. */
   add(input: FixedPointsInput): void {
     const id = input?.id;
     const bad = (message: string) => new SceneError("bad-fixed-points", `addFixedPoints("${String(id)}"): ${message}`);
@@ -156,26 +164,26 @@ export class FixedPointsPlan {
     const arrays = checkArrays(input, bad);
     checkLook(input, bad);
     if (typeof input.provenance !== "object" || input.provenance === null) throw bad("the set needs a provenance");
-    const selectable = input.selectable ?? [];
-    const ids = checkSelectable(id, selectable, arrays.sizesPx.length, bad);
+    const ids = checkSelectable(id, input.selectable ?? [], arrays.sizesPx.length, bad);
     for (const each of ids)
       if (this.#taken(each))
         throw new SceneError("duplicate-id", `addFixedPoints("${id}"): "${each}" is already in the scene`);
     for (const each of ids) this.#ids.add(each);
-    const copy = { ...input, selectable }; // the scene hands over a frozen copy (API-04)
-    const flicker = input.flicker;
+    const { positionsKm: _p, colors: _c, sizesPx: _s, ...rest } = input;
+    const copy: FixedPointsInput = { ...frozenCopy({ ...rest, selectable: input.selectable ?? [] }), ...arrays };
+    const flicker = copy.flicker;
     this.#sets.set(id, {
       input: copy,
-      center: input.center === undefined ? undefined : (idOf(input.center) as BodyId),
+      center: copy.center === undefined ? undefined : (idOf(copy.center) as BodyId),
       layer: {
         id,
         ...arrays,
-        ...(input.picture === undefined ? {} : { picture: input.picture }),
-        additive: input.blending === "additive",
+        ...(copy.picture === undefined ? {} : { picture: copy.picture }),
+        additive: copy.blending === "additive",
         ...(flicker === undefined
           ? {}
           : { flicker: { amountFraction: flicker.amountFraction, periodSeconds: flicker.periodSeconds } }),
-        members: copy.selectable.map(({ id: member, index }) => ({ id: member, index })),
+        members: (copy.selectable ?? []).map(({ id: member, index }) => ({ id: member, index })),
       },
     });
   }
@@ -192,7 +200,7 @@ export class FixedPointsPlan {
     });
   }
 
-  /** The cards: each set is a listed object, each selectable point an unlisted one with the set's provenance. */
+  /** The cards: each set is a listed object, each selectable point an unlisted one with its own card words and provenance (default: the set's). */
   objects(): ExperienceObject[] {
     return [...this.#sets.values()].flatMap(({ input }) => [
       {
@@ -207,8 +215,10 @@ export class FixedPointsPlan {
         label: point.label,
         listed: false,
         showLabel: point.showLabel === true,
-        provenance: input.provenance,
+        provenance: point.provenance ?? input.provenance,
         ...(point.description === undefined ? {} : { description: point.description }),
+        ...(point.facts === undefined ? {} : { facts: point.facts }),
+        ...(point.knownLimitations === undefined ? {} : { knownLimitations: point.knownLimitations }),
       })),
     ]);
   }

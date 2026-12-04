@@ -30,12 +30,11 @@ import {
   type TrackedBody,
 } from "./mission";
 import { mapPathKm, relativeTrailKm, shiftedBy, type PathSamples } from "./pathRules";
-import { eqjToRenderVector, type RenderVector } from "./renderCoordinates";
+import { eqjToRenderVector, TRACK_LAYER, type RenderVector } from "./renderCoordinates";
 import type { PathRule } from "./experienceDefinition";
 import { sceneOffsetKm, trackedAbsolute, type ScenePlacement } from "./sceneLayout";
 
-/** Drawn after Earth and Moon so overlays are never swallowed by a body in a compressed scale. */
-export const TRACK_LAYER = 3;
+export { TRACK_LAYER };
 
 function lineWithCapacity(count: number, color: string, opacity: number): Line {
   const geometry = new BufferGeometry();

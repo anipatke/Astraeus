@@ -1,4 +1,4 @@
-// Points at fixed places (`Scene.addFixedPoints`, experimental): one batched draw per set, each point with its own colour and size.
+// Points at fixed places (`Scene.addFixedPoints`): one batched draw per set, each point with its own colour and size.
 // Loaded only when a scene holds a set (`prepare` imports it), so it adds nothing to the first download of a scene without one.
 import {
   AdditiveBlending,
@@ -18,9 +18,10 @@ import type { ScalePolicy } from "../presentation/scalePolicy";
 import type { FixedPointsLayer } from "./experienceDefinition";
 import { dotMaterial } from "./dotMaterial";
 import type { FloatingOrigin } from "./floatingOrigin";
-import type { RenderVector } from "./renderCoordinates";
-const eqjToRenderVector = (v: ArrayLike<number>): RenderVector => [v[0]!, v[2]!, -v[1]!];
-const TRACK_LAYER = 3;
+import { eqjToRenderVector, TRACK_LAYER, type RenderVector } from "./renderCoordinates";
+
+/** How often a twinkling set asks for a frame by itself (O-104): a still scene draws at this rate, not every frame; a moving one draws every frame anyway. */
+export const TWINKLE_STEPS_PER_SECOND = 12;
 
 /** Inserted into three's point vertex shader: a size per point, an optional brightness wobble, and an in-front point kept inside the clip volume (a point nearer than the near plane still draws). */
 export const FIXED_POINTS_GLSL = {
@@ -55,6 +56,9 @@ export class FixedPointsView {
   #centroid: RenderVector = [0, 0, 0];
   #extent = 0;
   #seconds = 0;
+  /** Seconds since the wobble last asked for a frame, and the wobble amount then. */
+  #sinceStep = 0;
+  #amount = 0;
   readonly #projected = new Vector3();
 
   constructor(readonly layer: FixedPointsLayer) {
@@ -72,7 +76,7 @@ export class FixedPointsView {
     this.#positions = new BufferAttribute(new Float32Array(3 * count), 3);
     geometry.setAttribute("position", this.#positions);
     geometry.setAttribute("color", new BufferAttribute(colors, 3));
-    geometry.setAttribute("pointSize", new BufferAttribute(Float32Array.from(layer.sizesPx), 1));
+    geometry.setAttribute("pointSize", new BufferAttribute(layer.sizesPx, 1));
     const picture = layer.picture === undefined ? undefined : new TextureLoader().load(layer.picture); // the default loading manager wakes the draw rule when it arrives
     if (picture !== undefined) picture.colorSpace = SRGBColorSpace;
     const material = dotMaterial({
@@ -128,7 +132,8 @@ export class FixedPointsView {
 
   /**
    * Rewrites the 32-bit positions about the floating origin whenever the centre or the origin moved (subtracted in Float64, so a point the camera is flown to stays exact),
-   * moves the wobble on by `delta` seconds (none under reduced motion) and finds the selectable points on screen. Returns whether the picture changed by itself (a rewrite or a wobble).
+   * moves the wobble on by `delta` seconds (none under reduced motion) and finds the selectable points on screen. Returns whether the picture changed by itself:
+   * a rewrite, a change of wobble amount, or a wobble step (at most `TWINKLE_STEPS_PER_SECOND`, so a twinkling set does not keep a still scene drawing every frame).
    */
   place(
     origin: FloatingOrigin,
@@ -150,6 +155,10 @@ export class FixedPointsView {
     const flicker = this.layer.flicker;
     const amount = flicker === undefined || reducedMotion ? 0 : flicker.amountFraction;
     this.#seconds += delta;
+    this.#sinceStep += delta;
+    const step = amount !== this.#amount || (amount > 0 && this.#sinceStep >= 1 / TWINKLE_STEPS_PER_SECOND - 1e-9);
+    if (step) this.#sinceStep = 0;
+    this.#amount = amount;
     this.#flicker.value[0] = amount;
     this.#flicker.value[1] = flicker === undefined ? 0 : (2 * Math.PI * this.#seconds) / flicker.periodSeconds;
     camera.updateMatrixWorld(true);
@@ -164,7 +173,7 @@ export class FixedPointsView {
       screen.radiusPx = this.layer.sizesPx[index]! / 2;
       screen.visible = this.group.visible && p.z > -1 && p.z < 1 && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1;
     });
-    return changed || amount > 0;
+    return changed || step;
   }
 
   /** The set's middle (the mean of its points), scaled absolute: where the camera looks when the set is focused. */

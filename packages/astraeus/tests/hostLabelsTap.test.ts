@@ -131,7 +131,7 @@ async function openWithPointer(): Promise<ReturnType<typeof createOrbitCameraSta
       labelRects: RECTS,
       labelTargets: hostLabels.tapTargets,
       canvas,
-      bodySetViews: [],
+      pointSets: [],
     }),
     hoverPoint: null,
   };

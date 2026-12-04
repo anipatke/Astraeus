@@ -218,7 +218,7 @@ describe("FixedPointsView: places, taps, focus and cards", () => {
       widthPx: 400,
       heightPx: 300,
       canvas: { getBoundingClientRect: () => ({ left: 0, top: 0 }) },
-      bodySetViews: [view!],
+      pointSets: [view!],
     });
     expect(pickTarget(candidates, 200, 150, "touch")).toBe("cloud-b");
     expect(pickTarget(candidates, 20, 20, "touch")).toBeNull();

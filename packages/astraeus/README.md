@@ -88,6 +88,7 @@ The short form. Each call's options, defaults, ranges and errors are on the [API
 | `scene.addTrajectory(path)` | A recorded path, from samples or from a provider with `stateAt(time)`. | [`TrajectoryInput`](https://astraeus.anipatke.com/api/#trajectoryinput) |
 | `scene.addBodyFromElements(record, options?)` | Your own body circling the Sun, from published orbit elements, on two-body motion. | [`ElementsBodyRecord`](https://astraeus.anipatke.com/api/#elementsbodyrecord) |
 | `scene.addBodySet(set)` | Many small bodies about one centre as one batch of selectable dots, with orbit lines by family. | [`BodySetInput`](https://astraeus.anipatke.com/api/#bodysetinput) |
+| `scene.addFixedPoints(set)` | Points at fixed places about a body, drawn as one batch, each with its own colour and size: `{ id, label, plane, center?, positionsKm, colors, sizesPx, picture?, blending?, flicker?, listed?, selectable?, provenance }`. Positions are EQJ km from `center` (default the scene's centre); `picture` and `blending: "additive"` style the points; `flicker` twinkles them, a few frames a second while the scene is otherwise still, and is off under reduced motion. A `selectable` point `{ index, id, label, description?, facts?, knownLimitations?, provenance?, showLabel? }` answers a tap with the card a body-set member has. | [`FixedPointsInput`](https://astraeus.anipatke.com/api/#fixedpointsinput) |
 | `scene.addPlaces(body, places)` | Tagged surface places on one body, as markers with cards. | [`PlacesInput`](https://astraeus.anipatke.com/api/#placesinput) |
 | `scene.addGroup(group)` | A list of orbits drawn as one group of dots, placed from catalogue mean anomalies or marked illustrative. | [`GroupInput`](https://astraeus.anipatke.com/api/#groupinput) |
 
@@ -343,7 +344,7 @@ Every call that refuses its input throws a `SceneError`, a `RangeError` with a s
 | `bad-body` | An option of `addBody` is malformed. |
 | `bad-group` | A point group is malformed or refers to a body that is not in the scene. |
 | `bad-body-set` | A body set (`addBodySet`) is malformed, or names a centre, moon, body or balance point the scene cannot draw it with. |
-| `bad-fixed-points` | A set of fixed points (`addFixedPoints`, experimental) is malformed: its id, plane, positions, colours, sizes, picture, blending, flicker, selectable points or provenance, or a centre the scene does not hold. |
+| `bad-fixed-points` | A set of fixed points (`addFixedPoints`) is malformed: its id, plane, positions, colours, sizes, picture, blending, flicker, selectable points or provenance, or a centre the scene does not hold. |
 | `bad-moon-panel` | The moon panel (`setMoonPanel`) is malformed, or names a moon the scene does not hold. |
 | `bad-picker` | The picker (`setPicker`, `setPick`) is malformed, or a pick names an option it does not have. |
 | `bad-places` | A body's places (`addPlaces`) are malformed, or name a body the scene does not hold. |

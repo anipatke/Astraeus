@@ -33,16 +33,22 @@ function checkFamily(id: string, family: BodySetFamilyInput, seen: Set<string>):
     throw bad(id, `family "${family.id}": brightness must be above 0`);
 }
 
+/** What is wrong with a member card's facts and known limits, or undefined when they are fit; shared by body-set members and selectable fixed points (`addFixedPoints`). */
+export function cardFault(card: Pick<BodySetMemberInput, "facts" | "knownLimitations">): string | undefined {
+  if (card.facts !== undefined && !isFacts(card.facts))
+    return "facts must be a list of { label, value } with both texts non-empty";
+  if (card.knownLimitations !== undefined && !isTexts(card.knownLimitations))
+    return "knownLimitations must be a list of non-empty texts";
+  return undefined;
+}
+
 /** Checks a member's card words: listed flag, facts, known limits, label and radius. */
 function checkMemberCard(id: string, member: BodySetMemberInput): void {
   const at = `member "${member.id}"`;
   if (member.listed !== undefined && typeof member.listed !== "boolean")
     throw bad(id, `${at}: listed must be true or false`);
-  const facts = member.facts;
-  if (facts !== undefined && !isFacts(facts))
-    throw bad(id, `${at}: facts must be a list of { label, value } with both texts non-empty`);
-  if (member.knownLimitations !== undefined && !isTexts(member.knownLimitations))
-    throw bad(id, `${at}: knownLimitations must be a list of non-empty texts`);
+  const fault = cardFault(member);
+  if (fault !== undefined) throw bad(id, `${at}: ${fault}`);
   if (member.label !== undefined && !isText(member.label)) throw bad(id, `${at}: label must be a non-empty text`);
   if (member.radiusKm !== undefined && !isPositive(member.radiusKm)) throw bad(id, `${at}: radiusKm must be above 0`);
 }

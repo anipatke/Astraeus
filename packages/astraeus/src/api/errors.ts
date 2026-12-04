@@ -48,7 +48,7 @@ export type SceneErrorCode =
   | "bad-group"
   /** A body set (`addBodySet`) is malformed, or names a centre, moon, body or balance point the scene cannot draw it with. */
   | "bad-body-set"
-  /** A set of fixed points (`addFixedPoints`, experimental) is malformed: its id, plane, positions, colours, sizes, picture, blending, flicker, selectable points or provenance, or a centre the scene does not hold. */
+  /** A set of fixed points (`addFixedPoints`) is malformed: its id, plane, positions, colours, sizes, picture, blending, flicker, selectable points or provenance, or a centre the scene does not hold. */
   | "bad-fixed-points"
   /** The moon panel (`setMoonPanel`) is malformed, or names a moon the scene does not hold. */
   | "bad-moon-panel"
