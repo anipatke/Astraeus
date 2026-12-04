@@ -18,7 +18,7 @@ The Hyades scene offers a quick A/B/C switch that keeps the camera. B ports Star
 
 ## User Check
 
-The owner opens `http://localhost:5490/app.html?experience=hyades` (`&variant=B` or `C`, or the A/B/C picker; desktop and phone), switches A/B/C in the Earth view and on an orbit through the core, and judges bright-star clarity, clutter, tapping a star, and whether glow or twinkle adds anything.
+The owner opens `http://localhost:5490/app.html?experience=hyades` (`&variant=B` or `C`, or the A/B/C picker; the main cluster of 459 by default, `&members=all` or the Camera panel's "All catalogue candidates (927)" button for all; desktop and phone), switches A/B/C in the Earth view and on an orbit through the core, and judges bright-star clarity, clutter, tapping a star, and whether glow or twinkle adds anything.
 
 ## Done When
 
@@ -77,6 +77,20 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
 
 **How the switch works (public calls only).** A set cannot be shown or hidden at runtime (no handle call names a set; views cannot name sets, T-470 limitation), so a switch is a new scene. The scene's picker (`Scene.setPicker`, the existing top-bar / phone-drawer control) offers A, B, C. `onVariantPick(handle, open)` (variantSwitch.ts) hears a press and hands `open` the variant and `handle.camera` at that moment. The site's `hyades` entry (as its `hostControl`) keeps that pose and opens `?experience=hyades&variant=<X>` through the site's existing navigation (`switchAddress`, boot cover, rebuild). The next build passes it as `startView`, and `buildHyadesScene` opens there with `scene.camera.setStartView(pose)` (either a sky pose or an orbit pose about a card star), so there is no ease from the opening view. Back/forward opens the variant at the Earth view.
 
+**Membership (owner, 2026-12-04, after T-476's scale check): "Main cluster, all 927 as toggle (Recommended)".**
+- **Default:** the site opens the main cluster: the 459 HR24 members within 9 pc of the HR24 centre (RA 66.70864584, Dec 16.08079780, dist50 47.19 pc). They are computed from the drawn positions by T-476's `rowsInsideSphere`, so the rule lives in one place.
+- **New module** `src/experiences/hyades/membership.ts` holds `membershipFromSearch`, `rowsShown`, `membershipText`, `membershipBlock` and `onMembershipAction`.
+- **The toggle:** a second `actions` block in the existing Camera panel, with buttons "Main cluster (459)" and "All catalogue candidates (927)". The shown one is greyed through `setEnabled`. It adds no new bar button, so the bar holds the A/B/C picker and Camera as before.
+- **Address and switching:** the choice is carried in the address (`&members=all`). A press reopens the address with the camera carried, as the variant switch does. `switchAddress` keeps the other parameters, so variant and membership survive each other's switch.
+- **Scale check and function default:** the scale check (`&scale=`) keeps its own membership choice and shows no toggle. `buildHyadesScene`'s own default stays "all", T-472's 927, so T-472's tests are unchanged; the site passes "main" unless the address says `all`.
+- **Variant C:** the rich subset is the brightest at G ≤ 6, capped at floor(5% of rendered) (`curatedRichIndices`). Main cluster: 34 at G ≤ 6, ceiling 22, so the 22 brightest, down to G 5.511. All 927: 42 at G ≤ 6, under the ceiling of 46, so all 42. The stress hook is unchanged: `brightestIndices` with an explicit count, and `hybridSets` enforces the ceiling.
+- **Cards:** the five member cards lie 1.4 to 6.8 pc from the centre, all inside 9 pc. Aldebaran is unchanged: its own set, foreground, never counted.
+- **Set text** (`membershipText`, the members' set label and provenance notes):
+  - Label "Hyades main cluster (459 of 927)", or "Hyades: all catalogue candidates (927)".
+  - The notes give the set shown and the 9 pc rule, just over the 8.6 pc tidal radius.
+  - They also say the other 468 are wider catalogue candidates. Their median membership probability is 0.27 against 0.66 inside, computed from the data, so they are "not called tidal-tail members".
+  - Measured outer median: 0.27, mean 0.31, maximum 0.61.
+
 **Done When → evidence.**
 
 | Done When | Evidence |
@@ -85,6 +99,12 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
 | Twinkle off under `prefers-reduced-motion`; no Star Explorer palette, type, controls or cards | Twinkle is the layer's `flicker` (`TWINKLE` on core and halo, none on spikes): › "twinkles the core and halo by Star Explorer's 0.14 … spikes stay steady". The layer zeroes it under reduced motion: `packages/astraeus/tests/fixedPoints.test.ts` › "its shader patch lands on three's own point shader: size per point, wobble, clip clamp, stock log depth kept" (`flicker.value[0]` 0 with reducedMotion true), green, 27/27. Colours are the shared `starMapping.ts` stops; the switch is Astraeus's own picker; the cards are T-472's six (› "variant %s builds, passes scene.check and keeps the same six cards", A/B/C). No Star Explorer palette, font, control or card code was ported (review by diff). |
 | Tests: C subset ≤ floor(0.05 × rendered); Hyades C is exactly the G ≤ 6 set; the switch keeps the camera pose; B's draw count doesn't grow with star count | › "never draws the glow on more than floor(5% of rendered) stars: at or under the ceiling builds, one over throws" (stress 1,000/2,000/5,000/10,000 × rich 0/50/100/250/500; at the ceiling builds, ceiling+1 throws; floors 1→0, 20→1, 927→46, 10,000→500; duplicate index throws). › "for the Hyades is exactly the 42 members at G <= 6, under the ceiling of 46…" (rich core positions equal the dots at exactly the G ≤ 6 indices; 5 rich spikes; Aldebaran's own dot + glow, outside the count). › "a press hands the next scene a sky pose from Earth / an orbit pose about a member card, which it opens at exactly" (fake handle: other picker and unknown value ignored; the carried pose becomes `scene.camera.pose` and the scene passes `check`) and › "opens in the Earth view toward the cluster when nothing is carried". › "does not grow its draw count with the star count: the same three sets for 1,000 and 10,000 stress points" (Hyades B: 6 sets, 3 per group, › "draws halo, spikes and core per group"). |
 | Owner validation recorded after the look | First look recorded above (preferences, not acceptance). Pending the look after the repair at `http://localhost:5490/app.html?experience=hyades`. |
+| Membership: main cluster default, all as a toggle; C's capped subset | `tests/hyadesVariants.test.ts` › "main cluster by default, all 927 as a toggle (owner, 2026-12-04)":
+- "the main cluster is the 459 members within 9 pc…": the drawn-position radii, and the address choice.
+- "keeps the five member cards (all inside 9 pc) and Aldebaran, outside the count, in every variant": A/B/C build and pass `check`.
+- "variant C: the brightest at G <= 6, capped at floor(5%): 22 of the main cluster's 34 (down to G 5.51), all 42 of the 927": the rich positions are exactly the 22 brightest.
+- "says which set is shown, the 9 pc rule, and that the outer candidates … are not called tidal-tail members".
+- "the Camera panel's buttons switch it once the viewer is ready: the shown one greyed, the other hands over the choice and the camera": a stand-in handle; the next scene opens at the carried pose with `members: "all"`. |
 | Repair: labels/menu, Camera panel, engine `listed` | `packages/astraeus/tests/fixedPointsListed.test.ts` (new, made-up sets): › "listed %j throws bad-fixed-points at the call" ("no", 0, null); › "listed: false leaves the set out of the Object menu and draws no label for it; its selectable points keep their cards; a default or true set is unchanged". `tests/hyadesVariants.test.ts` › "variant %s: the glow's extra sets and the members' base set are unlisted (no menu item, no label)" (A/B/C: only Aldebaran's base set is listed); › "labels Aldebaran once (its set's label) and keeps the five member card labels"; › "offers the camera menu only Focus on the members, and a Camera panel: back to the Earth view, the cluster core (10 pc), close to γ Tau (1 pc)" (spies on `setFocusChoices` and `addParts`; `scene.check()` passes, so the actions' camera targets resolve). |
 
 **Stress hook for T-474.** `starGlow.ts`: `variantSets(variant, group, stars, pictures, richIndices)`, `richSets` (B), `hybridSets(group, stars, richIndices, pictures)` (C; enforces the ceiling), `brightestIndices(gMag, count)` (0/50/100/250, 500 at 10k), `richCeiling(rendered)`. A `SyntheticStressSet` is a `Stars` as is. Pictures: `getStarPictures()` (browser canvas).
@@ -98,6 +118,16 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
 - `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests` plus `packages/astraeus/tests/{apiImports,farPointsReach,fixedPoints,fixedPointsListed,patchedShaders,renamedInputs,sceneFrame,sceneInputCopies,viewDisposal}.test.ts`: **57 files, 841 passed**. These cover packageBoundaries, apiSurface, apiRules, apiReference, allowlistGrowth, releaseBreaks and publicBuild.
 - Fixes during the repair: packageBoundaries read `title: "Where to look from",` as an import (now "Camera"), and apiReference's 48,000 B page limit was exceeded by the closeUp/listed JSDoc (the closeUp doc went with the revert).
 - No `npm run build` and no browser run.
+
+**Commands run (membership change).**
+- `npm run typecheck`: clean.
+- eslint (use-typescript6) and prettier on `starGlow.ts`, `membership.ts`, `hyadesScene.ts`, `hyadesVariants.test.ts` and `main.tsx`: clean.
+- `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests`: **49 files, 537 passed**, including publicBuild, packageBoundaries and demoAbout.
+- No engine change in this step, and no browser run.
+
+**Files changed (membership change).**
+- Added: `packages/astraeus-demo-hyades/src/experiences/hyades/membership.ts`.
+- Edited: `src/starGlow.ts` (`curatedRichIndices`), `src/experiences/hyades/hyadesScene.ts` (the `membership` option, the panel block, C's capped subset), `tests/hyadesVariants.test.ts` (new describe), `packages/astraeus-site/src/main.tsx` (membership from the address and the panel buttons).
 
 **Files changed.**
 - Added in `packages/astraeus-demo-hyades/`: `src/starGlowTextures.ts`, `src/starGlow.ts`, `src/experiences/hyades/variantSwitch.ts`, `tests/hyadesVariants.test.ts`.
@@ -131,4 +161,4 @@ Deviations from Star Explorer (port otherwise unchanged):
 9. **Menu and labels**: the glow's extra sets are unlisted (`listed: false`, added in the repair), so B and C show no more menu items or labels than A. The cards stay on the base set (B: the core set, C: the dots), so the tap target is A's dot size in every variant.
 10. **Switch = new scene**: no runtime show/hide for sets, so a press rebuilds through the address (`&variant=`) and opens at the carried pose (`setStartView`); a brief boot cover shows.
 
-For Design.md `Core layers and demos` (deferred to T-475, the integration Task): the Hyades entry takes `&variant=A|B|C`; `astraeus-demo-hyades` holds the Star Explorer glow port (`starGlowTextures.ts`, `starGlow.ts`) and the switch (`variantSwitch.ts`); a demo switches renderers by rebuilding with a carried `setStartView` pose. The repair adds the experimental `FixedPointsInput.listed` (no menu item or label for a set that only adds to another's look); the Hyades members' set is unlisted, and the scene's Camera panel (`actions`) is how a visitor leaves the look-out. Engine-side follow-ups for a renderer decision, not made here: per-point opacity/size flicker and a two-wave shape, a distance-based softness, runtime show/hide of a set, a "Look out from" preset that can face a chosen direction (today RA 0, Dec 0), and a set label that is hidden while the set stays in the menu (left out: over the size cap with `closeUp`). Eye-like brightness was built and reverted by the owner; nothing of it remains.
+For Design.md `Core layers and demos` (deferred to T-475, the integration Task): the Hyades entry takes `&variant=A|B|C` and `&members=all` (default: the main cluster within 9 pc of the HR24 centre, the owner's "Main cluster, all 927 as toggle"); variant C's subset is G ≤ 6 capped at 5% of shown; `astraeus-demo-hyades` holds the Star Explorer glow port (`starGlowTextures.ts`, `starGlow.ts`) and the switch (`variantSwitch.ts`); a demo switches renderers by rebuilding with a carried `setStartView` pose. The repair adds the experimental `FixedPointsInput.listed` (no menu item or label for a set that only adds to another's look); the Hyades members' set is unlisted, and the scene's Camera panel (`actions`) is how a visitor leaves the look-out. Engine-side follow-ups for a renderer decision, not made here: per-point opacity/size flicker and a two-wave shape, a distance-based softness, runtime show/hide of a set, a "Look out from" preset that can face a chosen direction (today RA 0, Dec 0), and a set label that is hidden while the set stays in the menu (left out: over the size cap with `closeUp`). Eye-like brightness was built and reverted by the owner; nothing of it remains.

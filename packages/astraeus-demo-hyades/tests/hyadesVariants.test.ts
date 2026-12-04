@@ -42,6 +42,15 @@ import {
   type StarPictures,
 } from "../src/starGlowTextures";
 import { rgbFromBpRp, sizePxFromG } from "../src/starMapping";
+import {
+  MEMBERSHIP_BLOCK_ID,
+  membershipFromSearch,
+  membershipText,
+  onMembershipAction,
+  rowsShown,
+} from "../src/experiences/hyades/membership";
+import { fromCentrePc } from "../src/experiences/hyades/scaleCheck";
+import { catalogueToPositionsKm, memberEntries } from "../src/catalogue";
 import { STRESS_COUNTS, makeSyntheticStressSet } from "../src/stress";
 
 const rows = snapshot.rows as unknown as MemberRow[];
@@ -361,5 +370,105 @@ describe("repair after the owner's look (2026-12-04): labels, menu and the Camer
     focus.mockRestore();
     parts.mockRestore();
     expect(() => scene.check()).not.toThrow(); // the actions' camera targets are checked against the scene
+  });
+});
+
+describe("main cluster by default, all 927 as a toggle (owner, 2026-12-04)", () => {
+  const main = rowsShown(rows, "main");
+  const mainSets = (variant: Variant) =>
+    hyadesSets({ rows: main }, record, variant, () => PICTURES, membershipText(rows, "main"));
+
+  it("the main cluster is the 459 members within 9 pc of the HR24 centre (from the drawn positions); all is the 927; the address picks", () => {
+    expect(main).toHaveLength(459);
+    expect(rowsShown(rows, "all")).toBe(rows);
+    const radii = fromCentrePc(catalogueToPositionsKm(memberEntries(rows)));
+    expect(main).toEqual(rows.filter((_, k) => radii[k]! <= 9));
+    expect(["?members=all", "?experience=hyades&members=main", "?members=x", ""].map(membershipFromSearch)).toEqual([
+      "all",
+      "main",
+      "main",
+      "main",
+    ]);
+  });
+
+  it("keeps the five member cards (all inside 9 pc) and Aldebaran, outside the count, in every variant", () => {
+    const radii = fromCentrePc(catalogueToPositionsKm(memberEntries(rows)));
+    for (const star of TEST_STARS) {
+      const k = rows.findIndex((row) => String(row[0]) === star.gaiaDr3);
+      expect(radii[k]!).toBeLessThan(9);
+    }
+    for (const variant of ["A", "B", "C"] as const) {
+      const sets = mainSets(variant);
+      expect(sets.flatMap((set) => (set.selectable ?? []).map((p) => p.id))).toEqual([
+        ...TEST_STARS.map((star) => star.id),
+        "aldebaran",
+      ]);
+      expect(byId(sets, ALDEBARAN_ID).sizesPx).toHaveLength(1);
+      expect(sets.filter((set) => set.positionsKm.length === 459 * 3).length).toBeGreaterThan(0);
+      const scene = buildHyadesScene({ rows }, record, { variant, membership: "main", pictures: PICTURES });
+      expect(() => scene.check()).not.toThrow();
+    }
+  });
+
+  it("variant C: the brightest at G <= 6, capped at floor(5%): 22 of the main cluster's 34 (down to G 5.51), all 42 of the 927", () => {
+    const mainG = main.map((row) => row[7]);
+    const bright = mainG.filter((g) => g <= RICH_MAX_G_MAG);
+    expect(bright).toHaveLength(34);
+    expect(richCeiling(459)).toBe(22);
+    const rich = byId(mainSets("C"), `${MEMBERS_ID}-rich-core`);
+    expect(rich.sizesPx).toHaveLength(22);
+    const kept = [...bright].sort((a, b) => a - b).slice(0, 22);
+    expect(kept[21]).toBeCloseTo(5.511, 3);
+    const dots = byId(mainSets("C"), MEMBERS_ID);
+    const chosen = mainG.flatMap((g, k) => (g <= kept[21]! ? [k] : []));
+    expect(chosen).toHaveLength(22);
+    chosen.forEach((k, j) =>
+      [0, 1, 2].forEach((i) => expect(rich.positionsKm[j * 3 + i]).toBe(dots.positionsKm[k * 3 + i])),
+    );
+    expect(byId(setsOf("C"), `${MEMBERS_ID}-rich-core`).sizesPx).toHaveLength(42);
+  });
+
+  it("says which set is shown, the 9 pc rule, and that the outer candidates (median membership probability about 0.27) are not called tidal-tail members", () => {
+    const shown = membershipText(rows, "main");
+    expect(shown.label).toBe("Hyades main cluster (459 of 927)");
+    expect(shown.notes).toMatch(/Shown: the main cluster, 459 of the 927/);
+    expect(shown.notes).toMatch(/within 9 pc of the HR24 cluster centre/);
+    expect(shown.notes).toMatch(/median membership probability is 0\.27 \(inside: 0\.66\)/);
+    expect(shown.notes).toMatch(/not called tidal-tail members/);
+    const all = membershipText(rows, "all");
+    expect(all.label).toBe("Hyades: all catalogue candidates (927)");
+    expect(all.notes).toMatch(/Shown: all 927 catalogue candidates/);
+    expect(byId(mainSets("A"), MEMBERS_ID).provenance.notes).toBe(shown.notes);
+  });
+
+  it("the Camera panel's buttons switch it once the viewer is ready: the shown one greyed, the other hands over the choice and the camera", async () => {
+    const pose: CameraPose = { focus: "gamma-tau", azimuthDeg: 10, elevationDeg: 5, distance: 1e9 };
+    let press: ((change: { part: string; action: string }) => void) | undefined;
+    const control = { setEnabled: vi.fn(), onAction: vi.fn((l: typeof press) => ((press = l), () => undefined)) };
+    let ready!: () => void;
+    const handle = {
+      camera: pose,
+      ready: new Promise<void>((resolve) => (ready = resolve)),
+      part: vi.fn(() => control),
+    };
+    const open = vi.fn();
+    onMembershipAction(handle as never, rows, "main", open);
+    expect(handle.part).not.toHaveBeenCalled(); // not before ready
+    ready();
+    await handle.ready;
+    await Promise.resolve();
+    expect(handle.part).toHaveBeenCalledWith(expect.objectContaining({ id: MEMBERSHIP_BLOCK_ID }));
+    expect(control.setEnabled).toHaveBeenCalledWith("main", false);
+    press!({ part: MEMBERSHIP_BLOCK_ID, action: "main" });
+    expect(open).not.toHaveBeenCalled();
+    press!({ part: MEMBERSHIP_BLOCK_ID, action: "all" });
+    expect(open).toHaveBeenCalledWith("all", pose);
+    const next = buildHyadesScene({ rows }, record, {
+      variant: "B",
+      membership: "all",
+      startView: pose,
+      pictures: PICTURES,
+    });
+    expect(next.camera.pose).toEqual(pose);
   });
 });

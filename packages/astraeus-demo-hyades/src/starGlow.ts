@@ -200,6 +200,18 @@ export function indicesAtOrBrighter(gMag: ArrayLike<number>, limitG: number): nu
   return Array.from(gMag, (g, k) => (g <= limitG ? k : -1)).filter((k) => k >= 0);
 }
 
+/** Variant C's curated subset: the stars at or brighter than `limitG`, the brightest first, at most `richCeiling(rendered)` of them; in star order. */
+export function curatedRichIndices(gMag: ArrayLike<number>, limitG: number): number[] {
+  const candidates = indicesAtOrBrighter(gMag, limitG);
+  const keep = new Set(
+    brightestIndices(
+      candidates.map((k) => gMag[k]!),
+      Math.min(candidates.length, richCeiling(gMag.length)),
+    ).map((j) => candidates[j]!),
+  );
+  return candidates.filter((k) => keep.has(k));
+}
+
 /** The indices of the `count` brightest stars (smallest G; ties by index): the stress-count hook for variant C (0, 50, 100, 250, or 500 at 10,000). */
 export function brightestIndices(gMag: ArrayLike<number>, count: number): number[] {
   if (!Number.isInteger(count) || count < 0 || count > gMag.length)
