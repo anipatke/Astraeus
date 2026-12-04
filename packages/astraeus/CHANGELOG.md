@@ -7,6 +7,7 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 First download of the packed example (`npm run measure:example`): 1,854,473 bytes raw, 531,718 bytes gzip, against 1,849,338 raw and 530,472 gzip at 0.13.0 (+5,135 raw, +1,246 gzip; the owner raised the engine cap on this branch only). The drawing code (3,326 B raw, 1,633 B gzip) loads only for a scene that holds a set.
 
 - Added (experimental): `scene.addFixedPoints(input)` and the types `FixedPointsInput`, `FixedPointInput`: a set of points at fixed places about a body (EQJ km), each with its own sRGB colour and size in CSS px, drawn as one batch per call with the round dot or a host `picture`, optional `blending: "additive"` and `flicker` (off under reduced motion). The set is a menu item and focus target, `selectable` points answer a tap with the usual card, and the camera's reach widens to cover the set. A malformed set throws the new code `bad-fixed-points`; a repeated id `duplicate-id`. Marked `@experimental`: the input may change in a minor release.
+- Added (experimental, O-103 T-473): `FixedPointsInput.listed`. `false` keeps a set out of the Object menu and draws no label for it, for a set that only adds to another set's look; it is still drawn and its selectable points still answer a tap.
 
 ### Breaking changes in 0.14.0
 

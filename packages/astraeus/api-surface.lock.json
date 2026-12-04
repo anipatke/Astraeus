@@ -3085,6 +3085,11 @@
           "signature": "{ readonly amountFraction: number; readonly periodSeconds: number; } | undefined"
         },
         {
+          "name": "listed",
+          "optional": true,
+          "signature": "boolean | undefined"
+        },
+        {
           "name": "selectable",
           "optional": true,
           "signature": "readonly FixedPointInput[] | undefined"

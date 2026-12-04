@@ -38,6 +38,8 @@ export interface FixedPointsInput {
   readonly blending?: "normal" | "additive";
   /** A slow per-point brightness wobble: `amountFraction` from 0 to 1 over `periodSeconds`. Off when the visitor asks for reduced motion. */
   readonly flicker?: { readonly amountFraction: number; readonly periodSeconds: number };
+  /** Whether the set is an Object menu item with its own label (default true); false: it only adds to another set's look (still drawn and tappable). */
+  readonly listed?: boolean;
   /** The points a tap can select. Absent: none. */
   readonly selectable?: readonly FixedPointInput[];
   /** Shown on the set's card and each selectable point's card. */
@@ -88,6 +90,7 @@ function checkLook(input: FixedPointsInput, bad: Bad): void {
   const flicker = input.flicker;
   if (flicker !== undefined && !(fine(flicker?.amountFraction, 0, 1) && fine(flicker.periodSeconds, Number.MIN_VALUE)))
     throw bad("flicker must be { amountFraction from 0 to 1, periodSeconds above 0 }");
+  if (input.listed !== undefined && typeof input.listed !== "boolean") throw bad("listed must be true or false");
 }
 
 /** The selectable points; returns the set's id and theirs. */
@@ -192,7 +195,13 @@ export class FixedPointsPlan {
   /** The cards: each set is a listed object, each selectable point an unlisted one with the set's provenance. */
   objects(): ExperienceObject[] {
     return [...this.#sets.values()].flatMap(({ input }) => [
-      { id: input.id, label: input.label, labelPriority: 60, provenance: input.provenance },
+      {
+        id: input.id,
+        label: input.label,
+        labelPriority: 60,
+        provenance: input.provenance,
+        ...(input.listed === false ? { showLabel: false, listed: false } : {}),
+      },
       ...(input.selectable ?? []).map((point): ExperienceObject => ({
         id: point.id,
         label: point.label,

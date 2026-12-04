@@ -328,3 +328,38 @@ describe("the A/B/C switch keeps the camera", () => {
     });
   });
 });
+
+describe("repair after the owner's look (2026-12-04): labels, menu and the Camera panel", () => {
+  it.each(["A", "B", "C"] as const)(
+    "variant %s: the glow's extra sets and the members' base set are unlisted (no menu item, no label)",
+    (variant) => {
+      const sets = setsOf(variant);
+      const listed = sets.filter((set) => set.listed !== false).map((set) => set.id);
+      expect(listed).toEqual([ALDEBARAN_ID]); // the members' base set is unlisted too (its middle label crowded the card labels)
+    },
+  );
+
+  it("labels Aldebaran once (its set's label) and keeps the five member card labels", () => {
+    for (const variant of ["A", "B", "C"] as const) {
+      const shown = setsOf(variant).flatMap((set) =>
+        (set.selectable ?? []).filter((p) => p.showLabel).map((p) => p.id),
+      );
+      expect(shown).toEqual(TEST_STARS.map((star) => star.id));
+      expect(byId(setsOf(variant), ALDEBARAN_ID).label).toBe("Aldebaran (foreground)");
+    }
+  });
+
+  it("offers the camera menu only Focus on the members, and a Camera panel: back to the Earth view, the cluster core (10 pc), close to γ Tau (1 pc)", () => {
+    const focus = vi.spyOn(Object.getPrototypeOf(new Scene().camera) as Scene["camera"], "setFocusChoices");
+    const parts = vi.spyOn(Scene.prototype, "addParts");
+    const scene = buildHyadesScene({ rows }, record, { variant: "C", pictures: PICTURES });
+    expect(focus).toHaveBeenCalledWith([MEMBERS_ID]);
+    expect(scene.camera.followChoices).toEqual([]);
+    expect(JSON.stringify(parts.mock.calls[0]![0])).toMatch(
+      /hyades-camera.*earth-view.*lookOut.*cluster-core.*hyades-members.*near-gamma.*gamma-tau/,
+    );
+    focus.mockRestore();
+    parts.mockRestore();
+    expect(() => scene.check()).not.toThrow(); // the actions' camera targets are checked against the scene
+  });
+});

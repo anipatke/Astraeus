@@ -2,8 +2,17 @@
 // The scene is centred on Earth: the points are measured from the scene's centre, so Earth at the centre puts the opening view exactly where a visitor stands (the Sun, 1 au away, is not in the scene; at 47 pc that offset is far below a pixel).
 // Three renderers (T-473, `starGlow.ts`), chosen with the scene's picker: A plain dots (T-472), B Star Explorer's glow on every star, C dots with the glow on the members at G <= 6.
 // Every variant sizes and colours through `starMapping.ts`. Aldebaran is its own sets, a foreground star and not one of the 927; it follows the members' magnitude rule (glow in B and C, spikes) but is never counted in C's 5% ceiling.
-import { Scene, earth, type CameraPose, type FixedPointInput, type FixedPointsInput, type Provenance } from "astraeus";
-import { catalogueToPositionsKm, distancePc, memberEntries, type MemberRow } from "../../catalogue";
+import {
+  Scene,
+  actions,
+  earth,
+  panel,
+  type CameraPose,
+  type FixedPointInput,
+  type FixedPointsInput,
+  type Provenance,
+} from "astraeus";
+import { KM_PER_PARSEC, catalogueToPositionsKm, distancePc, memberEntries, type MemberRow } from "../../catalogue";
 import {
   dotSet,
   glowSets,
@@ -88,7 +97,8 @@ const aldebaranCard: FixedPointInput = {
   label: "Aldebaran",
   description:
     "Aldebaran (HIP 21421) is a foreground star about 20 pc away, in front of the Hyades. It is NOT a cluster member and is not one of the 927. A red-orange giant.",
-  showLabel: true,
+  // One label: the set's own ("Aldebaran (foreground)") stands at the star.
+  showLabel: false,
 };
 
 /** The member set's cards: the five test stars found in the member rows by Gaia DR3 id. */
@@ -101,6 +111,34 @@ function memberCards(entries: ReturnType<typeof memberEntries>): FixedPointInput
       `${star.label} is a Hyades member (Hunt & Reffert 2024, from Gaia DR3 ${star.gaiaDr3}). ` +
       `G ${row.gMag.toFixed(2)}, BP-RP ${row.bpRp.toFixed(2)}, distance ${distancePc(row.parallaxMas).toFixed(1)} pc (1/parallax).`;
     return { index, id: star.id, label: star.label, description, showLabel: true };
+  });
+}
+
+/** One parsec in the camera's orbit distance unit (Earth radii, 6,371 km). */
+const PARSEC_EARTH_RADII = KM_PER_PARSEC / 6371;
+
+/** The Camera panel: back to the Earth view, out to the cluster's middle (10 pc out), and in close to γ Tauri (1 pc), where the close-up brightening shows. */
+function cameraPanel() {
+  const orbit = (focus: string, pc: number) => ({
+    focus,
+    azimuthDeg: 0,
+    elevationDeg: 20,
+    distance: pc * PARSEC_EARTH_RADII,
+  });
+  return panel({
+    id: "hyades-camera",
+    button: { label: "Camera", shortLabel: "Cam" },
+    title: "Camera",
+    blocks: [
+      actions({
+        id: "hyades-fly",
+        actions: [
+          { id: "earth-view", label: "From Earth (the opening view)", camera: { lookOut: "earth", ...OPENING } },
+          { id: "cluster-core", label: "Fly to the cluster core", camera: orbit(MEMBERS_ID, 10) },
+          { id: "near-gamma", label: "Close to γ Tauri", camera: orbit("gamma-tau", 1) },
+        ],
+      }),
+    ],
   });
 }
 
@@ -120,6 +158,8 @@ export function hyadesSets(
   const memberGroup: StarGroup = {
     id: MEMBERS_ID,
     label: "Hyades members (927)",
+    // No set label or menu item: a label at the members' middle crowded out the card stars' labels; the camera menu and the Camera panel still fly to the set.
+    listed: false,
     provenance: memberProvenance,
     selectable: memberCards(entries),
   };
@@ -150,6 +190,7 @@ export function hyadesSets(
               prefix: `${ALDEBARAN_ID}-rich`,
               coreId: `${ALDEBARAN_ID}-rich-core`,
               coreLabel: "Aldebaran (foreground): core",
+              coreIsBase: false,
             },
             aldebaranGroup,
           ),
@@ -169,6 +210,8 @@ export function buildHyadesScene(
   for (const set of hyadesSets(snapshot, aldebaran, variant, () => options.pictures ?? getStarPictures()))
     scene.addFixedPoints(set);
   scene.setLook({ skyVisible: false }).setTimeline({ none: true, at: HYADES_EPOCH }).setPicker(variantPicker(variant));
+  scene.camera.setFocusChoices([MEMBERS_ID]).setFollowChoices([]);
+  scene.addParts([cameraPanel()]);
   if (options.startView === undefined) scene.camera.lookOut("earth", OPENING);
   else scene.camera.setStartView(options.startView);
   return scene;

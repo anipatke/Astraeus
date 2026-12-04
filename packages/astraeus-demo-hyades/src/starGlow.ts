@@ -41,6 +41,8 @@ export interface StarGroup {
   readonly label: string;
   readonly provenance: Provenance;
   readonly selectable?: readonly FixedPointInput[];
+  /** Whether the base set is an Object menu item with its own label (default true). The glow's extra sets never are. */
+  readonly listed?: boolean;
 }
 
 const toLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -72,36 +74,44 @@ function starsAt(stars: Stars, indices: readonly number[]): Stars {
 
 const photometry = (stars: Stars) => Array.from(stars.gMag, (gMag, k) => ({ gMag, bpRp: stars.bpRp[k]! }));
 
+/** What every set shares: the frame and the group's provenance. */
+const shared = (group: StarGroup) => ({ plane: "EQJ", provenance: group.provenance }) as const;
+/** A set that only adds to another set's look: no menu item, no label. */
+const unlisted = { listed: false } as const;
+const listing = (group: StarGroup) => (group.listed === false ? unlisted : {});
+
 /** Variant A's set: one plain round dot per star, sized and coloured by the shared mapping. */
 export function dotSet(group: StarGroup, stars: Stars): FixedPointsInput {
   return {
+    ...shared(group),
+    ...listing(group),
     id: group.id,
     label: group.label,
-    plane: "EQJ",
     positionsKm: stars.positionsKm,
     ...dotsFromPhotometry(photometry(stars)),
     ...(group.selectable === undefined ? {} : { selectable: group.selectable }),
-    provenance: group.provenance,
   };
 }
 
 /**
  * Star Explorer's glow on every one of `stars`, as at most three batched sets in its draw order: halo (star colour at 0.9, 5 × core, twinkling),
  * spikes (star colour at 0.8, 1.8 × halo, only stars at or brighter than G 4, steady as in Star Explorer) and core (white, the shared mapping's dot size, twinkling).
- * `coreId` and `coreLabel` name the core set, which carries the selectable stars; the others are `<prefix>-halo` and `<prefix>-spikes`. No star bright enough: no spikes set.
+ * `coreId` and `coreLabel` name the core set, which carries `selectable`; it is the group's base set (listed as the group says) when
+ * `coreIsBase`, else unlisted like the halo (`<prefix>-halo`) and spikes (`<prefix>-spikes`). No star bright enough: no spikes set.
  */
 export function glowSets(
   stars: Stars,
   pictures: StarPictures,
-  names: { readonly prefix: string; readonly coreId: string; readonly coreLabel: string },
+  names: { readonly prefix: string; readonly coreId: string; readonly coreLabel: string; readonly coreIsBase: boolean },
   group: StarGroup,
   selectable?: readonly FixedPointInput[],
 ): FixedPointsInput[] {
   const core = Array.from(stars.gMag, sizePxFromG);
   const colours = Array.from(stars.bpRp, rgbFromBpRp);
-  const look = { plane: "EQJ", blending: "additive", provenance: group.provenance } as const;
+  const look = { ...shared(group), blending: "additive" } as const;
   const halo: FixedPointsInput = {
     ...look,
+    ...unlisted,
     id: `${names.prefix}-halo`,
     label: `${group.label}: halo`,
     positionsKm: stars.positionsKm,
@@ -117,6 +127,7 @@ export function glowSets(
       : [
           {
             ...look,
+            ...unlisted,
             id: `${names.prefix}-spikes`,
             label: `${group.label}: spikes`,
             positionsKm: starsAt(stars, spiky).positionsKm,
@@ -127,6 +138,7 @@ export function glowSets(
         ];
   const coreSet: FixedPointsInput = {
     ...look,
+    ...(names.coreIsBase ? listing(group) : unlisted),
     id: names.coreId,
     label: names.coreLabel,
     positionsKm: stars.positionsKm,
@@ -144,7 +156,7 @@ export function richSets(group: StarGroup, stars: Stars, pictures: StarPictures)
   return glowSets(
     stars,
     pictures,
-    { prefix: group.id, coreId: group.id, coreLabel: group.label },
+    { prefix: group.id, coreId: group.id, coreLabel: group.label, coreIsBase: true },
     group,
     group.selectable,
   );
@@ -177,7 +189,7 @@ export function hybridSets(
       : glowSets(
           starsAt(stars, richIndices),
           pictures,
-          { prefix, coreId: `${prefix}-core`, coreLabel: `${group.label}: core` },
+          { prefix, coreId: `${prefix}-core`, coreLabel: `${group.label}: core`, coreIsBase: false },
           group,
         );
   return [dotSet(group, stars), ...rich];
