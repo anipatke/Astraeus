@@ -131,6 +131,21 @@ Demo tests; configured gates at handoff.
 - **A user setting changes the numbers.** If reduced motion is on, the twinkle and camera easing are off; the device line says so.
 - **Label count is read from the DOM** (`[data-label-id]`), not from an engine API.
 
+### Owner desktop results (pasted 2026-12-04T10:26:55Z run)
+
+Owner said "desktop" and pasted the table. The machine was Chrome 158 on Windows, ANGLE D3D11 with an AMD Radeon RX 7900 XTX, canvas 1718x1270 at pixel ratio 1, a 100 Hz display, and reduced motion off.
+
+Every one of the 22 cells gave median 10.0 ms and p95 10.1 ms, with the same figures for the orbit alone. That is the display's refresh cap: no variant dropped frames at any count up to the 10k stretch.
+
+| Draw calls (median) | A | B | C0 | Cmax | C |
+|---|---|---|---|---|---|
+| Stress cells | 2 | 4 | 2 | 5 | – |
+| Real main cluster (459) and all candidates (927) | 4 | 8 | – | – | 10 |
+
+Labels on screen: 7 for the main cluster, 6 for all candidates, 0 in the stress cells.
+
+Limitation: frame times are capped at refresh, so the desktop cannot rank the variants. The phone run is the discriminating test.
+
 ## Drift Notes
 
 For Design.md `Core layers and demos`, deferred to the integration Task T-475:
