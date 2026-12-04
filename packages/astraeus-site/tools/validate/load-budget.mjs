@@ -377,9 +377,17 @@ function addStoryPanels(distDir, names, page, files, problems) {
 }
 
 /**
- * Adds to `files` the unlisted scripts a listed script imports at load that the engine-share table says are wholly engine code, followed through the chain (I-136). A refactor inside the engine
- * that only re-chunks it (a module moved so two importers share a new chunk) is then no page set's business: the chunk counts in the page's first load as engine share, and the engine
- * limit (engine-budget.mjs) holds engine growth. A chunk with any demo code, or one the table does not name, still has to be listed.
+ * Whether the engine-share table says a chunk is built from the engine alone, or from the engine and the libraries it brings (React, three, its dependencies, the bundler's runtime): engine code
+ * in it, and no site or demo source (I-214). A table without `library` counts nothing as library.
+ */
+const engineSide = (entry) =>
+  entry !== undefined && entry.total > 0 && entry.engine > 0 && entry.engine + (entry.library ?? 0) === entry.total;
+
+/**
+ * Adds to `files` the unlisted scripts a listed script imports at load that the engine-share table says hold engine code and no site or demo source, followed through the chain (I-136, I-214).
+ * A change inside the engine that only re-chunks it (a module moved so two importers share a new chunk, or a lazy engine chunk that makes the bundler split the engine's shared chunk with
+ * React and three) is then no page set's business: the chunk counts in the page's first load, its engine bytes as engine share (held by the engine limit, engine-budget.mjs) and its
+ * library bytes as the page's own (held by the page's limit). A chunk with any site or demo source, a library-only chunk, or one the table does not name, still has to be listed.
  */
 function followEngineChunks(distDir, files, shares) {
   if (shares === undefined) return;
@@ -387,14 +395,7 @@ function followEngineChunks(distDir, files, shares) {
     const next = [];
     for (const file of queue) {
       for (const imported of staticImportsOf(readFileSync(join(distDir, file), "latin1"))) {
-        const entry = shares[imported];
-        if (
-          !files.includes(imported) &&
-          existsSync(join(distDir, imported)) &&
-          entry !== undefined &&
-          entry.total > 0 &&
-          entry.engine === entry.total
-        ) {
+        if (!files.includes(imported) && existsSync(join(distDir, imported)) && engineSide(shares[imported])) {
           files.push(imported);
           next.push(imported);
         }
@@ -572,6 +573,31 @@ export function proveLoadBudgetFails() {
           writeFileSync(join(dir, "assets", "extra-AbCdEf12.js"), "export const b = 2;");
         },
         { "assets/extra-AbCdEf12.js": { engine: 10, total: 20 } },
+      ),
+      // I-214: engine code with the libraries it brings is followed; library code alone, or engine code with one byte of site or demo source, still has to be listed.
+      engineLibraryChunk: make(
+        "engine-library-chunk",
+        (dir) => {
+          writeFileSync(join(dir, "assets", "app-AbCdEf12.js"), 'import"./extra-AbCdEf12.js";');
+          writeFileSync(join(dir, "assets", "extra-AbCdEf12.js"), "export const b = 2;");
+        },
+        { "assets/extra-AbCdEf12.js": { engine: 10, library: 10, total: 20 } },
+      ),
+      libraryChunk: make(
+        "library-chunk",
+        (dir) => {
+          writeFileSync(join(dir, "assets", "app-AbCdEf12.js"), 'import"./extra-AbCdEf12.js";');
+          writeFileSync(join(dir, "assets", "extra-AbCdEf12.js"), "export const b = 2;");
+        },
+        { "assets/extra-AbCdEf12.js": { engine: 0, library: 20, total: 20 } },
+      ),
+      engineLibrarySiteChunk: make(
+        "engine-library-site-chunk",
+        (dir) => {
+          writeFileSync(join(dir, "assets", "app-AbCdEf12.js"), 'import"./extra-AbCdEf12.js";');
+          writeFileSync(join(dir, "assets", "extra-AbCdEf12.js"), "export const b = 2;");
+        },
+        { "assets/extra-AbCdEf12.js": { engine: 10, library: 9, total: 20 } },
       ),
       unlistedFile: make("unlisted-file", (dir) =>
         writeFileSync(join(dir, "assets", "extra-AbCdEf12.jpg"), noise(7_000)),

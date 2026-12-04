@@ -126,6 +126,7 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
                   reopen(switchAddress(here(), members.MEMBERS_PARAM, chosen), camera),
                 ),
                 bar.onFly(handle, FLY_TARGETS),
+                bar.onMoonButton(handle),
                 // The Moon switch is live: its state goes into the address in place, so a later reopen keeps it.
                 moonToggle.onMoon(handle, FLY_TARGETS.earth, (on) =>
                   window.history.replaceState(null, "", moonToggle.moonAddress(here(), on)),

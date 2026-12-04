@@ -420,7 +420,10 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(
     !budgetProof.unlistedImport.ok &&
     !budgetProof.unlistedFile.ok &&
     budgetProof.engineChunk.ok &&
-    !budgetProof.mixedChunk.ok;
+    !budgetProof.mixedChunk.ok &&
+    budgetProof.engineLibraryChunk.ok &&
+    !budgetProof.libraryChunk.ok &&
+    !budgetProof.engineLibrarySiteChunk.ok;
   const split = proveEngineDemoSplit();
   const engineSplitProof =
     split.base.page.ok &&

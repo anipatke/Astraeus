@@ -165,6 +165,8 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
   - `atEarth`.
 - **Gates:** typecheck, eslint and prettier on the 5 changed files clean; `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests`: 52 files, 563 passed. No engine change, no browser run. Not seen on screen: the switch's place in the phone bar.
 
+**Moon as a text button (owner request relayed by the coordinator after C-228, 2026-12-04; repair builder session repair-o103-20261204).** The switch showed as an unlabelled icon in the bar. Now: a "Moon" panel button (`moonButton`, id `hyades-moon-button`, short label "Moon") sits in `BAR_PARTS` after Fly to Earth, made like Fly to core (a press closes the panel and acts); `onMoonButton(handle)` (`hyadesBar.ts`, wired in `packages/astraeus-site/src/main.tsx` beside `onFly`) flips the `skyFigures` switch with `setSwitch`. The switch itself moved to `place: "developer"` so the bar no longer shows its icon; `onMoon` is unchanged, so Earth-view-only behaviour and the `&moon=1` address state work as before (a host `setSwitch` reaches `onChange` like a visitor press). `onFly` now shares one press helper (`onPress`). Tests: `hyadesBar.test.ts` bar list and `BAR_PARTS` assertions include the Moon button; new case "turns a Moon button press into a flip of the Moon switch…"; `hyadesMoon.test.ts` placement assertion `top-bar` → `developer` (no setup changed). `npx vitest run packages/astraeus-demo-hyades`: 9 files, 99 passed; full gates in I-214/I-215 history. Not seen on screen: the owner judges the bar and phone menu on :5490.
+
 **Done When → evidence.**
 
 | Done When | Evidence |

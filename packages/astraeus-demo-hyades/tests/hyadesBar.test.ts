@@ -16,13 +16,17 @@ import {
   BAR_PARTS,
   FLY_CORE_ID,
   FLY_EARTH_ID,
+  MOON_BUTTON_ID,
   SIZES_PANEL_ID,
   flyCore,
   flyEarth,
+  moonButton,
   onFly,
+  onMoonButton,
   sizesPanel,
 } from "../src/experiences/hyades/hyadesBar";
 import { MEMBERS_PARAM } from "../src/experiences/hyades/membership";
+import { MOON_SWITCH } from "../src/experiences/hyades/moonToggle";
 import { sizeBlock } from "../src/experiences/hyades/sizeControls";
 import type { StarPictures } from "../src/starGlowTextures";
 
@@ -54,7 +58,7 @@ function barOf(options: Parameters<typeof buildHyadesScene>[2]) {
 }
 
 describe("the Hyades bar", () => {
-  it("holds the main/all toggle, Fly to core, Fly to Earth and Sizes, with short labels for a phone; no A/B/C switch and no Camera panel", () => {
+  it("holds the main/all toggle, Fly to core, Fly to Earth, Moon and Sizes, with short labels for a phone; no A/B/C switch and no Camera panel", () => {
     for (const variant of ["A", "B", "C"] as const) {
       const { parts, picker, scene } = barOf({ variant, membership: "main" });
       expect(picker).toHaveLength(1);
@@ -67,6 +71,7 @@ describe("the Hyades bar", () => {
       expect(parts.map((part) => [part.id, part.button?.label, part.button?.shortLabel])).toEqual([
         [FLY_CORE_ID, "Fly to core", "Core"],
         [FLY_EARTH_ID, "Fly to Earth", "Earth"],
+        [MOON_BUTTON_ID, "Moon", "Moon"],
         [SIZES_PANEL_ID, "Sizes", undefined],
       ]);
       expect(JSON.stringify(parts)).not.toMatch(/hyades-camera|near-gamma|variant/);
@@ -78,7 +83,7 @@ describe("the Hyades bar", () => {
   it("opens the Sizes panel with the two sliders' block only", () => {
     const { raw } = barOf({ variant: "C" });
     expect(raw).toContain(sizesPanel);
-    expect(BAR_PARTS).toEqual([flyCore, flyEarth, sizesPanel]);
+    expect(BAR_PARTS).toEqual([flyCore, flyEarth, moonButton, sizesPanel]);
     const panel = JSON.parse(JSON.stringify(sizesPanel)) as { blocks?: unknown[] };
     const blocks = (sizesPanel as unknown as { blocks: unknown[] }).blocks ?? panel.blocks;
     expect(blocks).toEqual([sizeBlock]);
@@ -129,5 +134,41 @@ describe("the Hyades bar", () => {
     expect(handle.setCamera).toHaveBeenCalledTimes(3);
     stop();
     expect(listeners.size).toBe(0);
+  });
+
+  it("turns a Moon button press into a flip of the Moon switch once the viewer is ready, closing its panel again, every time", async () => {
+    let listener: ((change: { part: string; open: boolean }) => void) | undefined;
+    const setOpen = vi.fn();
+    let ready!: () => void;
+    const state = { switches: { [MOON_SWITCH]: false } as Record<string, boolean> };
+    const handle = {
+      ready: new Promise<void>((resolve) => (ready = resolve)),
+      get switches() {
+        return state.switches;
+      },
+      setSwitch: vi.fn((id: string, on: boolean) => (state.switches = { ...state.switches, [id]: on })),
+      part: vi.fn((part: { id: string }) => ({
+        setOpen,
+        onOpen: vi.fn((l: typeof listener) => {
+          expect(part.id).toBe(MOON_BUTTON_ID);
+          listener = l;
+          return () => (listener = undefined);
+        }),
+      })),
+    };
+    const stop = onMoonButton(handle as never);
+    expect(handle.part).not.toHaveBeenCalled();
+    ready();
+    await handle.ready;
+    await Promise.resolve();
+    listener!({ part: MOON_BUTTON_ID, open: true });
+    expect(setOpen).toHaveBeenCalledWith(false);
+    expect(handle.setSwitch).toHaveBeenLastCalledWith(MOON_SWITCH, true);
+    listener!({ part: MOON_BUTTON_ID, open: false }); // a close is not a press
+    listener!({ part: MOON_BUTTON_ID, open: true });
+    expect(handle.setSwitch).toHaveBeenLastCalledWith(MOON_SWITCH, false);
+    expect(handle.setSwitch).toHaveBeenCalledTimes(2);
+    stop();
+    expect(listener).toBeUndefined();
   });
 });

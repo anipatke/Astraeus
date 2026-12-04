@@ -1,6 +1,6 @@
 // The Moon reference of the Hyades spike (O-103 T-473, owner 2026-12-04: "I think the moon is a great reference size, but from the earth view only can we add that?").
-// A circle the size of the full Moon (T-476's `moonFigure`, one source of truth), just beyond the point of the V, as the scene's one sky figure behind the bar's built-in
-// "skyFigures" display switch, named "Moon" (default off, live: no rebuild). Sky figures sit at infinity, so the circle means "Moon size" only from Earth. The engine cannot
+// A circle the size of the full Moon (T-476's `moonFigure`, one source of truth), just beyond the point of the V, as the scene's one sky figure behind the built-in
+// "skyFigures" display switch, named "Moon" (default off, live: no rebuild). The bar's "Moon" text button flips it (`hyadesBar.ts`, `onMoonButton`); the switch itself sits in the Developer drawer. Sky figures sit at infinity, so the circle means "Moon size" only from Earth. The engine cannot
 // hide a figure by camera position, so the host keeps it to the Earth view: leaving it turns the switch off, and turning it on away from Earth flies back to the Earth view.
 // The state rides in the address (`&moon=1`), so the other switches (which reopen the scene) keep it.
 import type { CameraPose, CameraTarget, SkyFigureInput, ViewerHandle } from "astraeus";

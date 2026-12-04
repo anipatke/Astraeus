@@ -104,6 +104,7 @@ Demo tests; configured gates at handoff.
 - **Public build check** (`npm run check:public-build`), because `main.tsx` is the site entry:
   - It FAILED both with my change and with HEAD's `main.tsx` swapped in (`docs/evidence/public-build-20261204T095216Z/` mine, `…T095235Z/` HEAD), on the same load-budget problems: `assets/api-*.js imports assets/jsx-runtime-*.js / address-*.js, which the page set does not list`.
   - So the failure is already on the branch and not caused by T-474. The coordinator should look at it before the Full Check.
+  - **Note (2026-12-04, repair builder after C-228):** the cause is T-470's lazy `FixedPointsView` chunk (first bad commit 59aa6cbd), not anything on main: main passes (C-228). Recorded as I-214.
   - My change adds 44 bytes raw to the public entry. The bench is behind `__PUBLIC_BUILD__ ? undefined : …` (the SYNTHETIC pattern), so its code is not in the public build.
 
 **Files changed.**

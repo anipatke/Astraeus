@@ -74,11 +74,11 @@ describe("the Moon reference", () => {
     [{}, false],
     [{ moon: true }, true],
   ] as const)(
-    "sits behind the bar's \"Moon\" switch (options %j: on %s), the scene's only figure, outside the stars",
+    'sits behind the Moon switch, placed in the Developer drawer only so the bar shows the "Moon" text button (options %j: on %s), the scene\'s only figure, outside the stars',
     (options, on) => {
       const { scene, figures, switches, points } = callsOf({ variant: "C", ...options });
       expect(figures).toEqual([hyadesMoon]);
-      expect(switches).toEqual([{ [MOON_SWITCH]: { place: "top-bar", on, label: "Moon" } }]);
+      expect(switches).toEqual([{ [MOON_SWITCH]: { place: "developer", on, label: "Moon" } }]);
       expect(() => scene.check()).not.toThrow();
       expect(points.map((set) => set.id)).toEqual(callsOf({ variant: "C" }).points.map((set) => set.id));
     },

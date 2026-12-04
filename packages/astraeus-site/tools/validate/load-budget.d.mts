@@ -28,11 +28,20 @@ export function checkLoadBudget(input: {
   distDir: string;
   pages?: PageBudget[];
   buildLimit?: { id: string; rawLimit: number; gzipLimit: number };
-  shares?: Record<string, { engine: number; total: number }>;
+  shares?: Record<string, { engine: number; library?: number; total: number }>;
   requireShares?: boolean;
 }): BudgetResult;
 export function proveLoadBudgetFails(): Record<
-  "within" | "heavier" | "missing" | "unlistedImport" | "engineChunk" | "mixedChunk" | "unlistedFile",
+  | "within"
+  | "heavier"
+  | "missing"
+  | "unlistedImport"
+  | "engineChunk"
+  | "mixedChunk"
+  | "engineLibraryChunk"
+  | "libraryChunk"
+  | "engineLibrarySiteChunk"
+  | "unlistedFile",
   BudgetResult
 >;
 export function proveSameStemChunks(): Record<

@@ -16,6 +16,10 @@ history:
     kind: observed
     note: 'Official Code Health snapshot sha256:bd5c715b... blocks clearance on dependency vulnerabilities (1 critical, 2 high, 2 medium). Pre-existing locked versions; not introduced by O-103.'
     check: C-228
+  - at: '2026-12-04T11:08:00Z'
+    actor: {role: executor, session: repair-o103-20261204}
+    kind: repair_attempted
+    note: 'Repair on branch o103-hyades-renderer-spike by owner decision (2026-12-04, asked by the coordinator: Fix them on this branch now), not verified. ws 8.22.0 -> 8.23.1 by npm update (transitive via happy-dom). cross-spawn and minimatch could not be reached by npm update: cross-spawn stayed at 7.0.6 although eslint 10.12.0 allows ^7.0.6, and minimatch fixes need 11.0.8+ while the pinned eslint 10.12.0, @eslint/config-array 0.23.5 and @typescript-eslint/typescript-estree 8.71.2 ask for ^10; so two root overrides were added (package.json: cross-spawn ^7.1.2, minimatch ^11.0.8), giving cross-spawn 7.1.2 and minimatch 11.0.10 (+ its new dependency @isaacs/nonrecursive-glob-match 1.1.0). No direct dependency changed; lock diff 19+/11- (the libc fields npm 10.9.7 dropped were restored). Evidence: npm audit: found 0 vulnerabilities; npm ls --all exit 0; npm run lint, typecheck, build pass; npm test 375 files, 5941 passed, 2 skipped; check:public-build, check:pack, measure:example, check:node-consumer pass. Not run: savepoint health check (checker only), so the health snapshot verdict is unverified.'
 ---
 
 # I-215: Dependency advisories in cross-spawn, ws and minimatch

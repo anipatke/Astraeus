@@ -306,10 +306,11 @@ function addAids(scene: Scene, options: HyadesOptions, shown: number, all: reado
   const scale = options.scale;
   if (options.earthMarker === true && (scale === undefined || !isSideOn(scale))) scene.addFixedPoints(earthMarker);
   if (scale === undefined) {
-    // The Moon reference behind the bar's "Moon" switch (the built-in sky-figures switch; this is the scene's only figure).
+    // The Moon reference behind the bar's "Moon" button (`hyadesBar.ts`), which flips the built-in sky-figures switch (this is the scene's only figure); the switch itself
+    // sits in the Developer drawer only, so the bar shows the named button rather than the switch's icon (owner, 2026-12-04).
     scene
       .addSkyFigures([hyadesMoon])
-      .setSwitches({ [MOON_SWITCH]: { place: "top-bar", on: options.moon === true, label: "Moon" } });
+      .setSwitches({ [MOON_SWITCH]: { place: "developer", on: options.moon === true, label: "Moon" } });
     return;
   }
   if (isSideOn(scale)) for (const set of sideOnAidSets(shown, scaleMeasures(all))) scene.addFixedPoints(set);
