@@ -2,10 +2,10 @@
 // constants and functions unchanged, so every variant has the same "exposure" and only the way the light is drawn differs.
 // Inputs are on the Gaia G / BP-RP scale. A star without Gaia photometry (Aldebaran, saturated in Gaia) is first put on that scale by `gaiaFromJohnson`.
 
-/** Size of the brightest dot, in CSS px (a star at or brighter than `BRIGHTEST_G_MAG`). */
-export const MAX_SIZE_PX = 9;
-/** Size of the faintest dot, in CSS px (a star at or fainter than `FAINTEST_G_MAG`). */
-export const MIN_SIZE_PX = 2;
+/** Size of the brightest dot, in CSS px (a star at or brighter than `BRIGHTEST_G_MAG`). 9 until the owner tuned it: "I think for this demo 6px and 1px looks good" (2026-12-04). */
+export const MAX_SIZE_PX = 6;
+/** Size of the faintest dot, in CSS px (a star at or fainter than `FAINTEST_G_MAG`). 2 until the same tuning. */
+export const MIN_SIZE_PX = 1;
 /** The G magnitude drawn at `MAX_SIZE_PX` (the brightest Hyades member in the snapshot is G 3.28). */
 export const BRIGHTEST_G_MAG = 3;
 /** The G magnitude drawn at `MIN_SIZE_PX` (the faintest member in the snapshot is G 20.6; the spike's dots never go below this size). */

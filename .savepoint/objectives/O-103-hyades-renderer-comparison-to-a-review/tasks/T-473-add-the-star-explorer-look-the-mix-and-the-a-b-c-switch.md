@@ -110,6 +110,15 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
 - The site turns it on with `earthMarker: true`; the function default is off, so T-472's and T-476's scenes and tests are unchanged. It is not added in the side-on scale view, which has its own Earth mark.
 - In the opening view the camera stands at this point, which is then behind the near plane (`projectToScreen` returns null), so neither the dot nor the label shows. This is reasoned from the code, not seen on screen.
 
+**Size defaults (owner, 2026-12-04, after tuning the sliders): "I think for this demo 6px and 1px looks good".**
+- `starMapping.ts`: MAX_SIZE_PX 9 → 6 and MIN_SIZE_PX 2 → 1, so `DEFAULT_SIZES` is { 6, 1 }. This is the one default for A, B and C, the scene, the sliders' starting values and T-474's stress builders; the sliders stay.
+- Tests whose expectations changed (assertions only, no setup changed; rule 5), all in `tests/hyadesSizesAndEarth.test.ts`:
+  - › "default to the owner's 6 and 1 px, …" (renamed from "today's 9 and 2"): `DEFAULT_SIZES` is { 6, 1 };
+  - › "drive the shared mapping": `sizePxFromG(9)` is 3.5 (was 5.5);
+  - › "fill the viewer's block once ready …": the handed-over sizes are { 7, 1 } (the faintest is the new default 1).
+- `tests/hyadesScene.test.ts` reads the constants, so it needed no change.
+- Gates: typecheck, eslint and prettier on the two files clean; `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests`: 50 files, 550 passed.
+
 **Done When → evidence.**
 
 | Done When | Evidence |

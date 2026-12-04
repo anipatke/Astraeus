@@ -4,7 +4,7 @@ objective: O-103
 title: Build the speed-test page and matched pictures
 status: planned
 check_waiver: {task: T-474, reason: 'Owner said "orchestrate O103" (G-029, 2026-12-04): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o103-20261204}, recorded_at: '2026-12-04T07:20:29Z'}
-depends_on: [{task: T-473, requires: clear}, {task: T-476, requires: clear}]
+depends_on: []
 owner_validation: {required: true}
 planned_by: {role: planner, session: plan-g029-20261204}
 ---

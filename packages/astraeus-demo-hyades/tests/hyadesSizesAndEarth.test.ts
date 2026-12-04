@@ -52,9 +52,9 @@ function setsOfScene(build: () => Scene): FixedPointsInput[] {
 }
 
 describe("the star size controls", () => {
-  it("default to today's 9 and 2 px, and hold any value inside its range and on its step", () => {
+  it("default to the owner's 6 and 1 px, and hold any value inside its range and on its step", () => {
     expect(DEFAULT_SIZES).toEqual({ maxPx: MAX_SIZE_PX, minPx: MIN_SIZE_PX });
-    expect(DEFAULT_SIZES).toEqual({ maxPx: 9, minPx: 2 });
+    expect(DEFAULT_SIZES).toEqual({ maxPx: 6, minPx: 1 });
     expect(clampSizes({})).toEqual(DEFAULT_SIZES);
     expect(clampSizes({ maxPx: 99, minPx: -3 })).toEqual({ maxPx: 16, minPx: 0.5 });
     expect(clampSizes({ maxPx: 1, minPx: 9 })).toEqual({ maxPx: 4, minPx: 4 });
@@ -76,7 +76,7 @@ describe("the star size controls", () => {
     expect(sizePxFromG(0, SMALL)).toBe(6);
     expect(sizePxFromG(30, SMALL)).toBe(1);
     expect(sizePxFromG(9, SMALL)).toBeCloseTo(3.5, 9);
-    expect(sizePxFromG(9)).toBeCloseTo(5.5, 9);
+    expect(sizePxFromG(9)).toBeCloseTo(3.5, 9);
   });
 
   it.each(["A", "B", "C"] as const)(
@@ -165,7 +165,7 @@ describe("the star size controls", () => {
     expect(open).not.toHaveBeenCalled();
     bright!.value = "7";
     bright!.dispatchEvent(new Event("change"));
-    expect(open).toHaveBeenCalledWith({ maxPx: 7, minPx: 2 }, pose);
+    expect(open).toHaveBeenCalledWith({ maxPx: 7, minPx: 1 }, pose);
     const next = setsOfScene(() =>
       buildHyadesScene({ rows }, record, {
         variant: "C",
