@@ -68,13 +68,15 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
       // T-473: the scene's picker switches A/B/C; a press opens the variant's address and the new scene starts at the camera pose read at the press.
       // T-476: `&scale=side-core|side-all|earth-core|earth-all` (or `&scale=1`) opens the developer scale check: display aids, the scale picker in place of the renderer switch, side-on turned by the host.
       // T-473 (owner, "Main cluster, all 927 as toggle"): the main cluster (within 9 pc of the centre) unless `&members=all`; the Camera panel's two buttons switch it, keeping the camera and the variant.
+      // T-473 (owner, "Add a live size slider"): `&maxPx=&minPx=` set the star size scale; the Camera panel's sliders reopen with the new sizes on release, keeping the rest.
       hyades: async () => {
-        const [{ buildHyadesScene, HYADES_LABEL }, switcher, scaling, members, snapshot, aldebaran, credits] =
+        const [{ buildHyadesScene, HYADES_LABEL }, switcher, scaling, members, sizing, snapshot, aldebaran, credits] =
           await Promise.all([
             import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
             import("astraeus-demo-hyades/experiences/hyades/variantSwitch"),
             import("astraeus-demo-hyades/experiences/hyades/scaleCheck"),
             import("astraeus-demo-hyades/experiences/hyades/membership"),
+            import("astraeus-demo-hyades/experiences/hyades/sizeControls"),
             import("astraeus-demo-hyades/data/hyades-hr24.json"),
             import("astraeus-demo-hyades/data/aldebaran.json"),
             import("astraeus-demo-hyades/credits/hyades.md?raw"),
@@ -84,23 +86,36 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
         const variant = switcher.variantFromSearch(window.location.search);
         const scale = scaling.scaleFromSearch(window.location.search);
         const membership = members.membershipFromSearch(window.location.search);
+        const sizes = sizing.sizesFromSearch(window.location.search);
         const rows = (snapshot.default as unknown as { rows: Parameters<typeof members.rowsShown>[0] }).rows;
         return {
           ...own(
-            buildHyadesScene(snapshot.default as never, aldebaran.default, { variant, startView, scale, membership }),
+            buildHyadesScene(snapshot.default as never, aldebaran.default, {
+              variant,
+              startView,
+              scale,
+              membership,
+              sizes,
+            }),
           ),
           label: HYADES_LABEL,
           credits: credits.default,
           hostControl: (_host, handle) => {
             if (scale === undefined) {
-              const reopen = (param: string, value: string, camera: CameraPose | undefined) => {
+              const reopen = (address: string, camera: CameraPose | undefined) => {
                 carriedCamera = camera;
-                navigation.open(switchAddress(window.location.href, param, value));
+                navigation.open(address);
               };
+              const here = () => window.location.href;
               const stops = [
-                switcher.onVariantPick(handle, (chosen, camera) => reopen(switcher.VARIANT_PARAM, chosen, camera)),
+                switcher.onVariantPick(handle, (chosen, camera) =>
+                  reopen(switchAddress(here(), switcher.VARIANT_PARAM, chosen), camera),
+                ),
                 members.onMembershipAction(handle, rows, membership, (chosen, camera) =>
-                  reopen(members.MEMBERS_PARAM, chosen, camera),
+                  reopen(switchAddress(here(), members.MEMBERS_PARAM, chosen), camera),
+                ),
+                sizing.onSizeChange(handle, sizes, (chosen, camera) =>
+                  reopen(sizing.sizesAddress(here(), chosen), camera),
                 ),
               ];
               return () => stops.forEach((stop) => stop());

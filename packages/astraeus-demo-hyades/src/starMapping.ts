@@ -11,10 +11,34 @@ export const BRIGHTEST_G_MAG = 3;
 /** The G magnitude drawn at `MIN_SIZE_PX` (the faintest member in the snapshot is G 20.6; the spike's dots never go below this size). */
 export const FAINTEST_G_MAG = 15;
 
-/** Dot size in CSS px from G: linear in magnitude between the two limits above, clamped. */
-export function sizePxFromG(gMag: number): number {
+/** The two ends of the size scale, in CSS px: the owner tunes them live (T-473, "Add a live size slider"); every variant takes them from here. */
+export interface StarSizes {
+  readonly maxPx: number;
+  readonly minPx: number;
+}
+export const DEFAULT_SIZES: StarSizes = { maxPx: MAX_SIZE_PX, minPx: MIN_SIZE_PX };
+/** The ranges the size controls offer (CSS px) and their step. */
+export const SIZE_RANGES = {
+  maxPx: { low: 4, high: 16, step: 0.5 },
+  minPx: { low: 0.5, high: 4, step: 0.25 },
+} as const;
+
+/** Sizes held inside their ranges, on their steps; a missing or non-numeric value takes the default. */
+export function clampSizes(sizes: { readonly maxPx?: unknown; readonly minPx?: unknown }): StarSizes {
+  const one = (key: keyof StarSizes): number => {
+    const { low, high, step } = SIZE_RANGES[key];
+    const value = Number(sizes[key]);
+    if (sizes[key] === undefined || sizes[key] === null || sizes[key] === "" || !Number.isFinite(value))
+      return DEFAULT_SIZES[key];
+    return Math.min(high, Math.max(low, Math.round(value / step) * step));
+  };
+  return { maxPx: one("maxPx"), minPx: one("minPx") };
+}
+
+/** Dot size in CSS px from G: linear in magnitude between the two limits above, clamped, between `sizes.minPx` (faint) and `sizes.maxPx` (bright). */
+export function sizePxFromG(gMag: number, sizes: StarSizes = DEFAULT_SIZES): number {
   const fraction = (FAINTEST_G_MAG - gMag) / (FAINTEST_G_MAG - BRIGHTEST_G_MAG);
-  return MIN_SIZE_PX + (MAX_SIZE_PX - MIN_SIZE_PX) * Math.min(1, Math.max(0, fraction));
+  return sizes.minPx + (sizes.maxPx - sizes.minPx) * Math.min(1, Math.max(0, fraction));
 }
 
 /** BP-RP stops and the sRGB colour (0 to 1) drawn at each: blue-white for hot stars through white and yellow to orange-red; linear between stops, held outside. A display choice, not a measured colour. */
@@ -62,7 +86,10 @@ export function gaiaFromJohnson(vMag: number, bMinusV: number): { gMag: number; 
 }
 
 /** Per-star colours (r, g, b) and sizes (px) for a list of G and BP-RP values, in the layouts `addFixedPoints` takes. */
-export function dotsFromPhotometry(stars: readonly { gMag: number; bpRp: number }[]): {
+export function dotsFromPhotometry(
+  stars: readonly { gMag: number; bpRp: number }[],
+  sizes: StarSizes = DEFAULT_SIZES,
+): {
   colors: Float32Array;
   sizesPx: Float32Array;
 } {
@@ -70,7 +97,7 @@ export function dotsFromPhotometry(stars: readonly { gMag: number; bpRp: number 
   const sizesPx = new Float32Array(stars.length);
   stars.forEach((star, k) => {
     colors.set(rgbFromBpRp(star.bpRp), k * 3);
-    sizesPx[k] = sizePxFromG(star.gMag);
+    sizesPx[k] = sizePxFromG(star.gMag, sizes);
   });
   return { colors, sizesPx };
 }

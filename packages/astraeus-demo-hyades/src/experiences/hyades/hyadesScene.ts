@@ -24,7 +24,7 @@ import {
   type Variant,
 } from "../../starGlow";
 import { getStarPictures, type StarPictures } from "../../starGlowTextures";
-import { gaiaFromJohnson } from "../../starMapping";
+import { DEFAULT_SIZES, gaiaFromJohnson, type StarSizes } from "../../starMapping";
 import {
   EARTH_SCALE_VIEW,
   SIDE_ON_CAMERA,
@@ -39,6 +39,7 @@ import {
 } from "./scaleCheck";
 import { variantPicker } from "./variantSwitch";
 import { membershipBlock, membershipText, rowsShown, type Membership } from "./membership";
+import { sizeBlock } from "./sizeControls";
 
 /** The member data file's shape (data/hyades-hr24.json). */
 export interface HyadesSnapshot {
@@ -76,6 +77,10 @@ export interface HyadesOptions {
   readonly pictures?: StarPictures;
   /** The developer scale check (T-476, `scaleCheck.ts`): its view and members, its display aids and its picker in place of the renderer switch. Absent: the normal scene. */
   readonly scale?: ScaleMode;
+  /** Draws the Earth marker (default false, as T-472 and T-476 built the scene; the site turns it on). Never in the side-on scale view, which has its own Earth mark. */
+  readonly earthMarker?: boolean;
+  /** The two ends of the star size scale (default `DEFAULT_SIZES`, 9 and 2 px), for every variant alike. */
+  readonly sizes?: StarSizes;
   /** Which members (default "all", the whole catalogue as T-472 drew it; the site opens "main" unless the address says `members=all`). Ignored in the scale check, which picks its own. */
   readonly membership?: Membership;
 }
@@ -138,6 +143,42 @@ function memberCards(entries: ReturnType<typeof memberEntries>): FixedPointInput
   });
 }
 
+/** The Earth marker's id, its point's id, and its colour (a bright blue-green no star mapping gives, owner: "a bright blue / green colour zoomed out"). */
+export const EARTH_MARKER_ID = "hyades-earth-marker";
+export const EARTH_MARKER_POINT_ID = "earth-marker";
+export const EARTH_MARKER_RGB = [0x3e / 255, 0xe6 / 255, 0xc8 / 255] as const; // #3ee6c8
+export const EARTH_MARKER_SIZE_PX = 6;
+/**
+ * Where the stars are seen from, once the camera has left Earth (owner: "earth needs a label"): one bright blue-green point at the scene's centre with the label "Earth".
+ * A display aid, not a star: its own unlisted set, never counted, never sized by the star mapping, the same in every variant. From the opening view the camera stands at
+ * this point, which is then behind the near plane: neither the point nor its label is drawn there.
+ */
+const earthMarker: FixedPointsInput = {
+  id: EARTH_MARKER_ID,
+  label: "Earth (marker)",
+  plane: "EQJ",
+  listed: false,
+  positionsKm: [0, 0, 0],
+  colors: [...EARTH_MARKER_RGB],
+  sizesPx: [EARTH_MARKER_SIZE_PX],
+  selectable: [
+    {
+      index: 0,
+      id: EARTH_MARKER_POINT_ID,
+      label: "Earth",
+      description:
+        "Earth: where every star here is seen from (the opening view stands here). A marker drawn to find it from afar, not a star and not counted.",
+      showLabel: true,
+    },
+  ],
+  provenance: {
+    sourceType: "illustrative",
+    sources: ["Display aid: the scene's centre, Earth (the star positions are measured from it)."],
+    accuracy: "Exact place (the scene's centre); the colour and size are a display choice.",
+    notes: "A marker, not catalogue data, never counted with the stars.",
+  },
+};
+
 /** One parsec in the camera's orbit distance unit (Earth radii, 6,371 km). */
 const PARSEC_EARTH_RADII = KM_PER_PARSEC / 6371;
 
@@ -152,7 +193,7 @@ function cameraPanel(scale: ScaleMode | undefined, allRows: readonly MemberRow[]
   return panel({
     id: "hyades-camera",
     button: { label: "Camera", shortLabel: "Cam" },
-    title: "Camera and stars shown",
+    title: "Camera, stars shown and sizes",
     blocks: [
       actions({
         id: "hyades-fly",
@@ -173,8 +214,8 @@ function cameraPanel(scale: ScaleMode | undefined, allRows: readonly MemberRow[]
               ]),
         ],
       }),
-      // Which members: main cluster or all (not in the scale check, which has its own choice).
-      ...(scale === undefined ? [membershipBlock(allRows)] : []),
+      // Which members: main cluster or all, and the star sizes (not in the scale check, which has its own choice).
+      ...(scale === undefined ? [membershipBlock(allRows), sizeBlock] : []),
     ],
   });
 }
@@ -186,6 +227,7 @@ export function hyadesSets(
   variant: Variant,
   pictures: () => StarPictures,
   memberText: MemberText = ALL_MEMBERS,
+  sizes: StarSizes = DEFAULT_SIZES,
 ): FixedPointsInput[] {
   const entries = memberEntries(snapshot.rows);
   const members: Stars = {
@@ -213,14 +255,14 @@ export function hyadesSets(
     provenance: aldebaranProvenance,
     selectable: [aldebaranCard],
   };
-  if (variant === "A") return [dotSet(memberGroup, members), dotSet(aldebaranGroup, foreground)];
+  if (variant === "A") return [dotSet(memberGroup, members, sizes), dotSet(aldebaranGroup, foreground, sizes)];
   const glow = pictures();
   const rich = curatedRichIndices(members.gMag, RICH_MAX_G_MAG);
   const aldebaranSets =
     variant === "B"
-      ? variantSets("B", aldebaranGroup, foreground, glow)
+      ? variantSets("B", aldebaranGroup, foreground, glow, [], sizes)
       : [
-          dotSet(aldebaranGroup, foreground),
+          dotSet(aldebaranGroup, foreground, sizes),
           ...glowSets(
             foreground,
             glow,
@@ -231,9 +273,41 @@ export function hyadesSets(
               coreIsBase: false,
             },
             aldebaranGroup,
+            undefined,
+            sizes,
           ),
         ];
-  return [...variantSets(variant, memberGroup, members, glow, rich), ...aldebaranSets];
+  return [...variantSets(variant, memberGroup, members, glow, rich, sizes), ...aldebaranSets];
+}
+
+/** The members shown and what their set says: the scale check's own choice, else the membership (default all). */
+function shownMembers(
+  all: readonly MemberRow[],
+  options: HyadesOptions,
+): { rows: readonly MemberRow[]; memberText: MemberText } {
+  const scale = options.scale;
+  if (scale === undefined) {
+    const membership = options.membership ?? "all";
+    return { rows: rowsShown(all, membership), memberText: membershipText(all, membership) };
+  }
+  if (!isCoreOnly(scale)) return { rows: all, memberText: ALL_MEMBERS };
+  const rows = rowsInsideSphere(all);
+  return {
+    rows,
+    memberText: {
+      label: `Hyades members inside 9 pc of the centre (${rows.length} of ${all.length})`,
+      notes: `Scale check: the ${rows.length} of the ${all.length} members within 9 pc of the HR24 cluster centre; the others are left out, none is moved.`,
+    },
+  };
+}
+
+/** The display aids: the Earth marker when asked (not side-on, which has its own Earth mark), and the scale check's aids. */
+function addAids(scene: Scene, options: HyadesOptions, shown: number, all: readonly MemberRow[]): void {
+  const scale = options.scale;
+  if (options.earthMarker === true && (scale === undefined || !isSideOn(scale))) scene.addFixedPoints(earthMarker);
+  if (scale === undefined) return;
+  if (isSideOn(scale)) for (const set of sideOnAidSets(shown, scaleMeasures(all))) scene.addFixedPoints(set);
+  else scene.addSkyFigures(earthAidFigures());
 }
 
 /** The scene: the members (927 stars), Aldebaran (one), the variant switch, the Earth view toward the cluster (or the carried pose), no sky, time frozen at J2016.0. */
@@ -245,24 +319,18 @@ export function buildHyadesScene(
   if (aldebaran.member) throw new RangeError("Aldebaran is a foreground star and must not be flagged a member");
   const variant = options.variant ?? "A";
   const scale = options.scale;
-  const membership = options.membership ?? "all";
-  const scaleRows = scale !== undefined && isCoreOnly(scale) ? rowsInsideSphere(snapshot.rows) : snapshot.rows;
-  const rows = scale === undefined ? rowsShown(snapshot.rows, membership) : scaleRows;
-  const memberText: MemberText =
-    scale === undefined
-      ? membershipText(snapshot.rows, membership)
-      : rows === snapshot.rows
-        ? ALL_MEMBERS
-        : {
-            label: `Hyades members inside 9 pc of the centre (${rows.length} of ${snapshot.rows.length})`,
-            notes: `Scale check: the ${rows.length} of the ${snapshot.rows.length} members within 9 pc of the HR24 cluster centre; the others are left out, none is moved.`,
-          };
+  const { rows, memberText } = shownMembers(snapshot.rows, options);
   const scene = new Scene().addBody(earth);
-  for (const set of hyadesSets({ rows }, aldebaran, variant, () => options.pictures ?? getStarPictures(), memberText))
+  for (const set of hyadesSets(
+    { rows },
+    aldebaran,
+    variant,
+    () => options.pictures ?? getStarPictures(),
+    memberText,
+    options.sizes,
+  ))
     scene.addFixedPoints(set);
-  if (scale !== undefined && isSideOn(scale))
-    for (const set of sideOnAidSets(rows.length, scaleMeasures(snapshot.rows))) scene.addFixedPoints(set);
-  if (scale !== undefined && !isSideOn(scale)) scene.addSkyFigures(earthAidFigures());
+  addAids(scene, options, rows.length, snapshot.rows);
   scene
     .setLook({ skyVisible: false })
     .setTimeline({ none: true, at: HYADES_EPOCH })

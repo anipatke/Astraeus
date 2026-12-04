@@ -3,7 +3,7 @@
 // the adaptations (one batched set per picture instead of three sprites per star, sizes from the shared mapping, the twinkle's shape, no focus softness) are listed in T-473's Drift Notes.
 // Every size and colour comes out of the shared mapping (`starMapping.ts`), so all three variants have the same exposure.
 import type { FixedPointInput, FixedPointsInput, Provenance } from "astraeus";
-import { dotsFromPhotometry, rgbFromBpRp, sizePxFromG } from "./starMapping";
+import { DEFAULT_SIZES, dotsFromPhotometry, rgbFromBpRp, sizePxFromG, type StarSizes } from "./starMapping";
 import type { StarPictures } from "./starGlowTextures";
 
 /** Star Explorer's ratios: the halo is 5 times the core, the spikes 1.8 times the halo. */
@@ -81,14 +81,14 @@ const unlisted = { listed: false } as const;
 const listing = (group: StarGroup) => (group.listed === false ? unlisted : {});
 
 /** Variant A's set: one plain round dot per star, sized and coloured by the shared mapping. */
-export function dotSet(group: StarGroup, stars: Stars): FixedPointsInput {
+export function dotSet(group: StarGroup, stars: Stars, sizes: StarSizes = DEFAULT_SIZES): FixedPointsInput {
   return {
     ...shared(group),
     ...listing(group),
     id: group.id,
     label: group.label,
     positionsKm: stars.positionsKm,
-    ...dotsFromPhotometry(photometry(stars)),
+    ...dotsFromPhotometry(photometry(stars), sizes),
     ...(group.selectable === undefined ? {} : { selectable: group.selectable }),
   };
 }
@@ -105,8 +105,9 @@ export function glowSets(
   names: { readonly prefix: string; readonly coreId: string; readonly coreLabel: string; readonly coreIsBase: boolean },
   group: StarGroup,
   selectable?: readonly FixedPointInput[],
+  sizes: StarSizes = DEFAULT_SIZES,
 ): FixedPointsInput[] {
-  const core = Array.from(stars.gMag, sizePxFromG);
+  const core = Array.from(stars.gMag, (gMag) => sizePxFromG(gMag, sizes));
   const colours = Array.from(stars.bpRp, rgbFromBpRp);
   const look = { ...shared(group), blending: "additive" } as const;
   const halo: FixedPointsInput = {
@@ -152,13 +153,19 @@ export function glowSets(
 }
 
 /** Variant B: the glow on every star (three sets however many stars); the core set takes the group's id and the selectable stars. */
-export function richSets(group: StarGroup, stars: Stars, pictures: StarPictures): FixedPointsInput[] {
+export function richSets(
+  group: StarGroup,
+  stars: Stars,
+  pictures: StarPictures,
+  sizes: StarSizes = DEFAULT_SIZES,
+): FixedPointsInput[] {
   return glowSets(
     stars,
     pictures,
     { prefix: group.id, coreId: group.id, coreLabel: group.label, coreIsBase: true },
     group,
     group.selectable,
+    sizes,
   );
 }
 
@@ -171,6 +178,7 @@ export function hybridSets(
   stars: Stars,
   richIndices: readonly number[],
   pictures: StarPictures,
+  sizes: StarSizes = DEFAULT_SIZES,
 ): FixedPointsInput[] {
   const rendered = stars.gMag.length;
   if (richIndices.length > richCeiling(rendered))
@@ -191,8 +199,10 @@ export function hybridSets(
           pictures,
           { prefix, coreId: `${prefix}-core`, coreLabel: `${group.label}: core`, coreIsBase: false },
           group,
+          undefined,
+          sizes,
         );
-  return [dotSet(group, stars), ...rich];
+  return [dotSet(group, stars, sizes), ...rich];
 }
 
 /** The indices of the stars at or brighter than `limitG`, in star order (the Hyades curated subset: G ≤ 6). */
@@ -223,15 +233,16 @@ export function brightestIndices(gMag: ArrayLike<number>, count: number): number
     .sort((a, b) => a - b);
 }
 
-/** The sets one variant draws for a group: A dots, B the glow on every star, C dots plus the glow on `richIndices`. */
+/** The sets one variant draws for a group: A dots, B the glow on every star, C dots plus the glow on `richIndices`; all sized by `sizes`. */
 export function variantSets(
   variant: Variant,
   group: StarGroup,
   stars: Stars,
   pictures: StarPictures,
   richIndices: readonly number[] = [],
+  sizes: StarSizes = DEFAULT_SIZES,
 ): FixedPointsInput[] {
-  if (variant === "A") return [dotSet(group, stars)];
-  if (variant === "B") return richSets(group, stars, pictures);
-  return hybridSets(group, stars, richIndices, pictures);
+  if (variant === "A") return [dotSet(group, stars, sizes)];
+  if (variant === "B") return richSets(group, stars, pictures, sizes);
+  return hybridSets(group, stars, richIndices, pictures, sizes);
 }

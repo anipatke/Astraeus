@@ -18,7 +18,7 @@ The Hyades scene offers a quick A/B/C switch that keeps the camera. B ports Star
 
 ## User Check
 
-The owner opens `http://localhost:5490/app.html?experience=hyades` (`&variant=B` or `C`, or the A/B/C picker; the main cluster of 459 by default, `&members=all` or the Camera panel's "All catalogue candidates (927)" button for all; desktop and phone), switches A/B/C in the Earth view and on an orbit through the core, and judges bright-star clarity, clutter, tapping a star, and whether glow or twinkle adds anything.
+The owner opens `http://localhost:5490/app.html?experience=hyades` (`&variant=B` or `C`, or the A/B/C picker; the main cluster of 459 by default, `&members=all` or the Camera panel's "All catalogue candidates (927)" button for all; star sizes with the Camera panel's two sliders or `&maxPx=9&minPx=2`; away from Earth the blue-green "Earth" marker; desktop and phone), switches A/B/C in the Earth view and on an orbit through the core, and judges bright-star clarity, clutter, tapping a star, and whether glow or twinkle adds anything.
 
 ## Done When
 
@@ -91,6 +91,25 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
   - They also say the other 468 are wider catalogue candidates. Their median membership probability is 0.27 against 0.66 inside, computed from the data, so they are "not called tidal-tail members".
   - Measured outer median: 0.27, mean 0.31, maximum 0.61.
 
+**Owner look, 2026-12-04 (relayed by the coordinator): "Yea ok, style wise C. But can we adjust the star sizes?"**
+- "Style wise C" is the owner's visual preference; the benchmark (T-474) still decides.
+- The owner chose "Add a live size slider (Recommended)". It applies to A, B and C alike; the owner tunes it on the preview and phone, and the coordinator then fixes the value for the speed tests.
+- Two further asks: "earth needs a label lol" and "can we give it a bright blue / green colour zoomed out?".
+
+**Size controls** (`src/experiences/hyades/sizeControls.ts`, the shared scale in `starMapping.ts`):
+- `StarSizes { maxPx, minPx }`, with `DEFAULT_SIZES` = today's MAX_SIZE_PX 9 and MIN_SIZE_PX 2. The ranges are `SIZE_RANGES` (brightest 4 to 16 px in 0.5 steps, faintest 0.5 to 4 px in 0.25 steps), and `clampSizes` holds any value inside its range and on its step.
+- `sizePxFromG(gMag, sizes)` and `dotsFromPhotometry(stars, sizes)` take the ends; the `starGlow.ts` builders thread them through, so B and C's glow keeps Star Explorer's ratios from the core. Defaults are unchanged, so T-472's tests and the stress builders' behaviour are unchanged.
+- The shelf has no slider part, so the sliders are a `customBlock` ("hyades-sizes") in the existing Camera panel. No new bar button, so the bar is the A/B/C picker plus Camera as before.
+- Each slider row is at least 44 px high (`var(--astraeus-hit, 44px)`), styled under its own class with the viewer's tokens, and shows its value ("9 px"). A note gives the defaults.
+- Values travel in the address as `&maxPx=&minPx=`. A slider's release reopens with the new sizes, carrying the camera; variant and membership stay in the address. The layer cannot resize points live, so a release rebuilds the scene; there is no engine change.
+
+**Earth marker** (`EARTH_MARKER_*` in `hyadesScene.ts`):
+- Why the body's own label doesn't help: an Earth label is drawn only within 500 Earth radii (`planBodies.labelReach`: the default when no reach is set), far closer than parsecs. Lengthening it would label Earth but cannot colour its dot, and the owner asked for a blue-green dot.
+- So the marker is a one-point unlisted set at the scene's centre: #3ee6c8 at 6 px, larger than the faintest stars, unaffected by the size sliders. Its selectable point "Earth" has `showLabel` on and an illustrative provenance.
+- It is a display aid: never counted, outside the A/B/C mapping and C's subset, the same in every variant.
+- The site turns it on with `earthMarker: true`; the function default is off, so T-472's and T-476's scenes and tests are unchanged. It is not added in the side-on scale view, which has its own Earth mark.
+- In the opening view the camera stands at this point, which is then behind the near plane (`projectToScreen` returns null), so neither the dot nor the label shows. This is reasoned from the code, not seen on screen.
+
 **Done When → evidence.**
 
 | Done When | Evidence |
@@ -105,6 +124,15 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
 - "variant C: the brightest at G <= 6, capped at floor(5%): 22 of the main cluster's 34 (down to G 5.51), all 42 of the 927": the rich positions are exactly the 22 brightest.
 - "says which set is shown, the 9 pc rule, and that the outer candidates … are not called tidal-tail members".
 - "the Camera panel's buttons switch it once the viewer is ready: the shown one greyed, the other hands over the choice and the camera": a stand-in handle; the next scene opens at the carried pose with `members: "all"`. |
+| Size controls; Earth marker | `tests/hyadesSizesAndEarth.test.ts` (happy-dom), 12 tests:
+- Clamping: › "default to today's 9 and 2 px, and hold any value inside its range and on its step".
+- The address: › "round-trip through the address, keeping the other parameters".
+- The mapping uses the values: › "drive the shared mapping: linear between the chosen ends".
+- All three variants follow: › "variant A/B/C follows them, the glow keeping Star Explorer's ratios from the core".
+- Stress builders: › "leave the stress builders' sizes on the default unless given".
+- The sliders: › "are two 44 px sliders showing their values; a release hands over the new sizes, held in range".
+- Wiring: › "fill the viewer's block once ready and hand the new sizes over with the camera; an unchanged release does nothing".
+- The Earth marker: › "variant A/B/C: one bright blue-green point at Earth labelled \"Earth\", an unlisted display aid outside the stars" (#3ee6c8, 6 px, the members' sets identical without it) and › "is off unless asked …, and never in the side-on scale view". |
 | Repair: labels/menu, Camera panel, engine `listed` | `packages/astraeus/tests/fixedPointsListed.test.ts` (new, made-up sets): › "listed %j throws bad-fixed-points at the call" ("no", 0, null); › "listed: false leaves the set out of the Object menu and draws no label for it; its selectable points keep their cards; a default or true set is unchanged". `tests/hyadesVariants.test.ts` › "variant %s: the glow's extra sets and the members' base set are unlisted (no menu item, no label)" (A/B/C: only Aldebaran's base set is listed); › "labels Aldebaran once (its set's label) and keeps the five member card labels"; › "offers the camera menu only Focus on the members, and a Camera panel: back to the Earth view, the cluster core (10 pc), close to γ Tau (1 pc)" (spies on `setFocusChoices` and `addParts`; `scene.check()` passes, so the actions' camera targets resolve). |
 
 **Stress hook for T-474.** `starGlow.ts`: `variantSets(variant, group, stars, pictures, richIndices)`, `richSets` (B), `hybridSets(group, stars, richIndices, pictures)` (C; enforces the ceiling), `brightestIndices(gMag, count)` (0/50/100/250, 500 at 10k), `richCeiling(rendered)`. A `SyntheticStressSet` is a `Stars` as is. Pictures: `getStarPictures()` (browser canvas).
@@ -124,6 +152,24 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
 - eslint (use-typescript6) and prettier on `starGlow.ts`, `membership.ts`, `hyadesScene.ts`, `hyadesVariants.test.ts` and `main.tsx`: clean.
 - `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests`: **49 files, 537 passed**, including publicBuild, packageBoundaries and demoAbout.
 - No engine change in this step, and no browser run.
+
+**Commands run (sizes and Earth marker).**
+- `npm run typecheck`: clean.
+- eslint (use-typescript6) and prettier on `starMapping.ts`, `starGlow.ts`, `sizeControls.ts`, `hyadesScene.ts`, `hyadesSizesAndEarth.test.ts` and `main.tsx`: clean.
+- Fixes during the run: `buildHyadesScene`'s complexity was 22, split into `shownMembers` and `addAids`. packageBoundaries read two comments ("from `sizes`") as imports; reworded.
+- `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests`: **50 files, 550 passed**.
+- No engine change, no browser run.
+
+**Files changed (sizes and Earth marker).**
+- Added: `src/experiences/hyades/sizeControls.ts`, `tests/hyadesSizesAndEarth.test.ts`.
+- Edited:
+  - `src/starMapping.ts`: `StarSizes`, `DEFAULT_SIZES`, `SIZE_RANGES`, `clampSizes`, the optional `sizes` argument.
+  - `src/starGlow.ts`: sizes threaded through.
+  - `src/experiences/hyades/hyadesScene.ts`: `sizes` and `earthMarker` options, the marker, the size block in the Camera panel, `shownMembers`/`addAids`.
+  - `packages/astraeus-site/src/main.tsx`: sizes from the address, slider wiring, the marker on.
+
+**Limitations (sizes and Earth marker).**
+- Not seen on screen: the panel's height at 375x667 now that it holds 3 camera buttons, 2 membership buttons, 2 sliders and a note (it should scroll inside the panel), and the marker's absence in the opening view.
 
 **Files changed (membership change).**
 - Added: `packages/astraeus-demo-hyades/src/experiences/hyades/membership.ts`.
