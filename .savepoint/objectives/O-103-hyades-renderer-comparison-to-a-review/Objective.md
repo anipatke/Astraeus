@@ -1,7 +1,7 @@
 ---
 id: O-103
 title: Hyades renderer comparison to a review
-status: planned
+status: in_progress
 depends_on: []
 release: G-029
 priority: high
