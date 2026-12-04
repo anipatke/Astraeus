@@ -1,11 +1,12 @@
 ---
 id: O-103
 title: Hyades renderer comparison to a review
-status: in_progress
+status: done
 depends_on: []
 release: G-029
 priority: high
 rank: 1
+last_check: C-229
 ---
 
 # O-103: Hyades renderer comparison to a review
