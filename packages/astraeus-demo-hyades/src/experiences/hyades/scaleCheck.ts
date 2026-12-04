@@ -343,15 +343,32 @@ function skyCircle(
 export const SPHERE_RADIUS_DEG = (Math.asin(SPHERE_PC / HR24_CENTRE.distPc) * 180) / Math.PI;
 /** The Moon marker's radius: half of 0.5 degrees. */
 export const MOON_RADIUS_DEG = 0.25;
-/** Where the Moon marker stands: 17.5 degrees from the centre toward the south-west (lower right from Earth), between the 15 and 20 degree circles where few stars fall. */
-const MOON_OFFSET_DEG = 17.5;
-const MOON_DIRECTION: Vec = (() => {
+/** The direction `offsetDeg` from the centre toward the south-west (lower right from Earth). */
+function southWestOfCentre(offsetDeg: number): Vec {
   const { north, east } = skyAxes(CENTRE_DIRECTION);
   const away = scaled(add(north, east), -Math.SQRT1_2);
-  const r = (MOON_OFFSET_DEG * Math.PI) / 180;
+  const r = (offsetDeg * Math.PI) / 180;
   return add(scaled(CENTRE_DIRECTION, Math.cos(r)), away, Math.sin(r));
-})();
+}
+/** Where the scale check's Moon marker stands: 17.5 degrees from the centre toward the south-west (lower right from Earth), between the 15 and 20 degree circles where few stars fall. */
+const MOON_OFFSET_DEG = 17.5;
+const MOON_DIRECTION: Vec = southWestOfCentre(MOON_OFFSET_DEG);
 export const MOON_CENTRE = toSky(MOON_DIRECTION);
+
+/**
+ * A circle the size of the full Moon (0.5 degrees across) `offsetDeg` from the cluster centre's direction toward the south-west, as a sky figure: the scale check's marker
+ * and the normal scene's Moon toggle (T-473) share it. `where` ends its card's sentence.
+ */
+export function moonFigure(id: string, label: string, offsetDeg: number, where: string): SkyFigureInput {
+  return skyCircle(
+    id,
+    label,
+    MOON_RADIUS_DEG,
+    "#ffffff",
+    `A circle the size of the full Moon (half a degree across), ${offsetDeg} degrees from the cluster centre's direction, ${where}.`,
+    southWestOfCentre(offsetDeg),
+  );
+}
 
 /** The Earth-view aids: circles every 5 degrees about the centre direction, the 9 pc sphere's edge (22.0 degrees across) and a Moon-sized circle beside them. */
 export function earthAidFigures(): SkyFigureInput[] {
@@ -373,14 +390,7 @@ export function earthAidFigures(): SkyFigureInput[] {
       "#ffbf40",
       `The edge of a 9 pc sphere about the cluster centre as seen from Earth: ${fmt(2 * SPHERE_RADIUS_DEG)} degrees across; its near side is ${fmt(HR24_CENTRE.distPc - SPHERE_PC)} pc away.`,
     ),
-    skyCircle(
-      "scale-sky-moon",
-      "Moon size, 0.5° (aid)",
-      MOON_RADIUS_DEG,
-      "#ffffff",
-      `A circle the size of the full Moon (half a degree across), ${MOON_OFFSET_DEG} degrees from the cluster centre's direction, where few stars fall.`,
-      MOON_DIRECTION,
-    ),
+    moonFigure("scale-sky-moon", "Moon size, 0.5° (aid)", MOON_OFFSET_DEG, "where few stars fall"),
   ];
 }
 

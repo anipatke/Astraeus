@@ -39,6 +39,7 @@ import {
 } from "./scaleCheck";
 import { membershipPicker, membershipText, rowsShown, type Membership } from "./membership";
 import { BAR_PARTS, type FlyTargets } from "./hyadesBar";
+import { MOON_SWITCH, hyadesMoon } from "./moonToggle";
 
 /** The member data file's shape (data/hyades-hr24.json). */
 export interface HyadesSnapshot {
@@ -78,6 +79,8 @@ export interface HyadesOptions {
   readonly scale?: ScaleMode;
   /** Draws the Earth marker (default false, as T-472 and T-476 built the scene; the site turns it on). Never in the side-on scale view, which has its own Earth mark. */
   readonly earthMarker?: boolean;
+  /** Starts the bar's Moon toggle on (default off); the normal scene only. */
+  readonly moon?: boolean;
   /** The two ends of the star size scale (default `DEFAULT_SIZES`, 9 and 2 px), for every variant alike. */
   readonly sizes?: StarSizes;
   /** Which members (default "all", the whole catalogue as T-472 drew it; the site opens "main" unless the address says `members=all`). Ignored in the scale check, which picks its own. */
@@ -302,7 +305,13 @@ function shownMembers(
 function addAids(scene: Scene, options: HyadesOptions, shown: number, all: readonly MemberRow[]): void {
   const scale = options.scale;
   if (options.earthMarker === true && (scale === undefined || !isSideOn(scale))) scene.addFixedPoints(earthMarker);
-  if (scale === undefined) return;
+  if (scale === undefined) {
+    // The Moon reference behind the bar's "Moon" switch (the built-in sky-figures switch; this is the scene's only figure).
+    scene
+      .addSkyFigures([hyadesMoon])
+      .setSwitches({ [MOON_SWITCH]: { place: "top-bar", on: options.moon === true, label: "Moon" } });
+    return;
+  }
   if (isSideOn(scale)) for (const set of sideOnAidSets(shown, scaleMeasures(all))) scene.addFixedPoints(set);
   else scene.addSkyFigures(earthAidFigures());
 }

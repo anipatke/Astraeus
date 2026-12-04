@@ -68,7 +68,7 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
       // T-473: the variant is chosen by address only (default C, the owner's design; A and B for the benchmark); the bar has the membership toggle (the picker), Fly to core, Fly to Earth and Sizes.
       // T-476: `&scale=side-core|side-all|earth-core|earth-all` (or `&scale=1`) opens the developer scale check: display aids, the scale picker in place of the renderer switch, side-on turned by the host.
       // T-473 (owner, "Main cluster, all 927 as toggle"): the main cluster (within 9 pc of the centre) unless `&members=all`; the bar's toggle (the picker) switches it, keeping the camera, the variant and the sizes.
-      // T-473 (owner, "Add a live size slider"): `&maxPx=&minPx=` set the star size scale; the bar's Sizes panel sliders reopen with the new sizes on release, keeping the rest. The Earth marker is on.
+      // T-473 (owner, "Add a live size slider"): `&maxPx=&minPx=` set the star size scale; the bar's Sizes panel sliders reopen with the new sizes on release, keeping the rest. The Earth marker is on. `&moon=1` starts the bar's Moon switch on (Earth view only).
       hyades: async () => {
         const [
           { buildHyadesScene, FLY_TARGETS, HYADES_LABEL },
@@ -77,6 +77,7 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
           members,
           sizing,
           bar,
+          moonToggle,
           snapshot,
           aldebaran,
           credits,
@@ -87,6 +88,7 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
           import("astraeus-demo-hyades/experiences/hyades/membership"),
           import("astraeus-demo-hyades/experiences/hyades/sizeControls"),
           import("astraeus-demo-hyades/experiences/hyades/hyadesBar"),
+          import("astraeus-demo-hyades/experiences/hyades/moonToggle"),
           import("astraeus-demo-hyades/data/hyades-hr24.json"),
           import("astraeus-demo-hyades/data/aldebaran.json"),
           import("astraeus-demo-hyades/credits/hyades.md?raw"),
@@ -97,6 +99,7 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
         const scale = scaling.scaleFromSearch(window.location.search);
         const membership = members.membershipFromSearch(window.location.search);
         const sizes = sizing.sizesFromSearch(window.location.search);
+        const moon = moonToggle.moonFromSearch(window.location.search);
         return {
           ...own(
             buildHyadesScene(snapshot.default as never, aldebaran.default, {
@@ -105,6 +108,7 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
               scale,
               membership,
               sizes,
+              moon,
               earthMarker: true,
             }),
           ),
@@ -122,6 +126,10 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
                   reopen(switchAddress(here(), members.MEMBERS_PARAM, chosen), camera),
                 ),
                 bar.onFly(handle, FLY_TARGETS),
+                // The Moon switch is live: its state goes into the address in place, so a later reopen keeps it.
+                moonToggle.onMoon(handle, FLY_TARGETS.earth, (on) =>
+                  window.history.replaceState(null, "", moonToggle.moonAddress(here(), on)),
+                ),
                 sizing.onSizeChange(handle, sizes, (chosen, camera) =>
                   reopen(sizing.sizesAddress(here(), chosen), camera),
                 ),

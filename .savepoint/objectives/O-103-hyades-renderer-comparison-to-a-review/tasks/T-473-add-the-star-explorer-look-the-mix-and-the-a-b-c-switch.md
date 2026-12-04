@@ -18,7 +18,7 @@ The Hyades scene offers a quick A/B/C switch that keeps the camera. B ports Star
 
 ## User Check
 
-The owner opens `http://localhost:5490/app.html?experience=hyades` on desktop and phone. It opens in variant C, the owner's design; `&variant=A` or `&variant=B` gives the others for the benchmark and the review. The bar holds the "Main cluster / All 927" toggle, "Fly to core", "Fly to Earth" and "Sizes" (the two size sliders, defaults 6 and 1 px; also `&maxPx=&minPx=`). Away from Earth, a blue-green "Earth" marker shows where the view is from. The owner judges bright-star clarity, clutter and tapping a star.
+The owner opens `http://localhost:5490/app.html?experience=hyades` on desktop and phone. It opens in variant C, the owner's design; `&variant=A` or `&variant=B` gives the others for the benchmark and the review. The bar holds the "Main cluster / All 927" toggle, "Fly to core", "Fly to Earth", "Sizes" (the two size sliders, defaults 6 and 1 px; also `&maxPx=&minPx=`) and "Moon": a Moon-sized circle beside the V, from Earth only, default off, `&moon=1`. Away from Earth, a blue-green "Earth" marker shows where the view is from. The owner judges bright-star clarity, clutter and tapping a star.
 
 ## Done When
 
@@ -145,6 +145,25 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
   These replace the A/B/C picker and Camera-panel tests.
 - **Changed expectation:** `tests/hyadesScale.test.ts` › "builds and passes scene.check in every mode …": the normal scene's picker id is now "members", was "variant" (assertion only, setup untouched).
 - **Gates:** typecheck, eslint and prettier on the 9 changed files clean; `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests`: 51 files, 554 passed. No engine change, no browser run.
+
+**Owner look approval: "love it"** (2026-12-04, recorded 2026-12-04T09:35Z, relayed by the coordinator), on the new bar. This is the owner's look of T-473.
+
+**Moon toggle (owner, same day): "One other toggle, I think the moon is a great reference size, but from the earth view only can we add that?"**
+- **One source of truth:** T-476's Moon marker is now a shared builder, `moonFigure(id, label, offsetDeg, where)` in `scaleCheck.ts`, with its south-west placement (`southWestOfCentre`). T-476's figure is built through it unchanged (its tests are unchanged and green).
+- **Placement:** the normal scene's circle (`moonToggle.ts`, `hyadesMoon`, "Moon size (aid)") stands 5° south-west of the HR24 centre: just beyond γ Tau, the point of the V (about 1.8° out), beside the stars it is compared with. T-476's marker stood 17.5° out, past the cluster.
+- **The toggle:** the bar's built-in `skyFigures` display switch, placed `top-bar` and named "Moon". It is a real on/off button, live with no rebuild, default off, `&moon=1` on, and only in the normal scene.
+- **Earth view only (host-side; the engine cannot hide a sky figure by camera position):** `onMoon` turns the switch off when the camera leaves the Earth look-out (Fly to core, any orbit). Turned on away from Earth, it flies back to the Earth view and lets the poses on the way pass. Every change is written into the address in place (`history.replaceState`), so a later reopen (the toggle, sizes) keeps it.
+- **Not a star:** a display aid, a sky figure; no fixed-point set changes.
+- **Tests:** `tests/hyadesMoon.test.ts` (new, 10 tests):
+  - the circle is 0.5° across, 5° south-west of the centre, labelled as an aid;
+  - it sits behind the "Moon" switch, off by default and on with `moon`, the only figure, the stars unchanged;
+  - it is not in the scale check;
+  - the address round-trips;
+  - a press at Earth is recorded and looking around from Earth keeps it on;
+  - leaving Earth turns it off;
+  - on away from Earth it flies back and stays on during the ease;
+  - `atEarth`.
+- **Gates:** typecheck, eslint and prettier on the 5 changed files clean; `npx vitest run packages/astraeus-demo-hyades packages/astraeus-site/tests`: 52 files, 563 passed. No engine change, no browser run. Not seen on screen: the switch's place in the phone bar.
 
 **Done When → evidence.**
 
