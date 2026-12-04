@@ -2,11 +2,10 @@
 id: T-475
 objective: O-103
 title: Write the review page and run the final check
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-475, reason: 'Owner said "orchestrate O103" (G-029, 2026-12-04): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o103-20261204}, recorded_at: '2026-12-04T07:20:29Z'}
 depends_on: []
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-229, accepted_by: {role: owner, session: morning-o103-20261205}}
 planned_by: {role: planner, session: plan-g029-20261204}
 ---
 
@@ -96,6 +95,10 @@ Full Objective Check per `docs/agents/verification.md`.
 **Reads.** Builder rules; `agent-skills/savepoint-task/SKILL.md`; Objective.md; T-469..T-476 in full (Context Files). Design.md by heading only: `Core layers and demos`, `Size budgets are split`, `Components/Codebase Map` (extra, reason: T-471's note names the codebase map). Extra reads (reason: exact figures for Design and the review facts): `docs/architecture/reconciliation-history.md` › `Size budgets are split` (house pattern); `packages/astraeus-site/tools/validate/engine-budget.mjs` cap lines on HEAD and main; `packages/astraeus/CHANGELOG.md` top section; `grep` of `listed`/`addFixedPoints` in `src/api/fixedPoints.ts` and `scene.ts`; `docs/evidence/hyades-bench-20261204T094459Z/capture.json`; `git log main..HEAD` and `git diff` of the site tests.
 
 **Limitations.** The review artifact, the Full Objective Check and the owner's decision are not this builder's and are not done. Design describes the branch as built; if the branch is not merged, these paragraphs go with it.
+
+### Owner acceptance (2026-12-04T20:00:46Z)
+
+Owner, 2026-12-05: chose "C: dots + glow on the brightest (Recommended)" as the stellar renderer, and answered "Accept all four (Recommended)" to signing off T-473 (the look, including the Moon button), T-474 (the phone and desktop bench tables), T-476 (the scale check verdict) and T-475 (the review and the C choice). This is recorded against C-229 (CLEAR) and marked done by the coordinator on the owner's instruction.
 
 ## Drift Notes
 

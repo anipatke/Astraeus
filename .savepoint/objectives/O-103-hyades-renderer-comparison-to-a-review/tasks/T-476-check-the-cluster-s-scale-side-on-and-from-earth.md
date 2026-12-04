@@ -2,11 +2,10 @@
 id: T-476
 objective: O-103
 title: Check the cluster's scale side-on and from Earth
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-476, reason: 'Owner said "orchestrate O103" (G-029, 2026-12-04): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o103-20261204}, recorded_at: '2026-12-04T08:36:14Z'}
 depends_on: []
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-229, accepted_by: {role: owner, session: morning-o103-20261205}}
 planned_by: {role: planner, session: orchestrate-o103-20261204}
 ---
 
@@ -184,6 +183,10 @@ Context Files read as listed. Extra reads, each to find out whether a narrow-fie
 - Labels: the 10 and 40 pc ruler labels and the 20° circle label are hidden by the overlap rule or the frame edge in the screenshots.
 - The coordinator's three VizieR member-row spot-checks were reused, not re-fetched. The cluster row was re-fetched.
 - The owner has not yet judged how it looks.
+
+### Owner acceptance (2026-12-04T20:00:46Z)
+
+Owner, 2026-12-05: chose "C: dots + glow on the brightest (Recommended)" as the stellar renderer, and answered "Accept all four (Recommended)" to signing off T-473 (the look, including the Moon button), T-474 (the phone and desktop bench tables), T-476 (the scale check verdict) and T-475 (the review and the C choice). This is recorded against C-229 (CLEAR) and marked done by the coordinator on the owner's instruction.
 
 ## Drift Notes
 

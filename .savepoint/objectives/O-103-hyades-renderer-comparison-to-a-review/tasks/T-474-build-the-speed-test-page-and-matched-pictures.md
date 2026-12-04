@@ -2,11 +2,10 @@
 id: T-474
 objective: O-103
 title: Build the speed-test page and matched pictures
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-474, reason: 'Owner said "orchestrate O103" (G-029, 2026-12-04): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o103-20261204}, recorded_at: '2026-12-04T07:20:29Z'}
 depends_on: []
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-229, accepted_by: {role: owner, session: morning-o103-20261205}}
 planned_by: {role: planner, session: plan-g029-20261204}
 ---
 
@@ -161,6 +160,10 @@ Limitations:
 - The Mali-G715 is a recent high-end phone GPU, so a mid- or low-end phone was not tested.
 - Frame times cap at refresh, so the phone shows no headroom difference between variants. GPU time per frame was not measured; the engine exposes no timer query.
 - Both devices ran a single run each.
+
+### Owner acceptance (2026-12-04T20:00:46Z)
+
+Owner, 2026-12-05: chose "C: dots + glow on the brightest (Recommended)" as the stellar renderer, and answered "Accept all four (Recommended)" to signing off T-473 (the look, including the Moon button), T-474 (the phone and desktop bench tables), T-476 (the scale check verdict) and T-475 (the review and the C choice). This is recorded against C-229 (CLEAR) and marked done by the coordinator on the owner's instruction.
 
 ## Drift Notes
 

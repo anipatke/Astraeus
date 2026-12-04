@@ -2,11 +2,10 @@
 id: T-473
 objective: O-103
 title: Add the Star Explorer look, the mix, and the A/B/C switch
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-473, reason: 'Owner said "orchestrate O103" (G-029, 2026-12-04): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o103-20261204}, recorded_at: '2026-12-04T07:20:29Z'}
 depends_on: [{task: T-472, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-229, accepted_by: {role: owner, session: morning-o103-20261205}}
 planned_by: {role: planner, session: plan-g029-20261204}
 ---
 
@@ -249,6 +248,10 @@ Demo tests; configured gates at handoff; the owner look on localhost:5490.
 - The switch test uses a stand-in handle for `onPick`/`camera` and checks the next scene's start pose; that the viewer honours `setStartView` on a pose about a fixed point is the engine's (not re-proved here). The rebuild shows the site's boot cover for a moment.
 - Large points: a G 3 star's spikes are 81 CSS px (243 device px at DPR 3); a GPU whose largest point size is smaller clamps them.
 - The pictures are made on a canvas at build time (`document`); node tests pass stand-ins.
+
+### Owner acceptance (2026-12-04T20:00:46Z)
+
+Owner, 2026-12-05: chose "C: dots + glow on the brightest (Recommended)" as the stellar renderer, and answered "Accept all four (Recommended)" to signing off T-473 (the look, including the Moon button), T-474 (the phone and desktop bench tables), T-476 (the scale check verdict) and T-475 (the review and the C choice). This is recorded against C-229 (CLEAR) and marked done by the coordinator on the owner's instruction.
 
 ## Drift Notes
 
