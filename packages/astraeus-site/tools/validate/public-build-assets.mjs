@@ -423,7 +423,9 @@ if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(
     !budgetProof.mixedChunk.ok &&
     budgetProof.engineLibraryChunk.ok &&
     !budgetProof.libraryChunk.ok &&
-    !budgetProof.engineLibrarySiteChunk.ok;
+    !budgetProof.engineLibrarySiteChunk.ok &&
+    budgetProof.runtimeChunk.ok &&
+    !budgetProof.runtimeLibraryChunk.ok;
   const split = proveEngineDemoSplit();
   const engineSplitProof =
     split.base.page.ok &&

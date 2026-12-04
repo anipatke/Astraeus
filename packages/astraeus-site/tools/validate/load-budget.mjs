@@ -384,10 +384,18 @@ const engineSide = (entry) =>
   entry !== undefined && entry.total > 0 && entry.engine > 0 && entry.engine + (entry.library ?? 0) === entry.total;
 
 /**
+ * Whether the table says a chunk holds the bundler's own runtime helpers and nothing else (I-217). The bundler splits them into a chunk of their own (`rolldown-runtime`) whenever the chunk that
+ * would host them changes (T-479: one lazy panel's new import moved an engine module into the shared React chunk), so on any page and for any change; the helpers are neither site, demo,
+ * engine nor library code, and their bytes count as the page's own (held by the page's limit). A table without `runtime` counts nothing as runtime.
+ */
+const bundlerRuntime = (entry) => entry !== undefined && entry.total > 0 && entry.runtime === entry.total;
+
+/**
  * Adds to `files` the unlisted scripts a listed script imports at load that the engine-share table says hold engine code and no site or demo source, followed through the chain (I-136, I-214).
  * A change inside the engine that only re-chunks it (a module moved so two importers share a new chunk, or a lazy engine chunk that makes the bundler split the engine's shared chunk with
  * React and three) is then no page set's business: the chunk counts in the page's first load, its engine bytes as engine share (held by the engine limit, engine-budget.mjs) and its
- * library bytes as the page's own (held by the page's limit). A chunk with any site or demo source, a library-only chunk, or one the table does not name, still has to be listed.
+ * library bytes as the page's own (held by the page's limit). A chunk of the bundler's runtime helpers alone is followed the same way, on every page (I-217). A chunk with any site or demo
+ * source, a library-only chunk, or one the table does not name, still has to be listed.
  */
 function followEngineChunks(distDir, files, shares) {
   if (shares === undefined) return;
@@ -395,7 +403,11 @@ function followEngineChunks(distDir, files, shares) {
     const next = [];
     for (const file of queue) {
       for (const imported of staticImportsOf(readFileSync(join(distDir, file), "latin1"))) {
-        if (!files.includes(imported) && existsSync(join(distDir, imported)) && engineSide(shares[imported])) {
+        if (
+          !files.includes(imported) &&
+          existsSync(join(distDir, imported)) &&
+          (engineSide(shares[imported]) || bundlerRuntime(shares[imported]))
+        ) {
           files.push(imported);
           next.push(imported);
         }
@@ -598,6 +610,23 @@ export function proveLoadBudgetFails() {
           writeFileSync(join(dir, "assets", "extra-AbCdEf12.js"), "export const b = 2;");
         },
         { "assets/extra-AbCdEf12.js": { engine: 10, library: 9, total: 20 } },
+      ),
+      // I-217: a chunk of the bundler's runtime helpers alone is followed; one with a byte of library code besides still has to be listed.
+      runtimeChunk: make(
+        "runtime-chunk",
+        (dir) => {
+          writeFileSync(join(dir, "assets", "app-AbCdEf12.js"), 'import"./extra-AbCdEf12.js";');
+          writeFileSync(join(dir, "assets", "extra-AbCdEf12.js"), "export const b = 2;");
+        },
+        { "assets/extra-AbCdEf12.js": { engine: 0, library: 20, runtime: 20, total: 20 } },
+      ),
+      runtimeLibraryChunk: make(
+        "runtime-library-chunk",
+        (dir) => {
+          writeFileSync(join(dir, "assets", "app-AbCdEf12.js"), 'import"./extra-AbCdEf12.js";');
+          writeFileSync(join(dir, "assets", "extra-AbCdEf12.js"), "export const b = 2;");
+        },
+        { "assets/extra-AbCdEf12.js": { engine: 0, library: 20, runtime: 19, total: 20 } },
       ),
       unlistedFile: make("unlisted-file", (dir) =>
         writeFileSync(join(dir, "assets", "extra-AbCdEf12.jpg"), noise(7_000)),

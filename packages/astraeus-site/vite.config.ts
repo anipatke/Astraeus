@@ -99,7 +99,8 @@ function shelfCatalogue(): Plugin {
  * With ASTRAEUS_ENGINE_SHARE=1 (the browser check's public build; never a deploy build), writes `engine-share.json`: for each script chunk, the rendered bytes that come from the engine package
  * (modules under packages/astraeus/) and the chunk's rendered total. `tools/validate/load-budget.mjs` scales a chunk's file size by that ratio to find the engine's share of a page, so a demo's
  * limit guards only what the demo adds beyond the engine (O-051 T-221). `library` is the rendered bytes from installed libraries (node_modules: React, three, the engine's own dependencies) and the bundler's own runtime helpers, so the
- * load budget can tell a chunk built only from the engine and the libraries it brings from one that holds site or demo source (I-214).
+ * load budget can tell a chunk built only from the engine and the libraries it brings from one that holds site or demo source (I-214). `runtime` is the part of `library` that is the bundler's own
+ * runtime helpers, so the load budget can follow a chunk the bundler splits out holding nothing else (I-217).
  */
 function engineShare(): Plugin {
   const engine = decodeURIComponent(new URL("../astraeus/", import.meta.url).pathname);
@@ -107,19 +108,22 @@ function engineShare(): Plugin {
     name: "astraeus-engine-share",
     generateBundle(_options, bundle) {
       if (process.env.ASTRAEUS_ENGINE_SHARE !== "1") return;
-      const share: Record<string, { engine: number; library: number; total: number }> = {};
+      const share: Record<string, { engine: number; library: number; runtime: number; total: number }> = {};
       for (const [name, output] of Object.entries(bundle)) {
         if (output.type !== "chunk") continue;
         let fromEngine = 0;
         let fromLibraries = 0;
+        let fromRuntime = 0;
         let total = 0;
         for (const [id, info] of Object.entries(output.modules)) {
           total += info.renderedLength;
           if (id.startsWith(engine)) fromEngine += info.renderedLength;
-          else if (id.includes("/node_modules/") || /^\0(rolldown|vite)\//.test(id))
+          else if (/^\0(rolldown|vite)\//.test(id)) {
             fromLibraries += info.renderedLength;
+            fromRuntime += info.renderedLength;
+          } else if (id.includes("/node_modules/")) fromLibraries += info.renderedLength;
         }
-        share[name] = { engine: fromEngine, library: fromLibraries, total };
+        share[name] = { engine: fromEngine, library: fromLibraries, runtime: fromRuntime, total };
       }
       this.emitFile({ type: "asset", fileName: "engine-share.json", source: JSON.stringify(share) });
     },

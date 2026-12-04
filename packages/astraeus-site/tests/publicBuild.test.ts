@@ -152,6 +152,9 @@ describe("first-load size budget (T-070)", () => {
     expect(proof.engineLibraryChunk.pages[0]).toMatchObject({ problems: [], files: 4 });
     expect(proof.libraryChunk.pages[0].problems.join(" ")).toMatch(/which the page set does not list/);
     expect(proof.engineLibrarySiteChunk.pages[0].problems.join(" ")).toMatch(/which the page set does not list/);
+    // I-217: a chunk of the bundler's runtime helpers alone is followed on every page; one byte of library code besides, and it has to be listed again.
+    expect(proof.runtimeChunk.pages[0]).toMatchObject({ problems: [], files: 4 });
+    expect(proof.runtimeLibraryChunk.pages[0].problems.join(" ")).toMatch(/which the page set does not list/);
     expect(proof.unlistedFile.ok).toBe(false);
     expect(proof.unlistedFile.pages[proof.unlistedFile.pages.length - 1]?.id).toBe("whole build");
   });

@@ -28,7 +28,7 @@ export function checkLoadBudget(input: {
   distDir: string;
   pages?: PageBudget[];
   buildLimit?: { id: string; rawLimit: number; gzipLimit: number };
-  shares?: Record<string, { engine: number; library?: number; total: number }>;
+  shares?: Record<string, { engine: number; library?: number; runtime?: number; total: number }>;
   requireShares?: boolean;
 }): BudgetResult;
 export function proveLoadBudgetFails(): Record<
@@ -41,6 +41,8 @@ export function proveLoadBudgetFails(): Record<
   | "engineLibraryChunk"
   | "libraryChunk"
   | "engineLibrarySiteChunk"
+  | "runtimeChunk"
+  | "runtimeLibraryChunk"
   | "unlistedFile",
   BudgetResult
 >;
