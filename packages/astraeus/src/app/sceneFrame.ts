@@ -7,12 +7,14 @@ import type { AnchorLabelLayer } from "./AnchorLabels";
 import type { BodyParts } from "./BodyView";
 import { drawnRadii } from "./bodyDraw";
 import type { BodySetLabelLayer } from "./BodySetLabels";
+import type { BodySetView } from "./BodySetView";
 import { DEFAULT_BODY_SET_LOOK, familyColorOf, type BodySetLayer, type BodySetLook } from "./bodySet";
 import { applyPacing, stepPacing } from "../presentation/pacing";
 import { poseCamera, resolveCamera, type OrbitCameraState } from "./CameraController";
 import { DEFAULT_CAMERA_FAR } from "./experienceDefinition";
 import { DEFAULT_FEATURE_MIN_BODY_PX, type FeatureHost, type FeatureMarkerLayer } from "./FeatureMarkers";
 import type { FloatingOrigin } from "./floatingOrigin";
+import type { FixedPointsView } from "./FixedPointsView";
 import type { PathView } from "./PathView";
 import type { RenderVector } from "./renderCoordinates";
 import { cameraTargetAbsolute, rescaleCameraForPolicy, stepCameraTarget } from "./sceneCamera";
@@ -39,6 +41,7 @@ import {
   hoverTarget,
   pickCandidatesOf,
   type PickCandidate,
+  type PickFrame,
   type SkyPickFigure,
 } from "./scenePicking";
 import type { SceneLabelLayer } from "./SceneLabels";
@@ -145,6 +148,8 @@ export interface FrameContext {
   readonly lightRefs: ReadonlyMap<BodyId, DirectionalLight>;
   readonly placement: ScenePlacement;
   readonly views: ReturnType<typeof useSceneViews>;
+  /** This viewer's fixed-point sets (`Scene.addFixedPoints`). Absent: none. */
+  readonly fixedPoints?: readonly FixedPointsView[];
   readonly layers: FrameLayers;
   readonly bodyFamilies: readonly { readonly layer: BodySetLayer; readonly body: string; readonly family: string }[];
   readonly bodyIdFor: (id: string) => BodyId | null;
@@ -237,6 +242,18 @@ export function placeScene(ctx: FrameContext, t: number): PlacedScene {
   return { composed, absoluteOf, span };
 }
 
+/** Stage 2b: gives each fixed-point set its centre's place this frame (and maps its points again after a scale change), before the camera looks for a target. */
+export function syncFixedPoints(ctx: Pick<FrameContext, "fixedPoints" | "controls">, placed: PlacedScene): void {
+  for (const view of ctx.fixedPoints ?? []) view.sync(placed.absoluteOf(view.layer.center), ctx.controls.policy);
+}
+
+/** Stage 5c: writes each fixed-point set about the floating origin, moves its wobble on and finds its selectable points on screen; a set that changed by itself wakes the draw rule. */
+export function placeFixedPoints(ctx: FrameContext): void {
+  const { origin, camera, size, delta, state } = ctx;
+  for (const view of ctx.fixedPoints ?? [])
+    if (view.place(origin, camera, size.width, size.height, delta, prefersReducedMotion())) state.wakes += 1;
+}
+
 /** Stage 3: steps the camera's target, moves the origin, places the bodies and poses the camera. The first frame uses the start view and hides the boot loader. */
 export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedScene): CameraStep {
   const { runtime, controls, camera, orbit, state, catalogue, views } = ctx;
@@ -260,6 +277,7 @@ export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedSc
     sunCentredViews: views.sunCentredViews,
     trackedViews: views.trackedViews,
     bodySetViews: views.bodySetViews,
+    fixedPointViews: ctx.fixedPoints ?? [],
     timeUtcMs: t,
     policy,
     placement: ctx.placement,
@@ -486,6 +504,11 @@ function hostPlacerOf(state: FrameState, labels: SceneControls["hostLabels"]): H
   return state.hostPlacer;
 }
 
+/** What a tap can land on among the batched sets: the shown body sets and this viewer's fixed-point sets. */
+function tapSets(ctx: FrameContext, bodySets: readonly BodySetView[]): PickFrame["bodySetViews"] {
+  return ctx.fixedPoints?.length ? [...bodySets, ...ctx.fixedPoints] : bodySets;
+}
+
 /** Stage 6: updates the overlay layers (names, story and feature markers) and rebuilds what a tap or hover can pick. */
 export function updateOverlays(ctx: FrameContext, t: number, step: CameraStep, hoverGain: number): void {
   const { controls, camera, canvas, size, origin, state, layers, views } = ctx;
@@ -529,7 +552,7 @@ export function updateOverlays(ctx: FrameContext, t: number, step: CameraStep, h
     labelRects: layers.sceneLabels.current?.shownRects,
     labelTargets: step.targets.hostLabels?.tapTargets,
     canvas: { getBoundingClientRect: () => state.canvasBox },
-    bodySetViews: shown.bodySetViews,
+    bodySetViews: tapSets(ctx, shown.bodySetViews),
   });
   // Sky figures are projected only when a tap asks, from this frame's camera and shown names (no per-frame work).
   state.skyFigures = () =>
@@ -703,12 +726,14 @@ export function runFrame(ctx: FrameContext): void {
   const t = frameTime(ctx.runtime, ctx.controls);
   const setLook = syncViews(ctx, t);
   const placed = placeScene(ctx, t);
+  syncFixedPoints(ctx, placed);
   const step = stepAndPoseCamera(ctx, t, placed);
   publishCanvasReadouts(ctx);
   placeSkyFigures(ctx);
   advanceSkyTraces(ctx);
   applyViewVisibility(ctx, t);
   const hoverGain = placeViews(ctx, t, placed, setLook);
+  placeFixedPoints(ctx);
   updateOverlays(ctx, t, step, hoverGain);
   placeLightsAndReadout(ctx, t, placed);
   ctx.state.drawThisFrame = decideDraw(ctx, t);

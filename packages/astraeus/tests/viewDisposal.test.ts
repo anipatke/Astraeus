@@ -7,6 +7,7 @@ import { Texture, TextureLoader, type BufferGeometry, type Object3D } from "thre
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { milkyWayPicture } from "../src/assets/sky";
 import { BodySetView } from "../src/app/BodySetView";
+import { FixedPointsView } from "../src/app/FixedPointsView";
 import { KeplerPoints } from "../src/app/KeplerPoints";
 import { OrbitSetView } from "../src/app/OrbitSetView";
 import { PathView } from "../src/app/PathView";
@@ -98,6 +99,22 @@ const rows: readonly Row[] = [
     cls: "BodySetView",
     make: () => {
       const view = new BodySetView(setLayer);
+      return { roots: [view.group], dispose: () => view.dispose() };
+    },
+  },
+  {
+    name: "FixedPointsView",
+    cls: "FixedPointsView",
+    make: () => {
+      const view = new FixedPointsView({
+        id: "made-up-set",
+        center: "sun",
+        positionsKm: new Float64Array([1e9, 0, 0, 0, 1e9, 0]),
+        colors: new Float32Array([1, 1, 1, 1, 0.5, 0.25]),
+        sizesPx: new Float32Array([2, 3]),
+        additive: false,
+        members: [{ id: "made-up-b", index: 1 }],
+      });
       return { roots: [view.group], dispose: () => view.dispose() };
     },
   },

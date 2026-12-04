@@ -1,0 +1,206 @@
+// Points at fixed places (`Scene.addFixedPoints`, experimental): one batched draw per set, each point with its own colour and size.
+// Loaded only when a scene holds a set (`prepare` imports it), so it adds nothing to the first download of a scene without one.
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  Group,
+  Points,
+  SRGBColorSpace,
+  TextureLoader,
+  Vector3,
+  type PerspectiveCamera,
+  type PointsMaterial,
+  type WebGLProgramParametersWithUniforms,
+} from "three";
+import type { ScalePolicy } from "../presentation/scalePolicy";
+import type { FixedPointsLayer } from "./experienceDefinition";
+import { dotMaterial } from "./dotMaterial";
+import type { FloatingOrigin } from "./floatingOrigin";
+import type { RenderVector } from "./renderCoordinates";
+const eqjToRenderVector = (v: ArrayLike<number>): RenderVector => [v[0]!, v[2]!, -v[1]!];
+const TRACK_LAYER = 3;
+
+/** Inserted into three's point vertex shader: a size per point, an optional brightness wobble, and an in-front point kept inside the clip volume (a point nearer than the near plane still draws). */
+export const FIXED_POINTS_GLSL = {
+  head: "attribute float pointSize;\nuniform vec2 uFlicker;\nvoid main() {",
+  color: "#include <color_vertex>\nvColor *= 1.0 + uFlicker.x * sin(uFlicker.y + float(gl_VertexID) * 2.39996);",
+  size: "gl_PointSize = size * pointSize;",
+  clip: "#include <project_vertex>\nif (gl_Position.w > 0.0) gl_Position.z = clamp(gl_Position.z, -gl_Position.w, gl_Position.w);",
+};
+
+/** Where a selectable point is on screen this frame (CSS px from the canvas's top left). */
+interface PointScreen {
+  x: number;
+  y: number;
+  radiusPx: number;
+  visible: boolean;
+}
+
+export class FixedPointsView {
+  readonly group = new Group();
+  readonly points: Points<BufferGeometry, PointsMaterial>;
+  /** The selectable points' places on screen, in `layer.members` order (read by the tap targets). */
+  readonly screen: PointScreen[];
+  readonly #positions: BufferAttribute;
+  /** Each point from the centre in render units under the last policy, Float64. */
+  readonly #local: Float64Array;
+  readonly #index: Map<string, number>;
+  readonly #flicker = { value: [0, 0] };
+  /** The offset last written into the 32-bit positions (centre minus floating origin); NaN: never written. */
+  readonly #written: [number, number, number] = [Number.NaN, 0, 0];
+  #policyId = "";
+  #centre: RenderVector = [0, 0, 0];
+  #centroid: RenderVector = [0, 0, 0];
+  #extent = 0;
+  #seconds = 0;
+  readonly #projected = new Vector3();
+
+  constructor(readonly layer: FixedPointsLayer) {
+    const count = layer.sizesPx.length;
+    this.#local = new Float64Array(3 * count);
+    this.#index = new Map(layer.members.map(({ id, index }) => [id, index]));
+    this.screen = layer.members.map(() => ({ x: 0, y: 0, radiusPx: 0, visible: false }));
+    const colors = new Float32Array(3 * count);
+    const color = new Color();
+    for (let i = 0; i < count; i += 1) {
+      color.setRGB(layer.colors[3 * i]!, layer.colors[3 * i + 1]!, layer.colors[3 * i + 2]!, SRGBColorSpace);
+      colors.set([color.r, color.g, color.b], 3 * i);
+    }
+    const geometry = new BufferGeometry();
+    this.#positions = new BufferAttribute(new Float32Array(3 * count), 3);
+    geometry.setAttribute("position", this.#positions);
+    geometry.setAttribute("color", new BufferAttribute(colors, 3));
+    geometry.setAttribute("pointSize", new BufferAttribute(Float32Array.from(layer.sizesPx), 1));
+    const picture = layer.picture === undefined ? undefined : new TextureLoader().load(layer.picture); // the default loading manager wakes the draw rule when it arrives
+    if (picture !== undefined) picture.colorSpace = SRGBColorSpace;
+    const material = dotMaterial({
+      size: 1, // three multiplies by the pixel ratio; the shader by each point's own size
+      sizeAttenuation: false,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: !layer.additive,
+      ...(layer.additive ? { blending: AdditiveBlending } : {}),
+      ...(picture === undefined ? {} : { map: picture, alphaTest: 0 }),
+    });
+    material.onBeforeCompile = (shader) => this.#patch(shader);
+    material.customProgramCacheKey = () => "astraeus-fixed-points";
+    this.points = new Points(geometry, material);
+    this.points.frustumCulled = false;
+    this.points.layers.set(TRACK_LAYER);
+    this.group.add(this.points);
+  }
+
+  get id(): string {
+    return this.layer.id;
+  }
+
+  /** Takes the centre's place this frame (scaled absolute) and maps every point again only when the scale policy changed. */
+  sync(centre: RenderVector, policy: ScalePolicy): void {
+    this.#centre = centre;
+    if (policy.id === this.#policyId) return;
+    this.#policyId = policy.id;
+    const km = this.layer.positionsKm;
+    const sum = [0, 0, 0];
+    for (let i = 0; i < km.length; i += 3) {
+      const at = eqjToRenderVector(policy.mapPosition([km[i]!, km[i + 1]!, km[i + 2]!]));
+      for (let k = 0; k < 3; k += 1) {
+        this.#local[i + k] = at[k]!;
+        sum[k]! += at[k]!;
+      }
+    }
+    const n = km.length / 3;
+    this.#centroid = [sum[0]! / n, sum[1]! / n, sum[2]! / n];
+    let extent = 0;
+    for (let i = 0; i < km.length; i += 3)
+      extent = Math.max(
+        extent,
+        Math.hypot(
+          this.#local[i]! - this.#centroid[0],
+          this.#local[i + 1]! - this.#centroid[1],
+          this.#local[i + 2]! - this.#centroid[2],
+        ),
+      );
+    this.#extent = extent;
+    this.#written[0] = Number.NaN;
+  }
+
+  /**
+   * Rewrites the 32-bit positions about the floating origin whenever the centre or the origin moved (subtracted in Float64, so a point the camera is flown to stays exact),
+   * moves the wobble on by `delta` seconds (none under reduced motion) and finds the selectable points on screen. Returns whether the picture changed by itself (a rewrite or a wobble).
+   */
+  place(
+    origin: FloatingOrigin,
+    camera: PerspectiveCamera,
+    widthPx: number,
+    heightPx: number,
+    delta: number,
+    reducedMotion: boolean,
+  ): boolean {
+    const offset = origin.toLocal(this.#centre);
+    let changed = false;
+    if (offset.some((v, k) => v !== this.#written[k])) {
+      const out = this.#positions.array as Float32Array;
+      for (let i = 0; i < out.length; i += 1) out[i] = this.#local[i]! + offset[i % 3]!;
+      this.#positions.needsUpdate = true;
+      this.#written.splice(0, 3, ...offset);
+      changed = true;
+    }
+    const flicker = this.layer.flicker;
+    const amount = flicker === undefined || reducedMotion ? 0 : flicker.amountFraction;
+    this.#seconds += delta;
+    this.#flicker.value[0] = amount;
+    this.#flicker.value[1] = flicker === undefined ? 0 : (2 * Math.PI * this.#seconds) / flicker.periodSeconds;
+    camera.updateMatrixWorld(true);
+    this.layer.members.forEach(({ index }, i) => {
+      const p = this.#projected
+        .set(this.#local[3 * index]!, this.#local[3 * index + 1]!, this.#local[3 * index + 2]!)
+        .add({ x: offset[0], y: offset[1], z: offset[2] })
+        .project(camera);
+      const screen = this.screen[i]!;
+      screen.x = ((p.x + 1) / 2) * widthPx;
+      screen.y = ((1 - p.y) / 2) * heightPx;
+      screen.radiusPx = this.layer.sizesPx[index]! / 2;
+      screen.visible = this.group.visible && p.z > -1 && p.z < 1 && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1;
+    });
+    return changed || amount > 0;
+  }
+
+  /** The set's middle (the mean of its points), scaled absolute: where the camera looks when the set is focused. */
+  absolute(): RenderVector {
+    return [
+      this.#centre[0] + this.#centroid[0],
+      this.#centre[1] + this.#centroid[1],
+      this.#centre[2] + this.#centroid[2],
+    ];
+  }
+
+  /** The farthest point from the set's middle, in scaled units (the camera frames the set by it). */
+  extentUnits(): number {
+    return this.#extent;
+  }
+
+  /** Where a selectable point is (scaled absolute), or null when this set has no point with that id. */
+  memberAbsolute(id: string): RenderVector | null {
+    const index = this.#index.get(id);
+    if (index === undefined) return null;
+    const at = this.#local.subarray(3 * index, 3 * index + 3);
+    return [this.#centre[0] + at[0]!, this.#centre[1] + at[1]!, this.#centre[2] + at[2]!];
+  }
+
+  dispose(): void {
+    this.points.geometry.dispose();
+    this.points.material.map?.dispose();
+    this.points.material.dispose();
+  }
+
+  #patch(shader: WebGLProgramParametersWithUniforms): void {
+    shader.uniforms.uFlicker = this.#flicker;
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", FIXED_POINTS_GLSL.head)
+      .replace("#include <color_vertex>", FIXED_POINTS_GLSL.color)
+      .replace("gl_PointSize = size;", FIXED_POINTS_GLSL.size)
+      .replace("#include <project_vertex>", FIXED_POINTS_GLSL.clip);
+  }
+}

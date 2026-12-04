@@ -13,7 +13,13 @@ import { createComposition } from "../assets/compositions";
 import { mergePictures } from "../assets/pictures";
 import { MAX_LIT_BODIES, litBodiesOf } from "../app/sceneFraming";
 import { bodyMetrics, type BodyMetricKind } from "../app/bodyMetrics";
-import type { ExperienceDefinition, ExperienceLabel, GroupLayer, PathLayer } from "../app/experienceDefinition";
+import {
+  fixedPointMakers,
+  type ExperienceDefinition,
+  type ExperienceLabel,
+  type GroupLayer,
+  type PathLayer,
+} from "../app/experienceDefinition";
 import type { LookInput } from "./look";
 import { needsPlanetSeries } from "../app/planetNeeds";
 import { createReadoutMetrics } from "../app/trackedMetrics";
@@ -46,6 +52,7 @@ import type { StoryPlan } from "./planStory";
 import type { TimelinePlan } from "./planTimeline";
 import type { ViewPlan } from "./planViews";
 import type { SkyFigurePlan } from "./planSkyFigures";
+import type { FixedPointsPlan } from "./fixedPoints";
 import { loadStarCatalogue, starIdsOf } from "../assets/sky";
 import type { SkyFigureLayer } from "../app/skyFigures";
 
@@ -55,6 +62,7 @@ export interface ScenePlanners {
   readonly tracked: ReadonlyMap<string, Tracked>;
   readonly groupPlan: GroupPlan;
   readonly bodySets: BodySetPlan;
+  readonly fixedPoints: FixedPointsPlan;
   readonly moonPanel: MoonPanelPlan;
   readonly picker: PickerPlan;
   readonly about: AboutPlan;
@@ -151,6 +159,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
     tracked: trackedMap,
     skyFigures,
     labels: labelPlan,
+    fixedPoints,
   } = parts;
   if (plan.bodies.size === 0) throw new SceneError("empty-scene", "the scene has no bodies; call addBody before mount");
   checkDataSources(data);
@@ -191,7 +200,15 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
   const sunPaths: PathLayer[] = deferredRead<PathLayer[]>(ids, window, fault, [], () =>
     plan.earlySunPaths(sunOrbitIds, startUtcMs, statesIn),
   );
-  const objectIds = [...plan.bodies.keys(), ...trackedMap.keys(), ...groupPlan.groups.keys(), ...bodySets.memberIds()];
+  const objectIds = [
+    ...plan.bodies.keys(),
+    ...trackedMap.keys(),
+    ...groupPlan.groups.keys(),
+    ...bodySets.memberIds(),
+    ...fixedPoints.ids(),
+  ];
+  const fixedLayers = fixedPoints.layers(ids);
+  const fixedViews: NonNullable<ExperienceDefinition["fixedPoints"]>[number][] = [];
   const storyPanels = story.panels(window, trackedMap.values(), objectIds, [...skyFigures.figures.keys()]);
   parts.parts.checkAgainst(storyPanels);
   parts.parts.checkCameras(objectIds, [...skyFigures.figures.keys()]);
@@ -213,10 +230,12 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
     ...groupPlan.layers(ids, window, startUtcMs, (plan) => !late(plan)),
   ]);
   const setLayers = bodySets.layers({ ids, catalogue: plan.catalogue, orbits: plan.orbits, window, startUtcMs });
-  const labelled = [...plan.bodies.values(), ...tracked, ...[...groupPlan.groups.values()]].map(({ id, label }) => ({
-    id,
-    label,
-  }));
+  const labelled = [...plan.bodies.values(), ...tracked, ...groupPlan.groups.values(), ...fixedPoints.sets()].map(
+    ({ id, label }) => ({
+      id,
+      label,
+    }),
+  );
   const catalogue = plan.catalogue;
   checkOpeningChoices(camera);
   story.checkObjects(new Set([...labelled.map(({ id }) => id), ...skyFigures.figures.keys()]));
@@ -244,6 +263,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
       }),
     ),
     ...bodySets.objects({ ids, catalogue: plan.catalogue }),
+    ...fixedPoints.objects(),
     ...labels.flatMap(severalGroupsObject),
   ];
   const severalIds = new Set(labels.filter((label) => severalGroupsObject(label).length > 0).map(({ id }) => id));
@@ -281,6 +301,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
     ...(setLayers.length === 0 ? {} : { bodySets: setLayers }),
     ...figures.entry,
     ...(labels.length === 0 ? {} : { labels }),
+    ...(fixedLayers.length === 0 ? {} : { fixedPoints: fixedViews }),
     catalogue: plan.catalogue,
     ...plan.visualOverrides(),
     // The viewer draws only the pictures of the packages passed to it (T-252); nothing is shared between viewers.
@@ -298,7 +319,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
     ...parts.parts.entry(),
     ...(parts.look === undefined ? {} : { look: parts.look }),
     ...viewsEntry(),
-    ...viewEntries(timeline, camera, fit?.read, pathCover(trackedMap.values(), sunCentred, ids[0]!)),
+    ...viewEntries(timeline, camera, fit?.read, fixedPoints.cover(pathCover(trackedMap.values(), sunCentred, ids[0]!))),
     ...startViewEntry(camera),
     trackedBodies: tracked,
     createMetrics: ({ resolver }) => {
@@ -350,6 +371,9 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
         sunPaths.push(...planetRead(ids, window, () => sunOrbitIds.map((id) => plan.sunPath(id, startUtcMs))));
       if (fit !== undefined) planetRead(ids, window, () => fit.settle());
       await figures.settle();
+      if (fixedLayers.length > fixedViews.length) {
+        fixedViews.push(...(await fixedPointMakers(fixedLayers)));
+      }
     },
   };
   checkOpeningLook(camera, definition, groupPlan.groups.keys(), skyFigures.figures.keys());

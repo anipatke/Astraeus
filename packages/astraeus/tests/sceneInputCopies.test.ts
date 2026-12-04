@@ -161,6 +161,24 @@ const ROWS: readonly Row[] = [
   },
   { name: "addBodySet", scene: () => base(), input: swarm, apply: (s, i) => s.addBodySet(i) },
   {
+    name: "addFixedPoints",
+    scene: () => base(),
+    input: () => ({
+      id: "cloud",
+      label: "Cloud",
+      plane: "EQJ" as const,
+      positionsKm: [1e9, 0, 0, 0, 1e9, 0],
+      colors: [1, 1, 1, 1, 0.5, 0.25],
+      sizesPx: [2, 3],
+      picture: "data:image/png;base64,AAAA",
+      blending: "additive" as const,
+      flicker: { amountFraction: 0.2, periodSeconds: 2 },
+      selectable: [{ index: 1, id: "cloud-b", label: "Point B", description: "Made up.", showLabel: true }],
+      provenance: prov(),
+    }),
+    apply: (s, i) => s.addFixedPoints(i),
+  },
+  {
     name: "setMoonPanel",
     scene: withSwarm,
     input: () => ({

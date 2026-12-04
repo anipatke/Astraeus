@@ -16,12 +16,14 @@ import {
   IDLE_GRACE_FRAMES,
   shouldDrawFrame,
   frameTime,
+  placeFixedPoints,
   placeLightsAndReadout,
   placeScene,
   placeSkyFigures,
   placeViews,
   publishCanvasReadouts,
   stepAndPoseCamera,
+  syncFixedPoints,
   syncViews,
   runFrame,
   updateOverlays,
@@ -31,6 +33,7 @@ import {
 import { DEFAULT_BODY_SET_LOOK } from "../src/app/bodySet";
 import { SkyFiguresView } from "../src/app/SkyFiguresView";
 import { EQUATORIAL_UP } from "../src/app/viewUp";
+import { FixedPointsView } from "../src/app/FixedPointsView";
 
 import { makeContext, T0 } from "./helpers/frameContext";
 
@@ -628,5 +631,58 @@ describe("the diagnostic readouts follow the frame state's flag (O-087 T-395)", 
     placeSkyFigures(ctx);
     placeSkyFigures(ctx);
     expect(writes).toEqual(["skyLines"]);
+  });
+});
+
+describe("fixed-point stages (2b syncFixedPoints, 5c placeFixedPoints; O-103 T-470)", () => {
+  /** A made-up two-point set about the Moon, the second point tappable. */
+  const fixedView = (flicker?: { amountFraction: number; periodSeconds: number }) =>
+    new FixedPointsView({
+      id: "made-up-set",
+      center: "moon",
+      positionsKm: new Float64Array([1e6, 0, 0, 0, 2e6, 0]),
+      colors: new Float32Array([1, 1, 1, 1, 0, 0]),
+      sizesPx: new Float32Array([2, 3]),
+      additive: false,
+      ...(flicker === undefined ? {} : { flicker }),
+      members: [{ id: "made-up-b", index: 1 }],
+    });
+
+  it("2b stands each set on its centre's place this frame, before the camera step looks for a target", () => {
+    const { ctx } = makeContext();
+    const view = fixedView();
+    const frame = { ...ctx, fixedPoints: [view] };
+    const placed = placeScene(frame, T0);
+    syncFixedPoints(frame, placed);
+    const moon = placed.absoluteOf("moon");
+    const b = view.memberAbsolute("made-up-b")!;
+    const local = frame.controls.policy.mapPosition([0, 2e6, 0]);
+    expect(b[0]).toBeCloseTo(moon[0] + local[0], 6);
+    expect(b[2]).toBeCloseTo(moon[2] - local[1], 6); // EQJ y is render -z
+  });
+
+  it("5c writes the set about the origin and wakes the draw rule only when that changed or the set wobbles", () => {
+    const { ctx } = makeContext();
+    const still = fixedView();
+    const frame = { ...ctx, fixedPoints: [still] };
+    syncFixedPoints(frame, placeScene(frame, T0));
+    const wakes = frame.state.wakes;
+    placeFixedPoints(frame);
+    expect(frame.state.wakes).toBe(wakes + 1);
+    placeFixedPoints(frame);
+    expect(frame.state.wakes).toBe(wakes + 1);
+    const wobbling = { ...frame, fixedPoints: [fixedView({ amountFraction: 0.2, periodSeconds: 2 })] };
+    syncFixedPoints(wobbling, placeScene(wobbling, T0));
+    placeFixedPoints(wobbling);
+    placeFixedPoints(wobbling);
+    expect(frame.state.wakes).toBe(wakes + 3);
+  });
+
+  it("a frame without sets runs both stages as no-ops", () => {
+    const { ctx } = makeContext();
+    const wakes = ctx.state.wakes;
+    syncFixedPoints(ctx, placeScene(ctx, T0));
+    placeFixedPoints(ctx);
+    expect(ctx.state.wakes).toBe(wakes);
   });
 });

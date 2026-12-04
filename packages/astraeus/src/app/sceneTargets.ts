@@ -4,6 +4,7 @@ import type { ScalePolicy } from "../presentation/scalePolicy";
 import type { FocusId } from "./CameraController";
 import { stateIfInBounds } from "./mission";
 import type { BodySetView } from "./BodySetView";
+import type { FixedPointsView } from "./FixedPointsView";
 import type { GroupSetTarget } from "./GroupSetTarget";
 import type { HostLabelPlacer } from "./hostLabels";
 import type { PathView } from "./PathView";
@@ -24,6 +25,8 @@ export interface SceneTargets {
   readonly trackedViews: readonly TrackedBodyView[];
   /** Body sets: each member id is a focus target. Absent: none. */
   readonly bodySetViews?: readonly BodySetView[];
+  /** Fixed-point sets: each set and each selectable point is a focus target. Absent: none. */
+  readonly fixedPointViews?: readonly FixedPointsView[];
   /** The labels a host placed (`Scene.addLabels`): where each stands. Absent: none. */
   readonly hostLabels?: HostLabelPlacer;
   readonly timeUtcMs: number;
@@ -41,7 +44,7 @@ export function focusAbsoluteOf(targets: SceneTargets, focus: FocusId): RenderVe
   if (sunCentred) return sunCentred.absolute();
   const several = targets.hostLabels?.groupSetOf(targets.groupViews, focus);
   if (several !== undefined) return several.absolute();
-  const member = bodySetMemberAbsolute(targets, focus);
+  const member = bodySetMemberAbsolute(targets, focus) ?? fixedPointAbsolute(targets, focus);
   if (member !== null) return member;
   const view = targets.trackedViews.find((candidate) => candidate.body.id === focus);
   if (!view) throw new RangeError(`unknown focus target "${focus}"`);
@@ -58,11 +61,15 @@ export function canFocus(targets: SceneTargets, focus: FocusId): boolean {
 }
 
 /** The point group, path or label's several groups an id names, which the camera frames by its extent. */
-export function framedViewOf(targets: SceneTargets, id: string): PointsView | PathView | GroupSetTarget | undefined {
+export function framedViewOf(
+  targets: SceneTargets,
+  id: string,
+): PointsView | PathView | GroupSetTarget | FixedPointsView | undefined {
   return (
     targets.groupViews.find((candidate) => candidate.id === id) ??
     targets.sunCentredViews.find((candidate) => candidate.id === id) ??
-    targets.hostLabels?.groupSetOf(targets.groupViews, id)
+    targets.hostLabels?.groupSetOf(targets.groupViews, id) ??
+    targets.fixedPointViews?.find((candidate) => candidate.id === id)
   );
 }
 
@@ -75,6 +82,8 @@ export function labelPositionOf(targets: SceneTargets, id: string): RenderVector
   if (group !== undefined) return group.drawn ? group.labelAnchor() : null;
   const sunCentred = targets.sunCentredViews.find((candidate) => candidate.id === id);
   if (sunCentred !== undefined) return sunCentred.labelAnchor();
+  const fixed = fixedPointAbsolute(targets, id);
+  if (fixed !== null) return fixed;
   const view = targets.trackedViews.find((candidate) => candidate.body.id === id);
   if (view === undefined || stateIfInBounds(view.body, targets.timeUtcMs) === null) return null;
   return view.absolute(targets.timeUtcMs, targets.policy, targets.placement);
@@ -84,6 +93,15 @@ export function labelPositionOf(targets: SceneTargets, id: string): RenderVector
 export function bodySetMemberAbsolute(targets: Pick<SceneTargets, "bodySetViews">, id: string): RenderVector | null {
   for (const view of targets.bodySetViews ?? []) {
     const at = view.memberAbsolute(id);
+    if (at !== null) return at;
+  }
+  return null;
+}
+
+/** Where a fixed-point set's middle or one of its selectable points is, or null when no set answers to that id. */
+function fixedPointAbsolute(targets: Pick<SceneTargets, "fixedPointViews">, id: string): RenderVector | null {
+  for (const view of targets.fixedPointViews ?? []) {
+    const at = view.id === id ? view.absolute() : view.memberAbsolute(id);
     if (at !== null) return at;
   }
   return null;

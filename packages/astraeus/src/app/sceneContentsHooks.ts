@@ -16,6 +16,7 @@ import { hostLabelSet, routeLabelPick } from "./hostLabels";
 import type { FloatingOrigin } from "./floatingOrigin";
 import type { BodyRefs } from "./sceneBodies";
 import { bodiesMounted, runFrame, type FrameLayers, type FrameState } from "./sceneFrame";
+import type { FixedPointsView } from "./FixedPointsView";
 import { focusLimits, liveReach } from "./sceneFraming";
 import { useHostLayer, type useSceneViews } from "./sceneHooks";
 import { readoutPairOf, type ScenePlacement } from "./sceneLayout";
@@ -186,6 +187,7 @@ export interface FrameInputs {
   readonly lightRefs: { current: Map<BodyId, DirectionalLight> };
   readonly placement: ScenePlacement;
   readonly views: ReturnType<typeof useSceneViews>;
+  readonly fixedPoints?: readonly FixedPointsView[];
   readonly layers: FrameLayers;
   readonly bodyFamilies: ReturnType<typeof useSceneDerived>["bodyFamilies"];
   readonly readoutPair: ReturnType<typeof useSceneDerived>["readoutPair"];

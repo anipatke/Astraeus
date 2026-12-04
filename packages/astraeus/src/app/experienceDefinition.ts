@@ -258,8 +258,31 @@ export interface ExperienceDefinition {
   readonly skyFigures?: readonly SkyFigureLayer[];
   /** The labels the host placed (`Scene.addLabels`). Absent: none. */
   readonly labels?: readonly ExperienceLabel[];
+  /** Sets of points at fixed places (`Scene.addFixedPoints`): one maker per set, filled by `prepare` once the drawing code has loaded; each viewer makes its own views. Absent: none. */
+  readonly fixedPoints?: readonly (() => import("./FixedPointsView").FixedPointsView)[];
   /** Data to load before the scene mounts (for example the curve-fit chunks of the window). The entry awaits it once. */
   readonly prepare?: () => Promise<void>;
+}
+
+/** One set as the viewer draws it: positions about `center` (EQJ km), sRGB colours, sizes in CSS px, and the points a tap can select. */
+export interface FixedPointsLayer {
+  readonly id: string;
+  readonly center: BodyId;
+  readonly positionsKm: Float64Array;
+  readonly colors: Float32Array;
+  readonly sizesPx: Float32Array;
+  readonly picture?: string;
+  readonly additive: boolean;
+  readonly flicker?: { readonly amountFraction: number; readonly periodSeconds: number };
+  readonly members: readonly { readonly id: string; readonly index: number }[];
+}
+
+/** One maker per set, once the drawing code has loaded (a separate chunk, fetched only by a scene that has a set). */
+export async function fixedPointMakers(
+  layers: readonly FixedPointsLayer[],
+): Promise<(() => import("./FixedPointsView").FixedPointsView)[]> {
+  const { FixedPointsView } = await import("./FixedPointsView");
+  return layers.map((layer) => () => new FixedPointsView(layer));
 }
 
 /** The body sets the scene draws, validated; empty when the experience declares none. */

@@ -100,6 +100,7 @@ export type {
   BodySetBodyInput,
   BodySetBalanceInput,
 } from "./bodySetInput";
+export type { FixedPointsInput, FixedPointInput } from "./fixedPoints";
 export {
   type EventInput,
   type AddEventsOptions,

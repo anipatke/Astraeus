@@ -343,6 +343,7 @@ Every call that refuses its input throws a `SceneError`, a `RangeError` with a s
 | `bad-body` | An option of `addBody` is malformed. |
 | `bad-group` | A point group is malformed or refers to a body that is not in the scene. |
 | `bad-body-set` | A body set (`addBodySet`) is malformed, or names a centre, moon, body or balance point the scene cannot draw it with. |
+| `bad-fixed-points` | A set of fixed points (`addFixedPoints`, experimental) is malformed: its id, plane, positions, colours, sizes, picture, blending, flicker, selectable points or provenance, or a centre the scene does not hold. |
 | `bad-moon-panel` | The moon panel (`setMoonPanel`) is malformed, or names a moon the scene does not hold. |
 | `bad-picker` | The picker (`setPicker`, `setPick`) is malformed, or a pick names an option it does not have. |
 | `bad-places` | A body's places (`addPlaces`) are malformed, or name a body the scene does not hold. |

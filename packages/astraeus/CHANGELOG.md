@@ -2,6 +2,16 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
+## 0.14.0 (proposed; branch o103-hyades-renderer-spike only, not for main)
+
+First download of the packed example (`npm run measure:example`): 1,854,473 bytes raw, 531,718 bytes gzip, against 1,849,338 raw and 530,472 gzip at 0.13.0 (+5,135 raw, +1,246 gzip; the owner raised the engine cap on this branch only). The drawing code (3,326 B raw, 1,633 B gzip) loads only for a scene that holds a set.
+
+- Added (experimental): `scene.addFixedPoints(input)` and the types `FixedPointsInput`, `FixedPointInput`: a set of points at fixed places about a body (EQJ km), each with its own sRGB colour and size in CSS px, drawn as one batch per call with the round dot or a host `picture`, optional `blending: "additive"` and `flicker` (off under reduced motion). The set is a menu item and focus target, `selectable` points answer a tap with the usual card, and the camera's reach widens to cover the set. A malformed set throws the new code `bad-fixed-points`; a repeated id `duplicate-id`. Marked `@experimental`: the input may change in a minor release.
+
+### Breaking changes in 0.14.0
+
+- `SceneErrorCode` has a new code, `bad-fixed-points` (bad input to `addFixedPoints`). Migration: a `switch` over `SceneErrorCode` needs the case; code that does not switch on codes needs nothing.
+
 ## 0.13.0 (2026-11-27)
 
 Ceres joins the built-in bodies: a mapped, spinning globe with accurate positions, for apps such as the asteroid-belt app to fly in to. A minor bump: a new public member and `ceres`, and one input that used to work now throws (below, with its migration); the `astraeus-data*` packages' `astraeus` peer moves to `>=0.13.0 <0.14.0`.

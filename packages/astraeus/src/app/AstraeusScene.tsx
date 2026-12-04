@@ -37,7 +37,8 @@ import {
 import type { TrackedBody } from "./mission";
 import { LayeredRender } from "./LayeredRender";
 import type { RenderVector } from "./renderCoordinates";
-import { useSceneViews, useSkyStars } from "./sceneHooks";
+import { useFixedPointViews, useSceneViews, useSkyStars } from "./sceneHooks";
+import type { FixedPointsView } from "./FixedPointsView";
 import type { CameraView } from "./viewLink";
 import type { OpeningView } from "./sceneCamera";
 import { assignBodyLayers, START_CAMERA_DISTANCE } from "./sceneFraming";
@@ -94,6 +95,8 @@ export interface SceneRuntime {
   readonly paths?: readonly PathLayer[];
   /** Figures and outlines drawn on the sky; empty when the experience has none. */
   readonly skyFigures: readonly SkyFigureLayer[];
+  /** Sets of points at fixed places, one maker each; absent or empty when the experience has none. */
+  readonly fixedPoints?: readonly (() => FixedPointsView)[];
   /** The experience's declared camera reach; empty keeps the built-in limits. */
   readonly cameraReach: CameraReach;
   /** The sky behind the scene: whether it is drawn and how bright. Absent means no sky. `live`: the host may show a sky that starts hidden (`SceneControls.skyVisible`), so it is built either way. */
@@ -260,6 +263,7 @@ function SceneContents({ runtime, controls, readout, layers, frameState }: Scene
   const orbit = useRef<OrbitCameraState>(createOrbitCameraState(START_CAMERA_DISTANCE, runtime.sceneCenter));
   const { placement, readoutPair, pairLabels, assets, bodyFamilies } = useSceneDerived(runtime, catalogue);
   const views = useSceneViews(runtime, gl);
+  const fixedPoints = useFixedPointViews(runtime);
   const {
     trackedViews,
     groupViews,
@@ -287,6 +291,7 @@ function SceneContents({ runtime, controls, readout, layers, frameState }: Scene
     lightRefs,
     placement,
     views,
+    fixedPoints,
     layers: layerRefs,
     bodyFamilies,
     readoutPair,
@@ -328,6 +333,9 @@ function SceneContents({ runtime, controls, readout, layers, frameState }: Scene
         <primitive key={view.id} object={view.group} />
       ))}
       {orbitSetViews.map((view) => (
+        <primitive key={view.id} object={view.group} />
+      ))}
+      {fixedPoints.map((view) => (
         <primitive key={view.id} object={view.group} />
       ))}
     </group>

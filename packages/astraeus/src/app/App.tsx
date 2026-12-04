@@ -230,6 +230,7 @@ function buildRuntime(definition: ExperienceDefinition, search: string) {
     groups: groupsOf(definition),
     bodySets: bodySetsOf(definition),
     skyFigures: definition.skyFigures ?? [],
+    fixedPoints: definition.fixedPoints ?? [],
     ...sunCentredOf(definition),
     cameraReach: cameraReachOf(definition),
     look,

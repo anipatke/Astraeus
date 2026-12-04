@@ -4,6 +4,7 @@ import type { WebGLRenderer } from "three";
 import { NO_PICTURES } from "../assets/pictures";
 import { loadStarCatalogue, milkyWayPicture } from "../assets/sky";
 import type { SceneRuntime } from "./AstraeusScene";
+import type { FixedPointsView } from "./FixedPointsView";
 import { compositionPathView, createPathViews } from "./PathView";
 import { BodySetView } from "./BodySetView";
 import { OrbitSetView } from "./OrbitSetView";
@@ -143,4 +144,16 @@ export function useSceneViews(runtime: SceneRuntime, gl: WebGLRenderer) {
     bodySetViews,
     orbitSetViews,
   };
+}
+
+/** This viewer's own views of the scene's fixed-point sets (`Scene.addFixedPoints`), freed when the scene goes. */
+export function useFixedPointViews(runtime: SceneRuntime): readonly FixedPointsView[] {
+  const views = useMemo(() => (runtime.fixedPoints ?? []).map((make) => make()), [runtime.fixedPoints]);
+  useEffect(
+    () => () => {
+      for (const view of views) view.dispose();
+    },
+    [views],
+  );
+  return views;
 }

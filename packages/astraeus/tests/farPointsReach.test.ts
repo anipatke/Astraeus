@@ -10,6 +10,9 @@ import { DEFAULT_CAMERA_FAR } from "../src/app/experienceDefinition";
 import { eqjToRenderVector, type RenderVector } from "../src/app/renderCoordinates";
 import { EQUATORIAL_UP, orbitBasis } from "../src/app/viewUp";
 import { readableScale, trueScale, type ScalePolicy } from "../src/presentation/scalePolicy";
+import { Scene } from "../src/api";
+import { earth, sun } from "../src/api/bodies";
+import { definitionOf } from "../src/api/definitionOf";
 
 const PC_KM = 3.0856775814913673e13;
 const AU_KM = 149_597_870.7;
@@ -346,5 +349,42 @@ describe("fixed points at 27-112 pc (O-103 T-469 reach trial)", () => {
     // The fixed 32-bit spacing at 1e11 Earth radii is thousands of Earth radii: the member is drawn nowhere near the camera's target.
     expect(results.anchor).toBeGreaterThan(100);
     expect(results["scene-centre"]).toBeGreaterThan(100);
+  });
+});
+
+describe("the fixed-point layer at 27-112 pc (O-103 T-470)", () => {
+  it("its own reach covers the cloud, and its rewrite keeps a flown-to member at the floating origin", async () => {
+    const count = CLOUD_KM.length / 3;
+    const scene = new Scene()
+      .addBody(sun)
+      .addBody(earth)
+      .addFixedPoints({
+        id: "reach-cloud",
+        label: "Reach cloud",
+        plane: "EQJ",
+        positionsKm: CLOUD_KM,
+        colors: new Float32Array(3 * count).fill(1),
+        sizesPx: new Float32Array(count).fill(2),
+        selectable: [{ index: 1, id: "reach-member", label: "Member" }],
+        provenance: { sourceType: "illustrative", sources: ["Made up"], accuracy: "None claimed.", notes: "Fixture." },
+      });
+    const definition = definitionOf(scene);
+    let farthest = 0;
+    for (let i = 0; i < CLOUD_KM.length; i += 3)
+      farthest = Math.max(farthest, Math.hypot(CLOUD_KM[i]!, CLOUD_KM[i + 1]!, CLOUD_KM[i + 2]!));
+    const cover = definition.camera?.cover;
+    expect(cover?.farthestKm()).toBeCloseTo(2 * farthest, -6);
+    for (const policy of [trueScale, readableScale]) {
+      const far = liveReach({ cover: cover! }, policy, 16 / 9).far!;
+      expect(far).toBeGreaterThan(policy.mapPosition([farthest, 0, 0])[0]!);
+    }
+    await definition.prepare?.();
+    const view = definition.fixedPoints![0]!();
+    view.sync([0, 0, 0], trueScale);
+    const origin = new FloatingOrigin();
+    origin.set(view.memberAbsolute("reach-member")!);
+    view.place(origin, new PerspectiveCamera(40, 1, 0.1, 1e13), 400, 400, 0, false);
+    const positions = view.points.geometry.getAttribute("position").array as Float32Array;
+    expect([positions[3], positions[4], positions[5]]).toEqual([0, 0, 0]);
   });
 });

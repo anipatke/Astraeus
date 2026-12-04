@@ -47,6 +47,7 @@ import type { LabelInput } from "./labelInput";
 import type { SkyFigureInput } from "./skyFigureInput";
 import type { MoonPanelInput, PlacesInput } from "./moonPanelInput";
 import type { BodySetInput } from "./bodySetInput";
+import { FixedPointsPlan, type FixedPointsInput } from "./fixedPoints";
 import { assembleScene } from "./assembleScene";
 import { SceneCamera } from "./planCamera";
 import { definitionOf, registerDefinition, registerMissingData } from "./definitionOf";
@@ -291,6 +292,7 @@ export class Scene {
     () => this.#plan.catalogue,
     (id) => this.#taken(id),
   );
+  readonly #fixedPoints = new FixedPointsPlan((id) => this.#taken(id));
   readonly #moonPanel = new MoonPanelPlan();
   readonly #places = new PlacesPlan();
   readonly #skyFigures = new SkyFigurePlan((id) => this.#taken(id));
@@ -515,6 +517,7 @@ export class Scene {
       this.#tracked.has(id) ||
       this.#groupPlan.groups.has(id) ||
       this.#bodySets.has(id) ||
+      this.#fixedPoints.has(id) ||
       this.#skyFigures.has(id) ||
       this.#labels.has(id)
     );
@@ -543,6 +546,20 @@ export class Scene {
   addBodySet(input: BodySetInput): this {
     this.#editable();
     this.#bodySets.add(input);
+    return this;
+  }
+
+  /**
+   * Adds points at fixed places about a body, drawn as one batch: each point with its own position (EQJ km from `center`, default the scene's centre), sRGB colour and size in CSS px, as round dots or a
+   * host `picture`, optionally added light (`blending: "additive"`) and a slow brightness wobble (`flicker`, off under reduced motion). The set is one menu item and focus target; the `selectable`
+   * points answer a tap with the usual card. Several calls make several batches. A malformed set throws `bad-fixed-points`; a repeated id `duplicate-id`.
+   * @experimental The input may change in a minor release.
+   * @example
+   * scene.addFixedPoints({ id: "cloud", label: "Cloud", plane: "EQJ", positionsKm: [1e9, 0, 0, 0, 1e9, 0], colors: [1, 1, 1, 1, 0.8, 0.6], sizesPx: [3, 2], selectable: [{ index: 0, id: "cloud-a", label: "Point A" }], provenance: { sourceType: "illustrative", sources: ["Made up"], accuracy: "Not real.", notes: "" } });
+   */
+  addFixedPoints(input: FixedPointsInput): this {
+    this.#editable();
+    this.#fixedPoints.add(frozenCopy(input));
     return this;
   }
 
@@ -909,6 +926,7 @@ export class Scene {
         tracked: this.#tracked,
         groupPlan: this.#groupPlan,
         bodySets: this.#bodySets,
+        fixedPoints: this.#fixedPoints,
         moonPanel: this.#moonPanel,
         picker: this.#picker,
         about: this.#about,
