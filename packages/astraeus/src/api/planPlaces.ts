@@ -7,14 +7,13 @@ import { idOf } from "./bodySetChecks";
 import type { BodyRef } from "./bodies";
 import type { PlaceInput, PlacesInput } from "./moonPanelInput";
 import { frozenList, type ScenePlacesRead } from "./sceneReads";
+import { isText, isNumber, isFacts, isTexts } from "./inputChecks";
 
 type BodyFeatureSet = NonNullable<ExperienceDefinition["experience"]["bodyFeatures"]>[number];
 
 const HEX = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
 const bad = (body: unknown, message: string): SceneError =>
   new SceneError("bad-places", `addPlaces("${String(body)}"): ${message}`);
-const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
-const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
 /** Checks the categories; returns nothing, throws `bad-places`. */
 function checkCategories(body: string, categories: PlacesInput["categories"]): void {
@@ -41,10 +40,7 @@ function checkPlace(body: string, place: PlaceInput): void {
     throw bad(body, `place "${place.id}": latitudeDeg must be a number from -90 to 90`);
   if (!isNumber(place.longitudeDeg)) throw bad(body, `place "${place.id}": longitudeDeg must be a finite number`);
   const details = place.details;
-  if (
-    details !== undefined &&
-    !(Array.isArray(details) && details.every((fact) => isText(fact?.label) && isText(fact.value)))
-  )
+  if (details !== undefined && !isFacts(details))
     throw bad(body, `place "${place.id}": details must be a list of { label, value } with both texts non-empty`);
 }
 
@@ -67,10 +63,7 @@ function checkInput(body: string, input: PlacesInput): void {
   } catch (error) {
     throw bad(body, `provenance: ${error instanceof Error ? error.message : String(error)}`);
   }
-  if (
-    input.knownLimitations !== undefined &&
-    !(Array.isArray(input.knownLimitations) && input.knownLimitations.every(isText))
-  )
+  if (input.knownLimitations !== undefined && !isTexts(input.knownLimitations))
     throw bad(body, "knownLimitations must be a list of non-empty texts");
 }
 

@@ -7,11 +7,10 @@ import { SceneError } from "./errors";
 import { frozenCopy } from "./frozenCopy";
 import type { SkyFigureEnd, SkyFigureInput } from "./skyFigureInput";
 import { frozenList, type SceneSkyFigureRead } from "./sceneReads";
+import { isText, isNumber, isFacts, isTexts } from "./inputChecks";
 
 const bad = (id: unknown, message: string): SceneError =>
   new SceneError("bad-sky-figure", `addSkyFigures("${String(id)}"): ${message}`);
-const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
-const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const isPosition = (value: unknown): value is { raDeg: number; decDeg: number } =>
   typeof value === "object" &&
   value !== null &&
@@ -37,13 +36,9 @@ function checkCard(id: string, figure: SkyFigureInput): void {
   if (figure.description !== undefined && !isText(figure.description))
     throw bad(id, `description must be a non-empty text, got ${JSON.stringify(figure.description)}`);
   const { facts, sources } = figure;
-  if (
-    facts !== undefined &&
-    !(Array.isArray(facts) && facts.every((fact) => isText(fact?.label) && isText(fact?.value)))
-  )
+  if (facts !== undefined && !isFacts(facts))
     throw bad(id, "facts must be a list of { label, value } with both texts non-empty");
-  if (sources !== undefined && !(Array.isArray(sources) && sources.every(isText)))
-    throw bad(id, "sources must be a list of non-empty texts");
+  if (sources !== undefined && !isTexts(sources)) throw bad(id, "sources must be a list of non-empty texts");
   if (figure.listed !== undefined && typeof figure.listed !== "boolean")
     throw bad(id, `listed must be true or false, got ${JSON.stringify(figure.listed)}`);
   if (figure.provenance !== undefined) {

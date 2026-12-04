@@ -3,6 +3,7 @@ id: T-479
 objective: O-104
 title: Add live size sliders as package settings
 status: planned
+check_waiver: {task: T-479, reason: 'Owner said "orchestrate 104" (G-029, 2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o104-20261205}, recorded_at: '2026-12-04T20:55:09Z'}
 depends_on: [{task: T-478, requires: clear}]
 owner_validation: {required: false}
 planned_by: {role: planner, session: plan-o104-20261205}

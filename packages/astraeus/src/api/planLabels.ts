@@ -5,13 +5,11 @@ import { SceneError } from "./errors";
 import { frozenCopy } from "./frozenCopy";
 import { HEX } from "./group";
 import type { LabelInput } from "./labelInput";
+import { isText, isNumber, isObject } from "./inputChecks";
 
 const DEFAULT_PRIORITY = 80;
 const bad = (id: unknown, message: string): SceneError =>
   new SceneError("bad-label", `addLabels("${String(id)}"): ${message}`);
-const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
-const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 /** A non-empty list of distinct non-empty texts, or a `bad-label` naming `field`. */
 function checkIds(id: string, field: string, list: unknown): void {

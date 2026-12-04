@@ -35,11 +35,12 @@ import type { DataSource } from "./data";
 import { SceneError } from "./errors";
 import { rejectRenamed } from "./renamedInputs";
 import { checkLabelReach } from "./planPaths";
-import type { AddBodyOptions, CardFactInput, OrbitLapInput, ReadoutInput } from "./scene";
+import type { AddBodyOptions, OrbitLapInput, ReadoutInput } from "./scene";
 import { createProvenance, type Provenance } from "../core/provenance";
 import { frozenCopy } from "./frozenCopy";
 import { readoutsOf } from "./planPaths";
 import { frozenList, type SceneBodyRead } from "./sceneReads";
+import { isFacts, isNumber, isTexts } from "./inputChecks";
 
 type Shape = Pick<AddBodyOptions, "enlarge" | "showLabel">;
 
@@ -67,23 +68,10 @@ function checkBodyCard(id: string, options: AddBodyOptions): void {
   const bad = (message: string) => new SceneError("bad-body", `addBody("${id}"): ${message}`);
   if (options.listed !== undefined && typeof options.listed !== "boolean") throw bad("listed must be true or false");
   const { facts, sources, labelPriority, orbit } = options;
-  if (
-    facts !== undefined &&
-    !(
-      Array.isArray(facts) &&
-      facts.every(
-        (fact: CardFactInput) =>
-          typeof fact?.label === "string" && fact.label !== "" && typeof fact.value === "string" && fact.value !== "",
-      )
-    )
-  )
+  if (facts !== undefined && !isFacts(facts))
     throw bad("facts must be a list of { label, value } with both texts non-empty");
-  if (
-    sources !== undefined &&
-    !(Array.isArray(sources) && sources.every((source) => typeof source === "string" && source !== ""))
-  )
-    throw bad("sources must be a list of non-empty texts");
-  if (labelPriority !== undefined && !(typeof labelPriority === "number" && Number.isFinite(labelPriority)))
+  if (sources !== undefined && !isTexts(sources)) throw bad("sources must be a list of non-empty texts");
+  if (labelPriority !== undefined && !isNumber(labelPriority))
     throw bad(`labelPriority ${String(labelPriority)} must be a finite number`);
   checkOrbitOption(bad, orbit);
 }
@@ -145,10 +133,7 @@ function checkBodyLook(id: string, options: AddBodyOptions): void {
       `addBody("${id}"): color "${String(options.color)}" is not a hex colour such as "#9fd8ff"`,
     );
   const limits = options.knownLimitations;
-  if (
-    limits !== undefined &&
-    !(Array.isArray(limits) && limits.every((line) => typeof line === "string" && line !== ""))
-  )
+  if (limits !== undefined && !isTexts(limits))
     throw new SceneError("bad-body", `addBody("${id}"): knownLimitations must be a list of non-empty texts`);
 }
 

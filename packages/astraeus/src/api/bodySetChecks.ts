@@ -3,6 +3,7 @@ import { listedMoon } from "../core/bodies/listedMoons";
 import type { BodySetFamilyInput, BodySetInput, BodySetMemberInput } from "./bodySetInput";
 import { SceneError } from "./errors";
 import { toUtcMs } from "./time";
+import { isText, isTexts, isPositive, isFacts } from "./inputChecks";
 
 const HEX = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
 const ELEMENT_KEYS = [
@@ -19,10 +20,6 @@ export const bad = (id: unknown, message: string): SceneError =>
   new SceneError("bad-body-set", `addBodySet("${String(id)}"): ${message}`);
 /** The id of a body given as a reference or an id. */
 export const idOf = (ref: string | { readonly id: string }): string => (typeof ref === "string" ? ref : ref?.id);
-
-const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
-const isPositive = (value: unknown): boolean => typeof value === "number" && Number.isFinite(value) && value > 0;
-const isTexts = (value: unknown): boolean => Array.isArray(value) && value.every(isText);
 
 /** Checks one family's id, label, colour and brightness. */
 function checkFamily(id: string, family: BodySetFamilyInput, seen: Set<string>): void {
@@ -42,10 +39,7 @@ function checkMemberCard(id: string, member: BodySetMemberInput): void {
   if (member.listed !== undefined && typeof member.listed !== "boolean")
     throw bad(id, `${at}: listed must be true or false`);
   const facts = member.facts;
-  if (
-    facts !== undefined &&
-    !(Array.isArray(facts) && facts.every((fact) => isText(fact?.label) && isText(fact.value)))
-  )
+  if (facts !== undefined && !isFacts(facts))
     throw bad(id, `${at}: facts must be a list of { label, value } with both texts non-empty`);
   if (member.knownLimitations !== undefined && !isTexts(member.knownLimitations))
     throw bad(id, `${at}: knownLimitations must be a list of non-empty texts`);

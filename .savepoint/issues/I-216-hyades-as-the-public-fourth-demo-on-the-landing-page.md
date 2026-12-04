@@ -1,0 +1,34 @@
+---
+id: I-216
+title: Hyades as the public fourth demo on the landing page
+type: other
+status: open
+source:
+  kind: report
+  actor: {role: owner, session: orchestrate-o104-20261205}
+  at: '2026-12-04T20:57:25Z'
+history:
+  - at: '2026-12-04T20:57:25Z'
+    actor: {role: owner, session: orchestrate-o104-20261205}
+    kind: observed
+    note: 'Owner: "we need to update the main astraeus landing page with a 4th demo"; asked when, chose "Right after this lands (Recommended)" — after O-104 merges to main, not inside O-104.'
+---
+
+# I-216: Hyades as the public fourth demo on the landing page
+
+## Summary
+
+The landing page (`packages/astraeus-site/index.html`, section `#demos`, "Three demos, built on the public API") shows Apollo 11, Meteor showers, and Jupiter and Io. The owner wants a fourth demo there: the Hyades cluster, made public after O-104 lands on main. O-104 itself keeps Hyades local-only and the public build unchanged.
+
+## Evidence
+
+- `index.html` `.demos` grid is fixed at three columns, and the og:description says "three demos".
+- Hyades is registered in `packages/astraeus-site/src/main.tsx` with the made-up entries that a public build leaves out.
+- Open from O-103: the J/A+A/686/A42 ReadMe and the Hipparcos terms are unread, so the data's licence for public use is not yet confirmed.
+
+## Proof Needed
+
+- The star-catalogue licence terms are read and recorded in the credits before the demo goes public.
+- The public build includes `?experience=hyades`, and the publicBuild test is updated to match.
+- The landing page shows four demo cards with a Hyades picture, the heading and og:description no longer say "three", and there are no overlaps at 375x667 or 1280x720.
+- The owner judges the look on localhost:5490.

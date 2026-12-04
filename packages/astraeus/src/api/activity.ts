@@ -3,6 +3,7 @@ import { createWindows, rateAt, type TimelineWindow } from "../core/timeWindow";
 import type { RateMetric } from "../shell/metrics";
 import { SceneError } from "./errors";
 import { toUtcMs, type TimeInput } from "./time";
+import { isText } from "./inputChecks";
 
 /** One point of an activity curve: a rate at a moment. Between points the rate is a straight line. */
 export interface ActivitySampleInput {
@@ -52,8 +53,6 @@ export interface PlannedActivity {
 
 const bad = (id: unknown, message: string): SceneError =>
   new SceneError("bad-activity", `addActivity("${String(id)}"): ${message}`);
-
-const isText = (value: unknown): boolean => typeof value === "string" && value !== "";
 
 /** Checks the plain fields and returns the id. */
 function checkFields(input: ActivityInput): string {

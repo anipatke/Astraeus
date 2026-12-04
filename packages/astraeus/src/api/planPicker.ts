@@ -1,8 +1,8 @@
 import { SceneError } from "./errors";
 import type { PickerInput } from "./pickerInput";
+import { isText } from "./inputChecks";
 
 const bad = (message: string): SceneError => new SceneError("bad-picker", `setPicker: ${message}`);
-const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 
 /** Checks the picker's id, label, options and starting value; throws `bad-picker`. */
 function checkInput(input: PickerInput): void {

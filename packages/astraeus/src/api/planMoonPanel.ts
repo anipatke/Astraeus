@@ -6,11 +6,11 @@ import { frozenCopy } from "./frozenCopy";
 import type { MoonPanelFamilyInput, MoonPanelInput } from "./moonPanelInput";
 import { frozenList, type SceneMoonPanelRead } from "./sceneReads";
 import { toUtcMs } from "./time";
+import { isText } from "./inputChecks";
 
 type MoonFamilyList = NonNullable<ExperienceDefinition["experience"]["moonFamilies"]>;
 
 const bad = (message: string): SceneError => new SceneError("bad-moon-panel", `setMoonPanel: ${message}`);
-const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 
 /** The `YYYY-MM-DD` day of a list date, or throws `bad-moon-panel` when it is not a moment. */
 function dayOf(input: MoonPanelInput): string | undefined {

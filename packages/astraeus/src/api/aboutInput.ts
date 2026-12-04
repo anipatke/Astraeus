@@ -1,5 +1,6 @@
 import { SceneError } from "./errors";
 import { isPlainObject } from "./plainObject";
+import { isText } from "./inputChecks";
 
 /** The title and About content (`Scene.setAbout`): the bar's title opens the panel, which ends with "Built with Astraeus" and the engine's version. Without one a phone's title place shows the selected object. */
 export interface AboutInput {
@@ -15,7 +16,6 @@ export interface AboutInput {
   readonly links?: readonly { readonly text: string; readonly url: string }[];
 }
 
-const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 const isWebAddress = (value: unknown): value is string => typeof value === "string" && /^https?:\/\/\S+$/i.test(value);
 
 /** Checks an About and returns a frozen copy of it; throws `bad-about` naming the field. `who` names the call in the message. */

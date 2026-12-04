@@ -6,6 +6,7 @@ import type { FixedPointsLayer } from "../app/experienceDefinition";
 import type { BodyRef } from "./bodies";
 import { idOf } from "./bodySetChecks";
 import { SceneError } from "./errors";
+import { isText } from "./inputChecks";
 
 /** One point of a set that a tap can select: its index in the set, its own id (a focus target with the usual card) and the card's words. */
 export interface FixedPointInput {
@@ -46,7 +47,6 @@ export interface FixedPointsInput {
   readonly provenance: Provenance;
 }
 
-const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 const fine = (value: unknown, low: number, high = Infinity): boolean =>
   typeof value === "number" && value >= low && value <= high;
 
