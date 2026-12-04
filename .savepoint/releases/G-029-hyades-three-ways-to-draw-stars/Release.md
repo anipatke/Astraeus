@@ -1,12 +1,14 @@
 ---
 id: G-029
 title: "Hyades: three ways to draw stars, compared"
-status: done
+status: planned
 ---
 
 ## Outcome
 
 An internal, local-only Hyades demo draws the same real 927-member snapshot three switchable ways: A, Astraeus's own points; B, Star Explorer's core, halo and spike treatment; C, Astraeus points with the rich look on at most 5% of stars. The owner gets matched visuals and device timings at 1,000, 2,000 and 5,000 stars to choose a stellar renderer. This Goal is a spike: it ends at a review checkpoint, and the choice is the owner's.
+
+Reopened 2026-12-05 (owner: "Reopen G-029") for the outcome of the comparison. The chosen renderer, C, lands on main as a lean public `addFixedPoints` API with live star-size settings, and the Hyades demo moves to main in C only (O-104). A separate Pleiades project then tests whether that API is enough.
 
 ## Why
 
@@ -24,6 +26,8 @@ Owner brief, 2026-12-04 (pasted in session plan-g029-20261204): "choose an appro
 - The owner's benchmark table (device, browser, median and 95th-percentile frame time, draw calls, labels) covers 1k, 2k and 5k for A, B, C off and C at the 5% ceiling (50, 100 and 250 rich), with 10k as a stretch. Tests that couldn't run are named.
 - Matched captures from the Earth view and the same orbit through the core. Existing Sun, planet lighting, belt and meteor behaviour shown unchanged.
 - A review page with what was reused or extracted, the visuals, the table and a recommendation, with the owner's decision still open.
+
+- O-104 (added on reopening): `addFixedPoints` is a documented public call on main. It has body-set card fields and keeps twinkle without stopping the scene from idling. The brightest and faintest point sizes are look settings with live sliders. The repeated api input checks are shared. The Hyades demo is local-only on main, in C only. The engine's first download fits main's limit as raised to the measured size with the owner's approval.
 
 ## Boundaries
 

@@ -1,0 +1,60 @@
+---
+id: T-481
+objective: O-104
+title: Settle the size limit and land on main
+status: planned
+depends_on: [{task: T-480, requires: clear}]
+owner_validation: {required: true}
+planned_by: {role: planner, session: plan-o104-20261205}
+---
+
+# Settle the size limit and land on main
+
+## Outcome
+
+The engine's first download is measured after T-477..T-480. The owner sees the measured options and approves main's new cap: the measured size plus the publish-runner margin (about 55 B gzip worse than local, per G-028). The branch-only cap note goes. Design.md is reconciled from the O-104 Drift Notes. After a CLEAR Full Objective Check and the owner's go-ahead, the branch fast-forwards to main and is pushed.
+
+## User Check
+
+The owner approves the cap raise with the measured numbers. After the Full Check, the owner approves the merge. Merging lets Vercel rebuild the public site, where Hyades stays local-only.
+
+## Done When
+
+- `engine-budget.mjs` and the cap pins in tests hold the approved values, with the owner's quote beside them.
+- Design.md: `Core layers and demos` (no longer experimental or branch-only), `Size budgets are split` and `Headless use and looks as settings` are reconciled.
+- The Full Objective Check is CLEAR.
+- The merge and push are recorded with the owner's quote.
+
+## Context Files
+
+`packages/astraeus-site/tools/validate/engine-budget.mjs`, `packages/astraeus-site/tests/publicBuild.test.ts` (the cap pin); all O-104 Task Drift Notes; `.savepoint/Design.md` under the headings named above.
+
+## Design References
+
+`.savepoint/Design.md` under `Size budgets are split`.
+
+## Guardrails
+
+API-07, TEST-01..04.
+
+## Implementation Plan
+
+1. Measure, then bring the owner the options.
+2. Set the approved cap and reconcile Design.
+3. Hand to the Full Check, then merge with the owner's go-ahead.
+
+## Boundaries
+
+No npm publish or release.
+
+## Technical Verification
+
+Full Objective Check per `docs/agents/verification.md`.
+
+## Technical Evidence
+
+Pending execution.
+
+## Drift Notes
+
+Pending.
