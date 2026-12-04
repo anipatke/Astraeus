@@ -17,6 +17,7 @@ const SITE = "astraeus-site";
 /** Demos that are stories on the public API: their `src/` imports `astraeus` and nothing else outside the package. */
 const PUBLIC_API_DEMOS: ReadonlySet<string> = new Set([
   "astraeus-demo-apollo11",
+  "astraeus-demo-hyades",
   "astraeus-demo-planets",
   "astraeus-demo-showers",
 ]);
@@ -383,7 +384,7 @@ const use = (spec: string) => `import "${spec}";\n`;
 describe("package boundaries (ARCH-03)", () => {
   it("holds across the real packages", () => {
     const packagesDir = resolve(__dirname, "../..");
-    expect(loadPackages(packagesDir).size).toBe(13);
+    expect(loadPackages(packagesDir).size).toBe(14);
     expect(boundaryOffences(packagesDir)).toEqual([]);
   });
 

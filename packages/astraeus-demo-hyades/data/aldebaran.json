@@ -1,0 +1,23 @@
+{
+  "provenance": {
+    "sourceType": "measured",
+    "source": "Hipparcos, the New Reduction (van Leeuwen 2007, A&A 474, 653), VizieR I/311/hip2, HIP 21421; V magnitude from the original Hipparcos catalogue (ESA 1997), VizieR I/239/hip_main, same star",
+    "frame": "ICRS",
+    "epoch": "J1991.25",
+    "units": { "raDeg": "deg", "decDeg": "deg", "parallaxMas": "mas", "parallaxErrorMas": "mas", "pmRaMasPerYr": "mas/yr", "pmDecMasPerYr": "mas/yr", "vMag": "mag", "bMinusV": "mag" },
+    "fetchedAt": "2026-12-04",
+    "note": "Astrometry is not propagated to J2016.0: 24.75 yr of Aldebaran's 0.199 arcsec/yr motion is about 4.9 arcsec (0.0014 deg), negligible at the scene's scale. No Gaia G or BP-RP is recorded (the star is saturated in Gaia); a consumer needing a colour uses vMag and bMinusV and states its own conversion."
+  },
+  "name": "Aldebaran",
+  "hip": 21421,
+  "member": false,
+  "role": "foreground star, about 20 pc away, not a Hyades member",
+  "raDeg": 68.98000194,
+  "decDeg": 16.50976158,
+  "parallaxMas": 48.94,
+  "parallaxErrorMas": 0.77,
+  "pmRaMasPerYr": 63.45,
+  "pmDecMasPerYr": -188.94,
+  "vMag": 0.87,
+  "bMinusV": 1.538
+}
