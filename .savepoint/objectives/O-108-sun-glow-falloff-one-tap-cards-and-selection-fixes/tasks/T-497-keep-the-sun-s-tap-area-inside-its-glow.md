@@ -2,7 +2,8 @@
 id: T-497
 title: Keep the Sun's tap area inside its glow
 objective: O-108
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-497, reason: 'Owner said "Yes, build and publish it (Recommended)" (2026-12-06), running O-108 like O-107: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g032-20261206}, recorded_at: '2026-12-05T20:34:51Z'}
 depends_on: [{task: T-496, requires: clear}]
 owner_validation: {required: false}
@@ -54,8 +55,21 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+| Done When | Evidence |
+|---|---|
+| 12 px halo: 10 px touch selects nothing, 4 px selects; 72 px halo 20 px still selects; fallen-to-floor halo uses the same width number so the same cap; no-halo body keeps 22/10 px; shown name still selects | `scenePicking.test.ts` "pickTarget with a drawn halo" (4 cases); the 12 px case and the candidate wiring fail on HEAD's scenePicking.ts (2 red), pass with the change |
+| Halo hidden (brightness 0 / size 0): as today | Kept: `bodyScreenReadouts` reports `sizePx` 0, so no `haloRadiusPx` is set and the disc + tolerance applies; test "none when the halo is hidden or absent" |
+| Picking radius is the drawn width | `haloRadiusPx = glow.sizePx / 2`, where `sizePx` comes from `glowSizePx` (T-496); no new width calculation |
+| CHANGELOG | `## 0.14.3` "Fixed in 0.14.3" line added |
+
+Files changed: `packages/astraeus/src/app/scenePicking.ts` (`PickCandidate.haloRadiusPx`, `pickTarget` cap, `PickFrame.bodyScreens[].glow`, `pickCandidatesOf` wiring), `packages/astraeus/tests/scenePicking.test.ts` (new cases only), `packages/astraeus/CHANGELOG.md`. `sceneFrame.ts` needed no change: it passes the full readouts, which already carry `glow`.
+
+Commands: `npm run typecheck` clean; eslint (ts6 wrapper) and prettier clean on changed files; `npx vitest run` scenePicking, fixedPoints, pointerAndFeatureLayerDom, apiImports, lookDrift: 5 files, 85 tests passed. No browser runs.
+
+Limitations: a halo drawn in the host's own coordinates beyond readouts is not considered; the real-scene wiring is covered by the unit test, not a browser run.
 
 ## Drift Notes
 
 Record for reconciliation before the Full Check (T-check-land step reconciles them).
+
+None: no architecture change (picking gains an optional halo cap).

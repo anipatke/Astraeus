@@ -10,6 +10,10 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 
 - Added (O-108 T-496): the looks `sunGlow.falloff` (`"fixed"`, the default, or `"distance"`) and `sunGlow.minPx` (0 to 400, default 4) make the Sun's glow shrink with the camera's distance past 1 parsec, down to `minPx`; defaults unchanged, no address parameter. `handle.look.sunGlow` reads both, the Developer drawer has a "Shrink with distance" switch and a "Smallest Sun" slider, and `lookSliders` can drive `sunGlow.sizePx` and `sunGlow.minPx`.
 
+### Fixed in 0.14.3
+
+- Fixed (O-108 T-497): a body whose glow is drawn can be tapped only within its glow, so a tap on empty sky beside a small Sun glow selects nothing (the tap area is the larger of the disc and the smaller of the pointer's reach and the glow's radius); bodies without a glow, or with the glow off, are unchanged.
+
 ## 0.14.2 (2026-12-05)
 
 Two fixes found by an app that shows star clusters; no public API change, defaults unchanged, and the `astraeus-data*` packages' `astraeus` peer stays `>=0.14.0 <0.15.0`.

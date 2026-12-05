@@ -55,6 +55,33 @@ describe("pickTarget", () => {
   });
 });
 
+describe("pickTarget with a drawn halo", () => {
+  const withHalo = (widthPx: number): PickCandidate => ({
+    id: "star",
+    x: 300,
+    y: 300,
+    radiusPx: 2,
+    haloRadiusPx: widthPx / 2,
+  });
+  it("caps the tap area at a small halo's radius", () => {
+    expect(pickTarget([withHalo(12)], 310, 300, "touch")).toBeNull();
+    expect(pickTarget([withHalo(12)], 304, 300, "touch")).toBe("star");
+    expect(pickTarget([withHalo(12)], 308, 300, "mouse")).toBeNull();
+  });
+  it("keeps the pointer's tolerance inside a large halo", () => {
+    expect(pickTarget([withHalo(72)], 320, 300, "touch")).toBe("star");
+    expect(pickTarget([withHalo(72)], 300 + TOUCH_TOLERANCE_PX + 2, 300, "touch")).toBeNull();
+  });
+  it("never shrinks below the disc, and a body without a halo keeps the full tolerance", () => {
+    expect(pickTarget([{ ...withHalo(2), radiusPx: 30 }], 320, 300, "touch")).toBe("star");
+    expect(pickTarget([tiny], 400 + TOUCH_TOLERANCE_PX - 1, 100, "touch")).toBe("tiny");
+  });
+  it("still selects through the shown name beside a small halo", () => {
+    const labelled = { ...withHalo(12), label: { left: 330, top: 292, right: 380, bottom: 308 } };
+    expect(pickTarget([labelled], 350, 300, "touch")).toBe("star");
+  });
+});
+
 describe("TapTracker", () => {
   it("counts a small move as a tap and a large one as a drag", () => {
     const taps = new TapTracker();
@@ -120,6 +147,16 @@ describe("pickCandidatesOf", () => {
   };
   const candidates = pickCandidatesOf(frame);
 
+  it("carries a drawn halo's radius to the candidate, and none when the halo is hidden or absent", () => {
+    const base = { widthPx: 100, heightPx: 100, canvas, pointSets: [], bodyIdFor: (id: string) => id };
+    const screen = { id: "s", x: 0.5, y: 0.5, radiusPx: 2, inView: true, as: "sphere" };
+    const objects = [{ id: "s" }];
+    const run = (glow: { sizePx: number } | null) =>
+      pickCandidatesOf({ ...base, objects, bodyScreens: [{ ...screen, glow }] })[0];
+    expect(run({ sizePx: 12 })?.haloRadiusPx).toBe(6);
+    expect(run({ sizePx: 0 })?.haloRadiusPx).toBeUndefined();
+    expect(run(null)?.haloRadiusPx).toBeUndefined();
+  });
   it("offers catalogued bodies on screen and visible set members, in canvas pixels", () => {
     expect(candidates.map((c) => c.id)).toEqual(["alpha", "beta-star", "m0"]);
     expect(candidates[0]).toMatchObject({

@@ -19,6 +19,8 @@ export interface PickCandidate {
   readonly label?: PickRect | null;
   /** Only the label answers: the body is not drawn in view (too small or off screen) while its name still shows. */
   readonly labelOnly?: boolean;
+  /** The drawn halo's radius in CSS px, when one is drawn: the tap area never grows past it (the disc itself always answers). Absent: no halo, or hidden. */
+  readonly haloRadiusPx?: number;
 }
 
 export type PickPointer = "mouse" | "touch";
@@ -46,7 +48,8 @@ export function pickTarget(
   for (const candidate of candidates) {
     const toDisc =
       candidate.labelOnly === true ? Number.POSITIVE_INFINITY : Math.hypot(candidate.x - x, candidate.y - y);
-    let distance = toDisc <= Math.max(candidate.radiusPx, tolerance) ? toDisc : Number.POSITIVE_INFINITY;
+    const reach = candidate.haloRadiusPx === undefined ? tolerance : Math.min(tolerance, candidate.haloRadiusPx);
+    let distance = toDisc <= Math.max(candidate.radiusPx, reach) ? toDisc : Number.POSITIVE_INFINITY;
     const label = candidate.label;
     if (
       label !== undefined &&
@@ -213,6 +216,8 @@ export interface PickFrame {
     readonly radiusPx: number;
     readonly inView: boolean;
     readonly as: string;
+    /** The halo's drawn width in px (0 when hidden), as `bodyScreenReadouts` reports it; null or absent: no halo. */
+    readonly glow?: { readonly sizePx: number } | null;
   }[];
   readonly widthPx: number;
   readonly heightPx: number;
@@ -278,6 +283,7 @@ export function pickCandidatesOf(frame: PickFrame): PickCandidate[] {
       y: screen.y * frame.heightPx,
       radiusPx: screen.radiusPx,
       label,
+      ...(screen.glow != null && screen.glow.sizePx > 0 ? { haloRadiusPx: screen.glow.sizePx / 2 } : {}),
     });
   }
   for (const target of frame.labelTargets ?? []) {
