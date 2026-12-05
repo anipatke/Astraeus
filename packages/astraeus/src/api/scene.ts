@@ -396,7 +396,12 @@ export class Scene {
   /** The views the scene names (`setViews`): the id of the opening view (`startId`), where the choice shows and each view's id, label and the `objects`, `events` and `panels` it shows (ids, as the viewer resolves them: what the view names plus whatever no view names); undefined when none were named. Checks the ids as `mount` does, so a bad one throws `bad-view`. A fresh frozen object on every read. */
   get views(): SceneViewsRead | undefined {
     return this.#viewPlan.read(() => ({
-      objects: [...this.#tracked.keys(), ...this.#plan.bodies.keys(), ...this.#groupPlan.groups.keys()],
+      objects: [
+        ...this.#tracked.keys(),
+        ...this.#plan.bodies.keys(),
+        ...this.#groupPlan.groups.keys(),
+        ...this.#fixedPoints.setIds(),
+      ],
       events: this.events.map(({ id }) => id),
       panels: [...this.panels.map(({ id }) => id), ...this.#parts.ids],
     }));
@@ -761,7 +766,7 @@ export class Scene {
   }
 
   /**
-   * Names views of this one scene, each listing what it shows: `objects` (ids of `addBody`, `addGroup` or `addTrajectory`), `events` (ids of `addEvents`) and `panels` (ids of `addStoryPanels`).
+   * Names views of this one scene, each listing what it shows: `objects` (ids of `addBody`, `addGroup`, `addTrajectory` or `addFixedPoints`), `events` (ids of `addEvents`) and `panels` (ids of `addStoryPanels`).
    * Anything no view names shows in every view (shared bodies such as the planets); anything a view names shows only in the views that name it. `place` is `"top-bar"` or `"panel"` (as for `setSwitches`);
    * `start` is the opening view (default the first). `camera` says what happens when the followed or focused object is not in the view switched to: `"stay"` (default), `"start"` (the scene's start) or
    * `{ follow: id }` / `{ focus: id }` (that framing; the object must be in the view). Presentation only: State is unchanged and a hidden object keeps its state. May be called again; the later call replaces the views.

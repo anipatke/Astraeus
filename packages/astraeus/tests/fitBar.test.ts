@@ -260,3 +260,30 @@ describe("other shapes of scene", () => {
     expect(fitBar({ width: 100, gap: 6, phone: false, items, widths: {} }).menuButton).toBe(false);
   });
 });
+
+describe("a two-view top bar beside a two-option picker set to display: select (O-106 T-488, 375x667)", () => {
+  it("fits with nothing overlapping: the picker stays one drop-down and the two views keep a form", () => {
+    const items = buildBarItems({
+      title: titleItem("title", "Cluster app", "Clusters"),
+      switches: [
+        switchItem("views", [{ label: "Main", active: true }, { label: "All" }]),
+        switchItem("picker-switch", [{ label: "Hyades", active: true }, { label: "Pleiades" }], "select"),
+      ],
+      story: [],
+      engine: [],
+    });
+    const widths: Widths = {
+      title: { full: 100, short: 80, i: 36 },
+      views: { full: 120, short: 90, compact: 70 },
+      "picker-switch": { full: 110 },
+      menu: { full: 44 },
+    };
+    const fit = fitBar({ width: 375 - 24, gap: 6, phone: true, items, widths });
+    const inRow = Object.entries(fit.placements).filter(([, p]) => p.place === "row");
+    expect(fit.placements["views"]!.place).toBe("row");
+    expect(fit.placements["picker-switch"]!.place).toBe("row");
+    expect(fit.placements["picker-switch"]!.form).toBe("full");
+    const used = inRow.reduce((sum, [id, p]) => sum + (widths[id]?.[p.form] ?? 0), 0) + 6 * (inRow.length - 1);
+    expect(used).toBeLessThanOrEqual(375 - 24);
+  });
+});

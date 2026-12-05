@@ -9,7 +9,7 @@ export type ViewCameraInput =
   | { readonly follow: string; readonly always?: true }
   | { readonly focus: string; readonly always?: true };
 
-/** One named view. `objects` are `addBody`, `addGroup` or `addTrajectory` ids, `events` are `addEvents` ids and `panels` are `addStoryPanels` ids. */
+/** One named view. `objects` are `addBody`, `addGroup`, `addTrajectory` or `addFixedPoints` ids, `events` are `addEvents` ids and `panels` are `addStoryPanels` ids. */
 export interface ViewInput {
   readonly id: string;
   readonly label: string;

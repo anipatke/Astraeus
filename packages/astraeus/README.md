@@ -230,6 +230,22 @@ await mounted.ready;
 mounted.setView("b");                                 // as if the visitor pressed Probe B; onChange hears cause "host"
 ```
 
+Views also show and hide fixed-point sets (`addFixedPoints`), listed or not: name a set's id in `objects` and it shows only in the views that name it; a hidden set is not drawn, not tappable and has no label. A view with no `camera` leaves the camera where it is. A Main/All pair in the top bar beside a picker kept as one drop-down (`display: "select"`):
+
+```ts
+const scene = new Scene()
+  .addBody(sun)
+  .addFixedPoints(mainStars)        // id "main-stars"
+  .addFixedPoints(mainGlow)         // id "main-glow", listed: false
+  .addFixedPoints(extraStars)       // id "extra-stars"
+  .addFixedPoints(extraGlow)        // id "extra-glow", listed: false
+  .setPicker({ id: "cluster", label: "Cluster", options: [{ value: "hyades", label: "Hyades" }, { value: "pleiades", label: "Pleiades" }], value: "hyades", display: "select" })
+  .setViews([
+    { id: "main", label: "Main", objects: ["main-stars", "main-glow"] },                                    // the extra sets hide
+    { id: "all", label: "All", objects: ["main-stars", "main-glow", "extra-stars", "extra-glow"] },
+  ], { place: "top-bar" });
+```
+
 ### Paced playback and event zones
 
 A long journey wants fast cruising and slow encounters. `setTimeline` takes `pacing`, a list of spans (`{ start, end, rate }`) and event rules (`{ near: { type, withinSeconds }, rate }`); outside every piece playback runs at the timeline's `rate`, and speeds ease between pieces. With pacing the speed menu gains an **Auto** choice; a picked speed holds until Auto or `setRate("auto")`. The rules are on [`PacingInput`](https://astraeus.anipatke.com/api/#pacinginput).

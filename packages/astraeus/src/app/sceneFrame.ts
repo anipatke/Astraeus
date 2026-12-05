@@ -464,7 +464,7 @@ export function hiddenOf(ctx: Pick<FrameContext, "controls" | "orbit">, t?: numb
   );
 }
 
-/** Stage 5b: shows or hides each drawn group by the current view's hidden ids (bodies, paths, point groups, body sets). One set, read here; nothing is rebuilt. */
+/** Stage 5b: shows or hides each drawn group by the current view's hidden ids (bodies, paths, point groups, body sets, fixed-point sets). One set, read here; nothing is rebuilt. */
 export function applyViewVisibility(ctx: FrameContext, t?: number): void {
   const hidden = hiddenOf(ctx, t)?.objects;
   const { views, bodyRefs } = ctx;
@@ -482,6 +482,8 @@ export function applyViewVisibility(ctx: FrameContext, t?: number): void {
   for (const view of views.compositionPaths) showOwned(view.id, String(view.layer.source.body), view.group);
   for (const view of views.bodySetViews) show(view.id, view.group);
   for (const view of views.orbitSetViews) showOwned(view.id, view.layer.id, view.group);
+  // A fixed-point set follows its own id, listed or not; its tappable points read the group's visibility in stage 5c.
+  for (const view of ctx.fixedPoints ?? []) show(view.id, view.group);
 }
 
 /** A mounted body's drawn sphere and radius for the feature markers, or null when the body is not drawn as a sphere. */

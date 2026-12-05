@@ -159,6 +159,11 @@ export class FixedPointsPlan {
     return [...this.#sets.values()].map(({ input }) => input);
   }
 
+  /** The ids of the sets themselves (what a view may name), in the order added. */
+  setIds(): string[] {
+    return [...this.#sets.keys()];
+  }
+
   /** Every set and selectable point id. */
   ids(): string[] {
     return [...this.#ids];
