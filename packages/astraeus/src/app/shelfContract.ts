@@ -2,6 +2,7 @@
 // Job: name the internal shape of a part descriptor (its public fields plus the `view` that draws it) and what a view is handed. It holds types and one small helper;
 // the shell renders `part.view` and never imports a shelf module, and the factories in `src/shelf/` build values of these types. `makeCell` is its one value.
 import type { ComponentType } from "react";
+import type { LookInput, LookRead } from "../api/look";
 import type { CameraRequest } from "./CameraController";
 
 /** One block's changing content for one viewer: the view reads it, the host's setters and a visitor's press write it. Writing says nothing to the host; a visitor's press reports through `ShelfRuntime.report`. */
@@ -31,6 +32,14 @@ export function makeCell(start: unknown): ShelfCell {
   };
 }
 
+/** The viewer's live looks, as a block's view reads and sets them: the same path as the host's `setLook`. `subscribe` hears every change (a visitor's, the host's or the drawer's). */
+export interface ShelfLook {
+  read(): LookRead;
+  /** Sets the whole look, as `ViewerHandle.setLook` does. */
+  set(look: LookInput): void;
+  subscribe(listener: () => void): () => void;
+}
+
 /** What a block's view is handed. The members after `element` are the viewer's own; a bare runtime (a test of the shell) has none, and a view then keeps its own content and tells no one. */
 export interface ShelfRuntime {
   /** The element the engine made for the custom block `id` (alive from `ready` to `unmount`); undefined for an id that is not a custom block. */
@@ -41,6 +50,8 @@ export interface ShelfRuntime {
   readonly report?: (id: string, event: unknown) => void;
   /** Turns the camera as a story panel's camera does when it opens (refused for an object the clock time does not show). */
   readonly moveCamera?: (request: CameraRequest) => void;
+  /** The viewer's live looks (the `lookSliders` part reads and sets them). */
+  readonly look?: ShelfLook;
 }
 
 /** What a block's control is handed for one viewer (`handle.part(block)`). */

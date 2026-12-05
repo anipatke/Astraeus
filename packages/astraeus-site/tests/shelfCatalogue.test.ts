@@ -31,6 +31,7 @@ describe("the catalogue holds every shelf export and nothing else", () => {
       "customBlock",
       "explainer",
       "filterChips",
+      "lookSliders",
       "panel",
       "readoutTile",
     ]);

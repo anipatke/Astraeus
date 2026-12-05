@@ -137,8 +137,6 @@ const DEMOS: Readonly<Record<string, () => Promise<Built>>> = {
           moonToggle.onMoon(handle, FLY_TARGETS.earth, (on) =>
             window.history.replaceState(null, "", moonToggle.moonAddress(here(), on)),
           ),
-          // The Sizes sliders set the engine's point size looks live (`setLook`).
-          sizing.onSizeChange(handle),
         ];
         return () => stops.forEach((stop) => stop());
       },

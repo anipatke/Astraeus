@@ -1,0 +1,5 @@
+/* The look sliders part's look: the shared tokens only (look.css); loaded by app/style.css with the other sheets. A 44 px row per slider, the value beside its name. */
+.astraeus-shell .shelf-look-sliders { display: grid; gap: var(--astraeus-space-4); min-width: 0; }
+.astraeus-shell .shelf-look-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--astraeus-space-4); min-height: var(--astraeus-hit); color: var(--astraeus-text); font-size: var(--astraeus-text-s); }
+.astraeus-shell .shelf-look-slider-value { color: var(--astraeus-muted); font-variant-numeric: tabular-nums; }
+.astraeus-shell .shelf-look-slider input[type="range"] { grid-column: 1 / -1; width: 100%; min-width: 0; min-height: var(--astraeus-hit); margin: 0; accent-color: var(--astraeus-accent); }

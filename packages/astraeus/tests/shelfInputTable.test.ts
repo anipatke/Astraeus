@@ -10,6 +10,7 @@ import {
   customBlock,
   explainer,
   filterChips,
+  lookSliders,
   panel,
   readoutTile,
 } from "astraeus";
@@ -306,6 +307,43 @@ const rows: Row[] = [
     run: chartWith({ marks: [] }),
     expect: none("an empty marks list is lawful"),
   },
+  // lookSliders
+  {
+    part: "lookSliders",
+    kind: "blank text",
+    field: "sliders[0].label",
+    run: () => lookSliders({ id: "l", sliders: [{ look: "pointMaxPx", label: " " }] }),
+    expect: "sliders[0].label must be a non-empty string",
+  },
+  {
+    part: "lookSliders",
+    kind: "fraction",
+    field: "sliders[0].low",
+    run: () => lookSliders({ id: "l", sliders: [{ look: "pointMaxPx", low: 0.5 }] }),
+    expect: none("a bound may be a fraction: looks take fractions"),
+  },
+  {
+    part: "lookSliders",
+    kind: "backwards range",
+    field: "sliders[0].low",
+    run: () => lookSliders({ id: "l", sliders: [{ look: "pointMaxPx", low: 9, high: 3 }] }),
+    expect: "sliders[0].low must be below sliders[0].high",
+  },
+  { part: "lookSliders", kind: "overlapping range", field: "-", run: () => undefined, expect: none(NO_FIELD) },
+  {
+    part: "lookSliders",
+    kind: "out-of-range value",
+    field: "sliders[0].high",
+    run: () => lookSliders({ id: "l", sliders: [{ look: "pointBrightness", high: 5 }] }),
+    expect: "must lie within pointBrightness's own range",
+  },
+  {
+    part: "lookSliders",
+    kind: "empty list",
+    field: "sliders",
+    run: () => lookSliders({ id: "l", sliders: [] }),
+    expect: "sliders must be a non-empty list",
+  },
   // readoutTile
   {
     part: "readoutTile",
@@ -376,7 +414,7 @@ describe("shelf input table (O-096 T-448)", () => {
 
   it("states every kind for every part", () => {
     const parts = [...new Set(rows.map((row) => row.part))];
-    expect(parts.length).toBe(8);
+    expect(parts.length).toBe(9);
     for (const part of parts)
       for (const kind of KINDS)
         expect(

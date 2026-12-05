@@ -17,14 +17,7 @@ import {
   hyadesSets,
   type AldebaranRecord,
 } from "../src/experiences/hyades/hyadesScene";
-import {
-  DEFAULT_POINT_SIZES,
-  SIZE_RANGES,
-  fillSizeControls,
-  onSizeChange,
-  pointSizesOf,
-  sizeBlock,
-} from "../src/experiences/hyades/sizeControls";
+import { DEFAULT_POINT_SIZES, SIZE_RANGES, pointSizesOf, sizeBlock } from "../src/experiences/hyades/sizeControls";
 import { sizeWeightFromG } from "../src/starMapping";
 import type { StarPictures } from "../src/starGlowTextures";
 
@@ -70,57 +63,22 @@ describe("the star size controls", () => {
     expect(Math.max(...byId(sets, `${MEMBERS_ID}-rich-core`).sizeWeights!)).toBeCloseTo(sizeWeightFromG(brightestG), 6);
   });
 
-  it("are two 44 px sliders showing their values; a move hands over both sizes at once", () => {
-    const element = document.createElement("div");
-    const apply = vi.fn();
-    const empty = fillSizeControls(element, { pointMaxPx: 9, pointMinPx: 2 }, apply);
-    const [bright, faint] = [...element.querySelectorAll<HTMLInputElement>('input[type="range"]')];
-    expect([bright!.min, bright!.max, bright!.value, faint!.min, faint!.max, faint!.value]).toEqual([
-      "4",
-      "16",
-      "9",
-      "0.5",
-      "4",
-      "2",
-    ]);
-    expect(element.textContent).toContain("Brightest star size");
-    expect(element.textContent).toContain("Faintest star size");
-    expect([...element.querySelectorAll("output")].map((o) => o.textContent)).toEqual(["9 px", "2 px"]);
-    expect(element.querySelector("style")!.textContent).toContain("min-height: var(--astraeus-hit, 44px)");
-    bright!.value = "12";
-    bright!.dispatchEvent(new Event("input"));
-    expect(element.querySelector("output")!.textContent).toBe("12 px");
-    expect(apply).toHaveBeenLastCalledWith({ pointMaxPx: 12, pointMinPx: 2 });
-    empty();
-    expect(element.children).toHaveLength(0);
-  });
-
-  it("fill the viewer's block once ready, at the looks in force, and set both looks live (the rest of the look kept)", async () => {
-    const element = document.createElement("div");
-    let ready!: () => void;
-    const look = { skyVisible: false, pointMaxPx: 8, pointMinPx: 2 };
-    const handle = {
-      look,
-      ready: new Promise<void>((r) => (ready = r)),
-      part: vi.fn(() => ({ element })),
-      setLook: vi.fn(),
+  it("are the engine's lookSliders part: the two sizes in this demo's words and ranges, then the brightness in its own", () => {
+    const block = sizeBlock as unknown as {
+      kind: string;
+      data: { sliders: { name: string; label: string; min: number; max: number; step: number }[] };
     };
-    onSizeChange(handle as never);
-    expect(handle.part).not.toHaveBeenCalled();
-    ready();
-    await handle.ready;
-    await Promise.resolve();
-    expect(handle.part).toHaveBeenCalledWith(sizeBlock);
-    const [bright, faint] = [...element.querySelectorAll<HTMLInputElement>("input")];
-    expect([bright!.value, faint!.value]).toEqual(["8", "2"]);
-    bright!.value = "7";
-    bright!.dispatchEvent(new Event("input"));
-    expect(handle.setLook).toHaveBeenCalledWith({ skyVisible: false, pointMaxPx: 7, pointMinPx: 2 });
+    expect(block.kind).toBe("lookSliders");
+    expect(block.data.sliders.map(({ name, label, min, max, step }) => [name, label, min, max, step])).toEqual([
+      ["pointMaxPx", "Brightest star size", 4, 16, 0.25],
+      ["pointMinPx", "Faintest star size", 0.5, 4, 0.25],
+      ["pointBrightness", "Star brightness", 0, 2, 0.05],
+    ]);
   });
 });
 
 describe("a Main/All toggle press", () => {
-  it("keeps the sliders' sizes: the looks in force are carried to the rebuilt scene, whose sliders show them", async () => {
+  it("keeps the sliders' sizes: the looks in force are carried to the rebuilt scene, whose sliders show them", () => {
     const now = { skyVisible: false, pointMaxPx: 9.5, pointMinPx: 2.25 };
     const carried = pointSizesOf(now);
     expect(carried).toEqual({ pointMaxPx: 9.5, pointMinPx: 2.25 });
@@ -129,12 +87,16 @@ describe("a Main/All toggle press", () => {
     expect([next.look.pointMaxPx, next.look.pointMinPx]).toEqual([9.5, 2.25]);
     expect(next.look.skyVisible).toBe(false);
     expect(buildHyadesScene({ rows }, record, { pictures: PICTURES }).look.pointMaxPx).toBe(6);
-    const element = document.createElement("div");
-    const handle = { look: next.look, ready: Promise.resolve(), part: () => ({ element }), setLook: vi.fn() };
-    onSizeChange(handle as never);
-    await handle.ready;
-    await Promise.resolve();
-    expect([...element.querySelectorAll<HTMLInputElement>("input")].map((i) => i.value)).toEqual(["9.5", "2.25"]);
+  });
+});
+
+describe("a Main/All toggle press and the brightness slider", () => {
+  it("carries the brightness with the sizes, so the rebuilt scene keeps it", () => {
+    const carried = pointSizesOf({ pointMaxPx: 9.5, pointMinPx: 2.25, pointBrightness: 1.4 });
+    expect(carried).toEqual({ pointMaxPx: 9.5, pointMinPx: 2.25, pointBrightness: 1.4 });
+    const next = buildHyadesScene({ rows }, record, { membership: "all", pointSizes: carried, pictures: PICTURES });
+    expect(next.look.pointBrightness).toBe(1.4);
+    expect(buildHyadesScene({ rows }, record, { pictures: PICTURES }).look.pointBrightness).toBe(1);
   });
 });
 

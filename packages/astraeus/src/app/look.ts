@@ -106,6 +106,9 @@ export const LOOK_FIELDS: readonly LookField[] = [
   range(["pointBrightness"], "pointbrightness", 0, 2),
 ];
 
+/** The slider step the fixed-point looks move by (the Developer drawer's Points fold and the `lookSliders` part share it, STYLE-07). */
+export const POINT_LOOK_STEPS = { pointMaxPx: 0.25, pointMinPx: 0.25, pointBrightness: 0.05 } as const;
+
 /** The fixed points' sizes in force (a look, or the live controls, which hold the same keys), defaults filled in. */
 export const pointPxOf = (look: Pick<LookInput, "pointMaxPx" | "pointMinPx">) => ({
   pointMaxPx: look.pointMaxPx ?? 6,

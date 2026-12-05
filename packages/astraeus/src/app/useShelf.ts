@@ -1,7 +1,14 @@
 // The viewer's side of the shelf (viewer-interface note, section 11). Job: from the scene's parts and the showing view, work out the parts to draw, make the per-viewer elements of
 // the custom blocks, apply the host's `PanelControl.setOpen` (silently) and report a visitor's open or close to the host link. It decides no place (the panel rule does) and names no part.
 import { useCallback, useMemo, useRef, useState } from "react";
-import { makeCell, type ShelfBlock, type ShelfCell, type ShelfPart, type ShelfRuntime } from "./shelfContract";
+import {
+  makeCell,
+  type ShelfBlock,
+  type ShelfCell,
+  type ShelfLook,
+  type ShelfPart,
+  type ShelfRuntime,
+} from "./shelfContract";
 import type { CameraRequest } from "./CameraController";
 import type { ShelfControl, ViewerPort } from "./viewerPort";
 import type { ResolvedView } from "./views";
@@ -36,6 +43,7 @@ export function useShelf(
   view: ResolvedView | undefined,
   host: ViewerPort | undefined,
   moveCamera: (request: CameraRequest) => void,
+  look?: ShelfLook,
 ): ShelfState {
   const all = parts ?? NONE;
   // One element per custom block, per viewer: made here, so two viewers (or a rebuilt one) never share one.
@@ -135,8 +143,9 @@ export function useShelf(
       cell: (block) => cellOf(block.id) ?? makeCell(block.initial),
       report: (id, event) => host?.partHeard(id, event),
       moveCamera,
+      look,
     }),
-    [elements, cellOf, host, moveCamera],
+    [elements, cellOf, host, moveCamera, look],
   );
   return { shown, runtime, request, onOpenChange, control };
 }

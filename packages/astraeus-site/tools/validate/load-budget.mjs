@@ -129,6 +129,7 @@ export const ALL_PAGES = [
       "explainer.js",
       "actions.js",
       "filterChips.js",
+      "lookSliders.js",
       "colourKey.js",
     ],
     rawLimit: 1_380_000,

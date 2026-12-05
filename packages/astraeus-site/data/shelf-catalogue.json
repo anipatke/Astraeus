@@ -125,6 +125,22 @@
       ]
     },
     {
+      "export": "lookSliders",
+      "name": "Look sliders",
+      "purpose": "Ready-made sliders for how the scene is drawn, such as the size and brightness of its points; they change it as they move.",
+      "example": "a \"Sizes\" button that opens sliders for the largest point, the smallest point and how bright the points are.",
+      "uses": [
+        {
+          "job": "switch",
+          "text": "Let the visitor tune how big or bright things look, with no code of your own."
+        },
+        {
+          "job": "readout",
+          "text": "The sliders follow the scene when your page changes a look, so they always show what is on screen."
+        }
+      ]
+    },
+    {
       "export": "colourKey",
       "name": "Colour key",
       "purpose": "A key that says what each colour means and how many things wear it.",

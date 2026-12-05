@@ -17,6 +17,7 @@ import { openClock } from "./openClock";
 import { createProvenance } from "../core/provenance";
 import type { ViewerControl, ViewerPort, ViewerState } from "./viewerPort";
 import { pickerSwitch } from "./listSwitch";
+import { useShelfLook } from "./useShelfLook";
 import { useShelf } from "./useShelf";
 import { createSolarSystemScale, type ScalePolicy } from "../presentation/scalePolicy";
 import type { CameraRequest } from "./CameraController";
@@ -431,7 +432,8 @@ export function App({
   // A shelf action's camera goes through the same request path as a story panel's camera (set below, once `setCamera` exists).
   const shelfCamera = useRef<(request: CameraRequest) => void>(() => undefined);
   const moveShelfCamera = useCallback((request: CameraRequest) => shelfCamera.current(request), []);
-  const shelf = useShelf(definition.parts, currentView, host, moveShelfCamera);
+  const shelfLook = useShelfLook();
+  const shelf = useShelf(definition.parts, currentView, host, moveShelfCamera, shelfLook.look);
   const viewExperience = useMemo(
     () => experienceInView(experience, definition.views, currentView),
     [experience, definition.views, currentView],
@@ -1010,8 +1012,10 @@ export function App({
     setScale: updateScale,
     items: () => displaySwitchItems({ ...bindingsNow(), settings: hostReachable(definition.displaySwitches) }),
   });
+  shelfLook.bind({ read: () => lookReadOf(controls.current), set: (look) => live.current?.setLook(look) });
   // A change the visitor made (the scale or a switch in the shell, a slider or button in the Developer drawer) is told to the host once the screen has it; a host call has already been told, so this finds nothing new.
   useEffect(() => {
+    shelfLook.announce(); // the shelf's look sliders follow any look, whoever set it
     if (!hostAttached.current) return;
     const state = stateNow();
     const key = JSON.stringify([state.scale, state.look, state.switches]);
@@ -1020,6 +1024,7 @@ export function App({
     if (changed) host?.publish(state, "visitor");
   }, [
     host,
+    shelfLook,
     stateNow,
     scale,
     skyVisible,

@@ -43,7 +43,7 @@ export class ViewerParts {
     if (!isMade(descriptor))
       throw new SceneError(
         "bad-part",
-        "part: give the object a shelf factory (panel, customBlock, explainer, actions, filterChips, colourKey, chart, readoutTile) returned",
+        "part: give the object a shelf factory (panel, customBlock, explainer, actions, filterChips, colourKey, chart, lookSliders, readoutTile) returned",
       );
     const { id, kind } = descriptor;
     if (this.#shelf?.kinds.get(id) !== kind)
