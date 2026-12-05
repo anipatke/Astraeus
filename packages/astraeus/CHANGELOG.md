@@ -2,7 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
-## 0.14.1
+## 0.14.1 (2026-12-05)
+
+Controls for scenes made of fixed-point sets, asked for by an app that shows star clusters: a live brightness look, a ready-made sliders block, a picker that can always be a drop-down, views that show and hide fixed-point sets, a frame-rate report for hosts, and no sky star download while the sky is hidden. Everything is optional and every default is unchanged; the `astraeus-data*` packages' `astraeus` peer stays `>=0.14.0 <0.15.0` (owner: "0.14.1"). The type-level notes below matter only to code that builds whole handle or look objects itself, or switches exhaustively over part kinds.
+
+First download of the packed example (`npm run measure:example`): 1,859,037 bytes raw, 533,441 bytes gzip, against 1,854,711 raw and 531,997 gzip at 0.14.0 (+4,326 raw, +1,444 gzip). The engine limit is now 1,859,500 raw and 533,800 gzip (owner: "Raise to 1,859,500 / 533,800 (Recommended)", O-106 T-492).
 
 - Added (O-106 T-486): the look `pointBrightness`, 0 to 2, default 1, which scales every fixed-point set's brightness, glow layers included. Live through `setLook` and `look`, the page address (`pointbrightness`) and a "Point brightness" slider; the default draws exactly as 0.14.0. `LookInput` and `LookRead` gain the field.
 - Fixed (O-106 T-486): the Developer drawer's "Largest point (px)" and "Smallest point (px)" sliders, which 0.14.0 listed as shown for any scene with a fixed-point set, hid in a scene whose sky was off and that held no body, orbit path or story. They now sit in their own "Points" fold, shown whenever the scene holds at least one fixed-point set.
