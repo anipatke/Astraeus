@@ -2,8 +2,7 @@
 id: T-497
 title: Keep the Sun's tap area inside its glow
 objective: O-108
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-497, reason: 'Owner said "Yes, build and publish it (Recommended)" (2026-12-06), running O-108 like O-107: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g032-20261206}, recorded_at: '2026-12-05T20:34:51Z'}
 depends_on: [{task: T-496, requires: clear}]
 owner_validation: {required: false}
@@ -73,3 +72,5 @@ Limitations: a halo drawn in the host's own coordinates beyond readouts is not c
 Record for reconciliation before the Full Check (T-check-land step reconciles them).
 
 None: no architecture change (picking gains an optional halo cap).
+
+Coordinator, 2026-12-06: full gate on all four steps: lint 0, typecheck 0, npm test 391 files (one expectation in sceneLookReads.test.ts "reads defaults/set values" gained falloff/minPx, missed by T-496), then 5/5 on rerun. Design reconciled from the drift notes. Marked done under the standing orchestration rule (owner: "Yes, build and publish it (Recommended)").

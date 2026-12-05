@@ -2,8 +2,7 @@
 id: T-498
 title: Refuse selecting a point the view hides
 objective: O-108
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-498, reason: 'Owner said "Yes, build and publish it (Recommended)" (2026-12-06), running O-108 like O-107: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g032-20261206}, recorded_at: '2026-12-05T20:34:51Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -67,3 +66,5 @@ Files changed: `src/shell/experience.ts`, `src/api/fixedPoints.ts`, `src/app/vie
 ## Drift Notes
 
 Design.md: views/selection note should mention that a view hiding a fixed-point set hides its selectable points (`memberOf`, internal field) - reconcile in the integration step.
+
+Coordinator, 2026-12-06: full gate on all four steps: lint 0, typecheck 0, npm test 391 files (one expectation in sceneLookReads.test.ts "reads defaults/set values" gained falloff/minPx, missed by T-496), then 5/5 on rerun. Design reconciled from the drift notes. Marked done under the standing orchestration rule (owner: "Yes, build and publish it (Recommended)").

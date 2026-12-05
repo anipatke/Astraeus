@@ -2,7 +2,8 @@
 id: T-500
 title: Check, land, release and verify 0.14.3
 objective: O-108
-status: planned
+status: in_progress
+stage: build
 check_waiver: {task: T-500, reason: 'Owner said "Yes, build and publish it (Recommended)" (2026-12-06), running O-108 like O-107: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g032-20261206}, recorded_at: '2026-12-05T20:34:51Z'}
 depends_on: [{task: T-496, requires: clear}, {task: T-497, requires: clear}, {task: T-498, requires: clear}, {task: T-499, requires: clear}]
 owner_validation: {required: true}
@@ -54,7 +55,9 @@ Full Objective Check under `docs/agents/verification.md` and `agent-skills/refer
 
 ## Technical Evidence
 
-Pending execution.
+Coordinator, 2026-12-06:
+- Size: `npm run measure:example` first open 1,860,534 B raw / 533,999 B gzip (0.14.2: 1,859,406 / 533,521), over the 1,860,000 / 533,900 cap. Owner: "Raise to 1,861,000 / 534,300 (Recommended)"; `ENGINE_LIMIT` and its pin in `publicBuild.test.ts` moved together. `npm run check:pack` passes.
+- Design reconciled: T-496 -> "Headless use and looks as settings"; T-497 same paragraph; T-498 -> "Views of one scene"; T-499 -> "Viewer interface".
 
 ## Drift Notes
 

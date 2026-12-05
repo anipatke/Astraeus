@@ -76,6 +76,8 @@ describe("Scene look, switches, panelPlayback and timeline.pacing", () => {
       sizePx: expect.any(Number),
       brightness: expect.any(Number),
       scale: expect.any(Number),
+      falloff: expect.any(String),
+      minPx: expect.any(Number),
     });
     expect(built.switches).toEqual(switches);
     expect(built.panelPlayback).toEqual(playback);
