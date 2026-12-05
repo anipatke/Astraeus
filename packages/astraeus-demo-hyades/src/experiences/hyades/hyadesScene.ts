@@ -1,9 +1,9 @@
 // The Hyades demo (O-103, trimmed at O-104 T-480): the 927 Hunt & Reffert 2024 members seen from Earth, on the public API only (`astraeus`) and its `addFixedPoints`.
-// The scene is centred on Earth: the points are measured from the scene's centre, so Earth at the centre puts the opening view exactly where a visitor stands (the Sun, 1 au away, is not in the scene; at 47 pc that offset is far below a pixel).
+// The scene is centred on the Sun (owner 2026-12-05: "Sun" in the demo label): the points are measured from the scene's centre, and at cluster distances the Sun and Earth are the same point (1 au is far below a pixel at 47 pc), so the opening view stands where a visitor does.
 // The renderer is the owner's choice C (T-473, `starGlow.ts`): dots with the glow on the brightest members at G <= 6, at most 5% of those shown. Which members: the main cluster (within 9 pc of
 // the HR24 centre) or all 927 (`membership.ts`, the bar's toggle). Sizes are weights the engine turns into pixels through its look settings (`pointMaxPx`, `pointMinPx`, 6 and 1 by default).
 // Aldebaran is its own sets, a foreground star and not one of the 927; it follows the members' magnitude rule (glow, spikes) but is never counted in the 5% ceiling.
-import { Scene, earth, type CameraPose, type FixedPointInput, type FixedPointsInput, type Provenance } from "astraeus";
+import { Scene, sun, type CameraPose, type FixedPointInput, type FixedPointsInput, type Provenance } from "astraeus";
 import { KM_PER_PARSEC, catalogueToPositionsKm, distancePc, memberEntries, type MemberRow } from "../../catalogue";
 import { dotSet, glowSets, curatedRichIndices, hybridSets, type StarGroup, type Stars } from "../../starGlow";
 import { getStarPictures, type StarPictures } from "../../starGlowTextures";
@@ -118,13 +118,13 @@ export const EARTH_MARKER_POINT_ID = "earth-marker";
 export const EARTH_MARKER_RGB = [0x3e / 255, 0xe6 / 255, 0xc8 / 255] as const; // #3ee6c8
 export const EARTH_MARKER_SIZE_PX = 6;
 /**
- * Where the stars are seen from, once the camera has left Earth (owner: "earth needs a label"): one bright blue-green point at the scene's centre with the label "Earth".
+ * Where the stars are seen from, once the camera has left Earth (owner: "earth needs a label"): one bright blue-green point at the scene's centre with the label "Sun".
  * A display aid, not a star: its own unlisted set, never counted, never sized by the star mapping, From the opening view the camera stands at
  * this point, which is then behind the near plane: neither the point nor its label is drawn there.
  */
 const earthMarker: FixedPointsInput = {
   id: EARTH_MARKER_ID,
-  label: "Earth (marker)",
+  label: "Sun (marker)",
   plane: "EQJ",
   listed: false,
   positionsKm: [0, 0, 0],
@@ -134,15 +134,15 @@ const earthMarker: FixedPointsInput = {
     {
       index: 0,
       id: EARTH_MARKER_POINT_ID,
-      label: "Earth",
+      label: "Sun",
       description:
-        "Earth: where every star here is seen from (the opening view stands here). A marker drawn to find it from afar, not a star and not counted.",
+        "Sun: where every star here is seen from and measured from (the opening view stands here; Earth is 1 au from it, which at these distances is the same point). A marker drawn to find it from afar, not a star and not counted.",
       showLabel: true,
     },
   ],
   provenance: {
     sourceType: "illustrative",
-    sources: ["Display aid: the scene's centre, Earth (the star positions are measured from it)."],
+    sources: ["Display aid: the scene's centre, the Sun (the star positions are measured from it)."],
     accuracy: "Exact place (the scene's centre); the colour and size are a display choice.",
     notes: "A marker, not catalogue data, never counted with the stars.",
   },
@@ -159,7 +159,7 @@ const orbit = (focus: string, pc: number) => ({
 });
 
 /** Where the bar's fly buttons take the camera: the cluster's middle from 10 pc out, and the opening view from Earth. */
-export const FLY_TARGETS: FlyTargets = { core: orbit(MEMBERS_ID, 10), earth: { lookOut: "earth", ...OPENING } };
+export const FLY_TARGETS: FlyTargets = { core: orbit(MEMBERS_ID, 10), earth: { lookOut: "sun", ...OPENING } };
 
 /** The sets: the members (cards on the base set, rich subset G <= 6 with the glow) then Aldebaran (its card on its base set; its dot plus the glow, outside the ceiling). */
 export function hyadesSets(
@@ -231,7 +231,7 @@ export function buildHyadesScene(
   if (aldebaran.member) throw new RangeError("Aldebaran is a foreground star and must not be flagged a member");
   const membership = options.membership ?? "all";
   const rows = rowsShown(snapshot.rows, membership);
-  const scene = new Scene().addBody(earth);
+  const scene = new Scene().addBody(sun);
   for (const set of hyadesSets(
     { rows },
     aldebaran,
@@ -245,9 +245,9 @@ export function buildHyadesScene(
     .setTimeline({ none: true, at: HYADES_EPOCH })
     .setPicker(membershipPicker(snapshot.rows, membership));
   scene.camera.setFocusChoices([MEMBERS_ID]).setFollowChoices([]);
-  // The bar: the membership toggle (the picker), Fly to core, Fly to Earth, Moon and Sizes.
+  // The bar: the membership toggle (the picker), Fly to core, Fly to Sun, Moon and Sizes.
   scene.addParts([...BAR_PARTS]);
-  if (options.startView === undefined) scene.camera.lookOut("earth", OPENING);
+  if (options.startView === undefined) scene.camera.lookOut("sun", OPENING);
   else scene.camera.setStartView(options.startView);
   return scene;
 }

@@ -18,7 +18,7 @@ export const hyadesMoon: SkyFigureInput = moonFigure(
   MOON_FIGURE_ID,
   "Moon size (aid)",
   MOON_OFFSET_DEG,
-  "just beyond the point of the V. A display aid, not a star; true to size only from Earth",
+  "just beyond the point of the V. A display aid, not a star; true to size only as seen from Earth, which at this scale is the Sun's place",
 );
 
 /** Whether the address asks for the Moon (`moon=1`). */
@@ -36,7 +36,7 @@ export function moonAddress(href: string, on: boolean): string {
 
 /** Whether the camera stands at Earth looking out (the only place the Moon circle is true to size). */
 export const atEarth = (pose: CameraPose | undefined): boolean =>
-  pose !== undefined && "lookOut" in pose && pose.lookOut === "earth";
+  pose !== undefined && "lookOut" in pose && pose.lookOut === "sun";
 
 /**
  * Keeps the Moon to the Earth view: every switch change is recorded (`record`, the address); turned on away from Earth it flies to `earthView` (the poses on the way

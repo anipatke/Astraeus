@@ -1,4 +1,4 @@
-// Rules that hold across the demos (O-038 T-146; O-059 T-272): the Sun is mounted and listed in the showers and in no other demo, read from each demo's scene the way a host reads it (`Scene.bodies`).
+// Rules that hold across the demos (O-038 T-146; O-059 T-272): the Sun is mounted and listed in the showers and, as the Hyades' centre, in no other demo, read from each demo's scene the way a host reads it (`Scene.bodies`).
 // The Sun's name tag default is held with the shower settings (the demo's tests/showers.test.ts), and the marker rule on every body the engine catalogues in the engine (tests/markerRuleEveryBody.test.ts).
 import { describe, expect, it } from "vitest";
 import type { Scene } from "astraeus";
@@ -47,7 +47,6 @@ const OTHERS: [string, Scene][] = [
   ["Venus", planet(venusFile, venusSystem)],
   ["Earth", planet(earthFile, earthSystem)],
   ["Mars", planet(marsFile, marsSystem)],
-  ["Hyades", hyades()],
 ];
 
 describe("the Sun", () => {
@@ -55,6 +54,11 @@ describe("the Sun", () => {
     const sun = scene.bodies.find((body) => body.id === "sun");
     expect(sun).toBeDefined();
     expect(sun!.listed).toBe(true);
+  });
+
+  // Owner, 2026-12-05: the Hyades' centre is labelled "Sun" (star distances are measured from it); the engine's Sun body is the scene's only body, a centre rather than a drawn feature of the scene.
+  it("the Hyades is centred on the Sun and mounts no other body", () => {
+    expect(hyades().bodies.map((body) => body.id)).toEqual(["sun"]);
   });
 
   it.each(OTHERS)("%s mounts no Sun and lists none", (_name, scene) => {

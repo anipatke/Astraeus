@@ -80,7 +80,7 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
     };
 // The experiences that are not made-up and not planets or showers: real data a public build keeps (O-105).
 const DEMOS: Readonly<Record<string, () => Promise<Built>>> = {
-  // The Hyades demo (O-103, trimmed at O-104 T-480; public from O-105 T-483): real Gaia data, so a public build keeps it. `?experience=hyades`; the bar has the membership toggle (the picker), Fly to core, Fly to Earth, Moon and Sizes.
+  // The Hyades demo (O-103, trimmed at O-104 T-480; public from O-105 T-483): real Gaia data, so a public build keeps it. `?experience=hyades`; the bar has the membership toggle (the picker), Fly to core, Fly to Sun, Moon and Sizes.
   // The main cluster (within 9 pc of the centre) unless `&members=all`; the toggle reopens with the camera carried. The Sizes sliders set the engine's point size looks live (`&pointmax=`, `&pointmin=` in the address). The Earth marker is on. `&moon=1` starts the Moon switch on (Earth view only).
   hyades: async () => {
     const [

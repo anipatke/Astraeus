@@ -1,6 +1,6 @@
 // The Hyades spike's bar (O-103 T-473, owner 2026-12-04: "I want the main cluster /all as a toggle and Fly to core adn fly to earth on the top bar. slider can be another
 // button that opens just the slides"): beside the membership toggle (the picker, `membership.ts`), three bar buttons made of existing parts.
-// "Fly to core" and "Fly to Earth" are panel buttons whose press the host turns into a camera move (`onFly`): the panel is closed again at once, so the button acts as a button.
+// "Fly to core" and "Fly to Sun" are panel buttons whose press the host turns into a camera move (`onFly`): the panel is closed again at once, so the button acts as a button.
 // "Sizes" opens a panel holding only the two size sliders (`sizeControls.ts`), mapped onto the engine look settings through `setLook`. "Moon" (owner, 2026-12-04: a text button like Fly to core and Sizes, not the switch's icon) is a panel
 // button the same way: its press flips the Moon switch (`moonToggle.ts`, placed in the Developer drawer only, so the bar shows this one named button).
 import { explainer, panel, type CameraTarget, type ViewerHandle } from "astraeus";
@@ -22,9 +22,19 @@ const flyPanel = (id: string, label: string, shortLabel: string, words: string) 
 
 /** The two fly buttons. */
 export const flyCore = flyPanel(FLY_CORE_ID, "Fly to core", "Core", "Flying to the cluster core.");
-export const flyEarth = flyPanel(FLY_EARTH_ID, "Fly to Earth", "Earth", "Back to the view from Earth.");
+export const flyEarth = flyPanel(
+  FLY_EARTH_ID,
+  "Fly to Sun",
+  "Sun",
+  "Back to the opening view from the Sun (where Earth is, at this scale).",
+);
 /** The Moon button: shows or hides the Moon-size circle (Earth view only). */
-export const moonButton = flyPanel(MOON_BUTTON_ID, "Moon", "Moon", "The Moon-size circle, true to size from Earth.");
+export const moonButton = flyPanel(
+  MOON_BUTTON_ID,
+  "Moon",
+  "Moon",
+  "The Moon-size circle, true to size as seen from Earth (the Sun's place here).",
+);
 /** The Sizes button and its panel: the two sliders only. */
 export const sizesPanel = panel({
   id: SIZES_PANEL_ID,

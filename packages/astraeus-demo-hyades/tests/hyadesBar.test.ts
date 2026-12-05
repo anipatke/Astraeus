@@ -58,7 +58,7 @@ function barOf(options: Parameters<typeof buildHyadesScene>[2]) {
 }
 
 describe("the Hyades bar", () => {
-  it("holds the main/all toggle, Fly to core, Fly to Earth, Moon and Sizes, with short labels for a phone; no renderer switch and no Camera panel", () => {
+  it("holds the main/all toggle, Fly to core, Fly to Sun, Moon and Sizes, with short labels for a phone; no renderer switch and no Camera panel", () => {
     const { parts, picker, scene } = barOf({ membership: "main" });
     expect(picker).toHaveLength(1);
     expect(picker[0]!.id).toBe(MEMBERS_PARAM);
@@ -69,7 +69,7 @@ describe("the Hyades bar", () => {
     expect(picker[0]!.value).toBe("main");
     expect(parts.map((part) => [part.id, part.button?.label, part.button?.shortLabel])).toEqual([
       [FLY_CORE_ID, "Fly to core", "Core"],
-      [FLY_EARTH_ID, "Fly to Earth", "Earth"],
+      [FLY_EARTH_ID, "Fly to Sun", "Sun"],
       [MOON_BUTTON_ID, "Moon", "Moon"],
       [SIZES_PANEL_ID, "Sizes", undefined],
     ]);
@@ -89,7 +89,7 @@ describe("the Hyades bar", () => {
 
   it("flies to the cluster core (10 pc from the members' middle) and back to the opening Earth view", () => {
     expect(FLY_TARGETS.core).toMatchObject({ focus: MEMBERS_ID, elevationDeg: 20 });
-    expect(FLY_TARGETS.earth).toEqual({ lookOut: "earth", ...OPENING });
+    expect(FLY_TARGETS.earth).toEqual({ lookOut: "sun", ...OPENING });
   });
 
   it("turns a fly button's press into the camera move once the viewer is ready, closing its panel again, every time", async () => {

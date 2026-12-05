@@ -69,13 +69,13 @@ describe("the Hyades scene", () => {
     });
   });
 
-  it("is centred on Earth (sets name no other centre) with the sky off, and opens in the Earth view toward the cluster", () => {
+  it("is centred on the Sun (sets name no other centre) with the sky off, and opens in the Sun view toward the cluster", () => {
     const { scene, sets } = setsOf();
-    expect(scene.bodies.map((body) => body.id)).toEqual(["earth"]);
+    expect(scene.bodies.map((body) => body.id)).toEqual(["sun"]);
     for (const set of sets) expect(set.center).toBeUndefined();
     expect(scene.look.skyVisible).toBe(false);
     const pose = scene.camera.pose as { lookOut: string; raDeg: number; decDeg: number; fovDeg: number };
-    expect(pose.lookOut).toBe("earth");
+    expect(pose.lookOut).toBe("sun");
     expect(pose.raDeg).toBeCloseTo(OPENING.direction.raDeg, 6);
     expect(pose.decDeg).toBeCloseTo(OPENING.direction.decDeg, 6);
     expect(pose.fovDeg).toBe(OPENING.fovDeg);

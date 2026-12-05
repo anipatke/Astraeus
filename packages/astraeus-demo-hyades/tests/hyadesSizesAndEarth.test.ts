@@ -139,7 +139,7 @@ describe("a Main/All toggle press", () => {
 });
 
 describe("the Earth marker", () => {
-  it('one bright blue-green point at Earth labelled "Earth", an unlisted display aid outside the stars', () => {
+  it('one bright blue-green point at the Sun labelled "Sun", an unlisted display aid outside the stars', () => {
     const sets = setsOfScene(() => buildHyadesScene({ rows }, record, { earthMarker: true, pictures: PICTURES }));
     const marker = byId(sets, EARTH_MARKER_ID);
     expect([...marker.positionsKm]).toEqual([0, 0, 0]);
@@ -148,7 +148,7 @@ describe("the Earth marker", () => {
     expect(EARTH_MARKER_SIZE_PX).toBeGreaterThan(DEFAULT_POINT_SIZES.pointMinPx);
     expect(marker.listed).toBe(false);
     expect(marker.selectable).toEqual([
-      expect.objectContaining({ id: EARTH_MARKER_POINT_ID, label: "Earth", showLabel: true }),
+      expect.objectContaining({ id: EARTH_MARKER_POINT_ID, label: "Sun", showLabel: true }),
     ]);
     expect(marker.provenance.sourceType).toBe("illustrative");
     expect(marker.picture).toBeUndefined();

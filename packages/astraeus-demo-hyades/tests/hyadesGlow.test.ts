@@ -281,7 +281,7 @@ describe("the scene", () => {
 
 describe("a membership switch keeps the camera", () => {
   it.each<[string, CameraPose]>([
-    ["a sky pose from Earth", { lookOut: "earth", raDeg: 66.5, decDeg: 16.25, fovDeg: 12.5 }],
+    ["a sky pose from Earth", { lookOut: "sun", raDeg: 66.5, decDeg: 16.25, fovDeg: 12.5 }],
     [
       "an orbit pose about a member card",
       { focus: "gamma-tau", azimuthDeg: 120.5, elevationDeg: -20, distance: 4.2e9 },
@@ -312,7 +312,7 @@ describe("a membership switch keeps the camera", () => {
   it("opens in the Earth view toward the cluster when nothing is carried", () => {
     const pose = buildHyadesScene({ rows }, record, { pictures: PICTURES }).camera.pose;
     expect(pose).toMatchObject({
-      lookOut: "earth",
+      lookOut: "sun",
       raDeg: expect.closeTo(OPENING.direction.raDeg, 9),
       decDeg: OPENING.direction.decDeg,
       fovDeg: OPENING.fovDeg,

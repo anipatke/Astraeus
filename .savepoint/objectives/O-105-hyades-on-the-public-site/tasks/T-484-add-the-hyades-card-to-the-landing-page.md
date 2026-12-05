@@ -84,3 +84,8 @@ Limitations: layout checked by CSS reasoning only; picture unseen; capture used 
 None architectural. Landing page cards are not in Design.md beyond "the three demos" wording in docs/architecture/codebase-details.md (`src/experiences/` row), which the integration Task may update.
 
 Owner look (orchestrate-o105-20261205): the owner opened http://localhost:5490/ (landing page, Hyades card and demo) at c5c85e3b and said "love it, run the final check". Acceptance is recorded against the Full Objective Check once its Check id exists.
+
+### Owner wording change 2026-12-05: "Sun" for "Earth" in the Hyades demo (owner: "All three say Sun (Recommended)")
+- Bar button "Fly to Sun" / "Sun" and its help; object-menu entry; marker label "Sun" and card; Moon text ("true to size as seen from Earth, the Sun's place here"). The menu entry became Sun by making the engine's existing `sun` body the scene's centre (`addBody(sun)`, `lookOut("sun")`) through the public API; no engine change. The 1 au shift is negligible at parsecs (far below a pixel at 47 pc).
+- Tests updated (pinned strings/ids): demo-hyades hyadesBar, hyadesMoon, hyadesGlow, hyadesScene, hyadesSizesAndEarth; site demoRules (Hyades moved from "mounts no Sun" to its own "centred on the Sun, no other body" case). Design.md Hyades paragraph edited. Old shared addresses with a carried `lookOut: earth` pose no longer apply.
+- Gates: typecheck, eslint, prettier clean; vitest demo-hyades + site tests 54 files / 550 tests pass; check:public-build pass; check:browser --step smoke pass (48 s, 0 error lines).

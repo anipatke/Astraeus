@@ -94,7 +94,7 @@ describe("the Moon reference", () => {
 });
 
 describe("the Moon stays in the Earth view", () => {
-  const earthPose: CameraPose = { lookOut: "earth", raDeg: 68.97, decDeg: 15.85, fovDeg: 40 };
+  const earthPose: CameraPose = { lookOut: "sun", raDeg: 68.97, decDeg: 15.85, fovDeg: 40 };
   const corePose: CameraPose = { focus: "hyades-members", azimuthDeg: 0, elevationDeg: 20, distance: 4.8e10 };
 
   function harness(camera: CameraPose) {
@@ -137,7 +137,7 @@ describe("the Moon stays in the Earth view", () => {
     press(true);
     expect(recorded).toHaveBeenLastCalledWith(true);
     expect(handle.setCamera).not.toHaveBeenCalled();
-    move({ lookOut: "earth", raDeg: 60, decDeg: 10, fovDeg: 20 });
+    move({ lookOut: "sun", raDeg: 60, decDeg: 10, fovDeg: 20 });
     expect(state.switches[MOON_SWITCH]).toBe(true);
   });
 
