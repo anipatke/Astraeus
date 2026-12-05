@@ -1,0 +1,30 @@
+{
+  "name": "journey-catalogue",
+  "at": "2026-12-05T23:51:24.718Z",
+  "ok": true,
+  "results": [
+    {
+      "viewport": "desktop",
+      "result": {
+        "parts": 9,
+        "fit": {
+          "sidewaysScrollPx": 0,
+          "overlaps": [],
+          "outside": []
+        }
+      }
+    },
+    {
+      "viewport": "phone",
+      "result": {
+        "parts": 9,
+        "fit": {
+          "sidewaysScrollPx": 0,
+          "overlaps": [],
+          "outside": []
+        }
+      }
+    }
+  ],
+  "errors": []
+}
