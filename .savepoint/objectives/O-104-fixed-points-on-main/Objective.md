@@ -1,7 +1,7 @@
 ---
 id: O-104
 title: Fixed points on main
-status: in_progress
+status: done
 depends_on: [O-103]
 release: G-029
 priority: high
