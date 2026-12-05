@@ -6,7 +6,8 @@ import type { ScalePolicy } from "../presentation/scalePolicy";
 import type { State } from "../core/state";
 import type { BodyParts } from "./BodyView";
 import {
-  DEFAULT_GLOW_SCALE,
+  glowDistancePc,
+  recordGlowOf,
   GLOW_BEHIND_DISC_PX,
   drawnRadii,
   drawsAsMarker,
@@ -119,11 +120,11 @@ export function bodyScreenReadouts(
     const inView = front && Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1;
     const round = (value: number): number => Math.round(value * 1000) / 1000;
     const base = asset.visual.glow;
-    const look =
-      base === undefined
-        ? null
-        : (glowLook ?? { sizePx: base.sizePx, brightness: base.brightness, scale: base.scale ?? DEFAULT_GLOW_SCALE });
-    const glowPx = look === null ? 0 : glowSizePx(look, 2 * radiusPx);
+    const look = base === undefined ? null : (glowLook ?? recordGlowOf(base));
+    const glowPx =
+      look === null
+        ? 0
+        : glowSizePx(look, 2 * radiusPx, glowDistancePc(group.position.distanceTo(camera.position), policy));
     const glow =
       look === null
         ? null

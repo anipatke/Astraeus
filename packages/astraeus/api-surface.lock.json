@@ -3500,7 +3500,7 @@
         {
           "name": "sunGlow",
           "optional": true,
-          "signature": "{ readonly sizePx: number; readonly brightness: number; readonly scale: number; } | undefined"
+          "signature": "{ readonly sizePx: number; readonly brightness: number; readonly scale: number; readonly falloff: \"fixed\" | \"distance\"; readonly minPx: number; } | undefined"
         },
         {
           "name": "markerSwapRadiusPx",
@@ -3586,6 +3586,16 @@
         },
         {
           "name": "scale",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "falloff",
+          "optional": true,
+          "signature": "\"distance\" | \"fixed\" | undefined"
+        },
+        {
+          "name": "minPx",
           "optional": true,
           "signature": "number | undefined"
         }

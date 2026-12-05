@@ -3,6 +3,9 @@
 /** One astronomical unit in kilometres (IAU 2012 Resolution B2, exact). */
 export const AU_KM = 149_597_870.7;
 
+/** One parsec in kilometres (648000 / pi astronomical units). */
+export const KM_PER_PC = (AU_KM * 648_000) / Math.PI;
+
 /** Julian date of J2000.0, 2000-01-01T12:00 (TT). */
 export const JD_J2000 = 2_451_545;
 

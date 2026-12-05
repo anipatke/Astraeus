@@ -17,7 +17,8 @@ import {
   createMarker,
   describeBody,
   DEFAULT_BODY_MARKER,
-  DEFAULT_GLOW_SCALE,
+  glowDistancePc,
+  recordGlowOf,
   type GlowLook,
 } from "./bodyDraw";
 
@@ -103,19 +104,15 @@ export function BodyView({
   );
   useFrame(({ camera, size }) => {
     if (glow === null) return;
-    const base = asset.visual.glow!;
     const at = glow.getWorldPosition(worldPosition);
-    applyGlowLook(
-      glow,
-      glowLook ?? { sizePx: base.sizePx, brightness: base.brightness, scale: base.scale ?? DEFAULT_GLOW_SCALE },
-      asset.visual.material.color,
-      {
-        distanceUnits: at.distanceTo(camera.position),
-        fovDeg: (camera as PerspectiveCamera).fov,
-        viewportHeightPx: size.height,
-        bodyRadiusUnits: plan.radii.equatorial,
-      },
-    );
+    const distanceUnits = at.distanceTo(camera.position);
+    applyGlowLook(glow, glowLook ?? recordGlowOf(asset.visual.glow!), asset.visual.material.color, {
+      distanceUnits,
+      distancePc: glowDistancePc(distanceUnits, policy),
+      fovDeg: (camera as PerspectiveCamera).fov,
+      viewportHeightPx: size.height,
+      bodyRadiusUnits: plan.radii.equatorial,
+    });
   });
   const rings = asset.visual.rings;
   const equatorialKm = asset.definition.equatorialRadiusKm ?? asset.definition.radiusKm;

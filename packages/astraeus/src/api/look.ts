@@ -6,6 +6,10 @@ export interface SunGlowLook {
   readonly brightness?: number;
   /** The glow is at least this many times the Sun's projected diameter, 1 to 6, so close up it frames the disc. Default 2.5. */
   readonly scale?: number;
+  /** `"fixed"` (default) keeps the glow `sizePx` wide at any distance; `"distance"` shrinks it with the camera's distance from the Sun past 1 parsec, down to `minPx`. Any other value throws `bad-look`. */
+  readonly falloff?: "fixed" | "distance";
+  /** The least width of the glow, in pixels, 0 to 400, once `falloff` is `"distance"`; no effect when fixed. Default 4. */
+  readonly minPx?: number;
 }
 
 /** The colours of the lines drawn on the sky and of their names, as CSS colour texts (`#8fb4ff`, `rgb(143, 180, 255)`, `hsl(...)` with commas, or a colour name). Every field is optional and keeps its default when absent. A figure's own colours (`SkyFigureInput`) win over these. */
@@ -117,7 +121,13 @@ export interface LookRead {
   readonly milkyWay: boolean;
   readonly milkyWayBrightness: number;
   readonly skyVisible: boolean;
-  readonly sunGlow?: { readonly sizePx: number; readonly brightness: number; readonly scale: number };
+  readonly sunGlow?: {
+    readonly sizePx: number;
+    readonly brightness: number;
+    readonly scale: number;
+    readonly falloff: "fixed" | "distance";
+    readonly minPx: number;
+  };
   readonly markerSwapRadiusPx: number;
   readonly featureMinBodyPx: number;
   readonly loadFadeSeconds: number;

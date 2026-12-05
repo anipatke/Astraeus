@@ -12,7 +12,7 @@ vi.mock("../src/assets/sky", async (importOriginal) => ({
   loadStarCatalogue: vi.fn().mockResolvedValue(null),
 }));
 
-import { Scene, SceneError, earth, lookSliders, panel } from "astraeus";
+import { Scene, SceneError, earth, lookSliders, panel, sun } from "astraeus";
 import { mount } from "../src/api/mount";
 import { blockOf } from "../src/shelf/part";
 import type { LookSlidersData } from "../src/shelf/lookSliders/factory";
@@ -73,6 +73,24 @@ const ROWS: readonly Row[] = [
   ["a look with no plain label", { sliders: [{ look: "starBrightness" }] }, /label is needed for starBrightness/],
   ["a blank label", { sliders: [{ look: "pointMaxPx", label: " " }] }, /label must be a non-empty string/],
   ["a look twice", { sliders: [{ look: "pointMaxPx" }, { look: "pointMaxPx" }] }, /names pointMaxPx twice/],
+  [
+    "the Sun's size and smallest size",
+    {
+      sliders: [
+        { look: "sunGlow.sizePx", label: "Sun size" },
+        { look: "sunGlow.minPx", label: "Smallest Sun" },
+      ],
+    },
+    [
+      ["sunGlow.sizePx", "Sun size", 0, 400, 4],
+      ["sunGlow.minPx", "Smallest Sun", 0, 400, 4],
+    ],
+  ],
+  [
+    "the Sun's falloff, which is not a range",
+    { sliders: [{ look: "sunGlow.falloff", label: "Far" }] },
+    /sliders\[0\]\.look must name a look/,
+  ],
   ["no sliders", { sliders: [] }, /sliders must be a non-empty list/],
 ];
 
@@ -133,5 +151,30 @@ describe("lookSliders in a viewer", () => {
     mounted.setLook({ pointBrightness: 1.5, pointMaxPx: 9.5 });
     await vi.waitFor(() => expect(input("pointBrightness").value).toBe("1.5"));
     expect(host.querySelector('[data-look="pointBrightness"] output')!.textContent).toBe("1.50");
+  });
+});
+
+describe("lookSliders for the Sun's glow", () => {
+  it("a Sun slider reads the glow and moving it sets sunGlow.minPx", async () => {
+    pretendScreen({});
+    const host = document.createElement("div");
+    document.body.append(host);
+    const sliders = lookSliders({ id: "s", sliders: [{ look: "sunGlow.minPx", label: "Smallest Sun" }] });
+    const shelf = panel({ id: "p", button: { label: "P" }, title: "P", blocks: [sliders] });
+    const mounted = mount(host, new Scene().addBody(sun).addParts([shelf]));
+    try {
+      await mounted.ready;
+      mounted.part(shelf).setOpen(true);
+      await vi.waitFor(() => expect(host.querySelectorAll(".shelf-look-slider input").length).toBe(1));
+      const input = host.querySelector<HTMLInputElement>('[data-look="sunGlow.minPx"] input')!;
+      expect(input.value).toBe("4");
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "20");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      expect(mounted.look!.sunGlow!.minPx).toBe(20);
+      expect(mounted.look!.sunGlow!.falloff).toBe("fixed");
+    } finally {
+      mounted.unmount();
+      host.remove();
+    }
   });
 });

@@ -5,7 +5,7 @@
  */
 import type { LookInput } from "../api/look";
 import { PHONE_LAYOUT_LIMITS } from "../shell/phoneLayout";
-import { LABEL_SIZE_LIMITS, TIME_PRECISIONS } from "../presentation/lookValues";
+import { GLOW_FALLOFFS, LABEL_SIZE_LIMITS, TIME_PRECISIONS } from "../presentation/lookValues";
 import { INTERFACE_LOOK_LIMITS } from "../shell/look/interfaceLook";
 export type { LookInput } from "../api/look";
 
@@ -67,6 +67,9 @@ export const LOOK_FIELDS: readonly LookField[] = [
   range(["sunGlow", "sizePx"], "sunglow", 0, 400),
   range(["sunGlow", "brightness"], "sunbrightness", 0, 2),
   range(["sunGlow", "scale"], "sunglowscale", 1, 6),
+  // The halo's shrinking with distance (O-108 T-496): no address parameter.
+  { path: ["sunGlow", "falloff"], param: null, spec: { kind: "choice", values: GLOW_FALLOFFS } },
+  range(["sunGlow", "minPx"], null, 0, 400),
   range(["markerSwapRadiusPx"], "markerpx", 0, 100),
   range(["featureMinBodyPx"], "featurepx", 0, 2000),
   range(["loadFadeSeconds"], "loadfade", 0, 3),

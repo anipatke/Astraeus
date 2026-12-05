@@ -14,6 +14,7 @@ import { textureUrlFor } from "../assets/licence";
 import { NO_PICTURES, textureOf, type Pictures } from "../assets/pictures";
 import type { AtmosphereConfig, BodyMaterialConfig } from "../assets/visual";
 import type { CelestialBodyDefinition } from "../core/body";
+import { KM_PER_PC } from "../core/constants";
 import type { ScalePolicy } from "../presentation/scalePolicy";
 import type { LookInput } from "./look";
 
@@ -155,8 +156,15 @@ export interface GlowLook {
   brightness: number;
   /** The halo is at least this many times the body's projected diameter, so close up it frames the disc rather than shrinking into it. */
   scale: number;
+  /** `"distance"`: the halo shrinks with the camera's distance past `SUN_GLOW_FALLOFF_FROM_PC`, down to `minPx`; `"fixed"` (default) keeps `sizePx`. */
+  falloff?: "fixed" | "distance";
+  /** The least width of the halo, px, once `falloff` is `"distance"` (no effect when fixed). */
+  minPx?: number;
 }
 
+/** The camera distance (parsecs) from which a `"distance"` halo starts to shrink. */
+export const SUN_GLOW_FALLOFF_FROM_PC = 1;
+export const DEFAULT_GLOW_MIN_PX = 4;
 export const DEFAULT_GLOW_SCALE = 2.5;
 /** From this projected diameter (px) the halo goes behind the disc. */
 export const GLOW_BEHIND_DISC_PX = 24;
@@ -164,6 +172,7 @@ export const GLOW_LIMITS = {
   sizePx: { min: 0, max: 400 },
   brightness: { min: 0, max: 2 },
   scale: { min: 1, max: 6 },
+  minPx: { min: 0, max: 400 },
 } as const;
 
 /** The halo in force: the record's `base` with the look's `sunGlow` values laid over it. */
@@ -172,20 +181,37 @@ export function glowLookOf(look: LookInput, base: GlowLook): GlowLook {
     sizePx: look.sunGlow?.sizePx ?? base.sizePx,
     brightness: look.sunGlow?.brightness ?? base.brightness,
     scale: look.sunGlow?.scale ?? base.scale,
+    falloff: look.sunGlow?.falloff ?? base.falloff,
+    minPx: look.sunGlow?.minPx ?? base.minPx,
   };
 }
 
 /** The first halo any of these bodies' records carries: what the live settings start from. */
 export function baseGlowOf(assets: readonly BodyAsset[]): GlowLook | null {
   const glow = assets.find((asset) => asset.visual.glow !== undefined)?.visual.glow;
-  return glow === undefined
-    ? null
-    : { sizePx: glow.sizePx, brightness: glow.brightness, scale: glow.scale ?? DEFAULT_GLOW_SCALE };
+  return glow === undefined ? null : recordGlowOf(glow);
 }
 
-/** The halo's width on screen, px: the setting, or `scale` times the body's projected diameter when that is more. */
-export function glowSizePx(look: GlowLook, bodyDiameterPx: number): number {
-  return Math.max(look.sizePx, look.scale * (Number.isFinite(bodyDiameterPx) ? bodyDiameterPx : 0));
+/** A record's halo as a `GlowLook`, defaults filled in (`falloff` and `minPx` stay unset: "fixed" and the default). */
+export function recordGlowOf(glow: NonNullable<BodyAsset["visual"]["glow"]>): GlowLook {
+  return { sizePx: glow.sizePx, brightness: glow.brightness, scale: glow.scale ?? DEFAULT_GLOW_SCALE };
+}
+
+/** The camera's distance from a body in parsecs, from its distance in scene units under `policy` (0 when the policy has no linear scale, so no shrinking). */
+export function glowDistancePc(distanceUnits: number, policy: ScalePolicy): number {
+  return policy.linearUnitsPerKm === undefined ? 0 : distanceUnits / (policy.linearUnitsPerKm * KM_PER_PC);
+}
+
+/** The halo's width on screen, px: the setting (shrunk with `distancePc` when `falloff` is `"distance"`, to `minPx`), or `scale` times the body's projected diameter when that is more. */
+export function glowSizePx(look: GlowLook, bodyDiameterPx: number, distancePc = 0): number {
+  const set =
+    look.falloff === "distance"
+      ? Math.max(
+          look.minPx ?? DEFAULT_GLOW_MIN_PX,
+          look.sizePx * (Math.min(1, SUN_GLOW_FALLOFF_FROM_PC / distancePc) || 1),
+        )
+      : look.sizePx;
+  return Math.max(set, look.scale * (Number.isFinite(bodyDiameterPx) ? bodyDiameterPx : 0));
 }
 
 /** The world length that spans `px` on screen at `distanceUnits` from the camera. */
@@ -233,6 +259,8 @@ export function createGlow(color: string, layer: number): Sprite {
 /** What `applyGlowLook` needs about the view this frame. */
 export interface GlowView {
   readonly distanceUnits: number;
+  /** The same distance in parsecs (`glowDistancePc`). */
+  readonly distancePc?: number;
   readonly fovDeg: number;
   readonly viewportHeightPx: number;
   /** The body's drawn radius, scaled units. */
@@ -244,7 +272,7 @@ export function applyGlowLook(sprite: Sprite, look: GlowLook, baseColor: string,
   const material = sprite.material;
   const diameterPx =
     2 * projectedRadiusPx(view.bodyRadiusUnits, view.distanceUnits, view.fovDeg, view.viewportHeightPx);
-  const sizePx = glowSizePx(look, diameterPx);
+  const sizePx = glowSizePx(look, diameterPx, view.distancePc);
   const units = pxToUnits(sizePx, view.distanceUnits, view.fovDeg, view.viewportHeightPx);
   sprite.scale.set(units, units, 1);
   // Small on screen the halo is drawn over everything (dots cannot bury it); once the disc is big it is drawn with the depth test, so it frames the

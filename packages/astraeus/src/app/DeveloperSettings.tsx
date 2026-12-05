@@ -3,7 +3,7 @@ import type { MutableRefObject } from "react";
 import { isFontFamily } from "../presentation/lookValues";
 import { LABEL_SIZE_LIMITS, type LabelStyle } from "./labelStyle";
 import type { SkyColours } from "./skyFigures";
-import type { GlowLook } from "./bodyDraw";
+import { DEFAULT_GLOW_MIN_PX, type GlowLook } from "./bodyDraw";
 import { GLOW_LIMITS } from "./bodyDraw";
 import {
   BODY_SET_LOOK_LIMITS,
@@ -316,6 +316,31 @@ export function SkyAndSunSettings({
       )}
       {glowShown !== null && (
         <SettingGroup name="glow" title="Sun glow">
+          <SettingButtons>
+            <button
+              aria-pressed={glowShown.falloff === "distance"}
+              onClick={() => {
+                controls.current.glowLook!.falloff = glowShown.falloff === "distance" ? "fixed" : "distance";
+                setGlowShown({ ...controls.current.glowLook! });
+              }}
+            >
+              Shrink with distance
+            </button>
+          </SettingButtons>
+          <SettingSlider
+            label="Smallest Sun (px)"
+            ariaLabel="Smallest Sun"
+            testId="sun-glow-min-value"
+            display={(glowShown.minPx ?? DEFAULT_GLOW_MIN_PX).toFixed(0)}
+            min={GLOW_LIMITS.minPx.min}
+            max={GLOW_LIMITS.minPx.max}
+            step={1}
+            value={glowShown.minPx ?? DEFAULT_GLOW_MIN_PX}
+            onChange={(value) => {
+              controls.current.glowLook!.minPx = value;
+              setGlowShown({ ...controls.current.glowLook! });
+            }}
+          />
           <SettingSlider
             label="Glow size (px)"
             ariaLabel="Sun glow size"

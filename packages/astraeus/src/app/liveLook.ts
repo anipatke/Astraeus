@@ -8,7 +8,7 @@ import type { BodyAsset } from "../assets/catalogue";
 import { DEFAULT_PHONE_LAYOUT } from "../shell/phoneLayout";
 import { bootFadeSeconds } from "../shell/bootLoader";
 import type { SceneControls } from "./AstraeusScene";
-import { baseGlowOf, glowLookOf, markerSettingsOf, type GlowLook } from "./bodyDraw";
+import { DEFAULT_GLOW_MIN_PX, baseGlowOf, glowLookOf, markerSettingsOf, type GlowLook } from "./bodyDraw";
 import type { ExperienceDefinition } from "./experienceDefinition";
 import { featureMinBodyPxOf } from "./FeatureMarkers";
 import { pointBrightnessOf, pointPxOf, resolveLook } from "./look";
@@ -51,6 +51,8 @@ export function lookReadOf(controls: SceneControls): LookRead {
             sizePx: controls.glowLook.sizePx,
             brightness: controls.glowLook.brightness,
             scale: controls.glowLook.scale,
+            falloff: controls.glowLook.falloff ?? "fixed",
+            minPx: controls.glowLook.minPx ?? DEFAULT_GLOW_MIN_PX,
           },
         }),
     markerSwapRadiusPx: controls.bodyMarker.minSpherePx,
@@ -82,7 +84,9 @@ export function lookReadFrom(
     milkyWay: sky.milkyWay,
     milkyWayBrightness: sky.milkyWayBrightness,
     skyVisible: sky.visible,
-    ...(glow === undefined ? {} : { sunGlow: { sizePx: glow.sizePx, brightness: glow.brightness, scale: glow.scale } }),
+    ...(glow === undefined
+      ? {}
+      : { sunGlow: { ...glow, falloff: glow.falloff ?? "fixed", minPx: glow.minPx ?? DEFAULT_GLOW_MIN_PX } }),
     markerSwapRadiusPx: markerSettingsOf(look).minSpherePx,
     featureMinBodyPx: featureMinBodyPxOf(look),
     loadFadeSeconds: bootFadeSeconds(look),

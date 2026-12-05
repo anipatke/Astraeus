@@ -57,7 +57,7 @@ describe("Scene look, switches, panelPlayback and timeline.pacing", () => {
       look: {
         starBrightness: 1.4,
         sheetMaxPercent: 70,
-        sunGlow: { sizePx: 120, brightness: expect.any(Number), scale: expect.any(Number) },
+        sunGlow: { sizePx: 120, brightness: expect.any(Number), scale: expect.any(Number), falloff: "fixed", minPx: 4 },
       },
       switches: { orbitLines: { place: "top-bar", on: true }, labels: { place: "panel", on: false, label: "Names" } },
       playback: { pauseSeconds: 5, autoOpen: false, closeAfterSeconds: 8 },

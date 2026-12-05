@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
+## 0.14.3
+
+### Breaking changes in 0.14.3
+
+- None
+
+- Added (O-108 T-496): the looks `sunGlow.falloff` (`"fixed"`, the default, or `"distance"`) and `sunGlow.minPx` (0 to 400, default 4) make the Sun's glow shrink with the camera's distance past 1 parsec, down to `minPx`; defaults unchanged, no address parameter. `handle.look.sunGlow` reads both, the Developer drawer has a "Shrink with distance" switch and a "Smallest Sun" slider, and `lookSliders` can drive `sunGlow.sizePx` and `sunGlow.minPx`.
+
 ## 0.14.2 (2026-12-05)
 
 Two fixes found by an app that shows star clusters; no public API change, defaults unchanged, and the `astraeus-data*` packages' `astraeus` peer stays `>=0.14.0 <0.15.0`.

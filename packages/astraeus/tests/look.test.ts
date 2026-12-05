@@ -98,6 +98,25 @@ const CASES: readonly {
     read: (l) => glowLookOf(l, base).scale,
     defaultRead: 2.5,
   },
+  // The Sun glow's falloff with distance (O-108 T-496): no address parameter.
+  {
+    key: "sunGlow.falloff",
+    set: "distance",
+    param: null,
+    asked: "distance",
+    askedValue: "distance",
+    read: (l) => glowLookOf(l, base).falloff ?? "fixed",
+    defaultRead: "fixed",
+  },
+  {
+    key: "sunGlow.minPx",
+    set: 9,
+    param: null,
+    asked: "9",
+    askedValue: 9,
+    read: (l) => glowLookOf(l, base).minPx ?? 4,
+    defaultRead: 4,
+  },
   {
     key: "markerSwapRadiusPx",
     set: 5,

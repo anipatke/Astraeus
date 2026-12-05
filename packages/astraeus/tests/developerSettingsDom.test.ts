@@ -150,6 +150,21 @@ describe("SkyAndSunSettings", () => {
       "3.0",
     ]);
   });
+
+  it("switches the halo to shrink with distance and sets its smallest size", () => {
+    const glow: GlowLook = { sizePx: 100, brightness: 1, scale: 2 };
+    const controls = liveControls({ glowLook: { ...glow } });
+    show(createElement(Host, { controls, visible: true, glow }));
+    expect(button("Shrink with distance").getAttribute("aria-pressed")).toBe("false");
+    expect(out("sun-glow-min-value")).toBe("4");
+    press(button("Shrink with distance"));
+    expect(button("Shrink with distance").getAttribute("aria-pressed")).toBe("true");
+    change(slider("Smallest Sun"), "12");
+    expect(controls.current.glowLook).toEqual({ ...glow, falloff: "distance", minPx: 12 });
+    expect(out("sun-glow-min-value")).toBe("12");
+    press(button("Shrink with distance"));
+    expect(controls.current.glowLook!.falloff).toBe("fixed");
+  });
 });
 
 describe("LabelSettings", () => {

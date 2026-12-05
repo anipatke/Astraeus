@@ -49,6 +49,9 @@ export function isFontFamily(value: unknown): value is string {
 /** Label size range in pixels: small enough for a crowded sky, large enough to read on a phone. */
 export const LABEL_SIZE_LIMITS = Object.freeze({ min: 8, max: 24 });
 
+/** How the Sun's glow is sized with distance (`sunGlow.falloff`). */
+export const GLOW_FALLOFFS = Object.freeze(["fixed", "distance"] as const);
+
 /** The precisions a time can be shown to. */
 export const TIME_PRECISIONS = Object.freeze(["day", "minute", "second"] as const);
 /** How precisely a time reads: `"day"`, `"minute"` or `"second"`. */
