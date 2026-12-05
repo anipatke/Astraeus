@@ -1,5 +1,5 @@
 {
-  "version": "0.14.2",
+  "version": "0.14.3",
   "root": {
     "Scene": {
       "kind": "class",
@@ -3501,7 +3501,7 @@
         {
           "name": "sunGlow",
           "optional": true,
-          "signature": "{ readonly sizePx: number; readonly brightness: number; readonly scale: number; } | undefined"
+          "signature": "{ readonly sizePx: number; readonly brightness: number; readonly scale: number; readonly falloff: \"fixed\" | \"distance\"; readonly minPx: number; } | undefined"
         },
         {
           "name": "markerSwapRadiusPx",
@@ -3587,6 +3587,16 @@
         },
         {
           "name": "scale",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "falloff",
+          "optional": true,
+          "signature": "\"distance\" | \"fixed\" | undefined"
+        },
+        {
+          "name": "minPx",
           "optional": true,
           "signature": "number | undefined"
         }
@@ -3823,6 +3833,11 @@
         },
         {
           "name": "developerTools",
+          "optional": true,
+          "signature": "boolean | undefined"
+        },
+        {
+          "name": "openCardOnTap",
           "optional": true,
           "signature": "boolean | undefined"
         }
@@ -4271,7 +4286,7 @@
     },
     "AstraeusScene": {
       "kind": "function",
-      "signature": "AstraeusScene({ ref, scene, data, onReady, onError, time, rate, view, camera, onChange, onEventZone, onPick, onFirstDraw, onFrameStats, address, developerTools, className, style }: AstraeusSceneProps): ReactElement",
+      "signature": "AstraeusScene({ ref, scene, data, onReady, onError, time, rate, view, camera, onChange, onEventZone, onPick, onFirstDraw, onFrameStats, address, developerTools, openCardOnTap, className, style }: AstraeusSceneProps): ReactElement",
       "constructors": [],
       "members": []
     },
@@ -4357,6 +4372,11 @@
         },
         {
           "name": "developerTools",
+          "optional": true,
+          "signature": "boolean | undefined"
+        },
+        {
+          "name": "openCardOnTap",
           "optional": true,
           "signature": "boolean | undefined"
         },
