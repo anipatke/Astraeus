@@ -1,7 +1,7 @@
 ---
 id: G-030
 title: "What the clusters app needs, for 0.14.1"
-status: planned
+status: done
 ---
 
 ## Outcome
