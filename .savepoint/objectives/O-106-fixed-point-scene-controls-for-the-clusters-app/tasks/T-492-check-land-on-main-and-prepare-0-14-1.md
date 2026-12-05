@@ -2,11 +2,10 @@
 id: T-492
 title: Check, land on main and prepare 0.14.1
 objective: O-106
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-492, reason: 'Owner said "Orchestrate 0106" (2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o106-20261205}, recorded_at: '2026-12-05T08:36:16Z'}
 depends_on: [{task: T-486, requires: clear}, {task: T-487, requires: clear}, {task: T-488, requires: clear}, {task: T-489, requires: clear}, {task: T-490, requires: clear}, {task: T-491, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-234, accepted_by: {role: owner, session: orchestrate-o106-20261205}}
 planned_by: {role: planner, session: plan-g030-20261205}
 ---
 
@@ -69,3 +68,4 @@ Coordinator, 2026-12-05 (session orchestrate-o106-20261205):
 None yet.
 
 - 2026-12-05T10:07:44Z: C-234 CLEAR (supersedes C-233). Owner: "Accept, merge and push (Recommended)": fast-forward of o106-clusters-controls to main and push. Next: 0.14.1 release prep; publish only on the owner yes.
+- 2026-12-05T10:33:51Z: release prep 0c6d8c6e (gates, full browser tier 382 s, publish dry run all nine). Owner: "Yes, publish 0.14.1 (Recommended)": GitHub release v0.14.1, publish run 47509082880 success, all nine "+ name@0.14.1" in the log. Marked done under the standing orchestration rule.
