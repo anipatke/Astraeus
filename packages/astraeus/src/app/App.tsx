@@ -366,6 +366,7 @@ function useAbout(definition: ExperienceDefinition, host: ViewerPort | undefined
 /**
  * `writeTitle`: whether the page heading is set to the experience's name (default true); `mount` and `AstraeusScene` pass false so a host page keeps its own title.
  * `developerTools`: whether the viewer shows the Developer toggle and drawer (default false; the drawer's code is fetched only when a visitor opens it, so off never fetches it; the demo site passes true).
+ * `openCardOnTap`: whether, on the phone layout, a tap on a body, selectable point or sky figure opens its card at once (default false; wide screens always do).
  * `address`: whether the viewer reads the page address (`view`, `t`, `scale`, `up`, `show`, `stars`, `milkyway`, `labels` and the other parameters in the README) and offers a copy-link button that writes it (default false: a host page's address is its own; the demo site passes true).
  * `host`: the link a host page reads and sets the one clock through (time, speed) and hears its changes from; every change goes through the same handlers as the timeline's own controls.
  */
@@ -374,12 +375,14 @@ export function App({
   writeTitle = true,
   address,
   developerTools,
+  openCardOnTap,
   host,
 }: {
   readonly definition: ExperienceDefinition;
   readonly writeTitle?: boolean;
   readonly address?: boolean;
   readonly developerTools?: boolean;
+  readonly openCardOnTap?: boolean;
   readonly host?: ViewerPort;
 }) {
   // The page heading names the experience once it is open; app.html says only "Astraeus" until then.
@@ -1181,6 +1184,7 @@ export function App({
       viewCamera={currentView === undefined ? undefined : { id: currentView.id, rule: currentView.camera }}
       metricsFor={metricsFor}
       developerTools={drawerWhen(developerTools, drawer)}
+      openCardOnTap={openCardOnTap}
       storyPanelSettings={liveStorySettings(storySet, storyAutoOpen, storyPauseSeconds)}
       timelineGlow={timelineGlow}
       phoneLayout={phoneLayout}

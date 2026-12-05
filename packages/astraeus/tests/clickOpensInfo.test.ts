@@ -9,4 +9,9 @@ describe("a body picked in the scene", () => {
   it("only flies there on the phone layout", () => {
     expect(pickOpensInfo(true)).toBe(false);
   });
+  it("opens the card on the phone layout when the host asked for openCardOnTap", () => {
+    expect(pickOpensInfo(true, true)).toBe(true);
+    expect(pickOpensInfo(true, false)).toBe(false);
+    expect(pickOpensInfo(false, true)).toBe(true);
+  });
 });

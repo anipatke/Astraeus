@@ -2,7 +2,8 @@
 id: T-499
 title: Open a card on the first tap on phones
 objective: O-108
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-499, reason: 'Owner said "Yes, build and publish it (Recommended)" (2026-12-06), running O-108 like O-107: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g032-20261206}, recorded_at: '2026-12-05T20:34:51Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -52,8 +53,23 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+Done When -> evidence:
+
+| Done When | Evidence |
+|---|---|
+| Phone tap opens card with option on; off unchanged; desktop unchanged | `clickOpensInfo.test.ts`: `pickOpensInfo(phone, openCardOnTap)` table (phone/off false, phone/on true, desktop true). The rule is the single decision point used by `pickObject` (sky figure, look-out tap, body/point). Not exercised in a rendered 375x667 shell (no browser runs allowed; no existing shell-level phone test to extend). |
+| Quiet story-panel asks keep the card closed | `applyAskedCard` still calls `pickOpensInfo(phone)` without the option, so a quiet ask stays closed on a phone; host `setSelected` path untouched. Code-read only. |
+| Threaded like `developerTools`, doc comments state default | `mount.ts` (`options.openCardOnTap === true`) -> `App` -> `AstraeusShell` -> `pickOpensInfo(phone, openCardOnTap)`; `AstraeusScene` prop passed through; both public doc comments say default false. |
+| README, API lock, CHANGELOG | README mount row and AstraeusScene row; `npm run api:lock` diff adds only `MountOptions.openCardOnTap`, `AstraeusSceneProps.openCardOnTap` and the AstraeusScene signature param; CHANGELOG `## 0.14.3` Added line. |
+
+Commands: `npm run typecheck` clean; eslint (use-typescript6) on 6 changed src/test files clean; prettier --check on those plus README and CHANGELOG clean; `npx vitest run packages/astraeus-site/tests packages/astraeus/tests/clickOpensInfo.test.ts apiImports.test.ts lookDrift.test.ts publicApi.test.ts`: 51 files, 545 tests pass.
+
+Files changed: phoneLayout.ts, AstraeusShell.tsx, App.tsx, mount.ts, AstraeusScene.tsx, api-surface.lock.json, README.md, CHANGELOG.md, tests/clickOpensInfo.test.ts (new case added).
+
+Notes: the README mount signature puts `openCardOnTap?` before `onChange?` (`{ data?, openCardOnTap?, onChange?, address?, developerTools? }`) because apiRules.test.ts string-replaces `onChange?, address?, developerTools? })`; appending it would have broken that test. The first, longer doc comments pushed api/index.html gzip to 48,866 (cap 48,800); shortened the two doc comments instead of raising the owner's cap.
+
+Limitations: no rendered phone-layout test; the owner judges on localhost:5490.
 
 ## Drift Notes
 
-Record for reconciliation before the Full Check (T-check-land step reconciles them).
+None architectural; the phone pick rule gains an optional host flag (Design phone-layout note may mention `openCardOnTap`).

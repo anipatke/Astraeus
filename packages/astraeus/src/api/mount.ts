@@ -20,6 +20,8 @@ export interface MountOptions {
   readonly address?: boolean;
   /** Whether the viewer shows the Developer toggle and drawer (default false: an outside page gets no developer cog and the drawer's code is never fetched). The "Copy view link" button lives in the drawer, so `address: true` without this has no copy button. A switch placed `"developer"` shows only when this is on. */
   readonly developerTools?: boolean;
+  /** On the phone layout, whether a tap on a body or point opens its card at once (default false: the tap only selects). */
+  readonly openCardOnTap?: boolean;
 }
 
 /** What `mount` returns: the viewer handle plus `ready` and `unmount`. */
@@ -67,6 +69,7 @@ export function mount(element: HTMLElement, scene: Scene, options: MountOptions 
         writeTitle: false,
         address: options.address === true,
         developerTools: options.developerTools === true,
+        openCardOnTap: options.openCardOnTap === true,
         host: link,
       }),
     );

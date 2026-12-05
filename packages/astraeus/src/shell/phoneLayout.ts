@@ -4,9 +4,9 @@ import type { CSSProperties } from "react";
 
 export { PHONE_QUERY } from "./areas/screen";
 
-/** A body tapped or clicked in the scene opens its information card on a wide screen (T-138); on a phone the tap only flies there, so the card does not cover the view. */
-export function pickOpensInfo(phone: boolean): boolean {
-  return !phone;
+/** A body tapped or clicked in the scene opens its information card on a wide screen (T-138); on a phone the tap only flies there, so the card does not cover the view, unless the host asked for `openCardOnTap`. */
+export function pickOpensInfo(phone: boolean, openCardOnTap = false): boolean {
+  return !phone || openCardOnTap;
 }
 
 /** How the phone drawers and sheets move and how tall they grow. */

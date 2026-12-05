@@ -269,6 +269,8 @@ interface Props {
   readonly metricsFor?: (objectId: string, timeUtcMs: number) => readonly Metric[];
   /** The Developer drawer's content; absent: the shell shows no Developer toggle and no drawer (the host did not ask for developer tools). */
   readonly developerTools?: ReactNode;
+  /** Whether a tap on a body, point or sky figure opens its card on the phone layout too (default false: the phone tap only selects). A story panel's quiet ask never opens it. */
+  readonly openCardOnTap?: boolean;
   /** The live story-panel settings (auto-open, pause length); absent: the experience's own defaults. */
   readonly storyPanelSettings?: StoryPanelSettings;
   /** The live look of the timeline's activity glow; absent: the defaults. */
@@ -447,6 +449,7 @@ export function AstraeusShell({
   viewCamera,
   metricsFor,
   developerTools,
+  openCardOnTap,
   storyPanelSettings,
   timelineGlow,
   phoneLayout = DEFAULT_PHONE_LAYOUT,
@@ -644,14 +647,14 @@ export function AstraeusShell({
   const pickObject = (id: string, keepSky = false) => {
     const object = availableObjectById(experience, id, snapshot.timeUtcMs);
     if (skyFigureById(experience, id) !== undefined) {
-      selectFigure(id, pickOpensInfo(phone));
+      selectFigure(id, pickOpensInfo(phone, openCardOnTap));
     } else if (object !== undefined && keepSky) {
       // A tap from a look-out camera: select it and stay in the sky (owner, 2026-11-15); the menu's Focus and Follow still fly there.
       selection.choose(object.id, "visitor");
-      if (pickOpensInfo(phone)) showInfo({ kind: "object" });
+      if (pickOpensInfo(phone, openCardOnTap)) showInfo({ kind: "object" });
     } else if (object !== undefined) {
       activatePreset(focusPresetFor(experience, object));
-      if (pickOpensInfo(phone)) showInfo({ kind: "object" });
+      if (pickOpensInfo(phone, openCardOnTap)) showInfo({ kind: "object" });
     } else if (!experience.objects.some((candidate) => candidate.id === id))
       onCameraRequest({ kind: "focus", target: id });
   };

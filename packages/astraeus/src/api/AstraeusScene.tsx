@@ -54,6 +54,8 @@ export interface AstraeusSceneProps {
   readonly address?: boolean;
   /** Whether the viewer shows the Developer toggle and drawer (default false: no cog, and the drawer's code is never fetched). Read when the viewer is built. "Copy view link" lives in the drawer, so `address` without this has no copy button; a switch placed `"developer"` shows only when this is on. */
   readonly developerTools?: boolean;
+  /** On the phone layout, whether a tap on a body or point opens its card at once (default false: the tap only selects). */
+  readonly openCardOnTap?: boolean;
   /** Class for the wrapper element, which fills its parent's width and height unless `style` says otherwise. */
   readonly className?: string;
   /** Style for the wrapper element. */
@@ -106,6 +108,7 @@ export function AstraeusScene({
   onFrameStats,
   address,
   developerTools,
+  openCardOnTap,
   className,
   style,
 }: AstraeusSceneProps): ReactElement {
@@ -214,6 +217,7 @@ export function AstraeusScene({
           writeTitle={false}
           address={address === true}
           developerTools={developerTools === true}
+          openCardOnTap={openCardOnTap === true}
           host={link}
         />
       ) : noWebgl ? (
