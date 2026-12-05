@@ -18,6 +18,14 @@ history:
     kind: observed
     note: 'C-231 browser run (`npm run check:browser -- --tier quick --step look-out --skip-examples`, docs/evidence/browser-quick-20261205T023408Z, logs /tmp/astraeus-check-logs-E87hF1): "smoke: 8 views (apollo11, planets, showers, showers-geminids, synthetic-probe, index-page, assets-page, components-page), 2 sizes". No step opens `app.html?experience=hyades`. A separate checker probe on a scratch public build loaded it with 0 page/console errors, so the page works today. What is missing is the regression check.'
     check: C-231
+  - at: '2026-12-05T02:52:27Z'
+    actor: {role: executor, session: repair-i218-i219-20261205}
+    kind: repair_attempted
+    note: 'Smoke now opens every DEMOS key (`tools/validate/public-demos.mjs` `demoKeys`, also used by publicPageSets.test.ts), so `app.html?experience=hyades` is opened at both sizes; new `tests/smokeDemoViews.test.ts` fails on a planted DEMOS key the smoke views would not open. Driver `waitForShell` now waits for the shell root and skips the timeline when the shell sets `data-timeline-hidden` (Hyades uses setTimeline none; run 1 timed out on it, docs/evidence/browser-steps-20261205T024704Z). Run 2 (docs/evidence/browser-steps-20261205T025059Z, 70 s vs 65 s limit): hyades FAILS both sizes with "the scene shows no body, dot or path in view" ({bodies 0, dots 0, paths 0}); the engine''s FixedPointsView reports no screen readout to `data-points`, so addFixedPoints dots are invisible to the check. Not resolved: needs an engine readout for fixed points (or a decision on what smoke asserts for a fixed-points scene). Stopped at two failed runs (time box).'
+  - at: '2026-12-05T02:56:35Z'
+    actor: {role: executor, session: repair-i218-i219-20261205}
+    kind: repair_attempted
+    note: 'Owner decision "Engine reports them (Recommended)": `FixedPointsView.screenReadout(camera)` reports every point in view to the `data-points` readout (diagnostics only), passed with the body sets in `placeViews` (sceneFrame.ts); `placeFixedPoints` now runs before `placeViews` so the readout is this frame''s. New `packages/astraeus/tests/fixedPointsReadout.test.ts` (made-up set): in-view count, none when looking away or hidden, and present in the frame''s `data-points`. Engine first open 1,854,692/531,993 -> 1,854,711/531,997 B (raw/gzip; caps 1,855,000/532,100); `npm run check:pack` pass. `npm run check:browser -- --step smoke` (docs/evidence/browser-steps-20261205T025540Z): 18/18 loads pass, hyades ok at desktop and phone, step 47 s (limit 65 s). `npm run check:public-build` passed (docs/evidence/public-build-20261205T025536Z). Design.md updated (Verification in tiers, Fixed points, Hyades demo, package map).'
 ---
 
 # I-219: The browser smoke step does not open the public Hyades page

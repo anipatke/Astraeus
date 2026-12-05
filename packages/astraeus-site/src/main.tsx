@@ -100,7 +100,7 @@ const DEMOS: Readonly<Record<string, () => Promise<Built>>> = {
       import("astraeus-demo-hyades/experiences/hyades/moonToggle"),
       import("astraeus-demo-hyades/data/hyades-hr24.json"),
       import("astraeus-demo-hyades/data/aldebaran.json"),
-      import("astraeus-demo-hyades/credits/hyades.md?raw"),
+      import("astraeus-demo-hyades/credits/CREDITS.md?raw"),
     ]);
     const startView = carriedCamera;
     carriedCamera = undefined;

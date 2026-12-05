@@ -1,6 +1,6 @@
-# Hyades snapshot credits
+# Hyades snapshot notes
 
-The credits of the Hyades demo (`app.html?experience=hyades`). The demo is in the public site build from O-105 T-483, with `data/hyades-hr24.json` (927 members) and `data/aldebaran.json`. The credit lines each source asks for are on the site's Data page (Credits).
+The technical notes and licence reading behind the credits of the Hyades demo (`app.html?experience=hyades`). The demo is in the public site build from O-105 T-483, with `data/hyades-hr24.json` (927 members) and `data/aldebaran.json`. The credit lines each source asks for are on the site's Data page (Credits); the demo's About reads them from `CREDITS.md`, never from this file (I-218).
 
 ## Sources
 

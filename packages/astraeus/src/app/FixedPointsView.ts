@@ -10,6 +10,7 @@ import {
   SRGBColorSpace,
   TextureLoader,
   Vector3,
+  type Camera,
   type PerspectiveCamera,
   type PointsMaterial,
   type WebGLProgramParametersWithUniforms,
@@ -21,6 +22,7 @@ import type { FloatingOrigin } from "./floatingOrigin";
 import { eqjToRenderVector, TRACK_LAYER, type RenderVector } from "./renderCoordinates";
 import { pointPxOf } from "./look";
 import type { LookInput } from "../api/look";
+import type { PointsScreenReadout } from "./PointsView";
 
 /** How often a twinkling set asks for a frame by itself (O-104): a still scene draws at this rate, not every frame; a moving one draws every frame anyway. */
 export const TWINKLE_STEPS_PER_SECOND = 12;
@@ -212,6 +214,32 @@ export class FixedPointsView {
     if (index === undefined) return null;
     const at = this.#local.subarray(3 * index, 3 * index + 3);
     return [this.#centre[0] + at[0]!, this.#centre[1] + at[1]!, this.#centre[2] + at[2]!];
+  }
+
+  /** The points as the scene's point readout reports a point group (`data-points`, diagnostics only): every point as last placed, counted when in front of the camera and inside the view. */
+  screenReadout(camera: Camera): PointsScreenReadout {
+    const at = this.#positions.array;
+    const out = {
+      id: this.id,
+      drawn: this.group.visible,
+      members: at.length / 3,
+      sampled: at.length / 3,
+      inView: 0,
+      minX: 1,
+      maxX: 0,
+      minY: 1,
+      maxY: 0,
+    };
+    for (let i = 0; out.drawn && i < at.length; i += 3) {
+      const p = this.#projected.set(at[i]!, at[i + 1]!, at[i + 2]!).project(camera);
+      if (!(p.z > -1 && p.z < 1 && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1)) continue;
+      out.inView += 1;
+      out.minX = Math.min(out.minX, (p.x + 1) / 2);
+      out.maxX = Math.max(out.maxX, (p.x + 1) / 2);
+      out.minY = Math.min(out.minY, (1 - p.y) / 2);
+      out.maxY = Math.max(out.maxY, (1 - p.y) / 2);
+    }
+    return out;
   }
 
   dispose(): void {

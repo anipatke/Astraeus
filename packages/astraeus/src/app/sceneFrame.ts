@@ -451,7 +451,7 @@ export function placeViews(ctx: FrameContext, t: number, placed: PlacedScene, se
   if (ctx.state.diagnostics) {
     publishBodySets(canvas, views.bodySetViews, views.orbitSetViews, setLook, camera, size.width, size.height);
     publishPathData(canvas, [...views.sunCentredViews, ...views.compositionPaths, ...views.trackedViews], camera);
-    publishPointsData(canvas, views.groupViews, camera, views.bodySetViews);
+    publishPointsData(canvas, views.groupViews, camera, [...views.bodySetViews, ...(ctx.fixedPoints ?? [])]);
   }
   return hoverGain;
 }
@@ -750,8 +750,8 @@ export function runFrame(ctx: FrameContext): void {
   placeSkyFigures(ctx);
   advanceSkyTraces(ctx);
   applyViewVisibility(ctx, t);
+  placeFixedPoints(ctx); // before the views publish their readouts, so the fixed points are read where this frame draws them
   const hoverGain = placeViews(ctx, t, placed, setLook);
-  placeFixedPoints(ctx);
   updateOverlays(ctx, t, step, hoverGain);
   placeLightsAndReadout(ctx, t, placed);
   ctx.state.drawThisFrame = decideDraw(ctx, t);

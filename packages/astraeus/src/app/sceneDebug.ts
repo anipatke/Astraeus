@@ -81,13 +81,13 @@ export function publishPointsData(
   canvas: HTMLElement,
   views: readonly PointsView[],
   camera: Camera,
-  others: readonly { screenReadout(): ReturnType<PointsView["screenReadout"]> }[] = [],
+  others: readonly { screenReadout(camera: Camera): ReturnType<PointsView["screenReadout"]> }[] = [],
 ): void {
   const round = (value: number): number => Math.round(value * 1000) / 1000;
-  // Point groups, then any other batch of dots (body sets, T-098), read the same way.
+  // Point groups, then any other batch of dots (body sets, T-098; fixed-point sets, I-219), read the same way.
   const groups = [
     ...views.map((view) => view.screenReadout(camera)),
-    ...others.map((other) => other.screenReadout()),
+    ...others.map((other) => other.screenReadout(camera)),
   ].map((r) => {
     const none = r.inView === 0;
     return {

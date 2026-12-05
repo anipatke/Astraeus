@@ -123,8 +123,12 @@ export async function withRevealed(page, locator, act) {
 // The shell as a whole
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 
-/** Waits until the timeline controls (so the shell) are on the page. */
-export const waitForShell = (page, options) => page.getByRole("region", { name: "Timeline controls" }).waitFor(options);
+/**
+ * Waits until the shell is on the page: its timeline controls, or, when the shell says the experience has no timeline (`data-timeline-hidden`, `setTimeline({ none: true })`,
+ * as the Hyades demo does; I-219), the shell root itself. A scene with a timeline is still held to the timeline being up.
+ */
+export const waitForShell = (page, options) =>
+  page.waitForSelector('[aria-label="Timeline controls"], .astraeus-shell[data-timeline-hidden="true"]', options);
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Time, playback, speed

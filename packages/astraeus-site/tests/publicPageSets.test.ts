@@ -3,11 +3,11 @@
 // `?experience=showers` opens by the lowest "order", the others by `&shower=<name>`) and every key of main.tsx's DEMOS record (the real-data demos a public build keeps).
 import { describe, expect, it } from "vitest";
 import { PAGES, PUBLIC_PLANETS } from "../tools/validate/load-budget.mjs";
+import { demoKeys } from "../tools/validate/public-demos.mjs";
 
 /** The page-set id of every public experience, from main.tsx's text and the shower settings files `[name, order]`. */
 export function publicPageIds(main: string, showers: readonly (readonly [string, number])[]): string[] {
-  const demos = main.match(/^const DEMOS\b[^\n]*\{\n([\s\S]*?)\n\};/m)?.[1] ?? "";
-  const keys = [...demos.matchAll(/^ {2}"?([\w-]+)"?: async/gm)].map((match) => match[1]);
+  const keys = demoKeys(main); // the same reading the browser smoke step opens its demo views from (I-219)
   const ordered = [...showers].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
   return [
     "app.html (Apollo 11)",

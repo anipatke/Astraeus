@@ -18,6 +18,10 @@ history:
     kind: observed
     note: 'C-231 probe (throwaway vitest file, deleted after): `demoAbout({ scene: new Scene(), data: [], label: "The Hyades", credits: <credits/hyades.md> })` returns 17 credit lines, including "2026-12-04, owner decision \"Push as is, with credits\": the extract was first published on a public GitHub branch." and "`src/stress.ts` is synthetic (...)". The other three demos feed a curated `credits/CREDITS.md` whose list lines are the Data page rows only.'
     check: C-231
+  - at: '2026-12-05T02:52:27Z'
+    actor: {role: executor, session: repair-i218-i219-20261205}
+    kind: repair_attempted
+    note: 'Curated `packages/astraeus-demo-hyades/credits/CREDITS.md` (the Data page''s three Hyades rows, each with a trailing source link); `credits/hyades.md` kept as the notes file (retitled; technical notes, licence reading and owner decisions unchanged) and no longer read by the About; main.tsx DEMOS.hyades imports `credits/CREDITS.md?raw`. General rule: new `tests/demoCreditRows.test.ts` reads every `import("<pkg>/credits/<file>?raw")` in main.tsx and fails on any `- ` line that is not a Data page Credits row ("<title>, <label>: <text>") with a link; planted `- ` line and hyades.md as credits both fail. `load-budget.mjs` Hyades page set drops the old `hyades.js` credits chunk (limits unchanged). demoAbout, demoCreditRows, assetsPageCredits and demo-hyades tests pass; `npm run check:public-build` passed (docs/evidence/public-build-20261205T024649Z).'
 ---
 
 # I-218: The public Hyades About panel lists internal notes as credits
