@@ -2,11 +2,10 @@
 id: T-481
 objective: O-104
 title: Settle the size limit and land on main
-status: in_progress
-stage: build
+status: done
 check_waiver: {task: T-481, reason: 'Owner said "orchestrate 104" (G-029, 2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o104-20261205}, recorded_at: '2026-12-04T20:55:09Z'}
 depends_on: [{task: T-480, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-230, accepted_by: {role: owner, session: orchestrate-o105-20261205}}
 planned_by: {role: planner, session: plan-o104-20261205}
 ---
 
@@ -68,3 +67,5 @@ Coordinator (orchestrate-o104-20261205), acting for this step:
 None beyond the reconciliation above.
 
 Owner (2026-12-05, during the Full Check): "lets hold off merge until we put it up on the public site". The merge to main waits until I-216 (Hyades as the public fourth demo) is built on this branch.
+
+Cap approved by the owner ("Raise to 1,855,000 / 532,100 (Recommended)"); Full Check C-230 CLEAR, kept current by C-232. Merge go-ahead, 2026-12-05T03:52:29Z: "Accept, merge and push (Recommended)". Landed on main together with O-105 (fast-forward, pushed). Marked done by the coordinator.

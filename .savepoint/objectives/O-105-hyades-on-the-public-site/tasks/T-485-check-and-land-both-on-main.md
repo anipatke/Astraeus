@@ -2,11 +2,10 @@
 id: T-485
 title: Check and land both on main
 objective: O-105
-status: in_progress
-stage: build
+status: done
 check_waiver: {task: T-485, reason: 'Owner said "ok continue" to running O-105 the same way as O-104 (orchestrate, 2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o105-20261205}, recorded_at: '2026-12-05T01:51:37Z'}
 depends_on: [{task: T-482, requires: clear}, {task: T-484, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-232, accepted_by: {role: owner, session: orchestrate-o105-20261205}}
 planned_by: {role: planner, session: plan-o105-20261205}
 ---
 
@@ -61,3 +60,5 @@ Coordinator (orchestrate-o105-20261205):
 ## Drift Notes
 
 None beyond the reconciliation above.
+
+C-231 NEEDS WORK (I-218, I-219) → one repair (980e26ca) plus the owner's Sun rename (8ea1e378) → C-232 CLEAR. Owner merge go-ahead, 2026-12-05T03:52:29Z: "Accept, merge and push (Recommended)". Branch o103-hyades-renderer-spike fast-forwarded to main and pushed (lands O-104 and O-105). Marked done by the coordinator.

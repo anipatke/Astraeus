@@ -2,11 +2,10 @@
 id: T-484
 title: Add the Hyades card to the landing page
 objective: O-105
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-484, reason: 'Owner said "ok continue" to running O-105 the same way as O-104 (orchestrate, 2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o105-20261205}, recorded_at: '2026-12-05T01:51:37Z'}
 depends_on: [{task: T-483, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-232, accepted_by: {role: owner, session: orchestrate-o105-20261205}}
 planned_by: {role: planner, session: plan-o105-20261205}
 ---
 
@@ -91,3 +90,5 @@ Owner look (orchestrate-o105-20261205): the owner opened http://localhost:5490/ 
 - Gates: typecheck, eslint, prettier clean; vitest demo-hyades + site tests 54 files / 550 tests pass; check:public-build pass; check:browser --step smoke pass (48 s, 0 error lines).
 
 Owner, after the Sun rename preview (8ea1e378): "Recheck".
+
+Owner acceptance against C-232 (CLEAR), 2026-12-05T03:52:29Z: "Accept, merge and push (Recommended)", covering the landing page and the Sun-centred demo. Marked done by the coordinator.
