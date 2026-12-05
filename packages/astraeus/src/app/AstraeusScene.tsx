@@ -279,7 +279,7 @@ function SceneContents({ runtime, controls, readout, layers, frameState }: Scene
     orbitSetViews,
     sunCentredViews,
   } = views;
-  useSkyStars(gl.domElement, skyView);
+  useSkyStars(gl.domElement, skyView, controls.skyVisible !== false);
   useDrawWakes(gl.domElement, frameState);
   const layerRefs = useOverlayLayers(gl.domElement, controls, trackedViews, bodySetViews, skyFiguresView.labels);
   useScenePointer(gl.domElement, runtime, controls, catalogue, orbit, frameState);

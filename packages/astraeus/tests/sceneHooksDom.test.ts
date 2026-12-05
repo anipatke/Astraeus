@@ -236,6 +236,32 @@ describe("useSceneViews and useSkyStars", () => {
     expect(canvas.dataset.skyStars).toBeUndefined();
   });
 
+  it("fetches the star file only when the sky is first shown, once, and reports the count afterwards (O-106 T-490)", async () => {
+    sky.load.mockReset();
+    sky.load.mockResolvedValue({ stars: [[10, 20, 3, 0.5]] });
+    const runtime = baseRuntime({
+      sky: { visible: false, live: true, starBrightness: 1, milkyWayBrightness: 1, milkyWay: false },
+    } as unknown as Partial<SceneRuntime>);
+    const hook = renderHook(() => {
+      const views = useSceneViews(runtime, gl);
+      useSkyStars(canvas, views.skyView, false);
+      return views;
+    });
+    const skyView = hook.current().skyView!;
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(sky.load).not.toHaveBeenCalled();
+    expect(canvas.dataset.skyStars).toBe("0");
+    skyView.requestStars();
+    skyView.requestStars();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(sky.load).toHaveBeenCalledTimes(1);
+    expect(canvas.dataset.skyStars).toBe("1");
+  });
+
   it("does nothing for the stars without a sky view", () => {
     sky.load.mockClear();
     renderHook(() => {

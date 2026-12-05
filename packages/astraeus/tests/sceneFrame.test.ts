@@ -22,6 +22,7 @@ import {
   placeSkyFigures,
   placeViews,
   publishCanvasReadouts,
+  requestSkyStars,
   stepAndPoseCamera,
   syncFixedPoints,
   syncViews,
@@ -364,6 +365,26 @@ describe("publishCanvasReadouts", () => {
     const none = makeContext();
     publishCanvasReadouts(none.ctx);
     expect(none.ctx.canvas.dataset.skyPicture).toBeUndefined(); // ?sky=off: no sky view, no sky readouts
+  });
+});
+
+describe("requestSkyStars (stage 4a, O-106 T-490)", () => {
+  it("asks the sky for its stars only while the sky is shown, and not at all without a sky view", () => {
+    const { ctx } = makeContext();
+    expect(() => requestSkyStars(ctx)).not.toThrow();
+    const sky = { requestStars: vi.fn() };
+    const withSky = (skyVisible: boolean | undefined) =>
+      ({
+        ...ctx,
+        controls: { ...ctx.controls, skyVisible },
+        views: { ...ctx.views, skyView: sky },
+      }) as unknown as FrameContext;
+    requestSkyStars(withSky(false));
+    expect(sky.requestStars).not.toHaveBeenCalled();
+    requestSkyStars(withSky(true));
+    expect(sky.requestStars).toHaveBeenCalledTimes(1);
+    requestSkyStars(withSky(undefined));
+    expect(sky.requestStars).toHaveBeenCalledTimes(2);
   });
 });
 

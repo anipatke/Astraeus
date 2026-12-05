@@ -37,17 +37,20 @@ export function useHostLayer<L extends { dispose(): void }>(
   }, deps);
 }
 
-/** The stars load from the committed HYG file; without it the Milky Way is drawn alone. */
-export function useSkyStars(canvas: HTMLCanvasElement, skyView: SkyView | null): void {
+/** The stars load from the committed HYG file; without it the Milky Way is drawn alone. A sky that opens shown fetches at once; a hidden one waits for its first shown frame (`requestSkyStars`). */
+export function useSkyStars(canvas: HTMLCanvasElement, skyView: SkyView | null, shownAtStart = true): void {
   useEffect(() => {
     if (skyView === null) return undefined;
     let cancelled = false;
     canvas.dataset.skyStars = "0";
-    void loadStarCatalogue().then((loaded) => {
-      if (cancelled || loaded === null) return;
-      skyView.setStars(loaded.stars);
-      canvas.dataset.skyStars = String(skyView.starCount);
+    skyView.setStarLoader(() => {
+      void loadStarCatalogue().then((loaded) => {
+        if (cancelled || loaded === null) return;
+        skyView.setStars(loaded.stars);
+        canvas.dataset.skyStars = String(skyView.starCount);
+      });
     });
+    if (shownAtStart) skyView.requestStars();
     return () => {
       cancelled = true;
       delete canvas.dataset.skyStars;
@@ -57,6 +60,7 @@ export function useSkyStars(canvas: HTMLCanvasElement, skyView: SkyView | null):
       delete canvas.dataset.skyPictureShown;
       skyView.dispose();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- shownAtStart is read once, when the sky view is made; a later change must not dispose the view
   }, [canvas, skyView]);
 }
 

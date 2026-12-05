@@ -114,6 +114,7 @@ export class SkyView {
   #brightness: number;
   #maxAnisotropy: number;
   #held = false;
+  #starLoader: (() => void) | null = null;
   readonly #set: PictureSet;
 
   /** `options.picture` is the tile set; the scene passes the one it resolved, a test may pass `pictures` (empty textures). */
@@ -201,6 +202,18 @@ export class SkyView {
   /** Builds the Milky Way picture the first time it is wanted (nothing is decoded while the picture stays off); a no-op once a picture is held. */
   requestPicture(): void {
     if (!this.#held) this.#build(this.#set);
+  }
+
+  /** Hands the sky the one call that fetches its stars; `requestStars` runs it the first time the sky is shown. */
+  setStarLoader(load: () => void): void {
+    this.#starLoader = load;
+  }
+
+  /** Starts the star fetch once, the first time it is called after a loader is set; later calls do nothing. */
+  requestStars(): void {
+    const load = this.#starLoader;
+    this.#starLoader = null;
+    load?.();
   }
 
   /** Sets the star strength in place (0 to 2); no rebuild. */

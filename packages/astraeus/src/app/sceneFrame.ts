@@ -398,6 +398,12 @@ export function publishCanvasReadouts(ctx: FrameContext): void {
   }
 }
 
+/** Stage 4a: asks a hidden-but-live sky for its stars the first frame it is shown (the star file is not fetched before); a single check per frame, and the sky does the rest once. */
+export function requestSkyStars(ctx: FrameContext): void {
+  const { views, controls } = ctx;
+  if (views.skyView !== null && controls.skyVisible !== false) views.skyView.requestStars();
+}
+
 /** Stage 4b: stands the sky figures, outlines and reference circles on the camera and shows the kinds the switches say. Looks only at the camera's orientation and the switches (ARCH-02). */
 export function placeSkyFigures(ctx: FrameContext): void {
   const { controls, camera, canvas, views } = ctx;
@@ -754,6 +760,7 @@ export function runFrame(ctx: FrameContext): void {
   syncFixedPoints(ctx, placed);
   const step = stepAndPoseCamera(ctx, t, placed);
   publishCanvasReadouts(ctx);
+  requestSkyStars(ctx);
   placeSkyFigures(ctx);
   advanceSkyTraces(ctx);
   applyViewVisibility(ctx, t);
