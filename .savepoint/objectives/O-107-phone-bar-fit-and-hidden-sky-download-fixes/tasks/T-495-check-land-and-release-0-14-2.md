@@ -2,11 +2,10 @@
 id: T-495
 title: Check, land and release 0.14.2
 objective: O-107
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-495, reason: 'Owner said "Yes, plan and run it (Recommended)" (2026-12-05), running O-107 like O-106: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o107-20261205}, recorded_at: '2026-12-05T12:21:39Z'}
 depends_on: [{task: T-493, requires: clear}, {task: T-494, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-235, accepted_by: {role: owner, session: orchestrate-o107-20261205}}
 planned_by: {role: planner, session: plan-g031-20261205}
 ---
 
@@ -64,3 +63,4 @@ Coordinator, 2026-12-05 (session orchestrate-o107-20261205):
 
 None yet.
 - 2026-12-05T12:46:12Z: C-235 CLEAR (no Issues; browser probes of the bar at 375x667/1280x720 and of the star-file requests). Owner, before bed: "I'm about to head to bed, so you have permission to push merge and publish if clean" and "if available in next 30 then proceed": fast-forward to main and push.
+- 2026-12-05T13:07:06Z: release prep (gates, full browser tier 390 s, dry run nine packages); GitHub release v0.14.2, publish run 47522246991 success, all nine "+ name@0.14.2". Done under the owner's pre-authorisation ("you have permission to push merge and publish if clean"). Objective and Goal closure left for the owner.
