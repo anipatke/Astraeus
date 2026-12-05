@@ -1,0 +1,6 @@
+tier: quick
+logs: /tmp/astraeus-check-logs-FZpHZc
+smoke | scene=every public page and demo view except the made-up journey and the made-up belt, desktop and phone | exit=0 | 23:40:35-23:41:22 | 48s | limit 65s | error-lines=0
+smoke-public-showers | scene=showers views on the scratch public build, desktop size: stream dots drawn for each shipped stream file | exit=0 | 23:41:22-23:41:31 | 9s | limit 15s | error-lines=0
+planets-phone | scene=planets on a phone: switch planet, focus Io, open a place card | exit=0 | 23:41:31-23:41:39 | 9s | limit 20s | error-lines=0
+total 68s (servers and public build included) | limit 200s
