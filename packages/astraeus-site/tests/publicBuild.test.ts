@@ -172,7 +172,7 @@ describe("first-load size budget (T-070)", () => {
       /raw is over the limit of 4000 \(own share: \d+ B in all less 3000 B engine\)/,
     );
     expect(proof.demoGrown.engine.ok).toBe(true);
-    expect(ENGINE_LIMIT).toEqual({ rawLimit: 1_855_000, gzipLimit: 532_100 }); // O-104 T-481: "Raise to 1,855,000 / 532,100 (Recommended)"
+    expect(ENGINE_LIMIT).toEqual({ rawLimit: 1_855_000, gzipLimit: 532_500 }); // "Raise to 532,500, republish (Recommended)" (release 0.14.0)
   });
 
   it("lists only the same-named chunks a page's scripts import when the bundler splits one stem into several (T-089: one panels chunk per story)", () => {

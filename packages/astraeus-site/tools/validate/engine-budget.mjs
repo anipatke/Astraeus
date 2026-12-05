@@ -23,9 +23,10 @@ export const ENGINE_EXAMPLE_DIR = join(root, "examples", "hello-scene", "dist");
  * Raised 2026-11-27 to 531,000 B gzip (raw unchanged) (owner-approved "Raise by 500 bytes and republish", release 0.13.0): the publish runner measured 530,527 B gzip against 530,472 B locally (zlib differs by about 55 B); the first release run (45922391348) stopped at check:pack before publishing.
  * Raised 2026-12-05 to 1,855,000 B raw / 532,100 B gzip (owner-approved "Raise to 1,855,000 / 532,100 (Recommended)", O-104 T-481): public `addFixedPoints`
  *   with point-size looks measured 1,854,690 B raw / 531,993 B gzip; the cap is that plus ~300 B raw / ~100 B gzip for the publish runner's zlib. Replaces the O-103 branch-only cap.
+ * Raised 2026-12-05 to 532,500 B gzip (raw unchanged) (owner-approved "Raise to 532,500, republish (Recommended)", release 0.14.0): the publish runner measured 1,854,824 B raw / 532,228 B gzip against 1,854,711 / 531,997 locally (zlib about 230 B worse this time); the first release run (47477268491) stopped at check:pack before publishing.
  * `npm run check:pack` (tools/check-packs.mjs) builds the example from the dist it just built and holds it to this limit; `npm test` no longer builds it (T-382).
  */
-export const ENGINE_LIMIT = { rawLimit: 1_855_000, gzipLimit: 532_100 }; // O-104 T-481: "Raise to 1,855,000 / 532,100 (Recommended)"
+export const ENGINE_LIMIT = { rawLimit: 1_855_000, gzipLimit: 532_500 }; // gzip: "Raise to 532,500, republish (Recommended)" (release 0.14.0); raw: O-104 T-481
 
 /** The plain example's first download against the engine limit. Returns { ok, raw, gzip, rawLimit, gzipLimit, problems }. */
 export function checkEngineBudget({ exampleDir = ENGINE_EXAMPLE_DIR, limit = ENGINE_LIMIT } = {}) {
