@@ -2,7 +2,8 @@
 id: T-485
 title: Check and land both on main
 objective: O-105
-status: planned
+status: in_progress
+stage: build
 check_waiver: {task: T-485, reason: 'Owner said "ok continue" to running O-105 the same way as O-104 (orchestrate, 2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o105-20261205}, recorded_at: '2026-12-05T01:51:37Z'}
 depends_on: [{task: T-482, requires: clear}, {task: T-484, requires: clear}]
 owner_validation: {required: true}
@@ -53,8 +54,10 @@ Full Objective Check per `docs/agents/verification.md`.
 
 ## Technical Evidence
 
-Pending execution.
+Coordinator (orchestrate-o105-20261205):
+- Design.md reconciled from the T-482..T-484 Drift Notes: the codebase map row for `astraeus-demo-hyades` (public since O-105); `Core layers and demos` (the Hyades paragraph: `DEMOS` record and `demo` entry kind, landing card in a 2 by 2 grid, title "The Hyades", credits and the owner's licence decisions; the size tidy-ups); `Size budgets are split` (Hyades page limit and `publicPageSets.test.ts`). `docs/architecture/codebase-details.md` (`src/experiences/` row) no longer implies three demos in all.
+- Owner, during this step: "we will also need to publish a new Astraeus version after merge". The npm release (0.14.0) is a separate step after the merge, done with the owner's go-ahead under the project's release procedure; it stays outside this Task's Boundaries.
 
 ## Drift Notes
 
-Pending.
+None beyond the reconciliation above.

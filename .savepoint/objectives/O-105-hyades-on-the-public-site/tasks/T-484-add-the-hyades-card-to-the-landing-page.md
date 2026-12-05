@@ -82,3 +82,5 @@ Limitations: layout checked by CSS reasoning only; picture unseen; capture used 
 ## Drift Notes
 
 None architectural. Landing page cards are not in Design.md beyond "the three demos" wording in docs/architecture/codebase-details.md (`src/experiences/` row), which the integration Task may update.
+
+Owner look (orchestrate-o105-20261205): the owner opened http://localhost:5490/ (landing page, Hyades card and demo) at c5c85e3b and said "love it, run the final check". Acceptance is recorded against the Full Objective Check once its Check id exists.
