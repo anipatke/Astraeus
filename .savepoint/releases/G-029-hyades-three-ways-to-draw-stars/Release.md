@@ -1,7 +1,7 @@
 ---
 id: G-029
 title: "Hyades: three ways to draw stars, compared"
-status: planned
+status: done
 ---
 
 ## Outcome
