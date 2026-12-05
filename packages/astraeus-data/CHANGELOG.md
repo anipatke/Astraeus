@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org). It is released together with `astraeus`, with the same version number.
 
+## 0.14.0 (2026-12-05)
+
+Released with `astraeus` 0.14.0; no change to the data. Every `astraeus-data*` package's `astraeus` peer moves to `>=0.14.0 <0.15.0`.
+
 ## 0.13.0 (2026-11-27)
 
 Released with `astraeus` 0.13.0; every `astraeus-data*` package's `astraeus` peer moves to `>=0.13.0 <0.14.0`.

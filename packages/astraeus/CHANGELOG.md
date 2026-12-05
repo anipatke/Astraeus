@@ -2,9 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
-## 0.14.0 (unreleased)
+## 0.14.0 (2026-12-05)
 
-First download of the packed example (`npm run measure:example`): 1,854,690 bytes raw, 531,993 bytes gzip, against 1,849,338 raw and 530,472 gzip at 0.13.0 (+5,352 raw, +1,521 gzip). The engine limit is now 1,855,000 raw and 532,100 gzip (owner: "Raise to 1,855,000 / 532,100 (Recommended)", O-104 T-481). The drawing code loads only for a scene that holds a set.
+Public fixed-point sets: `scene.addFixedPoints` for catalogues of stars, clusters or any points at fixed places, with per-point colour and size and live size looks. A minor bump: new public members and one new error code that an exhaustive `switch` must handle (below, with its migration); the `astraeus-data*` packages' `astraeus` peer moves to `>=0.14.0 <0.15.0`.
+
+First download of the packed example (`npm run measure:example`): 1,854,711 bytes raw, 531,997 bytes gzip, against 1,849,338 raw and 530,472 gzip at 0.13.0 (+5,373 raw, +1,525 gzip). The engine limit is now 1,855,000 raw and 532,100 gzip (owner: "Raise to 1,855,000 / 532,100 (Recommended)", O-104 T-481). The drawing code loads only for a scene that holds a set.
 
 - Added: `scene.addFixedPoints(input)` and the types `FixedPointsInput`, `FixedPointInput`: a set of points at fixed places about a body (EQJ km), each with its own sRGB colour and size in CSS px, drawn as one batch per call with the round dot or a host `picture`, optional `blending: "additive"` and `flicker` (off under reduced motion). The set is a menu item and focus target, `selectable` points answer a tap with a card that takes a body-set member's card fields (`description`, `facts`, `knownLimitations`, `provenance`, default the set's; O-104 T-478), and the camera's reach widens to cover the set. A malformed set throws the new code `bad-fixed-points`; a repeated id `duplicate-id`. No longer marked experimental (O-104 T-478); the README lists it under Bodies and paths.
 - Added (O-103 T-473): `FixedPointsInput.listed`. `false` keeps a set out of the Object menu and draws no label for it, for a set that only adds to another set's look; it is still drawn and its selectable points still answer a tap.

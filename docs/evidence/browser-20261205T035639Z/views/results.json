@@ -1,0 +1,40 @@
+{
+  "name": "journey-views",
+  "at": "2026-12-05T04:00:27.670Z",
+  "ok": true,
+  "results": [
+    {
+      "viewport": "desktop",
+      "result": {
+        "fit": {
+          "insideWindow": true,
+          "overlaps": [],
+          "smallestButtonPx": 36
+        },
+        "still": [
+          -0.039,
+          0.864,
+          -0.039,
+          0.864
+        ]
+      }
+    },
+    {
+      "viewport": "phone",
+      "result": {
+        "fit": {
+          "insideWindow": true,
+          "overlaps": [],
+          "smallestButtonPx": 44
+        },
+        "still": [
+          -1.187,
+          0.794,
+          -1.187,
+          0.794
+        ]
+      }
+    }
+  ],
+  "errors": []
+}
