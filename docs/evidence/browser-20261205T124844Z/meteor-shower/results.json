@@ -1,0 +1,29 @@
+{
+  "name": "journey-meteor-shower",
+  "at": "2026-12-05T12:52:20.853Z",
+  "ok": true,
+  "results": [
+    {
+      "viewport": "laptop",
+      "result": {
+        "switched": "geminids",
+        "geminidDots": 51115,
+        "idleAt": 47,
+        "afterNudge": 54,
+        "idleAgain": 77,
+        "afterTap": 83,
+        "whilePlaying": 14,
+        "panel": "stream-shape",
+        "start": "2019-10-02T18:07:20.639Z",
+        "middle": "2020-03-21T15:05:00.000Z",
+        "drawn": {
+          "bodies": 7,
+          "dots": 25588,
+          "paths": 6,
+          "stars": 8920
+        }
+      }
+    }
+  ],
+  "errors": []
+}
