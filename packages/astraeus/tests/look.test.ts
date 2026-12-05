@@ -4,7 +4,15 @@ import { Scene } from "../src/api/scene";
 import { earth } from "../src/api/bodies";
 import { glowLookOf, markerSettingsOf, DEFAULT_BODY_MARKER } from "../src/app/bodyDraw";
 import { featureMinBodyPxOf, DEFAULT_FEATURE_MIN_BODY_PX } from "../src/app/FeatureMarkers";
-import { LOOK_FIELDS, lookName, lookWith, pointPxOf, resolveLook, type LookInput } from "../src/app/look";
+import {
+  LOOK_FIELDS,
+  lookName,
+  lookWith,
+  pointBrightnessOf,
+  pointPxOf,
+  resolveLook,
+  type LookInput,
+} from "../src/app/look";
 import { labelStyleOf } from "../src/app/labelStyle";
 import { timeLookOf } from "../src/app/timeLook";
 import { DEFAULT_SKY_COLOURS, skyColoursOf, skyFadeInSecondsOf } from "../src/app/skyFigures";
@@ -253,6 +261,15 @@ const CASES: readonly {
     asked: "0.5",
     askedValue: 0.5,
     read: (l) => pointPxOf(l).pointMinPx,
+    defaultRead: 1,
+  },
+  {
+    key: "pointBrightness",
+    set: 1.5,
+    param: "pointbrightness",
+    asked: "0.25",
+    askedValue: 0.25,
+    read: (l) => pointBrightnessOf(l).pointBrightness,
     defaultRead: 1,
   },
 ];

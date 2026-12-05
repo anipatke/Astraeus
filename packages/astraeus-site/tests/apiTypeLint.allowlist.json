@@ -75,6 +75,11 @@
       "reason": "a brightness multiplier, no unit"
     },
     {
+      "field": "pointBrightness",
+      "reason": "a brightness multiplier on every fixed-point set (1 = unchanged, 0 to 2): a ratio, no unit (O-106 T-486, look pointBrightness)",
+      "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Yes, approve it (Recommended)\" for the unitless look pointBrightness (O-106 T-486, session orchestrate-o106-20261205)" }
+    },
+    {
       "field": "brightness",
       "reason": "a brightness multiplier, no unit"
     },

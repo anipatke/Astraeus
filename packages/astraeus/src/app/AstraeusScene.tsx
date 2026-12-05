@@ -204,6 +204,8 @@ export interface SceneControls {
   /** The fixed points' sizes for weight 1 and 0 (live; the looks of the same names). Absent: the defaults. */
   pointMaxPx?: number;
   pointMinPx?: number;
+  /** Every fixed-point set's brightness, 0 to 2 (live; the look of the same name). Absent: 1. */
+  pointBrightness?: number;
 }
 
 export type SceneReadout = DebugReadout;

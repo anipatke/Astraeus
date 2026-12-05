@@ -107,6 +107,8 @@ export interface LookInput {
   readonly pointMaxPx?: number;
   /** Px of a `sizeWeights` 0 point, 0 to 32. Default 1. */
   readonly pointMinPx?: number;
+  /** How bright every fixed-point set draws, 0 to 2 (glow layers included), page address `pointbrightness`. Default 1, which draws as before. */
+  readonly pointBrightness?: number;
 }
 
 /** The looks a running viewer shows, every one filled in (`ViewerHandle.look`): the scene's `setLook`, the page address and the Developer drawer laid over the defaults. `sunGlow` is absent in a scene without the Sun. */
@@ -142,4 +144,5 @@ export interface LookRead {
   readonly interface: Required<InterfaceLook>;
   readonly pointMaxPx: number;
   readonly pointMinPx: number;
+  readonly pointBrightness: number;
 }

@@ -23,7 +23,8 @@ export type LookParam =
   | "loadfade"
   | "desktop"
   | "pointmax"
-  | "pointmin";
+  | "pointmin"
+  | "pointbrightness";
 
 /** How a look is written: a number in a range, an `on`/`off` switch, a switch the address can only turn off, a CSS colour text or a font-family text. */
 export type LookKind =
@@ -101,12 +102,19 @@ export const LOOK_FIELDS: readonly LookField[] = [
   // The fixed points' sizes for weight 1 and 0 (O-104 T-479, I-213): live, with Developer drawer sliders.
   range(["pointMaxPx"], "pointmax", 0, POINT_PX_LIMIT),
   range(["pointMinPx"], "pointmin", 0, POINT_PX_LIMIT),
+  // The fixed points' brightness (T-486): live, with a Developer drawer slider.
+  range(["pointBrightness"], "pointbrightness", 0, 2),
 ];
 
 /** The fixed points' sizes in force (a look, or the live controls, which hold the same keys), defaults filled in. */
 export const pointPxOf = (look: Pick<LookInput, "pointMaxPx" | "pointMinPx">) => ({
   pointMaxPx: look.pointMaxPx ?? 6,
   pointMinPx: look.pointMinPx ?? 1,
+});
+
+/** The fixed points' brightness in force (a look, or the live controls), default 1 filled in. */
+export const pointBrightnessOf = (look: Pick<LookInput, "pointBrightness">) => ({
+  pointBrightness: look.pointBrightness ?? 1,
 });
 
 /** The name a look is called in a message: `sunGlow.sizePx`. */

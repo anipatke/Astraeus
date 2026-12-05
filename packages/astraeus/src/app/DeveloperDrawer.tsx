@@ -104,9 +104,9 @@ export interface DeveloperDrawerProps {
     readonly setUpChoice: (choice: ViewUp) => void;
     readonly markerPx: number;
     readonly setMarkerPx: (value: number) => void;
-    /** The fixed points' sizes for weight 1 and 0 (the looks `pointMaxPx`, `pointMinPx`). */
-    readonly pointPx: { readonly pointMaxPx: number; readonly pointMinPx: number };
-    readonly setPointPx: (sizes: { readonly pointMaxPx: number; readonly pointMinPx: number }) => void;
+    /** The fixed points' sizes for weight 1 and 0 and their brightness (the looks `pointMaxPx`, `pointMinPx`, `pointBrightness`). */
+    readonly pointPx: PointLooks;
+    readonly setPointPx: (looks: PointLooks) => void;
     readonly loadFade: number;
     readonly setLoadFade: (value: number) => void;
     readonly loopOn: boolean;
@@ -143,6 +143,13 @@ export interface DeveloperDrawerProps {
     readonly setSheetShown: (percent: number) => void;
     readonly setInterfaceShown: (look: InterfaceLookRead) => void;
   };
+}
+
+/** The fixed points' live looks the Points fold edits. */
+interface PointLooks {
+  readonly pointMaxPx: number;
+  readonly pointMinPx: number;
+  readonly pointBrightness: number;
 }
 
 export default function DeveloperDrawer({
@@ -262,30 +269,6 @@ export default function DeveloperDrawer({
                   setMarkerPx(value);
                 }}
               />
-              {runtime.fixedPoints?.length
-                ? (
-                    [
-                      ["pointMaxPx", "Largest point (px)", "point-max-value"],
-                      ["pointMinPx", "Smallest point (px)", "point-min-value"],
-                    ] as const
-                  ).map(([key, label, testId]) => (
-                    <SettingSlider
-                      key={key}
-                      label={label}
-                      ariaLabel={label}
-                      testId={testId}
-                      display={pointPx[key].toFixed(2)}
-                      min={0}
-                      max={POINT_PX_LIMIT}
-                      step={0.25}
-                      value={pointPx[key]}
-                      onChange={(value) => {
-                        controls.current[key] = value;
-                        setPointPx({ ...pointPx, [key]: value });
-                      }}
-                    />
-                  ))
-                : null}
               <SettingSlider
                 label="Loading fade (s, next load)"
                 ariaLabel="Loading fade"
@@ -320,6 +303,39 @@ export default function DeveloperDrawer({
                   Loop playback
                 </button>
               </SettingButtons>
+            </>
+          ),
+        },
+    !runtime.fixedPoints?.length
+      ? null
+      : {
+          id: "points",
+          title: "Points",
+          body: (
+            <>
+              {(
+                [
+                  ["pointMaxPx", "Largest point (px)", "point-max-value", 0, POINT_PX_LIMIT, 0.25],
+                  ["pointMinPx", "Smallest point (px)", "point-min-value", 0, POINT_PX_LIMIT, 0.25],
+                  ["pointBrightness", "Point brightness", "point-brightness-value", 0, 2, 0.05],
+                ] as const
+              ).map(([key, label, testId, min, max, step]) => (
+                <SettingSlider
+                  key={key}
+                  label={label}
+                  ariaLabel={label}
+                  testId={testId}
+                  display={pointPx[key].toFixed(2)}
+                  min={min}
+                  max={max}
+                  step={step}
+                  value={pointPx[key]}
+                  onChange={(value) => {
+                    controls.current[key] = value;
+                    setPointPx({ ...pointPx, [key]: value });
+                  }}
+                />
+              ))}
             </>
           ),
         },

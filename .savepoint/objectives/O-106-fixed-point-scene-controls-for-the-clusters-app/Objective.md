@@ -1,7 +1,7 @@
 ---
 id: O-106
 title: Fixed-point scene controls for the clusters app
-status: planned
+status: in_progress
 depends_on: []
 release: G-030
 priority: high

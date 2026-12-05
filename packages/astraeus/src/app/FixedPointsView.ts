@@ -20,7 +20,7 @@ import type { FixedPointsLayer } from "./experienceDefinition";
 import { dotMaterial } from "./dotMaterial";
 import type { FloatingOrigin } from "./floatingOrigin";
 import { eqjToRenderVector, TRACK_LAYER, type RenderVector } from "./renderCoordinates";
-import { pointPxOf } from "./look";
+import { pointBrightnessOf, pointPxOf } from "./look";
 import type { LookInput } from "../api/look";
 import type { PointsScreenReadout } from "./PointsView";
 
@@ -29,8 +29,9 @@ export const TWINKLE_STEPS_PER_SECOND = 12;
 
 /** Inserted into three's point vertex shader: a size per point (`uSize.x + uSize.y * pointSize` px), an optional brightness wobble, and an in-front point kept inside the clip volume (a point nearer than the near plane still draws). */
 export const FIXED_POINTS_GLSL = {
-  head: "attribute float pointSize;\nuniform vec2 uFlicker;\nuniform vec2 uSize;\nvoid main() {",
-  color: "#include <color_vertex>\nvColor *= 1.0 + uFlicker.x * sin(uFlicker.y + float(gl_VertexID) * 2.39996);",
+  head: "attribute float pointSize;\nuniform vec2 uFlicker;\nuniform vec2 uSize;\nuniform float uBright;\nvoid main() {",
+  color:
+    "#include <color_vertex>\nvColor *= uBright * (1.0 + uFlicker.x * sin(uFlicker.y + float(gl_VertexID) * 2.39996));",
   size: "gl_PointSize = size * (uSize.x + uSize.y * pointSize);",
   clip: "#include <project_vertex>\nif (gl_Position.w > 0.0) gl_Position.z = clamp(gl_Position.z, -gl_Position.w, gl_Position.w);",
 };
@@ -55,6 +56,8 @@ export class FixedPointsView {
   readonly #flicker = { value: [0, 0] };
   /** The px a point of size 0 has, and the px added per unit of size: from the looks for a weighted set, else (0, 1); both times `sizeScale`. */
   readonly #size = { value: [0, 0] };
+  /** Every point's colour is scaled by this (the look `pointBrightness`, glow layers included). */
+  readonly #bright = { value: 1 };
   readonly #sizes: Float32Array;
   /** The offset last written into the 32-bit positions (centre minus floating origin); NaN: never written. */
   readonly #written: [number, number, number] = [Number.NaN, 0, 0];
@@ -150,7 +153,7 @@ export class FixedPointsView {
     heightPx: number,
     delta: number,
     reducedMotion: boolean,
-    look: Pick<LookInput, "pointMaxPx" | "pointMinPx"> = {},
+    look: Pick<LookInput, "pointMaxPx" | "pointMinPx" | "pointBrightness"> = {},
   ): boolean {
     const offset = origin.toLocal(this.#centre);
     const { pointMaxPx, pointMinPx } = pointPxOf(look);
@@ -163,6 +166,11 @@ export class FixedPointsView {
     let changed = size[0] !== low * scale || size[1] !== per * scale;
     size[0] = low * scale;
     size[1] = per * scale;
+    const { pointBrightness } = pointBrightnessOf(look);
+    if (this.#bright.value !== pointBrightness) {
+      this.#bright.value = pointBrightness;
+      changed = true;
+    }
     if (offset.some((v, k) => v !== this.#written[k])) {
       const out = this.#positions.array as Float32Array;
       for (let i = 0; i < out.length; i += 1) out[i] = this.#local[i]! + offset[i % 3]!;
@@ -251,6 +259,7 @@ export class FixedPointsView {
   #patch(shader: WebGLProgramParametersWithUniforms): void {
     shader.uniforms.uFlicker = this.#flicker;
     shader.uniforms.uSize = this.#size;
+    shader.uniforms.uBright = this.#bright;
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", FIXED_POINTS_GLSL.head)
       .replace("#include <color_vertex>", FIXED_POINTS_GLSL.color)

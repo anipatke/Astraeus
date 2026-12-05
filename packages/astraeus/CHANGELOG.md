@@ -2,6 +2,15 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
+## 0.14.1
+
+- Added (O-106 T-486): the look `pointBrightness`, 0 to 2, default 1, which scales every fixed-point set's brightness, glow layers included. Live through `setLook` and `look`, the page address (`pointbrightness`) and a "Point brightness" slider; the default draws exactly as 0.14.0. `LookInput` and `LookRead` gain the field.
+- Fixed (O-106 T-486): the Developer drawer's "Largest point (px)" and "Smallest point (px)" sliders, which 0.14.0 listed as shown for any scene with a fixed-point set, hid in a scene whose sky was off and that held no body, orbit path or story. They now sit in their own "Points" fold, shown whenever the scene holds at least one fixed-point set.
+
+### Breaking changes in 0.14.1
+
+- `LookRead` and `LookInput` have a new member, `pointBrightness`. Migration: code that only reads `handle.look` or passes `setLook` objects needs nothing; code that builds a whole `LookRead` (a test stand-in) adds `pointBrightness: 1`.
+
 ## 0.14.0 (2026-12-05)
 
 Public fixed-point sets: `scene.addFixedPoints` for catalogues of stars, clusters or any points at fixed places, with per-point colour and size and live size looks. A minor bump: new public members and one new error code that an exhaustive `switch` must handle (below, with its migration); the `astraeus-data*` packages' `astraeus` peer moves to `>=0.14.0 <0.15.0`.

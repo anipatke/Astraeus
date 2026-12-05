@@ -3409,6 +3409,11 @@
           "name": "pointMinPx",
           "optional": true,
           "signature": "number | undefined"
+        },
+        {
+          "name": "pointBrightness",
+          "optional": true,
+          "signature": "number | undefined"
         }
       ]
     },
@@ -3499,6 +3504,11 @@
         },
         {
           "name": "pointMinPx",
+          "optional": false,
+          "signature": "number"
+        },
+        {
+          "name": "pointBrightness",
           "optional": false,
           "signature": "number"
         }
