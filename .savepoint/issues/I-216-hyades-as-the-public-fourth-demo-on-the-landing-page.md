@@ -2,11 +2,18 @@
 id: I-216
 title: Hyades as the public fourth demo on the landing page
 type: other
-status: open
+status: resolved
 source:
   kind: report
   actor: {role: owner, session: orchestrate-o104-20261205}
   at: '2026-12-04T20:57:25Z'
+resolution:
+  disposition: verified
+  check: C-232
+  actor: {role: checker, session: check-o105-recheck-20261205}
+  at: '2026-12-05T03:50:00Z'
+  reason: 'Proof Needed met; C-232 CLEAR.'
+checks: [C-231, C-232]
 history:
   - at: '2026-12-04T20:57:25Z'
     actor: {role: owner, session: orchestrate-o104-20261205}
@@ -21,6 +28,11 @@ history:
     kind: rechecked
     note: 'C-231 (NEEDS WORK on I-218 and I-219, not on this Issue): every Proof Needed item is met on 27c80ead. Licence terms are read and recorded in credits/hyades.md and on the Data page. The public build serves app.html?experience=hyades with its data: checker probe on a scratch public build, 0 errors, hyades-hr24 chunk 200. publicBuild.test is updated. Four cards sit 2 by 2 at 1280x720 and 768x1024 and in one column at 375x667, with no overlaps and no horizontal scroll. The heading and og:description say four. The owner look is recorded in T-484. Not resolved as verified because C-231 is not CLEAR; a CLEAR recheck may verify it.'
     check: C-231
+  - at: '2026-12-05T03:50:00Z'
+    actor: {role: checker, session: check-o105-recheck-20261205}
+    kind: rechecked
+    note: 'Every Proof Needed item met and still met on 3e30e336: licence terms recorded (credits/hyades.md notes, Data page rows); public build serves app.html?experience=hyades (check:public-build green, docs/evidence/public-build-20261205T034133Z; smoke loads it at both sizes); publicBuild test updated; landing grid, heading and og:description unchanged since C-231; owner look recorded in T-484.'
+    check: C-232
 ---
 
 # I-216: Hyades as the public fourth demo on the landing page

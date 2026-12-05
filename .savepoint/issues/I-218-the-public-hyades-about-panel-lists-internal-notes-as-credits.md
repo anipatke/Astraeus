@@ -2,16 +2,22 @@
 id: I-218
 title: The public Hyades About panel lists internal notes as credits
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-231
   actor: {role: checker, session: check-o105-20261205}
   at: '2026-12-05T02:40:00Z'
 tasks: [T-483]
-checks: [C-231]
+checks: [C-231, C-232]
 guardrail_ids: [PROV-02]
 severity: medium
+resolution:
+  disposition: verified
+  check: C-232
+  actor: {role: checker, session: check-o105-recheck-20261205}
+  at: '2026-12-05T03:50:00Z'
+  reason: 'Visitor CREDITS.md and a credit-row guard for every demo; C-232 CLEAR.'
 history:
   - at: '2026-12-05T02:40:00Z'
     actor: {role: checker, session: check-o105-20261205}
@@ -22,6 +28,11 @@ history:
     actor: {role: executor, session: repair-i218-i219-20261205}
     kind: repair_attempted
     note: 'Curated `packages/astraeus-demo-hyades/credits/CREDITS.md` (the Data page''s three Hyades rows, each with a trailing source link); `credits/hyades.md` kept as the notes file (retitled; technical notes, licence reading and owner decisions unchanged) and no longer read by the About; main.tsx DEMOS.hyades imports `credits/CREDITS.md?raw`. General rule: new `tests/demoCreditRows.test.ts` reads every `import("<pkg>/credits/<file>?raw")` in main.tsx and fails on any `- ` line that is not a Data page Credits row ("<title>, <label>: <text>") with a link; planted `- ` line and hyades.md as credits both fail. `load-budget.mjs` Hyades page set drops the old `hyades.js` credits chunk (limits unchanged). demoAbout, demoCreditRows, assetsPageCredits and demo-hyades tests pass; `npm run check:public-build` passed (docs/evidence/public-build-20261205T024649Z).'
+  - at: '2026-12-05T03:50:00Z'
+    actor: {role: checker, session: check-o105-recheck-20261205}
+    kind: rechecked
+    note: 'C-232: the built Hyades About lists the three Data page rows (Gaia DR3, Hunt & Reffert 2024, Aldebaran/Hipparcos) each with its link, then the picture records every About adds (Sun texture, Milky Way); no notes. hyades.md keeps the notes and is not imported. demoCreditRows.test.ts fails on a planted line and on hyades.md as credits; demoAbout, assetsPageCredits and demo-hyades tests pass in npm test (5,951 passed); check:public-build green.'
+    check: C-232
 ---
 
 # I-218: The public Hyades About panel lists internal notes as credits

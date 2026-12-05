@@ -2,16 +2,22 @@
 id: I-219
 title: The browser smoke step does not open the public Hyades page
 type: verification
-status: open
+status: resolved
 source:
   kind: check
   check: C-231
   actor: {role: checker, session: check-o105-20261205}
   at: '2026-12-05T02:40:00Z'
 tasks: [T-483]
-checks: [C-231]
+checks: [C-231, C-232]
 guardrail_ids: [TEST-01]
 severity: medium
+resolution:
+  disposition: verified
+  check: C-232
+  actor: {role: checker, session: check-o105-recheck-20261205}
+  at: '2026-12-05T03:50:00Z'
+  reason: 'Smoke opens every DEMOS key, Hyades included; C-232 CLEAR.'
 history:
   - at: '2026-12-05T02:40:00Z'
     actor: {role: checker, session: check-o105-20261205}
@@ -26,6 +32,11 @@ history:
     actor: {role: executor, session: repair-i218-i219-20261205}
     kind: repair_attempted
     note: 'Owner decision "Engine reports them (Recommended)": `FixedPointsView.screenReadout(camera)` reports every point in view to the `data-points` readout (diagnostics only), passed with the body sets in `placeViews` (sceneFrame.ts); `placeFixedPoints` now runs before `placeViews` so the readout is this frame''s. New `packages/astraeus/tests/fixedPointsReadout.test.ts` (made-up set): in-view count, none when looking away or hidden, and present in the frame''s `data-points`. Engine first open 1,854,692/531,993 -> 1,854,711/531,997 B (raw/gzip; caps 1,855,000/532,100); `npm run check:pack` pass. `npm run check:browser -- --step smoke` (docs/evidence/browser-steps-20261205T025540Z): 18/18 loads pass, hyades ok at desktop and phone, step 47 s (limit 65 s). `npm run check:public-build` passed (docs/evidence/public-build-20261205T025536Z). Design.md updated (Verification in tiers, Fixed points, Hyades demo, package map).'
+  - at: '2026-12-05T03:50:00Z'
+    actor: {role: checker, session: check-o105-recheck-20261205}
+    kind: rechecked
+    note: 'C-232 browser run (docs/evidence/browser-quick-20261205T034146Z): smoke 9 views including hyades, 18 loads, 0 failed; hyades ok at desktop (512 dots) and phone (503 dots); smoke 47 s within 65 s. Smoke views come from main.tsx DEMOS keys via public-demos.mjs; smokeDemoViews.test.ts fails on a planted key.'
+    check: C-232
 ---
 
 # I-219: The browser smoke step does not open the public Hyades page
