@@ -26,7 +26,7 @@ export const ENGINE_EXAMPLE_DIR = join(root, "examples", "hello-scene", "dist");
  * Raised 2026-12-05 to 532,500 B gzip (raw unchanged) (owner-approved "Raise to 532,500, republish (Recommended)", release 0.14.0): the publish runner measured 1,854,824 B raw / 532,228 B gzip against 1,854,711 / 531,997 locally (zlib about 230 B worse this time); the first release run (47477268491) stopped at check:pack before publishing.
  * `npm run check:pack` (tools/check-packs.mjs) builds the example from the dist it just built and holds it to this limit; `npm test` no longer builds it (T-382).
  */
-export const ENGINE_LIMIT = { rawLimit: 1_855_000, gzipLimit: 532_500 }; // gzip: "Raise to 532,500, republish (Recommended)" (release 0.14.0); raw: O-104 T-481
+export const ENGINE_LIMIT = { rawLimit: 1_859_500, gzipLimit: 533_800 }; // O-106 T-492: owner 2026-12-05 "Raise to 1,859,500 / 533,800 (Recommended)" (measured 1,859,037 / 533,441 with the six 0.14.1 additions; ~360 B gzip runner headroom). Before: gzip: "Raise to 532,500, republish (Recommended)" (release 0.14.0); raw: O-104 T-481
 
 /** The plain example's first download against the engine limit. Returns { ok, raw, gzip, rawLimit, gzipLimit, problems }. */
 export function checkEngineBudget({ exampleDir = ENGINE_EXAMPLE_DIR, limit = ENGINE_LIMIT } = {}) {

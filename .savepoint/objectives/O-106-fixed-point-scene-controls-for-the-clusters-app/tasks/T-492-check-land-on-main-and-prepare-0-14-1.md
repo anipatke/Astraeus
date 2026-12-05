@@ -2,7 +2,8 @@
 id: T-492
 title: Check, land on main and prepare 0.14.1
 objective: O-106
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-492, reason: 'Owner said "Orchestrate 0106" (2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o106-20261205}, recorded_at: '2026-12-05T08:36:16Z'}
 depends_on: [{task: T-486, requires: clear}, {task: T-487, requires: clear}, {task: T-488, requires: clear}, {task: T-489, requires: clear}, {task: T-490, requires: clear}, {task: T-491, requires: clear}]
 owner_validation: {required: true}
@@ -57,7 +58,11 @@ Full Objective Check under `docs/agents/verification.md` and `agent-skills/refer
 
 ## Technical Evidence
 
-Pending execution.
+Coordinator, 2026-12-05 (session orchestrate-o106-20261205):
+- Size: `npm run measure:example` first-open total 1,859,037 B raw / 533,441 B gzip (was 1,854,711 / 531,997 at 0.14.0) against 1,855,000 / 532,500. Owner: "Raise to 1,859,500 / 533,800 (Recommended)"; `ENGINE_LIMIT` in `packages/astraeus-site/tools/validate/engine-budget.mjs` updated with the quote (~360 B gzip runner headroom). Earlier in T-489 the owner raised `api/index.html` gzip 48,500 -> 48,800 ("Raise to 48,800 (Recommended)").
+- Design reconciliation, one line per drift note: T-486 Points fold, `uBright`, `pointBrightnessOf` -> Design "Headless use and looks as settings" and "Core layers and demos" (fixed points); T-487 picker `display` and the compact-form rule -> "Viewer interface"; T-488 views over set ids and stage 5b -> "Views of one scene", fixed-point known gaps updated; T-489 shared counter, `countDrawnFrame`, `useFrameReport` -> "A lighter frame loop"; T-490 lazy star file, stage 4a -> "The sky view"; T-491 `ShelfRuntime.look`, `lookSliders` low/high, Hyades Sizes -> "Viewer interface" and the Hyades paragraph; the `api/shelf.html` headroom note -> "Size budgets are split". `POINT_LOOK_STEPS` shared -> looks paragraph. None left non-architectural.
+- Full gate on the branch after T-490: lint 0, typecheck 0, npm test 387 files / 6,016 tests pass.
+- Pending: Full Objective Check; then the owner's merge go-ahead; release prep; publish only on the owner's yes.
 
 ## Drift Notes
 
