@@ -178,6 +178,22 @@ describe("assets page credits match the AssetLicence records (T-064)", () => {
     expect(html).not.toMatch(/st local|This machine only|CAMS/);
   });
 
+  it("credits the Hyades demo's three sources as each asks (O-105 T-483)", () => {
+    const gaia = rows.get("Hyades stars (Gaia DR3)");
+    expect(gaia?.licence).toBe("Credit: ESA, Gaia DPAC");
+    for (const words of ["ESA/Gaia/DPAC", "Gaia Collaboration 2016", "Gaia Collaboration 2023"])
+      expect(gaia?.text, words).toContain(words);
+    const hunt = rows.get("Hyades membership");
+    for (const words of ["Hunt & Reffert 2024", "A&A 686, A42", "CDS/VizieR", "J/A+A/686/A42"])
+      expect(hunt?.text, words).toContain(words);
+    const hip = rows.get("Aldebaran (Hipparcos)");
+    expect(hip?.licence).toBe("CC BY-NC 3.0 IGO");
+    for (const words of ["Credit: ESA", "ESA 1997", "ESA SP-1200", "van Leeuwen 2007"])
+      expect(hip?.text, words).toContain(words);
+    for (const title of ["Hyades stars (Gaia DR3)", "Hyades membership", "Aldebaran (Hipparcos)"])
+      expect(rows.get(title)?.status, title).toBe("ok");
+  });
+
   it("states that CC BY-SA 4.0 covers the star file only, as the record's file header does", () => {
     const stars = rows.get("Bright stars");
     expect(stars?.licence).toBe("CC BY-SA 4.0");

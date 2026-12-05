@@ -1,6 +1,6 @@
 # Hyades snapshot credits
 
-Used only by the O-103 renderer comparison spike. The package is private and is not in the public site build; `data/hyades-hr24.json` stays out of every distributable build.
+The credits of the Hyades demo (`app.html?experience=hyades`). The demo is in the public site build from O-105 T-483, with `data/hyades-hr24.json` (927 members) and `data/aldebaran.json`. The credit lines each source asks for are on the site's Data page (Credits).
 
 ## Sources
 
@@ -20,9 +20,10 @@ Used only by the O-103 renderer comparison spike. The package is private and is 
 - ICRS is treated as EQJ when converting to km (they differ by under 0.1 arcsec).
 - `src/stress.ts` is synthetic (`provenance.sourceType: "illustrative"`): made-up points shaped like the cluster, never data.
 
-## Reuse terms, checked 2026-12-04
+## Reuse terms, read 2026-12-04 and 2026-12-05
 
-- CDS/VizieR, <https://cds.unistra.fr/legals/>: "The Data Sets must be cited in any work or product that uses them by including - if available - the DOI (Digital Object Identifier), as well as the source by mentioning the CDS service that supplied them ... at least: ... \"CDS/VizieR\"". Suggested acknowledgement: "This research has made use of the VizieR catalogue access tool, CDS, Strasbourg Astronomical Observatory, France" (DOI 10.26093/cds/vizier). The page's "any other use ... without the prior written consent of the CDS is prohibited" sentence is about the CDS logos. The older rules page (cds.u-strasbg.fr/vizier-org/licences_vizier.html) returned 404 on this date, so the legals page was the one read; it states no separate licence for catalogue rows.
-- Gaia DR3, <https://gea.esac.esa.int/archive/documentation/GDR3/Miscellaneous/sec_credit_and_citation_instructions/>: "The Gaia data are open and free to use, provided credit is given to 'ESA/Gaia/DPAC'." The acknowledgement is "This work has made use of data from the European Space Agency (ESA) mission Gaia". Cite Gaia Collaboration 2016 (The Gaia mission) and Gaia Collaboration 2023 (Gaia DR3: Summary of the contents and survey properties).
-- Not checked: the per-catalogue ReadMe of J/A+A/686/A42 and the Hipparcos terms.
-- 2026-12-04, owner decision "Push as is, with credits": this extract is on the public GitHub branch `o103-hyades-renderer-spike` (not in any build or package). The VizieR catalogue pages for J/A+A/686/A42 and I/311 state no separate licence; the J/A+A/686/A42 ReadMe was unavailable that day (CDS "Page unavailable"). Read it, and the Hipparcos terms, when it is back. The extract stays out of distributable builds, so nothing is redistributed by this spike; revisit before any public use.
+- CDS/VizieR, <https://cds.unistra.fr/legals/>: "The Data Sets must be cited in any work or product that uses them by including - if available - the DOI (Digital Object Identifier), as well as the source by mentioning the CDS service that supplied them ... at least: ... \"CDS/VizieR\"". Suggested acknowledgement: "This research has made use of the VizieR catalogue access tool, CDS, Strasbourg Astronomical Observatory, France" (DOI 10.26093/cds/vizier). The page's "any other use ... without the prior written consent of the CDS is prohibited" sentence is about the CDS logos.
+- Hunt & Reffert 2024 (VizieR J/A+A/686/A42): no catalogue licence was found (the catalogue ReadMe returned 404 on 2026-12-05). The arXiv preprint 2403.05143 is CC BY 4.0. Owner decision: "Cite and publish" (cite the paper and the data set, name CDS/VizieR).
+- Gaia DR3, <https://gea.esac.esa.int/archive/documentation/GDR3/Miscellaneous/sec_credit_and_citation_instructions/>: "The Gaia data are open and free to use, provided credit is given to 'ESA/Gaia/DPAC'." ESA's terms table form: "Credit: ESA, Gaia DPAC". The acknowledgement is "This work has made use of data from the European Space Agency (ESA) mission Gaia". Cite Gaia Collaboration 2016 (The Gaia mission) and Gaia Collaboration 2023 (Gaia DR3: Summary of the contents and survey properties). All 927 stars' values are Gaia DR3.
+- Hipparcos (Aldebaran only), <https://www.cosmos.esa.int/web/hipparcos/catalogues> and <https://www.cosmos.esa.int/web/esdc/terms-and-conditions>: "The Hipparcos and Tycho Catalogues are distributed under the CC BY-NC 3.0 IGO licence"; credit "Credit: ESA". Cite ESA 1997, ESA SP-1200, and van Leeuwen 2007 for the new reduction values used. NonCommercial: the public site is not commercial; revisit if that changes. Owner decision: "Keep it, credit ESA".
+- 2026-12-04, owner decision "Push as is, with credits": the extract was first on the public GitHub branch `o103-hyades-renderer-spike`.

@@ -59,3 +59,12 @@ describe("the page entry's address forms", () => {
     expect(shower.kind === "showers" && shower.choice.switcher.keep).toBeUndefined();
   });
 });
+
+describe("the single-scene demos of real data (O-105 T-483)", () => {
+  const withDemos: EntryLists = { ...LISTS, demos: ["hyades"] };
+  it("opens hyades where the build lists it, and the default where it does not", () => {
+    expect(chooseEntry("?experience=hyades&members=all", withDemos)).toEqual({ kind: "demo", name: "hyades" });
+    expect(chooseEntry("?experience=hyades", LISTS)).toEqual({ kind: "apollo" });
+    expect(chooseEntry("?experience=hyades", { ...withDemos, demos: [] })).toEqual({ kind: "apollo" });
+  });
+});

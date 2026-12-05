@@ -230,7 +230,6 @@ export const SYNTHETIC_KEYS = [
   "synthetic-lookout",
   "synthetic-two-viewers",
   "synthetic-group-labels",
-  "hyades",
 ];
 
 /**

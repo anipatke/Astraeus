@@ -91,7 +91,7 @@ describe("every demo's About (O-079 T-327)", () => {
     expect(MAIN).toContain("built.scene.setAbout(demoAbout(built));");
     for (const name of ["astraeus-demo-apollo11", "astraeus-demo-planets", "astraeus-demo-showers"])
       expect(MAIN).toContain(`import("${name}/credits/CREDITS.md?raw")`);
-    expect(MAIN.match(/credits: credits\.default/g)).toHaveLength(4); // the three demos and the local-only Hyades spike (O-103 T-472, `astraeus-demo-hyades/credits/hyades.md?raw`)
+    expect(MAIN.match(/credits: credits\.default/g)).toHaveLength(4); // the three demos and the public Hyades demo (O-103 T-472, public at O-105 T-483, `astraeus-demo-hyades/credits/hyades.md?raw`)
   });
 
   it("names each demo and lists at least one credit, every link an http(s) address, and the scene accepts it", () => {

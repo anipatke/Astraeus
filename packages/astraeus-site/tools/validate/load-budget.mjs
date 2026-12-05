@@ -191,6 +191,26 @@ export const ALL_PAGES = [
     gzipLimit: 2_730_000,
   }),
   planetView("mars", ["mars-2k.jpg"], { rawLimit: 2_420_000, gzipLimit: 1_230_000 }),
+  // O-105 T-483: the Hyades page (the data, scene, credits, bar, size, membership and Moon chunks). Owner 2026-12-05: "Limit plus guard test (Recommended)". Own share measured on the public build of 2026-12-05: 1,783,480 B raw, 562,894 B gzip (the page, the sky stars, the engine's libraries, the Hyades chunks with hyades-hr24 at 98.9 kB raw; the engine's own share is subtracted); limits are that plus 5%, rounded up to the next 1,000 bytes. No pictures are listed: the Moon switch is a drawn sky figure, not a picture, so the page fetches none (the sets list the pictures an experience draws).
+  {
+    id: "app.html?experience=hyades",
+    files: [
+      ...APP_SHARED,
+      "hyadesScene.js",
+      "hyades-hr24.js",
+      "aldebaran.js",
+      "hyades.js",
+      "membership.js",
+      "sizeControls.js",
+      "hyadesBar.js",
+      "moonToggle.js",
+      "FixedPointsView.js",
+      "centre.js",
+      "scene.js",
+    ],
+    rawLimit: 1_873_000,
+    gzipLimit: 592_000,
+  },
   // The showers pages list only the chosen shower's panels chunk (`storyPanels`), not every story's (T-152).
   {
     id: "app.html?experience=showers",

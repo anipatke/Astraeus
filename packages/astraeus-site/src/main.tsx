@@ -15,7 +15,7 @@ import { showerEntryName, type ShowerEntry } from "./showerSwitch";
 const app = document.querySelector<HTMLElement>("#app");
 if (!app) throw new Error("Astraeus entry element #app is missing");
 const host: HTMLElement = app;
-// The entry chooses the experience: Apollo by default, the planets with ?experience=planets (&planet=<name> picks one; ?experience=jupiter-io still opens Jupiter), the meteor showers with ?experience=showers (&shower=<name> picks one), a made-up one with ?experience=synthetic (synthetic-ring, a made-up debris ring; synthetic-belt, a made-up Sun-centred belt with a declared camera reach; synthetic-listed, made-up orbits listed one by one; synthetic-eccentric, the belt with a made-up 51 AU orbit; synthetic-probe, a made-up probe path fixed to the Sun beside enlarged planets, O-046; synthetic-journey, a made-up 1977-to-170-AU probe journey past Jupiter and Saturn with their moons at their dates, O-047; synthetic-views, two made-up probes with three views, O-051; synthetic-lookout, a made-up scene that opens looking out from Earth, O-064; synthetic-two-viewers, the Sun, Earth, a belt and a marker drawn by two viewers one above the other, O-092; synthetic-group-labels, two made-up swarms of four groups each with one host label on each, a ring that names itself and a text-only label, O-101).
+// The entry chooses the experience: Apollo by default, the planets with ?experience=planets (&planet=<name> picks one; ?experience=jupiter-io still opens Jupiter), the meteor showers with ?experience=showers (&shower=<name> picks one), the Hyades cluster with ?experience=hyades, a made-up one with ?experience=synthetic (synthetic-ring, a made-up debris ring; synthetic-belt, a made-up Sun-centred belt with a declared camera reach; synthetic-listed, made-up orbits listed one by one; synthetic-eccentric, the belt with a made-up 51 AU orbit; synthetic-probe, a made-up probe path fixed to the Sun beside enlarged planets, O-046; synthetic-journey, a made-up 1977-to-170-AU probe journey past Jupiter and Saturn with their moons at their dates, O-047; synthetic-views, two made-up probes with three views, O-051; synthetic-lookout, a made-up scene that opens looking out from Earth, O-064; synthetic-two-viewers, the Sun, Earth, a belt and a marker drawn by two viewers one above the other, O-092; synthetic-group-labels, two made-up swarms of four groups each with one host label on each, a ring that names itself and a text-only label, O-101).
 // Each is its own chunk, fetched only for the experience asked for (I-022), so the others' code and data never download.
 // The made-up (synthetic) ones are test experiences: the dev server mounts them, a public build (ASTRAEUS_PUBLIC_BUILD=1) leaves them out of the bundle, so they fall back to the default experience (T-068).
 // Each is a `Scene` built on the public API; `mount` draws it, with the data it needs.
@@ -67,70 +67,6 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
       },
       "synthetic-group-labels": async () =>
         own((await import("./synthetic/syntheticGroupLabelsScene")).buildSyntheticGroupLabelsScene()),
-      // The Hyades demo (O-103, trimmed at O-104 T-480): real Gaia data, local only, so it sits with the made-up ones that a public build leaves out. `?experience=hyades`; the bar has the membership toggle (the picker), Fly to core, Fly to Earth, Moon and Sizes.
-      // The main cluster (within 9 pc of the centre) unless `&members=all`; the toggle reopens with the camera carried. The Sizes sliders set the engine's point size looks live (`&pointmax=`, `&pointmin=` in the address). The Earth marker is on. `&moon=1` starts the Moon switch on (Earth view only).
-      hyades: async () => {
-        const [
-          { buildHyadesScene, FLY_TARGETS, HYADES_LABEL },
-          members,
-          sizing,
-          bar,
-          moonToggle,
-          snapshot,
-          aldebaran,
-          credits,
-        ] = await Promise.all([
-          import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
-          import("astraeus-demo-hyades/experiences/hyades/membership"),
-          import("astraeus-demo-hyades/experiences/hyades/sizeControls"),
-          import("astraeus-demo-hyades/experiences/hyades/hyadesBar"),
-          import("astraeus-demo-hyades/experiences/hyades/moonToggle"),
-          import("astraeus-demo-hyades/data/hyades-hr24.json"),
-          import("astraeus-demo-hyades/data/aldebaran.json"),
-          import("astraeus-demo-hyades/credits/hyades.md?raw"),
-        ]);
-        const startView = carriedCamera;
-        carriedCamera = undefined;
-        const pointSizes = carriedSizes;
-        carriedSizes = undefined;
-        const membership = members.membershipFromSearch(window.location.search);
-        const moon = moonToggle.moonFromSearch(window.location.search);
-        return {
-          ...own(
-            buildHyadesScene(snapshot.default as never, aldebaran.default, {
-              startView,
-              pointSizes,
-              membership,
-              moon,
-              earthMarker: true,
-            }),
-          ),
-          label: HYADES_LABEL,
-          credits: credits.default,
-          hostControl: (_host, handle) => {
-            const reopen = (address: string, camera: CameraPose | undefined) => {
-              carriedCamera = camera;
-              carriedSizes = sizing.pointSizesOf(handle.look);
-              navigation.open(address);
-            };
-            const here = () => window.location.href;
-            const stops = [
-              members.onMembershipPick(handle, (chosen, camera) =>
-                reopen(switchAddress(here(), members.MEMBERS_PARAM, chosen), camera),
-              ),
-              bar.onFly(handle, FLY_TARGETS),
-              bar.onMoonButton(handle),
-              // The Moon switch is live: its state goes into the address in place, so a later reopen keeps it.
-              moonToggle.onMoon(handle, FLY_TARGETS.earth, (on) =>
-                window.history.replaceState(null, "", moonToggle.moonAddress(here(), on)),
-              ),
-              // The Sizes sliders set the engine's point size looks live (`setLook`).
-              sizing.onSizeChange(handle),
-            ];
-            return () => stops.forEach((stop) => stop());
-          },
-        };
-      },
       "synthetic-probe": async () => own((await import("./synthetic/syntheticProbeScene")).buildSyntheticProbeScene()),
       // The journey reads Earth, Jupiter and Saturn from the planet series (`mount` loads it); its moons come from data sources like the Jupiter and Saturn packages', handed to `mount` as a host hands them.
       "synthetic-journey": async () => {
@@ -142,6 +78,73 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
         return own(buildSyntheticJourneyScene(), journeyData);
       },
     };
+// The experiences that are not made-up and not planets or showers: real data a public build keeps (O-105).
+const DEMOS: Readonly<Record<string, () => Promise<Built>>> = {
+  // The Hyades demo (O-103, trimmed at O-104 T-480; public from O-105 T-483): real Gaia data, so a public build keeps it. `?experience=hyades`; the bar has the membership toggle (the picker), Fly to core, Fly to Earth, Moon and Sizes.
+  // The main cluster (within 9 pc of the centre) unless `&members=all`; the toggle reopens with the camera carried. The Sizes sliders set the engine's point size looks live (`&pointmax=`, `&pointmin=` in the address). The Earth marker is on. `&moon=1` starts the Moon switch on (Earth view only).
+  hyades: async () => {
+    const [
+      { buildHyadesScene, FLY_TARGETS, HYADES_LABEL },
+      members,
+      sizing,
+      bar,
+      moonToggle,
+      snapshot,
+      aldebaran,
+      credits,
+    ] = await Promise.all([
+      import("astraeus-demo-hyades/experiences/hyades/hyadesScene"),
+      import("astraeus-demo-hyades/experiences/hyades/membership"),
+      import("astraeus-demo-hyades/experiences/hyades/sizeControls"),
+      import("astraeus-demo-hyades/experiences/hyades/hyadesBar"),
+      import("astraeus-demo-hyades/experiences/hyades/moonToggle"),
+      import("astraeus-demo-hyades/data/hyades-hr24.json"),
+      import("astraeus-demo-hyades/data/aldebaran.json"),
+      import("astraeus-demo-hyades/credits/hyades.md?raw"),
+    ]);
+    const startView = carriedCamera;
+    carriedCamera = undefined;
+    const pointSizes = carriedSizes;
+    carriedSizes = undefined;
+    const membership = members.membershipFromSearch(window.location.search);
+    const moon = moonToggle.moonFromSearch(window.location.search);
+    return {
+      ...own(
+        buildHyadesScene(snapshot.default as never, aldebaran.default, {
+          startView,
+          pointSizes,
+          membership,
+          moon,
+          earthMarker: true,
+        }),
+      ),
+      label: HYADES_LABEL,
+      credits: credits.default,
+      hostControl: (_host, handle) => {
+        const reopen = (address: string, camera: CameraPose | undefined) => {
+          carriedCamera = camera;
+          carriedSizes = sizing.pointSizesOf(handle.look);
+          navigation.open(address);
+        };
+        const here = () => window.location.href;
+        const stops = [
+          members.onMembershipPick(handle, (chosen, camera) =>
+            reopen(switchAddress(here(), members.MEMBERS_PARAM, chosen), camera),
+          ),
+          bar.onFly(handle, FLY_TARGETS),
+          bar.onMoonButton(handle),
+          // The Moon switch is live: its state goes into the address in place, so a later reopen keeps it.
+          moonToggle.onMoon(handle, FLY_TARGETS.earth, (on) =>
+            window.history.replaceState(null, "", moonToggle.moonAddress(here(), on)),
+          ),
+          // The Sizes sliders set the engine's point size looks live (`setLook`).
+          sizing.onSizeChange(handle),
+        ];
+        return () => stops.forEach((stop) => stop());
+      },
+    };
+  },
+};
 // Every data/showers/<name>.json is a shower of the one Showers experience, ?experience=showers&shower=<name> (the lowest "order" opens by default); a new file needs no change here.
 // The settings files are small and already in the entry; the measured orbits (the large data) are fetched only for the chosen shower.
 const SHOWER_FILES = import.meta.glob<{ readonly label: string; readonly order?: number }>(
@@ -185,7 +188,12 @@ const planetEntries: PlanetEntry[] = Object.entries(PLANET_FILES).map(([path, js
   order: json.order,
   isDefault: json.default === true,
 }));
-const LISTS = { planets: planetEntries, showers: showerEntries, synthetic: Object.keys(SYNTHETIC) };
+const LISTS = {
+  planets: planetEntries,
+  showers: showerEntries,
+  synthetic: Object.keys(SYNTHETIC),
+  demos: Object.keys(DEMOS),
+};
 // A shower's measured orbits are the GMN file (a local fetch in development, the shipped copy in a build), so a shower is built once that has been looked for.
 async function build(): Promise<Built> {
   const entry = chooseEntry(window.location.search, LISTS);
@@ -232,6 +240,7 @@ async function build(): Promise<Built> {
     return { ...own(scene), label: settings.label, credits: credits.default, keep: choice.switcher.keep ?? [] };
   }
   if (entry.kind === "synthetic") return SYNTHETIC[entry.name]!();
+  if (entry.kind === "demo") return DEMOS[entry.name]!();
   // Apollo 11 is the default: a story built on the public API (`astraeus`).
   const [{ APOLLO11_LABEL, buildApollo11Scene }, credits] = await Promise.all([
     import("astraeus-demo-apollo11/experiences/apollo11/apollo11Scene"),
