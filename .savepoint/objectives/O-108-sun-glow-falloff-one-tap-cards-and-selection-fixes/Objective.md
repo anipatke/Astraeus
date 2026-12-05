@@ -1,7 +1,7 @@
 ---
 id: O-108
 title: Sun glow falloff, one-tap cards and selection fixes
-status: in_progress
+status: done
 depends_on: []
 release: G-032
 priority: critical

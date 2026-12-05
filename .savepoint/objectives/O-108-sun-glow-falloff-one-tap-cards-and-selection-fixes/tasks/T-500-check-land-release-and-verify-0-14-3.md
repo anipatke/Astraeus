@@ -2,8 +2,7 @@
 id: T-500
 title: Check, land, release and verify 0.14.3
 objective: O-108
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-500, reason: 'Owner said "Yes, build and publish it (Recommended)" (2026-12-06), running O-108 like O-107: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g032-20261206}, recorded_at: '2026-12-05T20:34:51Z'}
 depends_on: [{task: T-496, requires: clear}, {task: T-497, requires: clear}, {task: T-498, requires: clear}, {task: T-499, requires: clear}]
 owner_validation: {required: true}

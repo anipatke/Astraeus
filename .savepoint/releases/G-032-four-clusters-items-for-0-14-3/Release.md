@@ -1,7 +1,7 @@
 ---
 id: G-032
 title: "Four clusters items, for 0.14.3"
-status: planned
+status: done
 ---
 
 ## Outcome
