@@ -1,7 +1,7 @@
 ---
 id: G-031
 title: "Two clusters fixes, for 0.14.2"
-status: planned
+status: done
 ---
 
 ## Outcome

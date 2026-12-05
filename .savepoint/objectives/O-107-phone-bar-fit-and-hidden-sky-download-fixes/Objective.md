@@ -1,7 +1,7 @@
 ---
 id: O-107
 title: Phone bar fit and hidden-sky download fixes
-status: in_progress
+status: done
 depends_on: []
 release: G-031
 priority: critical
