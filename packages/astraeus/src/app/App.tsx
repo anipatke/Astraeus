@@ -415,9 +415,12 @@ export function App({
   const linkedScale = scaleFromSearch(search);
   const startScale: ScaleId = startScaleFor(linkedScale, scaleChoiceIds);
   const experience = useMemo(() => experienceWithGroups(definition), [definition]);
-  // The shell also lists the sky, citing its sources and saying whether the stars were fetched.
+  // The shell lists the sky only while it is shown, citing its sources and saying whether the stars were fetched; a hidden sky never asks for the star file (a sky figure that names a star loads it itself, in `prepare`).
   const [starStatus, setStarStatus] = useState<StarStatus>({ kind: "loading" });
+  // Whether the sky is drawn: the look's `skyVisible`, live (a host's `setLook` changes it).
+  const [skyVisible, setSkyVisible] = useState(runtime.sky.visible);
   useEffect(() => {
+    if (!skyVisible) return undefined;
     let cancelled = false;
     void loadStarCatalogue().then((loaded) => {
       if (!cancelled)
@@ -426,7 +429,7 @@ export function App({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [skyVisible]);
   // The current view (App state, like the display switches). The shell's lists read one experience, filtered here once; the scene hides the same ids from `controls.viewHidden`.
   const [viewId, setViewId] = useState(() => startViewId(definition, search));
   const currentView = useMemo(() => viewById(definition.views, viewId), [definition.views, viewId]);
@@ -439,8 +442,6 @@ export function App({
     () => experienceInView(experience, definition.views, currentView),
     [experience, definition.views, currentView],
   );
-  // Whether the sky is drawn: the look's `skyVisible`, live (a host's `setLook` changes it).
-  const [skyVisible, setSkyVisible] = useState(runtime.sky.visible);
   const shellExperience = useMemo(
     () => withSkyObject(viewExperience, skyVisible, starStatus),
     [viewExperience, skyVisible, starStatus],

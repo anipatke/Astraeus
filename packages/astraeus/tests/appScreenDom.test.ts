@@ -189,6 +189,34 @@ describe("what the shell's controls do to the scene and the clock", () => {
   });
 });
 
+describe("the star file and the sky's card (O-107 T-494)", () => {
+  const skyCard = async () => {
+    await act(async () => {
+      controls().onPickObject!("sky");
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    return container.textContent ?? "";
+  };
+  it("a hidden sky asks for no star file", async () => {
+    visit("?sky=off");
+    await open();
+    expect(stars.load).not.toHaveBeenCalled();
+  });
+  it("a sky shown at open asks once and its card reports the count", async () => {
+    stars.load.mockResolvedValue({
+      stars: [
+        [1, 2, 3, null],
+        [4, 5, 6, null],
+      ],
+    });
+    await open();
+    expect(stars.load).toHaveBeenCalledTimes(1);
+    expect(await skyCard()).toContain("2 stars of magnitude 6.5 or brighter");
+  });
+});
+
 describe("the Developer tools", () => {
   it("stay unloaded until opened, then show a loading note, then the folds with the first open", async () => {
     await open();

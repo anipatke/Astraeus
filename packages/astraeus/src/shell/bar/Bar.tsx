@@ -99,8 +99,21 @@ function BarMeasure({
         Object.entries(item.forms).map(([form, ghosts]) => (
           <span key={`${item.id}:${form}`} className="bar-ghost-group" data-ghost-id={item.id} data-ghost-form={form}>
             {ghosts.map((ghost, index) => (
-              <span key={index} className={GHOST_CLASS[ghost.shape]}>
-                {ghost.text}
+              <span
+                key={index}
+                className={
+                  ghost.options === undefined
+                    ? GHOST_CLASS[ghost.shape]
+                    : `${GHOST_CLASS[ghost.shape]} bar-ghost-compact`
+                }
+              >
+                {ghost.options === undefined
+                  ? ghost.text
+                  : ghost.options.map((label, at) => (
+                      <span key={at} className="bar-ghost-option">
+                        {label}
+                      </span>
+                    ))}
               </span>
             ))}
           </span>

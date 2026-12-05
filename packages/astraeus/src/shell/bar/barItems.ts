@@ -13,6 +13,8 @@ export type BarKind = "title" | "switch" | "story" | "engine" | "menu";
 export interface Ghost {
   readonly shape: "title" | "text" | "icon" | "select" | "scale";
   readonly text?: string;
+  /** A drop-down ghost: every option label, stacked in one cell, so its width is the widest option's, as the drawn `<select>` is (capped by the same rule). */
+  readonly options?: readonly string[];
 }
 
 export interface BarItem {
@@ -66,7 +68,7 @@ export function switchItem(
 ): BarItem {
   const shorts = options.some((option) => option.shortLabel !== undefined);
   const current = options.find((option) => option.active === true) ?? options[0];
-  const select: Ghost = { shape: "select", text: current?.label ?? "" };
+  const select: Ghost = { shape: "select", text: current?.label ?? "", options: options.map((option) => option.label) };
   // `display: "select"` is one fixed drop-down (its `full` form is measured as one); `"buttons"` has no compact form for the fit rule to take.
   const forms: BarItem["forms"] =
     display === "select"

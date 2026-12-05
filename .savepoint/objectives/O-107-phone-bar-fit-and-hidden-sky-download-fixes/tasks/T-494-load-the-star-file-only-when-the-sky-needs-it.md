@@ -2,7 +2,7 @@
 id: T-494
 title: Load the star file only when the sky needs it
 objective: O-107
-status: planned
+status: done
 check_waiver: {task: T-494, reason: 'Owner said "Yes, plan and run it (Recommended)" (2026-12-05), running O-107 like O-106: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o107-20261205}, recorded_at: '2026-12-05T12:21:39Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -53,8 +53,21 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+Change: `packages/astraeus/src/app/App.tsx` - the `starStatus` effect now runs only while `skyVisible` is true (state moved above the effect, dependency `[skyVisible]`). `loadStarCatalogue` stays the one loader and is cached, so a later show reuses one request. Other callers checked (grep `loadStarCatalogue`, `naked-eye`): `api/assembleScene.ts` `starsOf` loads only when a sky figure names a star (`plan.needsStars`), `app/sceneHooks.ts` `useSkyStars` loads on the sky view's first shown frame (T-490). No other mount-time caller.
+
+Per criterion:
+- Whole-viewer test, fetch observed: new `packages/astraeus/tests/hiddenSkyStarFile.test.ts` (real App and viewer, canvas stubbed, star file's bytes reader `core/readBytes` `fetchBytesOf` counted): through `mount`, hidden sky -> 0 reads, `setLook({ skyVisible: true })` -> exactly 1; sky shown at open -> 1; through `<AstraeusScene>` hidden -> 0. The sky card's count text is asserted in `appScreenDom.test.ts` (new describe, `onPickObject("sky")`): hidden (`?sky=off`) -> `loadStarCatalogue` not called; shown at open -> once, card says "2 stars of magnitude 6.5 or brighter". Confirmed the three hidden-sky cases fail with the fix reverted.
+- Sky figure naming a star, hidden sky: new case in `hiddenSkyStarFile.test.ts` -> 1 read, `ready` resolves; existing skyFigures tests green.
+- Existing tests unchanged (cases added only). CHANGELOG line is the coordinator's (proposed in the builder report).
+
+Commands: `npm run typecheck` (clean); prettier --check on the 3 changed files (clean); eslint via use-typescript6.cjs on the 3 files (clean); vitest on 88 files (`grep -rl "app/App\"\|loadStarCatalogue" packages/astraeus/tests`, lifecycle, lookDrift, sky, `packages/astraeus-site/tests`, includes apiImports, twoViewers, sceneHooksDom): 1223 passed.
+Files read: the Task, savepoint-task skill, `App.tsx`, `skyModel.ts`, `assets/sky.ts`, `sceneHooks.ts`, `assembleScene.ts` (starsOf), `core/readBytes.ts`, `firstDraw.test.ts`, `appScreenDom.test.ts`. Extra reads: `api/assembleScene.ts` (other loadStarCatalogue caller), `core/readBytes.ts` (seam for the counting mock), `shell/AstraeusShell.tsx` pick path (how to reach the sky card in a test).
+Limitations: no browser or network run; the card text is checked at App level (host `setSelected("sky")` is rejected, so the whole-viewer file checks request counts only); full gate not run (Full Objective Check).
 
 ## Drift Notes
 
 Record for reconciliation before the Full Check.
+
+- The sky card ("Sky" object) is not selectable by a host (`setSelected("sky")` throws `bad-selection`); only a scene tap reaches it. Not architectural. Design.md under The sky view could add that the star status loads only while the sky is shown (the star file is read at first show, by the sky view and the status effect through the one cached loader); fold into the Full Check's Design reconciliation.
+
+Coordinator, 2026-12-05: full gate passed with both fixes (lint 0, typecheck 0, npm test 389 files / 6,028 tests). CHANGELOG 0.14.2 line written by the coordinator from the builder report. Marked done under the standing orchestration rule (owner: "Yes, plan and run it (Recommended)").

@@ -2,7 +2,8 @@
 id: T-495
 title: Check, land and release 0.14.2
 objective: O-107
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-495, reason: 'Owner said "Yes, plan and run it (Recommended)" (2026-12-05), running O-107 like O-106: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o107-20261205}, recorded_at: '2026-12-05T12:21:39Z'}
 depends_on: [{task: T-493, requires: clear}, {task: T-494, requires: clear}]
 owner_validation: {required: true}
@@ -53,7 +54,11 @@ Full Objective Check under `docs/agents/verification.md` and `agent-skills/refer
 
 ## Technical Evidence
 
-Pending execution.
+Coordinator, 2026-12-05 (session orchestrate-o107-20261205):
+- Size: `npm run measure:example` 1,859,406 B raw / 533,521 B gzip (0.14.1: 1,859,037 / 533,441). Owner: "Raise to 533,900 (Recommended)" and "Yes, raw to 1,860,000 (Recommended)"; `ENGINE_LIMIT` and its pin in `publicBuild.test.ts` moved together (I-220 lesson). check:pack passes.
+- CHANGELOG `## 0.14.2` with both Fixed lines and an empty `### Breaking changes in 0.14.2` (releaseBreaks requires the list in an open section).
+- Design reconciled: T-493 drop-down ghost -> "Viewer interface"; T-494 star status -> "The sky view".
+- Full gate: lint 0, typecheck 0, npm test 389 files / 6,028 tests.
 
 ## Drift Notes
 
