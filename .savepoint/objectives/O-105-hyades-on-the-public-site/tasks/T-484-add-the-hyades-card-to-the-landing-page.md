@@ -2,7 +2,8 @@
 id: T-484
 title: Add the Hyades card to the landing page
 objective: O-105
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-484, reason: 'Owner said "ok continue" to running O-105 the same way as O-104 (orchestrate, 2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o105-20261205}, recorded_at: '2026-12-05T01:51:37Z'}
 depends_on: [{task: T-483, requires: clear}]
 owner_validation: {required: true}
@@ -56,8 +57,28 @@ Focused site tests; one picture capture run. The Full Check's browser run covers
 
 ## Technical Evidence
 
-Pending execution.
+### Technical Evidence
+
+Coordinator revision (after the first look): (1) `HYADES_LABEL` in `packages/astraeus-demo-hyades/src/experiences/hyades/hyadesScene.ts` is now "The Hyades" (was "Hyades (renderer spike)"); no test pinned the old label. `credits/hyades.md` line 29 no longer names the branch `o103-hyades-renderer-spike` ("first published on a public GitHub branch"). A grep of the demo's src, credits and the site's main.tsx for spike/renderer/comparison/experiment found no other visitor-facing wording (the rest are comments or the glow "spikes" star-picture identifiers). (2) Recaptured `site/hyades.jpg`: same script (`docs/evidence/o105-t484-capture/capture.mjs`, now clicking "Fly to core", waiting 15 s, then injecting CSS in the script only that hides everything but the canvas), 1200x750, quality 90, 25,738 bytes; one attempt, 0 errors, dev server on 5611 stopped, port free. Image not viewed by me. Gates rerun: typecheck pass; prettier clean; vitest demo-hyades package + homePage, demoRules, demoAbout, pageTitle: 11 files, 94 tests pass; check:public-build pass. The size in the table below (42,176 bytes) is the first capture.
+
+Done When -> evidence:
+
+| Done When | Evidence |
+|-----------|----------|
+| 2-up grid; phone rule kept; no overlap at 1280x720, 768, 375x667 | `index.html`: `.demos` is `repeat(2, ...)` with `gap: 24px 16px`; the old `max-width: 960px` one-column + picture-beside-text rules moved to a new `max-width: 640px` block, so 768 keeps 2 up (stacked cards, ~340 px each) and phones keep one column (the existing `max-width: 520px` flex-stack rule still applies at 375). Reasoned from CSS: the repo has no layout/overlap browser step for index.html (browser checks cover the viewer, not the landing page), so no browser run was made; the owner looks. UNVERIFIED in a browser. |
+| Card wording and numbers | Draft wording used verbatim. Data check on `astraeus-demo-hyades/data/hyades-hr24.json`: 927 rows; 1000/parallax = 27.64 to 112.0 pc = 90.1 to 365.3 ly (3.26156 ly/pc). |
+| `site/hyades.jpg` same size/compression, alt text, source recorded | 1200x750 JPEG, quality 90 (jupiter-io.jpg: 1200x750, quality 90, 37,831 bytes); hyades.jpg 42,176 bytes. Captured from the demo at `http://localhost:5611/app.html?experience=hyades` (site dev server on the Task's scratch port, not a public build; the demo is the same code), default opening view, 1200x750 viewport, 25 s wait, 0 console/page errors, one browser job, one attempt. Command: `PLAYWRIGHT_CORE=<repo>/node_modules/playwright-core/index.mjs node capture.mjs "<url>" hyades.png` then `convert hyades.png -quality 90 -sampling-factor 4:2:0 site/hyades.jpg`; script saved as `docs/evidence/o105-t484-capture/capture.mjs`. Card pictures' sources are not recorded in a repo file (the older capture script was removed at O-037 T-126; sources lived in Task evidence, e.g. O-016 T-063), so this entry is the record. Image not viewed; owner judges. Alt text 150+ chars (homePage test needs >40). |
+| "Three demos" gone; tests list Hyades | `index.html` heading "Four demos, ...", og:description names four incl. the Hyades star cluster (there is no separate meta description tag). `tools/validate/public-addresses.mjs` DEMO_ADDRESSES + hyades; `tests/homePage.test.ts`: card list equals the four addresses, share text names Hyades (pinned lists/counts updated, titles reworded; setup unchanged); `tests/demoRules.test.ts`: new case "Hyades mounts no Sun and lists none" (new row in OTHERS, real snapshot). `domDemoStories` and `storyStoriesAllDemos` NOT changed: they assert story panels and the Hyades demo has none. |
+| Owner validation | Pending the owner's look (owner_validation required). |
+
+Commands: `npm run typecheck` pass; eslint (use-typescript6) on demoRules.test.ts, homePage.test.ts, public-addresses.mjs clean; prettier --check clean on the three files (prettier --write reflowed homePage.test.ts and public-addresses.mjs) and index.html; `npx vitest run` homePage, demoRules, demoAbout, pageTitle, domDemoStories, storyStoriesAllDemos, assetsSections: 7 files, 50 tests passed (homePage + demoRules rerun after the CSS change: pass); `npm run check:public-build` pass (evidence docs/evidence/public-build-20261205T020329Z).
+
+Files changed: packages/astraeus-site/index.html, site/hyades.jpg (new), tests/homePage.test.ts, tests/demoRules.test.ts, tools/validate/public-addresses.mjs, docs/evidence/o105-t484-capture/capture.mjs (new).
+
+Extra reads (path, reason): packages/astraeus-site/tests/homePage.test.ts and tools/validate/public-addresses.mjs (the address list and card test), packages/astraeus-demo-hyades/tests/hyadesScene.test.ts and data/hyades-hr24.json (scene recipe, numbers), tools/validate/harness.mjs (browser flags), O-016 T-063 (how card pictures were shot).
+
+Limitations: layout checked by CSS reasoning only; picture unseen; capture used the dev server, not a built public site.
 
 ## Drift Notes
 
-Pending.
+None architectural. Landing page cards are not in Design.md beyond "the three demos" wording in docs/architecture/codebase-details.md (`src/experiences/` row), which the integration Task may update.

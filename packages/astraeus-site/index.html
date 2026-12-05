@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://astraeus.anipatke.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Astraeus">
-<meta property="og:description" content="An open-source astronomy engine for the web, with three demos built on it: Apollo 11, the meteor showers, and the planets with their moons.">
+<meta property="og:description" content="An open-source astronomy engine for the web, with four demos built on it: Apollo 11, the meteor showers, the planets with their moons, and the Hyades star cluster.">
 <meta property="og:url" content="https://astraeus.anipatke.com/">
 <meta property="og:image" content="https://astraeus.anipatke.com/share/apollo-moon.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -97,7 +97,7 @@ code { font-family: var(--mono); font-size: 0.86em; color: var(--ink); }
 .textlink:hover { border-color: var(--gold); color: var(--gold); }
 
 /* Demos: the pictures carry the section */
-.demos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.demos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
 .demo { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .demo img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--rule-strong); border-radius: 14px; background: #050507; }
 .demo:hover img { border-color: rgba(255, 255, 255, 0.34); }
@@ -207,9 +207,6 @@ footer a:hover { color: var(--ink); }
 
 @media (max-width: 960px) {
   .hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .demos { grid-template-columns: minmax(0, 1fr); }
-  .demo { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 4px 16px; align-items: start; }
-  .demo img { grid-row: span 3; }
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
   .figures li:nth-child(3) { border-left: 0; padding-left: 0; }
   .after-figures { grid-template-columns: minmax(0, 1fr); }
@@ -218,6 +215,12 @@ footer a:hover { color: var(--ink); }
   .layers li + li { border-left: 0; padding-left: 0; }
   .layers li:nth-child(even) { border-left: 1px dashed var(--rule-strong); padding-left: 20px; }
   .start-row, .apps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+/* Phones keep one column, the picture beside its text; tablets and desktops keep the 2 by 2 grid (O-105 T-484) */
+@media (max-width: 640px) {
+  .demos { grid-template-columns: minmax(0, 1fr); }
+  .demo { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 4px 16px; align-items: start; }
+  .demo img { grid-row: span 3; }
 }
 @media (max-width: 640px) {
   .facts thead { display: none; }
@@ -295,7 +298,7 @@ scene.<span class="g">provenanceOf</span>(<span class="s">"moon"</span>).sources
 
   <section class="band" id="demos">
     <div class="wrap">
-      <h2 class="h2-line">Three demos, built on the public API <span>· each opens in the full viewer</span></h2>
+      <h2 class="h2-line">Four demos, built on the public API <span>· each opens in the full viewer</span></h2>
       <div class="demos">
         <a class="demo" href="app.html">
           <img src="site/apollo-moon.jpg" alt="Apollo 11's path from Earth to the Moon and back at true scale: the outbound and return legs with their timed event markers, the Moon's orbit and Earth, over the real star sky.">
@@ -314,6 +317,12 @@ scene.<span class="g">provenanceOf</span>(<span class="s">"moon"</span>).sources
           <span class="when">November 2016</span>
           <h3>Jupiter and Io</h3>
           <p>All <span data-home="jupiterMoons">115</span> known moons of Jupiter where Horizons puts them, with Io, Europa, Ganymede and Callisto as mapped globes.</p>
+        </a>
+        <a class="demo" href="app.html?experience=hyades">
+          <img src="site/hyades.jpg" alt="The Hyades star cluster in the real Gaia positions: hundreds of stars at their own distances, the brightest ones glowing, over the real star sky.">
+          <span class="when">Gaia DR3 · 2016</span>
+          <h3>The Hyades</h3>
+          <p>The nearest star cluster: 927 members Gaia measured, each at its own distance, 90 to 365 light-years away, with the brightest aglow.</p>
         </a>
       </div>
     </div>

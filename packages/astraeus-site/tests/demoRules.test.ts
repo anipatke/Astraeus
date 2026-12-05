@@ -10,6 +10,7 @@ import { earthSystem } from "astraeus-demo-planets/experiences/planets/systems/e
 import { marsSystem } from "astraeus-demo-planets/experiences/planets/systems/mars";
 import { mercurySystem } from "astraeus-demo-planets/experiences/planets/systems/mercury";
 import { venusSystem } from "astraeus-demo-planets/experiences/planets/systems/venus";
+import { buildHyadesScene } from "astraeus-demo-hyades/experiences/hyades/hyadesScene";
 import { buildShowerScene } from "astraeus-demo-showers/experiences/showers/showerScene";
 import { parseShowerSettings } from "astraeus-demo-showers/experiences/showers/showerSettings";
 import earthFile from "astraeus-demo-planets/data/planets/earth.json";
@@ -17,6 +18,8 @@ import geminidsFile from "astraeus-demo-showers/data/showers/geminids.json";
 import marsFile from "astraeus-demo-planets/data/planets/mars.json";
 import mercuryFile from "astraeus-demo-planets/data/planets/mercury.json";
 import perseidsFile from "astraeus-demo-showers/data/showers/perseids.json";
+import hyadesSnapshot from "astraeus-demo-hyades/data/hyades-hr24.json";
+import aldebaranRecord from "astraeus-demo-hyades/data/aldebaran.json";
 import venusFile from "astraeus-demo-planets/data/planets/venus.json";
 import noPanels from "astraeus-demo-planets/data/stories/no-panels/panels.json";
 import { madeUpOrbits } from "astraeus-demo-showers/tests/helpers/measuredOrbits";
@@ -25,6 +28,14 @@ const planet = (file: unknown, system: unknown): Scene =>
   buildPlanetScene(parsePlanetSettings(file), system as PlanetSystem, noPanels);
 const shower = (file: unknown): Scene =>
   buildShowerScene(parseShowerSettings(file), { kind: "loaded", orbits: madeUpOrbits(7, 20) });
+// The Hyades (public at O-105 T-484): the real snapshot; the scene always draws the glow, which needs its pictures, so stand-ins here.
+type HyadesArgs = Parameters<typeof buildHyadesScene>;
+const hyades = (): Scene =>
+  buildHyadesScene(
+    { rows: hyadesSnapshot.rows } as unknown as HyadesArgs[0],
+    aldebaranRecord as unknown as HyadesArgs[1],
+    { pictures: { core: "data:,c", halo: "data:,h", spikes: "data:,s" } } as HyadesArgs[2],
+  );
 const SHOWERS: [string, Scene][] = [
   ["Perseids", shower(perseidsFile)],
   ["Geminids", shower(geminidsFile)],
@@ -36,6 +47,7 @@ const OTHERS: [string, Scene][] = [
   ["Venus", planet(venusFile, venusSystem)],
   ["Earth", planet(earthFile, earthSystem)],
   ["Mars", planet(marsFile, marsSystem)],
+  ["Hyades", hyades()],
 ];
 
 describe("the Sun", () => {

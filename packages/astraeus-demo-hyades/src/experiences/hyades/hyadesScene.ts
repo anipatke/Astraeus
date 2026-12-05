@@ -29,7 +29,7 @@ export interface AldebaranRecord {
   readonly bMinusV: number;
 }
 
-export const HYADES_LABEL = "Hyades (renderer spike)";
+export const HYADES_LABEL = "The Hyades";
 export const MEMBERS_ID = "hyades-members";
 export const ALDEBARAN_ID = "hyades-aldebaran";
 /** J2016.0, the epoch of the Gaia DR3 positions (UTC vs TT is a 69 s difference, far below what this view shows). */

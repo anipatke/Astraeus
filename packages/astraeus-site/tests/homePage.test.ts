@@ -6,7 +6,7 @@ import { readBytes, readJson } from "./helpers/testIo.mjs";
 import { DEMO_ADDRESSES, RETIRED_ADDRESSES, danglingLinks } from "../tools/validate/public-addresses.mjs";
 
 /** The addresses (O-024 T-091: the two showers are one) the owner's portfolio embeds (O-020 Decision 5), each of which the home page must open. */
-const THREE_ADDRESSES = DEMO_ADDRESSES;
+const DEMO_CARD_ADDRESSES = DEMO_ADDRESSES;
 
 /** Every picture in site/, by its address from the repo root. */
 const pictures = import.meta.glob("/packages/astraeus-site/site/*.jpg", { eager: false });
@@ -14,8 +14,8 @@ const pictures = import.meta.glob("/packages/astraeus-site/site/*.jpg", { eager:
 describe("home page demo cards (O-017 T-074)", () => {
   const cards = [...html.matchAll(/<a class="demo" href="([^"]+)">\s*<img src="([^"]+)" alt="([^"]+)">/g)];
 
-  it("links all three experience addresses, once each", () => {
-    expect(cards.map((card) => card[1])).toEqual(THREE_ADDRESSES);
+  it("links all four experience addresses, once each", () => {
+    expect(cards.map((card) => card[1])).toEqual(DEMO_CARD_ADDRESSES);
   });
 
   it("gives each card a picture that is in the site folder, with a description of what it shows", () => {
@@ -30,9 +30,10 @@ describe("home page demo cards (O-017 T-074)", () => {
     expect(danglingLinks(".")).toEqual([]);
   });
 
-  it("names all three in the share text", () => {
+  it("names all four in the share text", () => {
     const share = /<meta property="og:description" content="([^"]+)">/.exec(html)?.[1] ?? "";
-    for (const name of ["Apollo 11", "meteor showers", "the planets with their moons"]) expect(share).toContain(name);
+    for (const name of ["Apollo 11", "meteor showers", "the planets with their moons", "Hyades"])
+      expect(share).toContain(name);
   });
 });
 
