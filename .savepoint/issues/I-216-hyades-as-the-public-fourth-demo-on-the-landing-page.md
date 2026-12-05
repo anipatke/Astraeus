@@ -16,6 +16,11 @@ history:
     actor: {role: owner, session: orchestrate-o104-20261205}
     kind: observed
     note: 'Owner: "lets hold off merge until we put it up on the public site" (O-104 stays unmerged until this is built on branch o103-hyades-renderer-spike), then "on 2, lets publish as a 2 x grid" (the four demo cards in a 2 by 2 grid on the landing page).'
+  - at: '2026-12-05T02:41:00Z'
+    actor: {role: checker, session: check-o105-20261205}
+    kind: rechecked
+    note: 'C-231 (NEEDS WORK on I-218 and I-219, not on this Issue): every Proof Needed item is met on 27c80ead. Licence terms are read and recorded in credits/hyades.md and on the Data page. The public build serves app.html?experience=hyades with its data: checker probe on a scratch public build, 0 errors, hyades-hr24 chunk 200. publicBuild.test is updated. Four cards sit 2 by 2 at 1280x720 and 768x1024 and in one column at 375x667, with no overlaps and no horizontal scroll. The heading and og:description say four. The owner look is recorded in T-484. Not resolved as verified because C-231 is not CLEAR; a CLEAR recheck may verify it.'
+    check: C-231
 ---
 
 # I-216: Hyades as the public fourth demo on the landing page
