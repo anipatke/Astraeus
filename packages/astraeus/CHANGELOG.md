@@ -2,6 +2,15 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
+## 0.14.4
+
+- Added (O-109 T-501): the address parameters `sunglowfalloff` (`fixed` or `distance`) and `sunglowmin` (0 to 400) set the looks `sunGlow.falloff` and `sunGlow.minPx` when `address` is on, like `sunglow`; a word the parameter does not allow, or a number outside its range, is ignored with a console warning.
+- Docs (O-109 T-501): corrects the 0.14.3 tap wording: a drawn glow caps how far from the Sun a tap on the sky reaches, while a shown name stays a tap target. No behaviour change.
+
+### Breaking changes in 0.14.4
+
+- None: additions only (the address parameters `sunglowfalloff` and `sunglowmin`).
+
 ## 0.14.3 (2026-12-06)
 
 Four opt-in items for an app that shows star clusters; additions only, defaults unchanged, and the `astraeus-data*` packages' `astraeus` peer stays `>=0.14.0 <0.15.0`.

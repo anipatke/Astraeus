@@ -92,7 +92,7 @@ The short form. Each call's options, defaults, ranges and errors are on the [API
 | `scene.addPlaces(body, places)` | Tagged surface places on one body, as markers with cards. | [`PlacesInput`](https://astraeus.anipatke.com/api/#placesinput) |
 | `scene.addGroup(group)` | A list of orbits drawn as one group of dots, placed from catalogue mean anomalies or marked illustrative. | [`GroupInput`](https://astraeus.anipatke.com/api/#groupinput) |
 
-A shown name is a tap target: a tap or click on a body's or a group's name selects it exactly as choosing it from the object list does (a drag that starts on a name still turns or pans the camera). Names stay out of the tab order; the object list is the keyboard path.
+A shown name is a tap target: a tap or click on a body's or a group's name selects it exactly as choosing it from the object list does (a drag that starts on a name still turns or pans the camera). Names stay out of the tab order; the object list is the keyboard path. A body whose glow is drawn can be tapped on its picture only within the glow's reach, so the glow caps how far from the Sun a tap on the sky reaches, while a shown name stays a tap target wherever it is.
 
 ### Time, events and story
 
@@ -325,12 +325,13 @@ Behaviour change from 0.7.0: 0.7.0 read these parameters and wrote the address w
 | `markerpx` | Size below which a sphere is drawn as a marker | number 0 to 100 | yes | no |
 | `featurepx` | Narrowest body that still shows its feature markers | number 0 to 2000 | yes | no |
 | `sunglow`, `sunbrightness`, `sunglowscale` | The Sun's glow: size in pixels, brightness, scale | numbers 0 to 400, 0 to 2, 1 to 6 | yes | no |
+| `sunglowfalloff`, `sunglowmin` | The Sun's glow shrinking with distance, and the least it shrinks to | `fixed` or `distance`; number 0 to 400 (pixels) | yes | no |
 | `loadfade` | Seconds the loading cover fades | number 0 to 3 | yes | no |
 | `pointmax`, `pointmin` | Fixed-point size in pixels at weight 1 and 0 | numbers 0 to 32 (the smaller draws weight 0) | yes | no |
 | `pointbrightness` | How bright every fixed-point set draws, glow layers included | number 0 to 2 (default 1) | yes | no |
 | `desktop` | Larger desktop pictures on a wide screen | `on` or `off` | yes | no |
 
-The Sun's glow also has two looks with no address parameter, set with `scene.setLook` only: `sunGlow.falloff` (`"fixed"`, the default, or `"distance"`, which shrinks the glow with the camera's distance from the Sun past 1 parsec) and `sunGlow.minPx` (pixels, 0 to 400, default 4: the least the glow shrinks to). Both are read back in `handle.look.sunGlow`; a Sun-size slider is `lookSliders({ id: "sun", sliders: [{ look: "sunGlow.sizePx", label: "Sun size" }, { look: "sunGlow.minPx", label: "Smallest Sun" }] })`.
+The Sun's glow also has two looks set with `scene.setLook` or the address parameters `sunglowfalloff` and `sunglowmin`: `sunGlow.falloff` (`"fixed"`, the default, or `"distance"`, which shrinks the glow with the camera's distance from the Sun past 1 parsec) and `sunGlow.minPx` (pixels, 0 to 400, default 4: the least the glow shrinks to). Both are read back in `handle.look.sunGlow`; a Sun-size slider is `lookSliders({ id: "sun", sliders: [{ look: "sunGlow.sizePx", label: "Sun size" }, { look: "sunGlow.minPx", label: "Smallest Sun" }] })`.
 
 Each parameter from `stars` to `desktop` that is not `labels`, `loop` or `view` has a matching `scene.setLook` key (`stars` is `starBrightness`, `markerpx` is `markerSwapRadiusPx`, `loadfade` is `loadFadeSeconds`, `desktop` is `desktopPictures`, and so on), so a look no longer needs the address; the address overrides the scene when it is on.
 

@@ -135,7 +135,7 @@ describe("the falloff and minPx looks", () => {
     expect((error as SceneError).message).toMatch(message);
   });
 
-  it("setLook accepts both and keeps no address parameter", () => {
+  it("setLook accepts both; the address reads them as sunglowfalloff and sunglowmin, not by their key names", () => {
     expect(() => sunScene().setLook({ sunGlow: { falloff: "distance", minPx: 3 } })).not.toThrow();
     expect(resolveLook(undefined, "?falloff=distance&minpx=3&sunglow=100")).toEqual({ sunGlow: { sizePx: 100 } });
   });

@@ -18,6 +18,8 @@ export type LookParam =
   | "sunglow"
   | "sunbrightness"
   | "sunglowscale"
+  | "sunglowfalloff"
+  | "sunglowmin"
   | "markerpx"
   | "featurepx"
   | "loadfade"
@@ -67,9 +69,9 @@ export const LOOK_FIELDS: readonly LookField[] = [
   range(["sunGlow", "sizePx"], "sunglow", 0, 400),
   range(["sunGlow", "brightness"], "sunbrightness", 0, 2),
   range(["sunGlow", "scale"], "sunglowscale", 1, 6),
-  // The halo's shrinking with distance (O-108 T-496): no address parameter.
-  { path: ["sunGlow", "falloff"], param: null, spec: { kind: "choice", values: GLOW_FALLOFFS } },
-  range(["sunGlow", "minPx"], null, 0, 400),
+  // The halo's shrinking with distance (O-108 T-496; address parameters O-109 T-501).
+  { path: ["sunGlow", "falloff"], param: "sunglowfalloff", spec: { kind: "choice", values: GLOW_FALLOFFS } },
+  range(["sunGlow", "minPx"], "sunglowmin", 0, 400),
   range(["markerSwapRadiusPx"], "markerpx", 0, 100),
   range(["featureMinBodyPx"], "featurepx", 0, 2000),
   range(["loadFadeSeconds"], "loadfade", 0, 3),
@@ -150,13 +152,17 @@ function rawParam(search: string, param: LookParam): string | null {
 }
 
 /** What one address parameter says: the value, or undefined when it is absent or unusable (an unusable number warns on the console, never throws). */
-function fromAddress(search: string, field: LookField): number | boolean | undefined {
+function fromAddress(search: string, field: LookField): number | boolean | string | undefined {
   if (field.param === null) return undefined;
   const raw = rawParam(search, field.param);
   if (raw === null) return undefined;
   const { spec } = field;
-  if (spec.kind === "colour" || spec.kind === "font" || spec.kind === "zone" || spec.kind === "choice")
+  if (spec.kind === "colour" || spec.kind === "font" || spec.kind === "zone") return undefined;
+  if (spec.kind === "choice") {
+    if (spec.values.includes(raw)) return raw;
+    console.warn(`?${field.param}=${raw} ignored: the value must be one of ${spec.values.join(", ")}`);
     return undefined;
+  }
   if (spec.kind === "onoff") return raw === "on" ? true : raw === "off" ? false : undefined;
   if (spec.kind === "offOnly") return raw === "off" ? false : undefined;
   const value = raw.trim() === "" ? Number.NaN : Number(raw);

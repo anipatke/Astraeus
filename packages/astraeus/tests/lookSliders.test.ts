@@ -178,3 +178,21 @@ describe("lookSliders for the Sun's glow", () => {
     }
   });
 });
+
+describe("the Sun glow's floor and fade from the page address (O-109 T-501)", () => {
+  it("with address on, ?sunglowmin= and ?sunglowfalloff= set the look a viewer shows", async () => {
+    pretendScreen({});
+    window.history.replaceState(null, "", "/?sunglowmin=8&sunglowfalloff=distance");
+    const host = document.createElement("div");
+    document.body.append(host);
+    const mounted = mount(host, new Scene().addBody(sun), { address: true });
+    try {
+      await mounted.ready;
+      expect(mounted.look!.sunGlow).toMatchObject({ falloff: "distance", minPx: 8 });
+    } finally {
+      mounted.unmount();
+      host.remove();
+      window.history.replaceState(null, "", "/");
+    }
+  });
+});

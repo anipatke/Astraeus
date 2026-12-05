@@ -21,7 +21,9 @@
     "stars": "LookInput.starBrightness",
     "sunbrightness": "SunGlowLook.brightness",
     "sunglow": "SunGlowLook.sizePx",
-    "sunglowscale": "SunGlowLook.scale"
+    "sunglowscale": "SunGlowLook.scale",
+    "sunglowfalloff": "SunGlowLook.falloff",
+    "sunglowmin": "SunGlowLook.minPx"
   },
   "addressOnly": []
 }

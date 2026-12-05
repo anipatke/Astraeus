@@ -98,11 +98,11 @@ const CASES: readonly {
     read: (l) => glowLookOf(l, base).scale,
     defaultRead: 2.5,
   },
-  // The Sun glow's falloff with distance (O-108 T-496): no address parameter.
+  // The Sun glow's falloff with distance (O-108 T-496; address parameters O-109 T-501).
   {
     key: "sunGlow.falloff",
     set: "distance",
-    param: null,
+    param: "sunglowfalloff",
     asked: "distance",
     askedValue: "distance",
     read: (l) => glowLookOf(l, base).falloff ?? "fixed",
@@ -111,7 +111,7 @@ const CASES: readonly {
   {
     key: "sunGlow.minPx",
     set: 9,
-    param: null,
+    param: "sunglowmin",
     asked: "9",
     askedValue: 9,
     read: (l) => glowLookOf(l, base).minPx ?? 4,
@@ -308,6 +308,26 @@ describe("looks are public settings", () => {
     const search =
       c.param === null ? `?${c.key}=${c.asked}&${c.key.split(".").pop()}=${c.asked}` : `?${c.param}=${c.asked}`;
     expect(c.read(resolveLook(set, search))).toBe(c.askedValue);
+  });
+
+  // O-109 T-501: the Sun glow's two newer looks, a word and a number, read from the address like `sunglow`; bad values keep the scene's look and warn once.
+  it.each([
+    ["?sunglowfalloff=distance", { sunGlow: { falloff: "fixed", minPx: 6 } }, { falloff: "distance", minPx: 6 }, 0],
+    ["?sunglowfalloff=fixed", { sunGlow: { falloff: "distance" } }, { falloff: "fixed" }, 0],
+    ["?sunglowmin=0", { sunGlow: { minPx: 6 } }, { minPx: 0 }, 0],
+    ["?sunglowmin=400", { sunGlow: { minPx: 6 } }, { minPx: 400 }, 0],
+    ["?sunglowmin=8&sunglowfalloff=distance", {}, { minPx: 8, falloff: "distance" }, 0],
+    ["?sunglowfalloff=near", { sunGlow: { falloff: "distance" } }, { falloff: "distance" }, 1],
+    ["?sunglowfalloff=", { sunGlow: { falloff: "distance" } }, { falloff: "distance" }, 1],
+    ["?sunglowmin=401", { sunGlow: { minPx: 6 } }, { minPx: 6 }, 1],
+    ["?sunglowmin=-1", { sunGlow: { minPx: 6 } }, { minPx: 6 }, 1],
+    ["?sunglowmin=big", { sunGlow: { minPx: 6 } }, { minPx: 6 }, 1],
+    ["?sunglowmin=", { sunGlow: { minPx: 6 } }, { minPx: 6 }, 1],
+  ] as const)("%s over %j gives %j (%d warning)", (search, set, expected, warnings) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expect(resolveLook(set as LookInput, search).sunGlow).toMatchObject(expected);
+    expect(warn).toHaveBeenCalledTimes(warnings);
+    warn.mockRestore();
   });
 
   it("an unusable address value keeps the scene's look and warns", () => {

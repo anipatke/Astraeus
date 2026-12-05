@@ -2,7 +2,8 @@
 id: T-502
 title: Check, land, release and verify 0.14.4
 objective: O-109
-status: planned
+status: in_progress
+stage: build
 check_waiver: {task: T-502, reason: 'Owner said "Yes: sunglowmin / sunglowfalloff, 0.14.4 (Recommended)" (2026-12-06), running O-109 like O-108: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g033-20261206}, recorded_at: '2026-12-05T23:29:03Z'}
 depends_on: [{task: T-501, requires: clear}]
 owner_validation: {required: true}
@@ -54,7 +55,9 @@ Full Objective Check under `docs/agents/verification.md` and `agent-skills/refer
 
 ## Technical Evidence
 
-Pending execution.
+Coordinator, 2026-12-06:
+- Size: `npm run measure:example` 1,860,687 raw / 534,051 gzip (0.14.3: 1,860,534 / 533,999). Owner: "Raise to 534,600 / 1,861,500 (Recommended)"; `ENGINE_LIMIT` and its `publicBuild.test.ts` pin moved together; check:pack passes.
+- Design reconciled from T-501's drift note.
 
 ## Drift Notes
 
