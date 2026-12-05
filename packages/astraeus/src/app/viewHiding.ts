@@ -22,7 +22,7 @@ function hiddenIds(settings: ViewSettings, view: ResolvedView, kind: Kind): Read
   return hidden;
 }
 
-/** What `view` hides. A scene without views hides nothing. An object that belongs to a hidden one (`partOf`: a body's Sun-orbit line) is hidden with it, so a view never names orbit lines. */
+/** What `view` hides. A scene without views hides nothing. An object that belongs to a hidden one (`partOf`: a body's Sun-orbit line; `memberOf`: a fixed-point set's selectable point) is hidden with it, so a view never names orbit lines. */
 export function hiddenByView(
   settings: ViewSettings | undefined,
   view: ResolvedView | undefined,
@@ -33,6 +33,7 @@ export function hiddenByView(
   for (const object of experience?.objects ?? [])
     if (
       (object.partOf !== undefined && objects.has(object.partOf)) ||
+      (object.memberOf !== undefined && objects.has(object.memberOf)) ||
       (object.partOfAll !== undefined && object.partOfAll.every((id) => objects.has(id)))
     )
       objects.add(object.id);

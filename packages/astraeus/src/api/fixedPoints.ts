@@ -229,6 +229,7 @@ export class FixedPointsPlan {
         id: point.id,
         label: point.label,
         listed: false,
+        memberOf: input.id,
         showLabel: point.showLabel === true,
         provenance: point.provenance ?? input.provenance,
         ...(point.description === undefined ? {} : { description: point.description }),

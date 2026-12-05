@@ -38,6 +38,8 @@ export interface ExperienceObject {
   readonly partOf?: string;
   /** The ids this object stands for together (a label that selects several groups): a view that hides every one of them hides it too. */
   readonly partOfAll?: readonly string[];
+  /** The id of the point set this object is a selectable point of: a view that hides the set hides it too. Unlike `partOf`, it adds no related button. */
+  readonly memberOf?: string;
   /** One or two plain sentences for the info panel. */
   readonly description?: string;
   /** Where this object's data comes from. Anything reconstructed or illustrative must carry one. */

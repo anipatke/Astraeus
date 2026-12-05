@@ -2,7 +2,8 @@
 id: T-498
 title: Refuse selecting a point the view hides
 objective: O-108
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-498, reason: 'Owner said "Yes, build and publish it (Recommended)" (2026-12-06), running O-108 like O-107: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g032-20261206}, recorded_at: '2026-12-05T20:34:51Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -53,8 +54,16 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+| Done When | Evidence |
+|---|---|
+| Regression test (two sets, views; refuse, accept, drop) | `packages/astraeus/tests/setSelectedHiddenSets.test.ts` "setSelected refuses...": red with HEAD's `viewHiding.ts` (2 failed), green with the fix (2 passed). The drop is checked by selection leaving `sb-pt` and `onSelect` reporting a non-`sb-pt` object last. |
+| Body-set members | No gap: `assembleScene.ts` puts `bodySets.memberIds()` in `objectIds` (the ids a view may name), so a view hides a member directly (no set-level indirection); `planBodySets.ts` `objects()` members need no `memberOf`. No test row added. |
+| Fix at the rule; `setCamera` follows | New internal `ExperienceObject.memberOf` (set by `FixedPointsCollection.objects()`), read in `hiddenByView`; no `partOf`, so no related buttons. Same test file: `setCamera({ focus: "sb-pt" })` throws `bad-camera` in view a, works in view b. |
+| CHANGELOG | `packages/astraeus/CHANGELOG.md` `## 0.14.3` Fixed line (T-498). |
+
+Commands: prettier check (changed files + CHANGELOG) clean; eslint on 4 changed files clean; `npm run typecheck` clean; vitest on setSelectedHiddenSets, setSelected, fixedPointsViews, groupSetSelection, lifecycle, shownDuringMenu, shownDuring, lookOut, apiImports, publicApiStorySteps, viewFrame, lookDrift plus `packages/astraeus-site/tests`: 59 files, 706 tests passed (run before an import-path edit to the new test; it alone plus publicApi.test.ts rerun: 32 passed).
+Files changed: `src/shell/experience.ts`, `src/api/fixedPoints.ts`, `src/app/viewHiding.ts`, `tests/setSelectedHiddenSets.test.ts` (new), `CHANGELOG.md`. No extra reads beyond Context Files (also read `src/api/views.ts` resolveViews, to confirm view-nameable ids). Limitation: the shell's `selectionLost` needed no edit (it uses `experienceInView`, which filters via `hiddenByView`).
 
 ## Drift Notes
 
-Record for reconciliation before the Full Check (T-check-land step reconciles them).
+Design.md: views/selection note should mention that a view hiding a fixed-point set hides its selectable points (`memberOf`, internal field) - reconcile in the integration step.

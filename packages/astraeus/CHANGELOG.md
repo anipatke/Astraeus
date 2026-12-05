@@ -13,6 +13,7 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 ### Fixed in 0.14.3
 
 - Fixed (O-108 T-497): a body whose glow is drawn can be tapped only within its glow, so a tap on empty sky beside a small Sun glow selects nothing (the tap area is the larger of the disc and the smaller of the pointer's reach and the glow's radius); bodies without a glow, or with the glow off, are unchanged.
+- Fixed (O-108 T-498): a selectable fixed point whose set the showing view hides is hidden too: `setSelected` and `setCamera({ focus })` on it throw `bad-selection` and `bad-camera` as their docs say, and a view switch that hides the selected point drops the selection. No public API change.
 
 ## 0.14.2 (2026-12-05)
 
