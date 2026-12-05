@@ -17,6 +17,7 @@ import type { DataSource, Scene } from "./scene";
 import { type TimeInput } from "./time";
 import { viewerHandleOf, type ViewerHandle } from "./viewerHandle";
 import type { PickChange } from "./pickerInput";
+import type { FrameStatsReading } from "./viewerFrameStats";
 import { ViewerLink, type CameraTarget, type EventZoneChange, type ViewerChange } from "./viewerLink";
 
 /** Props of `AstraeusScene`. */
@@ -47,6 +48,8 @@ export interface AstraeusSceneProps {
   readonly onPick?: (change: PickChange) => void;
   /** Called once when the scene's first frame has been drawn (`MountedScene.onFirstDraw`), and again after each rebuild with a new `scene`. */
   readonly onFirstDraw?: () => void;
+  /** Called about once a second with the frame rate (`ViewerHandle.onFrameStats`). */
+  readonly onFrameStats?: (reading: FrameStatsReading) => void;
   /** Whether the viewer reads the page address and offers a copy-link button that writes it (default false: the address stays the host page's own). Read when the viewer is built. See the README's "Page address" section. */
   readonly address?: boolean;
   /** Whether the viewer shows the Developer toggle and drawer (default false: no cog, and the drawer's code is never fetched). Read when the viewer is built. "Copy view link" lives in the drawer, so `address` without this has no copy button; a switch placed `"developer"` shows only when this is on. */
@@ -100,6 +103,7 @@ export function AstraeusScene({
   onEventZone,
   onPick,
   onFirstDraw,
+  onFrameStats,
   address,
   developerTools,
   className,
@@ -108,8 +112,8 @@ export function AstraeusScene({
   const [definition, setDefinition] = useState<ExperienceDefinition | undefined>();
   const [noWebgl, setNoWebgl] = useState(false);
   // The latest data and callbacks, read when the scene is built, so a new array or arrow function each render does not rebuild it.
-  const latest = useRef({ data, onReady, onError, onChange, onEventZone, onPick, onFirstDraw });
-  latest.current = { data, onReady, onError, onChange, onEventZone, onPick, onFirstDraw };
+  const latest = useRef({ data, onReady, onError, onChange, onEventZone, onPick, onFirstDraw, onFrameStats });
+  latest.current = { data, onReady, onError, onChange, onEventZone, onPick, onFirstDraw, onFrameStats };
   const [link] = useState(() => new ViewerLink());
   const [handle] = useState(() => viewerHandleOf(link));
   useImperativeHandle(ref, () => handle, [handle]);
@@ -127,6 +131,12 @@ export function AstraeusScene({
       link.close();
     };
   }, [link]);
+  // The viewer counts frames only while a host listens, so the listener is added only when the prop is given.
+  const reports = onFrameStats !== undefined;
+  useEffect(
+    () => (reports ? link.onFrameStats((reading) => latest.current.onFrameStats?.(reading)) : undefined),
+    [link, reports],
+  );
   // A Date made fresh each render must not seek again, so the moment is compared by value.
   const timeKey = time instanceof Date ? time.getTime() : time;
   // After the viewer is drawn (its own effects have attached the clock by now), each prop takes effect on its own: once when drawn,

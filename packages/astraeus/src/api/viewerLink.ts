@@ -10,6 +10,7 @@ import { ViewerClock } from "./viewerClock";
 import { ViewerSelection, type SelectionChange } from "./viewerSelection";
 import { ViewerPanels, type PanelChange } from "./viewerPanels";
 import { ViewerFirstDraw } from "./viewerFirstDraw";
+import { ViewerFrameStats, type FrameStatsReading } from "./viewerFrameStats";
 import { ViewerPicker } from "./viewerPicker";
 import { ViewerAbout } from "./viewerAbout";
 import { ViewerParts } from "./viewerParts";
@@ -159,6 +160,7 @@ export class ViewerLink implements ViewerPort {
   readonly #panels = new ViewerPanels(this.#access);
   readonly #looks = new ViewerLooks(this.#access);
   readonly #frame = new ViewerFirstDraw();
+  readonly #frameStats = new ViewerFrameStats();
   readonly #picker = new ViewerPicker(this.#access);
   readonly #about = new ViewerAbout(this.#access);
   readonly #parts = new ViewerParts(this.#access);
@@ -217,6 +219,7 @@ export class ViewerLink implements ViewerPort {
     this.#panels.clearListeners();
     this.#camera.clearListeners();
     this.#frame.clearListeners();
+    this.#frameStats.clearListeners();
     this.#picker.clearListeners();
     this.#parts.clearListeners();
   }
@@ -397,6 +400,18 @@ export class ViewerLink implements ViewerPort {
   }
   firstDraw(): void {
     this.#frame.publish();
+  }
+  onFrameStats(listener: (reading: FrameStatsReading) => void): () => void {
+    return this.#frameStats.onFrameStats(listener);
+  }
+  frameStatsListening(): boolean {
+    return this.#frameStats.listening;
+  }
+  watchFrameStats(watcher: () => void): () => void {
+    return this.#frameStats.watch(watcher);
+  }
+  publishFrameStats(reading: FrameStatsReading): void {
+    if (!this.#closed) this.#frameStats.publish(reading);
   }
   onSelect(listener: (change: SelectionChange) => void): () => void {
     return this.#selection.onSelect(listener);

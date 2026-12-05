@@ -49,6 +49,7 @@ import { readoutTile } from "../src/shelf/readoutTile/factory";
 import { SceneCamera } from "../src/api/planCamera";
 import { earth, mars, moon } from "../src/api/bodies";
 import { viewerHandleOf, type ViewerHandle } from "../src/api/viewerHandle";
+import type { FrameStatsReading } from "../src/api/viewerFrameStats";
 import { ViewerLink, type CameraPose, type CameraTarget, type ViewerChange } from "../src/api/viewerLink";
 import { syntheticDefinition } from "./synthetic/syntheticDefinition";
 import { definitionOf, missingDataOf } from "../src/api/definitionOf";
@@ -261,6 +262,7 @@ const LISTENERS = [
   "onPanel",
   "onCameraChange",
   "onFirstDraw",
+  "onFrameStats",
   "onPick",
 ] as const;
 const codeOf = (run: () => void): string | undefined => {
@@ -1776,5 +1778,76 @@ describe("mount's ready and unhandled rejections (O-054 T-249, owner 2026-11-01:
     await expect(early.ready).rejects.toMatchObject({ code: "not-mounted" });
     await settle();
     expect(seen).toEqual([]);
+  });
+});
+
+describe.each([mountDriver, reactDriver(false)])("onFrameStats lifecycle: $name", (driver) => {
+  /** Feeds the scene's own counter the way its frame loop would: ticks 20 ms apart, three frames drawn and one skipped. */
+  const feedFrames = (): void => {
+    const stats = sceneProps.latest!.controls.frameStats!;
+    [0, 20, 40, 60].forEach((at) => stats.tick(at));
+    [true, true, true, false].forEach((drawn) => stats.countDraw(drawn));
+  };
+
+  it("O-106 T-489: about one reading a second from the counter the drawer shares, none without a listener, and none after stop or unmount", async () => {
+    openNow();
+    sceneProps.latest = null;
+    const opened = await driver.open(new Scene().addBody(earth));
+    await opened.ready();
+    await until(() => expect(sceneProps.latest).not.toBeNull());
+    const controls = sceneProps.latest!.controls;
+    expect(controls.frameStats, "no listener: nothing is counted").toBeNull();
+    const heard: FrameStatsReading[] = [];
+    const stop = opened.handle!.onFrameStats((reading) => heard.push(reading));
+    await until(() => expect(controls.frameStats).not.toBeNull());
+    feedFrames();
+    vi.advanceTimersByTime(500);
+    expect(heard, "not before a second").toEqual([]);
+    vi.advanceTimersByTime(500);
+    expect(heard).toHaveLength(1);
+    expect(heard[0]).toEqual({ fps: 50, frameMs: 20, drawnFrames: 3, skippedFrames: 1 });
+    vi.advanceTimersByTime(1000);
+    expect(heard).toHaveLength(2);
+    expect(heard[1]).toMatchObject({ drawnFrames: 0, skippedFrames: 0 });
+    stop();
+    await until(() => expect(controls.frameStats).toBeNull());
+    vi.advanceTimersByTime(3000);
+    expect(heard).toHaveLength(2);
+    const late: FrameStatsReading[] = [];
+    opened.handle!.onFrameStats((reading) => late.push(reading));
+    await until(() => expect(controls.frameStats).not.toBeNull());
+    opened.unmount();
+    vi.advanceTimersByTime(3000);
+    expect(late, "no callback after unmount").toEqual([]);
+  });
+});
+
+describe("onFrameStats through the AstraeusScene prop", () => {
+  it("O-106 T-489: the prop hears the same readings, and the viewer counts only while the prop is given", async () => {
+    openNow();
+    sceneProps.latest = null;
+    const element = document.createElement("div");
+    document.body.append(element);
+    const root = createRoot(element);
+    const heard: FrameStatsReading[] = [];
+    const scene = new Scene().addBody(earth);
+    const render = (onFrameStats?: (reading: FrameStatsReading) => void) =>
+      flushSync(() => root.render(h(AstraeusScene, { scene, onFrameStats })));
+    render();
+    await until(() => expect(sceneProps.latest).not.toBeNull());
+    const controls = sceneProps.latest!.controls;
+    expect(controls.frameStats).toBeNull();
+    render((reading) => heard.push(reading));
+    await until(() => expect(controls.frameStats).not.toBeNull());
+    const stats = controls.frameStats!;
+    [0, 20, 40].forEach((at) => stats.tick(at));
+    stats.countDraw(true);
+    vi.advanceTimersByTime(1000);
+    expect(heard).toEqual([{ fps: 50, frameMs: 20, drawnFrames: 1, skippedFrames: 0 }]);
+    render();
+    await until(() => expect(controls.frameStats).toBeNull());
+    vi.advanceTimersByTime(2000);
+    expect(heard).toHaveLength(1);
+    root.unmount();
   });
 });

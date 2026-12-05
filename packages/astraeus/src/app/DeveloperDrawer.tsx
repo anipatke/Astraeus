@@ -10,7 +10,7 @@ import { SettingButtons, SettingColor, SettingGroup, SettingSlider } from "./Set
 import { DEFAULT_TIMELINE_GLOW, type TimelineGlowLook } from "../shell/timelineGlow";
 import { DEFAULT_PHONE_LAYOUT, PHONE_LAYOUT_LIMITS, type PhoneLayoutSettings } from "../shell/phoneLayout";
 import type { GroupFill } from "./FrameRateSection";
-import { FrameStats, type FrameSnapshot } from "./frameStats";
+import { holdFrameStats, type FrameSnapshot } from "./frameStats";
 import type { SceneControls, SceneRuntime } from "./AstraeusScene";
 import { ORBIT_LOOK_LIMITS, type OrbitLook } from "../assets/orbitLook";
 import { INTERNAL_LOOK_COLOURS, type InterfaceLookRead } from "../shell/look/interfaceLook";
@@ -67,8 +67,7 @@ function useDrawerReadouts(
     controls.current.viewReadout === undefined ? null : { ...controls.current.viewReadout },
   );
   useEffect(() => {
-    const stats = new FrameStats();
-    controls.current.frameStats = stats;
+    const { stats, release } = holdFrameStats(controls.current);
     const id = window.setInterval(() => {
       setHud(readout.current);
       const snapshot = stats.snapshot();
@@ -79,8 +78,7 @@ function useDrawerReadouts(
     }, 250);
     return () => {
       window.clearInterval(id);
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- controls is a stable ref; the cleanup must clear the current stats, not a copy taken at start
-      controls.current.frameStats = null;
+      release();
       setFrames(null);
       setFpsHistory([]);
     };

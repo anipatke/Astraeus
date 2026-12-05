@@ -48,6 +48,7 @@ import { viewerHandleOf, type ViewerHandle } from "../src/api/viewerHandle";
 import { ViewerLink, type ViewerChange, type CameraPose } from "../src/api/viewerLink";
 import type { SelectionChange } from "../src/api/viewerSelection";
 import type { PanelChange } from "../src/api/viewerPanels";
+import type { FrameStatsReading } from "../src/api/viewerFrameStats";
 import { pretendScreen } from "./domSetup";
 import { PICTURES } from "astraeus-data";
 import { describeBody } from "../src/app/bodyDraw";
@@ -641,6 +642,28 @@ describe.each(PAIRINGS)("two viewers on one page: $name", (pairing) => {
     b.handle.setTime(T0 + 2 * DAY);
     expect(b.handle.timeUtcMs).toBe(T0 + 2 * DAY);
     expect(heardB.changes.length).toBeGreaterThan(0);
+  });
+
+  it("API-03 (O-106 T-489): A's frame report counts A's frames only, and B counts nothing while no listener of B is added", async () => {
+    const [a, b] = await openPair(pairing);
+    const controlsIn = (viewer: Viewer) => controlsOf.get(viewer.element.querySelector("[data-testid=scene]")!)!;
+    const heardA: FrameStatsReading[] = [];
+    const heardB: FrameStatsReading[] = [];
+    a.handle.onFrameStats((reading) => heardA.push(reading));
+    await new Promise((done) => setTimeout(done, 30)); // the viewer's effects run outside act: let A's counter start
+    expect(controlsIn(a).frameStats).not.toBeNull();
+    expect(controlsIn(b).frameStats, "B has no listener: nothing is counted").toBeNull();
+    [0, 20, 40].forEach((at) => controlsIn(a).frameStats!.tick(at));
+    controlsIn(a).frameStats!.countDraw(true);
+    vi.advanceTimersByTime(1000);
+    expect(heardA).toEqual([{ fps: 50, frameMs: 20, drawnFrames: 1, skippedFrames: 0 }]);
+    b.handle.onFrameStats((reading) => heardB.push(reading));
+    await new Promise((done) => setTimeout(done, 30));
+    vi.advanceTimersByTime(1000);
+    expect(heardA).toHaveLength(2);
+    expect(heardB, "B reports its own frames, none of A's").toEqual([
+      { fps: 0, frameMs: 0, drawnFrames: 0, skippedFrames: 0 },
+    ]);
   });
 
   it("mounting A again beside B works, and B is untouched by it", async () => {

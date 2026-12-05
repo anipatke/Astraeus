@@ -740,6 +740,11 @@ export function decideDraw(ctx: FrameContext, t: number): boolean {
   return shouldDrawFrame(readDrawInputs(ctx, t));
 }
 
+/** Stage 9: while a counter is held (the Developer drawer or a host's `onFrameStats`), counts this frame as drawn or skipped; nothing runs otherwise. */
+export function countDrawnFrame(ctx: Pick<FrameContext, "controls" | "state">): void {
+  ctx.controls.frameStats?.countDraw(ctx.state.drawThisFrame);
+}
+
 /** One frame, in order. The caller has checked `bodiesMounted`. */
 export function runFrame(ctx: FrameContext): void {
   ctx.state.canvasBox = ctx.canvas.getBoundingClientRect(); // the frame's one layout read, before its first write
@@ -757,4 +762,5 @@ export function runFrame(ctx: FrameContext): void {
   updateOverlays(ctx, t, step, hoverGain);
   placeLightsAndReadout(ctx, t, placed);
   ctx.state.drawThisFrame = decideDraw(ctx, t);
+  countDrawnFrame(ctx);
 }

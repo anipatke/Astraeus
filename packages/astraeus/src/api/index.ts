@@ -124,6 +124,7 @@ export {
 export { type ViewsOptions, type ViewInput, type ViewCameraInput } from "./views";
 export { mount, type MountOptions, type MountedScene } from "./mount";
 export { type ViewerHandle } from "./viewerHandle";
+export type { FrameStatsReading } from "./viewerFrameStats";
 export { AstraeusScene, type AstraeusSceneProps } from "./AstraeusScene";
 export { type SelectionChange } from "./viewerSelection";
 export { type PanelChange } from "./viewerPanels";

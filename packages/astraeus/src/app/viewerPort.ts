@@ -147,4 +147,10 @@ export interface ViewerPort {
   partHeard(id: string, event: unknown): void;
   /** The scene has drawn its first frame; the link tells the host's `onFirstDraw` listeners. */
   firstDraw(): void;
+  /** Whether a host listens for frame reports (`onFrameStats`); the viewer counts frames only while one does. */
+  frameStatsListening(): boolean;
+  /** Calls `watcher` when the first frame-report listener is added or the last is stopped; returns the function that stops it. */
+  watchFrameStats(watcher: () => void): () => void;
+  /** Hands the host's `onFrameStats` listeners one reading. */
+  publishFrameStats(reading: import("../api/viewerFrameStats").FrameStatsReading): void;
 }

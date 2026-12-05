@@ -65,6 +65,7 @@ import { DEFAULT_PHONE_LAYOUT, type PhoneLayoutSettings } from "../shell/phoneLa
 import type { StoryMarkerSpec } from "./StoryMarkers";
 import { featureMarkerSpecs, featureMinBodyPxOf } from "./FeatureMarkers";
 import { AstraeusScene, type SceneControls } from "./AstraeusScene";
+import { useFrameReport } from "./useFrameReport";
 import { HOVER_BRIGHTNESS_DEFAULT } from "./scenePicking";
 import { createSceneResolver } from "./sceneLayout";
 import { loadStarCatalogue } from "../assets/sky";
@@ -488,6 +489,7 @@ export function App({
   const [developerMode, setDeveloperMode] = useState(false);
   const [timelineGlow, setTimelineGlow] = useState<TimelineGlowLook>(DEFAULT_TIMELINE_GLOW);
   const [phoneLayoutOwn, setPhoneLayout] = useState<PhoneLayoutSettings>(DEFAULT_PHONE_LAYOUT);
+  useFrameReport(host, controls);
   // The sheet cap is a look: the live controls hold it, so `setLook`, the handle's `look` and the Developer slider are one value (STYLE-07).
   const [sheetShown, setSheetShown] = useState(controls.current.sheetMaxPercent);
   const [interfaceShown, setInterfaceShown] = useState(controls.current.interfaceLook);

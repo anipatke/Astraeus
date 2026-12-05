@@ -2,6 +2,7 @@ import type { ScaleId } from "../presentation/scalePolicy";
 import type { LookInput, LookRead } from "./look";
 import type { GroupLookInput, GroupLookRead } from "./groupLookInput";
 import type { PickChange } from "./pickerInput";
+import type { FrameStatsReading } from "./viewerFrameStats";
 import type { AboutInput } from "./aboutInput";
 import type { AnyPart, ControlFor } from "../shelf/part";
 import type { TimeInput } from "./time";
@@ -101,6 +102,8 @@ export interface ViewerHandle {
    * A viewer rebuild (`AstraeusScene` given a new scene) draws a new first frame and calls the listeners still added again. A listener that throws is reported to the page (`reportError`) and does not stop the listeners after it. No callbacks arrive after `unmount`.
    */
   onFirstDraw(listener: () => void): () => void;
+  /** Calls `listener` about once a second with the frame rate; returns the function that stops it. Frames are counted only while a listener (or the Developer drawer) is open. */
+  onFrameStats(listener: (reading: FrameStatsReading) => void): () => void;
   /** The value of the option the picker shows pressed (`Scene.setPicker`); undefined until `ready` has resolved, after `unmount`, and in a scene without a picker. */
   readonly pick: string | undefined;
   /** Moves the pressed option to the option with this value, and does nothing else: no signal, no other change. A scene without a picker, or a value that is not one of its options, throws `bad-picker`; before `ready` or after `unmount`, `not-mounted`. */
@@ -189,6 +192,7 @@ export function viewerHandleOf(link: ViewerLink): ViewerHandle {
     setPlaying: (playing) => link.setPlaying(playing),
     onChange: (listener) => link.onChange(listener),
     onFirstDraw: (listener) => link.onFirstDraw(listener),
+    onFrameStats: (listener) => link.onFrameStats(listener),
     onEventZone: (listener) => link.onEventZone(listener),
     onSelect: (listener) => link.onSelect(listener),
     onCameraChange: (listener) => link.onCameraChange(listener),

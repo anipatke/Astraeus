@@ -3998,6 +3998,11 @@
           "signature": "(listener: () => void): () => void"
         },
         {
+          "name": "onFrameStats",
+          "optional": false,
+          "signature": "(listener: (reading: FrameStatsReading) => void): () => void"
+        },
+        {
           "name": "pick",
           "optional": false,
           "signature": "string | undefined"
@@ -4195,6 +4200,11 @@
           "signature": "(listener: () => void): () => void"
         },
         {
+          "name": "onFrameStats",
+          "optional": false,
+          "signature": "(listener: (reading: FrameStatsReading) => void): () => void"
+        },
+        {
           "name": "pick",
           "optional": false,
           "signature": "string | undefined"
@@ -4231,9 +4241,36 @@
         }
       ]
     },
+    "FrameStatsReading": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "fps",
+          "optional": false,
+          "signature": "number"
+        },
+        {
+          "name": "frameMs",
+          "optional": false,
+          "signature": "number"
+        },
+        {
+          "name": "drawnFrames",
+          "optional": false,
+          "signature": "number"
+        },
+        {
+          "name": "skippedFrames",
+          "optional": false,
+          "signature": "number"
+        }
+      ]
+    },
     "AstraeusScene": {
       "kind": "function",
-      "signature": "AstraeusScene({ ref, scene, data, onReady, onError, time, rate, view, camera, onChange, onEventZone, onPick, onFirstDraw, address, developerTools, className, style }: AstraeusSceneProps): ReactElement",
+      "signature": "AstraeusScene({ ref, scene, data, onReady, onError, time, rate, view, camera, onChange, onEventZone, onPick, onFirstDraw, onFrameStats, address, developerTools, className, style }: AstraeusSceneProps): ReactElement",
       "constructors": [],
       "members": []
     },
@@ -4306,6 +4343,11 @@
           "name": "onFirstDraw",
           "optional": true,
           "signature": "(() => void) | undefined"
+        },
+        {
+          "name": "onFrameStats",
+          "optional": true,
+          "signature": "((reading: FrameStatsReading) => void) | undefined"
         },
         {
           "name": "address",

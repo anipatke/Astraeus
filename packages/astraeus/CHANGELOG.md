@@ -9,12 +9,15 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 - Added (O-106 T-491): `lookSliders({ id, sliders? })`, a shelf block for a panel: live sliders bound to numeric looks. Without `sliders` it shows `pointMaxPx`, `pointMinPx` and `pointBrightness` as "Largest point", "Smallest point" and "Point brightness"; each entry `{ look, label?, low?, high? }` renames or re-ranges one (any look that takes a number in a range; a look outside the ranges, a non-numeric look or a missing label is `bad-part`). A move sets the look as `setLook` does, live with no rebuild, and a `setLook` from code, the page address or the Developer drawer moves the slider. New types `LookSlidersInput` and `LookSliderInput`; `handle.part(lookSliders)` gives an empty object. The Developer drawer's Points fold and the part share the sliders' steps.
 - Added (O-106 T-487): `PickerInput.display`, `"auto" | "buttons" | "select"`. `"select"` always draws the compact drop-down, on every width, in the bar and the phone drawer; `"buttons"` never collapses to it (the bar fits by its other steps); `"auto"`, and no field, keeps the fit rule. Any other value throws `bad-picker`. A press on the drop-down reports `onPick` as a button press does.
 - Added (O-106 T-488): `setViews` `objects` may name fixed-point set ids (`addFixedPoints`), listed or not. A set shows only in the views that name it; a hidden set is not drawn, not tappable and its label is hidden. An unknown id still throws `bad-view`. A view with no `camera` leaves the camera where it is (unchanged; now covered through the frame stages). The README shows a Main/All example beside a `display: "select"` picker.
+- Added (O-106 T-489): `ViewerHandle.onFrameStats(fn)` and the `<AstraeusScene onFrameStats>` prop. About once a second `fn` gets `FrameStatsReading { fps, frameMs, drawnFrames, skippedFrames }` from the same counter the Developer drawer's frame section reads; frames are counted only while a listener or that section is open. Returns a stop function; no callbacks after `unmount`.
 
 ### Breaking changes in 0.14.1
 
 - `PanelBlock` and `ControlFor` gain the part `lookSliders`, and the doc of `SceneErrorCode`'s `bad-part` names it. Migration: code that only passes parts to `panel` needs nothing; an exhaustive `switch` over a block's `kind`, or a map keyed by the part kinds, adds a `lookSliders` case.
 
 - `LookRead` and `LookInput` have a new member, `pointBrightness`. Migration: code that only reads `handle.look` or passes `setLook` objects needs nothing; code that builds a whole `LookRead` (a test stand-in) adds `pointBrightness: 1`.
+
+- `ViewerHandle` gains the member `onFrameStats`, and `AstraeusScene`'s props gain the optional `onFrameStats`. Migration: code that only calls the handle or renders the component needs nothing; code that builds a whole `ViewerHandle` (a test stand-in) adds `onFrameStats: () => () => undefined`.
 
 ## 0.14.0 (2026-12-05)
 

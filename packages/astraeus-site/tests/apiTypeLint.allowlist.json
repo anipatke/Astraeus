@@ -2,6 +2,21 @@
   "_about": "API-04 public-type lint (tools/api-rules.mjs publicTypeBreaks). `unitless`: number fields that have no unit, by field name (permanent). `exceptions`: lint hits that are not breaks (permanent, with the reason). `breaks`: today's breaks, one per site, with the review finding (docs/architecture/api-review-2026-11-01.md) and the Objective expected to remove it. An entry that no longer matches fails the test; entries may only be removed.",
   "unitless": [
     {
+      "field": "fps",
+      "reason": "frames per second, a rate: no unit suffix fits (O-106 T-489, FrameStatsReading)",
+      "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Yes, approve all three (Recommended)\" for the frame report fields fps, drawnFrames, skippedFrames (O-106 T-489, session orchestrate-o106-20261205)" }
+    },
+    {
+      "field": "drawnFrames",
+      "reason": "a count of frames drawn since the previous reading (O-106 T-489, FrameStatsReading)",
+      "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Yes, approve all three (Recommended)\" for the frame report fields fps, drawnFrames, skippedFrames (O-106 T-489, session orchestrate-o106-20261205)" }
+    },
+    {
+      "field": "skippedFrames",
+      "reason": "a count of frames the on-demand loop skipped since the previous reading (O-106 T-489, FrameStatsReading)",
+      "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Yes, approve all three (Recommended)\" for the frame report fields fps, drawnFrames, skippedFrames (O-106 T-489, session orchestrate-o106-20261205)" }
+    },
+    {
       "field": "sizeScale",
       "reason": "a multiplier on a fixed-point set's sizes (a layer drawn N times the look size, so it follows the point-size sliders): a ratio, no unit (O-104 T-479, addFixedPoints)",
       "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Add the multiplier (Recommended)\" for a general per-set size multiplier so a glow layer follows the point-size sliders (O-104 T-479, session orchestrate-o104-20261205)" }
