@@ -309,7 +309,7 @@ Behaviour change from 0.7.0: 0.7.0 read these parameters and wrote the address w
 | `featurepx` | Narrowest body that still shows its feature markers | number 0 to 2000 | yes | no |
 | `sunglow`, `sunbrightness`, `sunglowscale` | The Sun's glow: size in pixels, brightness, scale | numbers 0 to 400, 0 to 2, 1 to 6 | yes | no |
 | `loadfade` | Seconds the loading cover fades | number 0 to 3 | yes | no |
-| `pointmax`, `pointmin` | Fixed-point size in pixels at weight 1 and 0 | numbers 0 to 32 | yes | no |
+| `pointmax`, `pointmin` | Fixed-point size in pixels at weight 1 and 0 | numbers 0 to 32 (the smaller draws weight 0) | yes | no |
 | `desktop` | Larger desktop pictures on a wide screen | `on` or `off` | yes | no |
 
 Each parameter from `stars` to `desktop` that is not `labels`, `loop` or `view` has a matching `scene.setLook` key (`stars` is `starBrightness`, `markerpx` is `markerSwapRadiusPx`, `loadfade` is `loadFadeSeconds`, `desktop` is `desktopPictures`, and so on), so a look no longer needs the address; the address overrides the scene when it is on.

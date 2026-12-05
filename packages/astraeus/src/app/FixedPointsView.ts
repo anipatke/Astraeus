@@ -154,7 +154,10 @@ export class FixedPointsView {
     const { pointMaxPx, pointMinPx } = pointPxOf(look);
     const size = this.#size.value;
     const scale = this.layer.sizeScale ?? 1;
-    const [low, per] = this.layer.sizeWeights ? [pointMinPx, pointMaxPx - pointMinPx] : [0, 1];
+    // Weight 0 draws the smaller of the two looks and weight 1 the larger, whichever way round they were set.
+    const [low, per] = this.layer.sizeWeights
+      ? [Math.min(pointMinPx, pointMaxPx), Math.abs(pointMaxPx - pointMinPx)]
+      : [0, 1];
     let changed = size[0] !== low * scale || size[1] !== per * scale;
     size[0] = low * scale;
     size[1] = per * scale;

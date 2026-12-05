@@ -1,7 +1,7 @@
 ---
 id: O-105
 title: Hyades on the public site
-status: planned
+status: in_progress
 depends_on: []
 release: G-029
 priority: high

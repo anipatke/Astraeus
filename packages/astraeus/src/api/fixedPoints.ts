@@ -8,7 +8,7 @@ import type { BodySetMemberInput } from "./bodySetInput";
 import { cardFault, idOf } from "./bodySetChecks";
 import { SceneError } from "./errors";
 import { frozenCopy } from "./frozenCopy";
-import { isObject, isText } from "./inputChecks";
+import { isObject, isPositive, isText } from "./inputChecks";
 
 /** One point of a set that a tap can select: its index in the set, its own id (a focus target) and a body-set member's card fields. */
 export interface FixedPointInput extends Pick<
@@ -91,7 +91,7 @@ function checkArrays(input: FixedPointsInput, bad: Bad) {
   );
   if (sizes?.length !== count || (weighted && input.sizesPx !== undefined))
     throw bad(`give sizesPx above 0 or sizeWeights from 0 to 1 for each of the ${count} points`);
-  if (!fine(input.sizeScale ?? 1, Number.MIN_VALUE)) throw bad("sizeScale must be above 0");
+  if (input.sizeScale !== undefined && !isPositive(input.sizeScale)) throw bad("sizeScale must be above 0");
   return { positionsKm, colors, ...(weighted ? { sizeWeights: sizes } : { sizesPx: sizes }) };
 }
 

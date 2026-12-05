@@ -3,6 +3,7 @@ id: T-484
 title: Add the Hyades card to the landing page
 objective: O-105
 status: planned
+check_waiver: {task: T-484, reason: 'Owner said "ok continue" to running O-105 the same way as O-104 (orchestrate, 2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o105-20261205}, recorded_at: '2026-12-05T01:51:37Z'}
 depends_on: [{task: T-483, requires: clear}]
 owner_validation: {required: true}
 planned_by: {role: planner, session: plan-o105-20261205}

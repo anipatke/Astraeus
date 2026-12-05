@@ -57,6 +57,9 @@ describe("addFixedPoints sizes: px or weights", () => {
     ["a weight that is text", { sizeWeights: [0, "1", 1] }],
     ["a sizeScale of 0", { sizeScale: 0 }],
     ["a sizeScale that is text", { sizeScale: "2" }],
+    ["a sizeScale of Infinity", { sizeScale: Infinity }],
+    ["a sizeScale of NaN", { sizeScale: NaN }],
+    ["a negative sizeScale", { sizeScale: -1 }],
   ])("%s throws bad-fixed-points", (_name, over) => {
     expect(codeOf(() => new Scene().addBody(earth).addFixedPoints(weighted(over)))).toBe("bad-fixed-points");
   });
@@ -119,5 +122,30 @@ describe("pointMaxPx and pointMinPx are live looks", () => {
     expect(byPx.screen[0]!.radiusPx).toBe(1.5);
     expect(halo.screen[0]!.radiusPx).toBe(25); // follows the sliders, five times over
     expect(frame.fixedPoints[0]).toBe(byWeight);
+  });
+
+  it("a pointMinPx above pointMaxPx never flips the sizes: weight 0 draws the smaller, weight 1 the larger", () => {
+    const byWeight = new FixedPointsView({
+      id: "made-up-set",
+      center: "earth",
+      positionsKm: new Float64Array([1e6, 0, 0, 0, 1e6, 0]),
+      colors: new Float32Array(6).fill(1),
+      additive: false,
+      members: [{ id: "made-up-b", index: 1 }],
+      sizeWeights: new Float32Array([0, 1]),
+    });
+    const shader = {
+      vertexShader: ShaderLib.points.vertexShader,
+      fragmentShader: ShaderLib.points.fragmentShader,
+      uniforms: UniformsUtils.clone(ShaderLib.points.uniforms),
+    } as unknown as WebGLProgramParametersWithUniforms;
+    byWeight.points.material.onBeforeCompile(shader, {} as WebGLRenderer);
+    const uSize = shader.uniforms.uSize as { value: number[] };
+    const { ctx } = makeContext();
+    const frame = { ...ctx, fixedPoints: [byWeight] };
+    syncFixedPoints(frame, placeScene(frame, T0));
+    Object.assign(frame.controls, { pointMaxPx: 2, pointMinPx: 10 });
+    placeFixedPoints(frame);
+    expect(uSize.value).toEqual([2, 8]); // weight 0 draws 2 px, weight 1 draws 10 px
   });
 });

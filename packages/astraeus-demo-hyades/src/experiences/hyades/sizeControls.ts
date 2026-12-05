@@ -2,7 +2,7 @@
 // bar's Sizes panel (`hyadesBar.ts`) for the sizes of the brightest and the faintest star, which are the engine's `pointMaxPx` (weight 1) and `pointMinPx` (weight 0) looks. The demo's sets
 // use size weights, so a slider calls `setLook` and the viewer redraws at once: no reopen, no address keys of its own (the engine's `pointmax` and `pointmin` keys carry the same looks).
 // The shelf has no slider part, so the sliders live in a `customBlock` the host fills; the engine's Developer drawer has the same two sliders ("Largest point (px)", "Smallest point (px)").
-import { customBlock, type ViewerHandle } from "astraeus";
+import { Scene, customBlock, type ViewerHandle } from "astraeus";
 
 /** The block the sliders live in (one per scene; the host fills it). */
 export const sizeBlock = customBlock({ id: "hyades-sizes" });
@@ -18,8 +18,10 @@ export function pointSizesOf(look: Partial<PointSizes> | undefined): PointSizes 
     ? undefined
     : { pointMaxPx: look.pointMaxPx, pointMinPx: look.pointMinPx };
 }
-/** The engine's defaults (6 and 1 px). */
-export const DEFAULT_POINT_SIZES: PointSizes = { pointMaxPx: 6, pointMinPx: 1 };
+/** The engine's defaults, read from a fresh scene's looks (T-482), not repeated here. */
+export const DEFAULT_POINT_SIZES: PointSizes = (({ pointMaxPx, pointMinPx }) => ({ pointMaxPx, pointMinPx }))(
+  new Scene().look,
+);
 /** The ranges the sliders offer (CSS px) and their step. */
 export const SIZE_RANGES = {
   pointMaxPx: { low: 4, high: 16, step: 0.5 },
