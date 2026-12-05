@@ -67,3 +67,5 @@ Coordinator, 2026-12-05 (session orchestrate-o106-20261205):
 ## Drift Notes
 
 None yet.
+
+- 2026-12-05T10:07:44Z: C-234 CLEAR (supersedes C-233). Owner: "Accept, merge and push (Recommended)": fast-forward of o106-clusters-controls to main and push. Next: 0.14.1 release prep; publish only on the owner yes.

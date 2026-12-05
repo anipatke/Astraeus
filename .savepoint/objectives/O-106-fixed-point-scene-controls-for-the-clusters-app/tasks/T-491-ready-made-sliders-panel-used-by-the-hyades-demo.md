@@ -2,12 +2,11 @@
 id: T-491
 title: Ready-made sliders panel, used by the Hyades demo
 objective: O-106
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-491, reason: 'Owner said "Orchestrate 0106" (2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o106-20261205}, recorded_at: '2026-12-05T08:36:16Z'}
 depends_on: [{task: T-486, requires: clear}]
 lane: looks
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-234, accepted_by: {role: owner, session: orchestrate-o106-20261205}}
 planned_by: {role: planner, session: plan-g030-20261205}
 ---
 
@@ -86,3 +85,5 @@ Not verified: browser look and phone/desktop overlap (owner look); engine and co
 - `shelfInputTable.test.ts` (`expect(parts.length).toBe(8)` to 9) and `shelfCatalogue.test.ts` (the `@shelf` name list) each gained the new part: an expected-list change, no fixture setup touched.
 
 Coordinator, 2026-12-05: lookDrift full-gate failure (typed 44px fallback in shelf/lookSliders/part.css) fixed to `var(--astraeus-hit)`; full gate otherwise green (lint 0, typecheck 0, 383/384 files passed before the fix; lookDrift 13/13 after). Owner look on localhost:5490 (Hyades Sizes panel, three sliders live, brightness kept across Main/All): "Looks good, carry on (Recommended)". Acceptance is recorded against the Full Objective Check id (owner_validation).
+
+Coordinator, 2026-12-05T10:07:44Z: owner accepted against C-234 and approved the merge ("Accept, merge and push (Recommended)"). Marked done under the standing orchestration rule.
