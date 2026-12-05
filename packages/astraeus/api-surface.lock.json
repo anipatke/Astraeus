@@ -2820,6 +2820,11 @@
           "name": "value",
           "optional": false,
           "signature": "string"
+        },
+        {
+          "name": "display",
+          "optional": true,
+          "signature": "\"auto\" | \"buttons\" | \"select\" | undefined"
         }
       ]
     },

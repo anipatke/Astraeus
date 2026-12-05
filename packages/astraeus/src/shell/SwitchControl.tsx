@@ -8,6 +8,8 @@ export interface ExperienceSwitch {
   readonly param: string;
   /** A press of an option other than the pressed one calls this with the option's value and does nothing else. */
   readonly choose: (value: string) => void;
+  /** `"select"`: always the drop-down; `"buttons"`: never collapsed to it. Absent: the fit rule decides. */
+  readonly display?: "buttons" | "select";
   readonly options: readonly {
     readonly label: string;
     readonly shortLabel?: string;
@@ -18,6 +20,10 @@ export interface ExperienceSwitch {
 
 /** The shapes a switch takes in the bar: full labels, short labels (`shortLabel`, else the label), or one drop-down. */
 export type SwitchForm = "full" | "short" | "compact";
+
+/** The form a switch is drawn in: a `"select"` switch is always the drop-down, whatever form the bar asks for. */
+export const drawnSwitchForm = (choice: Pick<ExperienceSwitch, "display">, form: SwitchForm): SwitchForm =>
+  choice.display === "select" ? "compact" : form;
 
 /** The compact switch: the current option and a chevron, the list in the browser's pop-up. Reports a choice exactly as the buttons do. */
 export function CompactSwitch({
@@ -56,12 +62,13 @@ export function CompactSwitch({
 /** One button per option in the top bar (and the phone drawer); choosing one reports it to the host. Fewer than two options: nothing to choose, no control. */
 export function SwitchControl({
   choice,
-  form = "full",
+  form: asked = "full",
 }: {
   readonly choice: ExperienceSwitch;
   readonly form?: SwitchForm;
 }) {
   if (choice.options.length < 2) return null;
+  const form = drawnSwitchForm(choice, asked);
   if (form === "compact") {
     return (
       <CompactSwitch

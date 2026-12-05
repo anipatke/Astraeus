@@ -81,7 +81,7 @@ function leadEntries(input: BarEntriesInput): readonly BarEntry[] {
   const { switcher, viewChoice: views } = input;
   if (switcher !== undefined && switcher.options.length > 1)
     entries.push(
-      entry(switchItem("picker-switch", switcher.options), (form) => (
+      entry(switchItem("picker-switch", switcher.options, switcher.display), (form) => (
         <SwitchControl key="picker-switch" choice={switcher} form={withForm(form)} />
       )),
     );

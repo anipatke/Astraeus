@@ -120,7 +120,7 @@ A shown name is a tap target: a tap or click on a body's or a group's name selec
 | `scene.setViews(views, options)` | Named views of one scene, each showing its own objects, events and panels. | [`ViewInput`](https://astraeus.anipatke.com/api/#viewinput) |
 | `scene.setBodyReadouts(kinds)` | Which rows a body's card shows. | [`BodyReadoutKind`](https://astraeus.anipatke.com/api/#bodyreadoutkind) |
 | `scene.setMoonPanel(panel)` | The sliding panel of a planet's moons by family. | [`MoonPanelInput`](https://astraeus.anipatke.com/api/#moonpanelinput) |
-| `scene.setPicker(picker)` | A choice in the bar that only tells the host (`handle.onPick`). | [`PickerInput`](https://astraeus.anipatke.com/api/#pickerinput) |
+| `scene.setPicker(picker)` | A choice in the bar that only tells the host (`handle.onPick`). `display` fixes the form: `"select"` is always a drop-down, `"buttons"` never one, `"auto"` (default) collapses as the bar narrows. | [`PickerInput`](https://astraeus.anipatke.com/api/#pickerinput) |
 | `scene.setAbout(about)` | The viewer's title and About panel. | [`AboutInput`](https://astraeus.anipatke.com/api/#aboutinput) |
 | `scene.addParts(parts)` | Story parts from the shelf: panels with their blocks (including `lookSliders`, live sliders for numeric looks such as the point sizes and brightness), and the readout tile. | [Shelf parts](https://astraeus.anipatke.com/api/shelf.html) |
 

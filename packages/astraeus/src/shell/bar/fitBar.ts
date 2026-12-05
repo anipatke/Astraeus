@@ -81,7 +81,7 @@ export function fitBar({ width, gap, phone, items, widths }: FitInput): BarFit {
     return true;
   };
   const compact = (): boolean => {
-    const next = items.find((item) => item.kind === "switch" && get(item).form !== "compact");
+    const next = items.find((item) => item.kind === "switch" && has(item, "compact") && get(item).form !== "compact");
     if (next === undefined) return false;
     set(next, { form: "compact" });
     return true;

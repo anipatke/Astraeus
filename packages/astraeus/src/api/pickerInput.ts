@@ -18,6 +18,8 @@ export interface PickerInput {
   readonly options: readonly PickerOptionInput[];
   /** The option pressed when the viewer opens; one of the options' values. */
   readonly value: string;
+  /** How the options are drawn. `"auto"` (default): buttons, shortened and then collapsed to a drop-down as the bar narrows. `"select"`: always the compact drop-down, on every width, in the bar and the phone drawer. `"buttons"`: never the drop-down (the bar fits by its other steps). */
+  readonly display?: "auto" | "buttons" | "select";
 }
 
 /** What a host is told when a visitor presses an option other than the pressed one (`ViewerHandle.onPick`, the `onPick` prop of `AstraeusScene`). */

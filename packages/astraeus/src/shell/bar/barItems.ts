@@ -62,19 +62,21 @@ export function titleItem(id: string, full: string, short?: string): BarItem {
 export function switchItem(
   id: string,
   options: readonly { readonly label: string; readonly shortLabel?: string; readonly active?: boolean }[],
+  display?: "buttons" | "select",
 ): BarItem {
   const shorts = options.some((option) => option.shortLabel !== undefined);
   const current = options.find((option) => option.active === true) ?? options[0];
-  return {
-    id,
-    kind: "switch",
-    priority: 0,
-    forms: {
-      full: options.map((option) => text(option.label)),
-      ...(shorts ? { short: options.map((option) => text(option.shortLabel ?? option.label)) } : {}),
-      compact: [{ shape: "select", text: current?.label ?? "" }],
-    },
-  };
+  const select: Ghost = { shape: "select", text: current?.label ?? "" };
+  // `display: "select"` is one fixed drop-down (its `full` form is measured as one); `"buttons"` has no compact form for the fit rule to take.
+  const forms: BarItem["forms"] =
+    display === "select"
+      ? { full: [select] }
+      : {
+          full: options.map((option) => text(option.label)),
+          ...(shorts ? { short: options.map((option) => text(option.shortLabel ?? option.label)) } : {}),
+          ...(display === "buttons" ? {} : { compact: [select] }),
+        };
+  return { id, kind: "switch", priority: 0, forms };
 }
 
 /** A story button (O-080): full label, short label when given. `order` is its place in the story's order. */

@@ -7,6 +7,7 @@ export function pickerSwitch(
     readonly id: string;
     readonly label: string;
     readonly options: readonly { readonly value: string; readonly label: string; readonly shortLabel?: string }[];
+    readonly display?: "auto" | "buttons" | "select";
   },
   pressed: string,
   choose: (value: string) => void,
@@ -15,6 +16,7 @@ export function pickerSwitch(
     label: picker.label,
     param: picker.id,
     choose,
+    ...(picker.display === undefined || picker.display === "auto" ? {} : { display: picker.display }),
     options: picker.options.map((option) => ({
       label: option.label,
       ...(option.shortLabel === undefined ? {} : { shortLabel: option.shortLabel }),

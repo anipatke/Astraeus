@@ -2,7 +2,7 @@
 id: T-487
 title: Let a picker always show as a drop-down
 objective: O-106
-status: planned
+status: done
 check_waiver: {task: T-487, reason: 'Owner said "Orchestrate 0106" (2026-12-05): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-o106-20261205}, recorded_at: '2026-12-05T08:36:16Z'}
 depends_on: []
 lane: bar
@@ -56,8 +56,22 @@ Focused gates during the build: typecheck, eslint and prettier on changed files,
 
 ## Technical Evidence
 
-Pending execution.
+Per criterion:
+- Table test across absent/auto/buttons/select at 1280 and 375 px: `packages/astraeus/tests/pickerDisplay.test.ts` (8 rows through `switchItem` + `fitBar` + `drawnSwitchForm`): absent/auto full then compact; buttons full then short (never compact); select compact on both. Passed.
+- Bad value: same file, `display: "tabs"` throws `bad-picker` at `setPicker`; a given value reads back, absent stays absent. Passed.
+- Press on the drop-down: same file, change event reports `choose("tarn")` once, no buttons drawn, `data-switch-param` kept. Passed.
+- `fitBar` never compacts "buttons" (no `compact` form; the compact step now needs `has(item, "compact")`) and never expands "select" (only a `full` drop-down form). Covered by the table.
+- Docs: README line for `setPicker`, CHANGELOG 0.14.1 entry, `npm run api:lock` regenerated, API reference test passes. `driver.mjs` does not read the host picker (only "Select object" and "Playback speed"): no change.
+
+Commands (all passed): `npm run typecheck`; prettier on changed files; eslint (use-typescript6 form) on changed ts/tsx; vitest on pickerDisplay, picker, switchControl, fitBar, listSwitch, shortLabels, interfaceHeaders, apiImports, lookDrift, and site browserDriverPhoneBar, packageBoundaries, apiRules, apiSurface, apiReference, allowlistGrowth, releaseBreaks: 16 files, 172 tests. No allowlist or limit changes; releaseBreaks needed no breaking-changes line (optional input member).
+
+Changed: pickerInput.ts, planPicker.ts, app/listSwitch.ts, shell/SwitchControl.tsx, shell/bar/barItems.ts, fitBar.ts, barEntries.tsx, tests/pickerDisplay.test.ts (new), README.md, CHANGELOG.md, api-surface.lock.json.
+Not verified: no browser run; the real phone drawer path relies on the same SwitchControl (drawnSwitchForm applies there too).
 
 ## Drift Notes
 
 Record architecture deltas for reconciliation before the Full Check.
+
+- `ExperienceSwitch` gains optional `display`; `switchItem(id, options, display?)`; `SwitchControl` exports `drawnSwitchForm`. A `"select"` item has only a `full` form (a measured drop-down) rather than a missing `full`. Bar items spec (Design bar/picker) may mention that the compact step needs a compact form.
+
+Coordinator, 2026-12-05: full gate passed (lint 0, typecheck 0, npm test 385 files / 5,998 tests). Marked done under the standing orchestration rule (owner: "Orchestrate 0106").

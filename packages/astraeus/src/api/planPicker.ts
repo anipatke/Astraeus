@@ -19,6 +19,13 @@ function checkInput(input: PickerInput): void {
       throw bad(`option "${option.value}" shortLabel must be a non-empty string when given`);
     values.add(option.value);
   }
+  if (
+    input.display !== undefined &&
+    input.display !== "auto" &&
+    input.display !== "buttons" &&
+    input.display !== "select"
+  )
+    throw bad(`display "${String(input.display)}" must be "auto", "buttons" or "select"`);
   if (!values.has(input.value)) throw bad(`value "${String(input.value)}" is not one of the options`);
 }
 
@@ -32,6 +39,7 @@ export class PickerPlan {
       id: input.id,
       label: input.label,
       value: input.value,
+      ...(input.display === undefined ? {} : { display: input.display }),
       options: Object.freeze(
         input.options.map((option) =>
           Object.freeze({
