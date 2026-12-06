@@ -2,7 +2,8 @@
 id: T-506
 title: Check, land, release and verify 0.14.5
 objective: O-110
-status: planned
+status: in_progress
+stage: build
 check_waiver: {task: T-506, reason: 'Owner brief 2026-12-06 "Please plan and release an Astraeus 0.14.5 patch" with the three item choices, running O-110 like O-109: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g034-20261206}, recorded_at: '2026-12-06T01:17:01Z'}
 depends_on: [{task: T-503, requires: clear}, {task: T-504, requires: clear}, {task: T-505, requires: clear}]
 owner_validation: {required: true}
@@ -54,7 +55,9 @@ Full Objective Check under `docs/agents/verification.md` and `agent-skills/refer
 
 ## Technical Evidence
 
-Pending execution.
+Coordinator, 2026-12-06:
+- Size: `npm run measure:example` 1,862,160 raw / 534,440 gzip (0.14.4: 1,860,687 / 534,051). Owner: "Raise to 1,862,500 / 535,000 (Recommended)"; `ENGINE_LIMIT` and its `publicBuild.test.ts` pin moved together; check:pack passes.
+- Design reconciled from the T-503 and T-505 drift notes ("Viewer interface").
 
 ## Drift Notes
 

@@ -2,8 +2,7 @@
 id: T-503
 title: Let a card fact hold a list of lines
 objective: O-110
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-503, reason: 'Owner brief 2026-12-06 "Please plan and release an Astraeus 0.14.5 patch" with the three item choices, running O-110 like O-109: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g034-20261206}, recorded_at: '2026-12-06T01:17:01Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -71,3 +70,5 @@ Limitations: list values are stored by reference (not copied/frozen) to save gzi
 ## Drift Notes
 
 Design.md "Viewer interface": card fact value may be a list of lines (rows keyed by position). Read types SceneBodyRead.facts / SceneSkyFigureRead.facts widen with it (listed NOT_BREAKING, not in Breaking changes).
+
+Coordinator, 2026-12-06: full gate lint 0, typecheck 0, npm test 394 files / 6,115 tests. Design reconciled ("Viewer interface"). Marked done under the standing orchestration rule (owner brief: "Please plan and release an Astraeus 0.14.5 patch").

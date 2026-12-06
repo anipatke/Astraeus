@@ -2,8 +2,7 @@
 id: T-505
 title: Download a body's picture only once its disc shows
 objective: O-110
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-505, reason: 'Owner brief 2026-12-06 "Please plan and release an Astraeus 0.14.5 patch" with the three item choices, running O-110 like O-109: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g034-20261206}, recorded_at: '2026-12-06T01:17:01Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -107,3 +106,5 @@ Limitations: no real-fetch mount test (needs WebGL); the owner judges the look o
 ## Drift Notes
 
 None for Design.md architecture except: a body's picture request now follows the first disc frame (Asset architecture, O-014: pictures load on first disc draw, not at mount); note in the integration/Design reconciliation if that section states load-at-mount.
+
+Coordinator, 2026-12-06: full gate lint 0, typecheck 0, npm test 394 files / 6,115 tests. Design reconciled ("Viewer interface"). Marked done under the standing orchestration rule (owner brief: "Please plan and release an Astraeus 0.14.5 patch").

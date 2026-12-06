@@ -2,8 +2,7 @@
 id: T-504
 title: Keep the camera still when the framed body is tapped
 objective: O-110
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-504, reason: 'Owner brief 2026-12-06 "Please plan and release an Astraeus 0.14.5 patch" with the three item choices, running O-110 like O-109: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g034-20261206}, recorded_at: '2026-12-06T01:17:01Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -77,3 +76,5 @@ Limitations: a tap in the same frame as a pending (not yet drawn) camera request
 ## Drift Notes
 
 None for Design.md: the shell gains an internal `cameraTarget` prop (App to shell, read from the camera readout); not architectural.
+
+Coordinator, 2026-12-06: full gate lint 0, typecheck 0, npm test 394 files / 6,115 tests. Design reconciled ("Viewer interface"). Marked done under the standing orchestration rule (owner brief: "Please plan and release an Astraeus 0.14.5 patch").
