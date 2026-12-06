@@ -2,7 +2,7 @@ import type { BodyId } from "../core/body";
 import type { StateResolver } from "../core/stateResolver";
 import { catalogue as builtInCatalogue, type BodyCatalogue } from "../assets/catalogue";
 import { EQJ, type CenteredPosition } from "../core/state";
-import { discrepancyAt, trackedReadouts, type TrackedBody, type TrackedReadout } from "./mission";
+import { trackedReadouts, type TrackedBody, type TrackedReadout } from "./mission";
 import type {
   AltitudeMetric,
   DistanceMetric,
@@ -10,7 +10,6 @@ import type {
   MetricReference,
   RelativeDistanceMetric,
   SpeedMetric,
-  UncertaintyMetric,
 } from "../shell/metrics";
 
 const centreName = (center: string) => `${center.charAt(0).toUpperCase()}${center.slice(1)} centre`;
@@ -125,25 +124,6 @@ export function pathAltitudeMetric(
     body: target.label,
     datum: "mean radius",
     bodyRadius: target.radiusKm,
-  };
-}
-
-/** The data's own discrepancy for the segment at this time, compared with the vehicle's largest. */
-export function spacecraftDiscrepancyMetric(body: TrackedBody, timeUtcMs: number): UncertaintyMetric {
-  const segment = discrepancyAt(body, timeUtcMs);
-  const published = (body.positionDiscrepancies ?? []).flatMap((d) => (d.km === null ? [] : [d.km]));
-  return {
-    kind: "uncertainty",
-    id: `${body.id}-discrepancy`,
-    label: "Position discrepancy",
-    value: segment?.km ?? null,
-    unit: "km",
-    digits: 1,
-    context: segment?.basis ?? "outside the reconstructed segments",
-    unavailable: "not published",
-    ...(published.length === 0
-      ? {}
-      : { scale: { max: Math.max(...published), basis: "this vehicle's reconstruction" } }),
   };
 }
 

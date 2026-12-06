@@ -13,6 +13,7 @@ Fixes only (O-111); no public type or default changes.
 - Fixed (O-111 T-508): `scene.look.interface` is frozen like the other parts of the look (every object-valued part is now frozen, whatever it is called).
 - Fixed (O-111 T-508): `<AstraeusScene onReady>` that throws reports the error to `onError` (or `console.error` without one) instead of an unhandled promise rejection.
 - Fixed (O-111 T-508): the loaded-from time of a body's recent path is null past the end of the data, where it used to answer from the last chunk.
+- Internal (O-111 T-509): dead code removed (unused moon-system compositions, discrepancy helpers, a Jupiter-moon install alias, a test-only helper); no public change.
 
 ### Breaking changes in 0.14.6
 

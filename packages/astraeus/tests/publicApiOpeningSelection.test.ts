@@ -1,7 +1,6 @@
 // O-047 T-199 (I-115): the object a scene opens selected comes from its opening camera target, never a hard-coded body (ARCH-06); proved on a made-up Sun-centred scene.
 import { describe, expect, it } from "vitest";
 import { Scene, earth, mars, sun } from "astraeus";
-import { initialObjectIdOf } from "../src/app/experienceDefinition";
 import { infoView } from "../src/shell/infoModel";
 import { initialObjectId as shellOpensOn } from "../src/shell/AstraeusShell";
 import { definitionOf } from "../src/api/definitionOf";
@@ -31,7 +30,6 @@ describe("the object a scene opens selected", () => {
     const scene = base();
     open(scene);
     const definition = definitionOf(scene);
-    expect(initialObjectIdOf(definition)).toBe(expected);
     expect(shellOpensOn(definition.experience, T0)).toBe(expected);
     expect(infoView(definition.experience, { kind: "object", id: expected }, T0)?.title).toBeDefined();
   });
@@ -44,7 +42,7 @@ describe("a path that is not yet available at the opening moment", () => {
       .setTime(T0 - 30 * MIN);
     scene.camera.focus("probe");
     const definition = definitionOf(scene);
-    expect(initialObjectIdOf(definition)).toBe("probe");
+    expect(shellOpensOn(definition.experience, T0 - 30 * MIN)).toBe("probe");
     const probe = definition.experience.objects.find((o) => o.id === "probe")!;
     expect(probe.availability!.startUtcMs).toBeGreaterThan(T0 - 30 * MIN);
   });

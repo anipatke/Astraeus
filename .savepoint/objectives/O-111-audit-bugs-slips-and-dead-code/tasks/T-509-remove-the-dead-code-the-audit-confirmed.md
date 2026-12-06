@@ -2,7 +2,8 @@
 id: T-509
 title: Remove the dead code the audit confirmed
 objective: O-111
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-509, reason: 'Owner said "Also fix minor bugs and remove dead code as part of 0.14.6" (2026-12-06), running O-111 like O-110: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g035-20261206}, recorded_at: '2026-12-06T02:38:19Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -54,8 +55,19 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+Greps (before deleting; `grep -rn <name> packages tools examples`, excluding node_modules/dist): `*MoonsSystem` only the five definitions in compositions.ts; `spacecraftDiscrepancyMetric` only its definition; `discrepancyAt` mission.ts def + trackedMetrics.ts (that function only); `positionDiscrepancies` mission.ts + that function only (never set in any package, demo or test); `installJupiterMoonEphemeris` only its definition; `satelliteMeanElements` only `tests/moonOrbits.test.ts`; `initialObjectIdOf` its definition plus three test files (experiencesContract, publicApiSunPaths, publicApiOpeningSelection). No hits in demo packages, site or tools. Also removed the then-unused `PositionDiscrepancy` interface and imports.
+
+| Done When | Evidence |
+|-----------|----------|
+| Dead items removed | typecheck clean (no remaining references); greps above |
+| satelliteMeanElements into tests | `git mv` to `packages/astraeus/tests/helpers/satelliteMeanElements.ts` (imports re-pointed to `../../src/core/...`); moonOrbits.test.ts only its import path changed; passes |
+| initialObjectIdOf decision | Deleted helper. Its rule (own centre wins when listed) is not the shell's (start preset, else first available at the time, else first listed). publicApiOpeningSelection: dropped the redundant helper assertion (the shell's `initialObjectId` was already asserted on the next line); the unavailable-probe case retargeted to the shell function at T0-30min (still "probe"). publicApiSunPaths probe case retargeted to the shell function (still "probe"). experiencesContract: moon/sun-alone, first-thing, survey-marker and synthetic "earth" cases retargeted to the shell function at a fixed 2026-01-01 time (same expected values). One assertion deleted: `syntheticBeltDefinition` opens on "sun" (pinned the centre rule; the shell opens on "earth" there). No test setup changed. |
+| Gates, boundaries, changelog | below; CHANGELOG 0.14.6 line added |
+
+Commands: `npm run typecheck` clean; eslint (use-typescript6) on the 10 changed ts files clean; prettier --check on those, CHANGELOG and MOON_ORBITS.md clean; `npx vitest run` from root on experiencesContract, publicApiOpeningSelection, publicApiSunPaths, moonOrbits, apiImports, compositionsContract, jupiterMoonsEphemeris, jupiterMoonsWindow, lookDrift, moonFreeMetrics, publicApi, experienceDefinitionContract, jupiterIo, demo-planets jupiterMoonsScene, demo-apollo11 missionScene and metricVisuals, and all of packages/astraeus-site/tests (includes packageBoundaries, API lock/surface): 63 files, 740 tests passed.
+
+Files changed: src/app/{mission,trackedMetrics,experienceDefinition}.ts, src/assets/compositions.ts, src/core/bodies/jupiterMoons.ts, tests/helpers/satelliteMeanElements.ts (moved), tests/{moonOrbits,experiencesContract,publicApiOpeningSelection,publicApiSunPaths}.test.ts, packages/astraeus/CHANGELOG.md, docs path updates in docs/MOON_ORBITS.md, docs/ASTRONOMY_VALIDATION.md, docs/architecture/codebase-details.md. Limitations: no browser run; reconciliation-history.md still names the old path (history, left).
 
 ## Drift Notes
 
-Record for reconciliation before the Full Check.
+Doc references to `src/core/satelliteMeanElements.ts` were repointed to `tests/helpers/satelliteMeanElements.ts` in MOON_ORBITS, ASTRONOMY_VALIDATION and codebase-details; no other Design.md change needed (none of the removed items is named in Design.md).

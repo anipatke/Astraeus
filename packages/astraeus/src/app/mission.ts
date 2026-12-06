@@ -45,30 +45,10 @@ export interface TrackedBody {
   readonly anchorTimesUtcMs: readonly number[];
   /** Optional short label per anchor (same order as anchorTimesUtcMs), shown on request for diagnosis. */
   readonly anchorLabels?: readonly string[];
-  /** Published position discrepancy per reconstruction segment, in time order. */
-  readonly positionDiscrepancies?: readonly PositionDiscrepancy[];
   /** The body the line is drawn against, at each sample's own time; absent: the scene centre. A list draws each stretch against its own body (time outside every stretch: the scene centre). */
   readonly lineFixedTo?: string | readonly LineStretch[];
   /** The trajectory's own Provenance, passed through unchanged. */
   readonly provenance?: Provenance;
-}
-
-/** How far the drawn path may depart from its source over one segment, as the data publishes it. */
-export interface PositionDiscrepancy {
-  readonly startUtcMs: number;
-  readonly endUtcMs: number;
-  /** Null when the data publishes no figure for this segment. */
-  readonly km: number | null;
-  readonly basis: string;
-}
-
-/** The segment covering `timeUtcMs`; a shared boundary belongs to the later segment. */
-export function discrepancyAt(body: TrackedBody, timeUtcMs: number): PositionDiscrepancy | null {
-  const segments = body.positionDiscrepancies ?? [];
-  const index = segments.findIndex((segment) => timeUtcMs >= segment.startUtcMs && timeUtcMs < segment.endUtcMs);
-  if (index >= 0) return segments[index];
-  const last = segments[segments.length - 1];
-  return last !== undefined && timeUtcMs === last.endUtcMs ? last : null;
 }
 
 /** The body's anchor labels, or null when it has none; a count mismatch is a wiring error. */

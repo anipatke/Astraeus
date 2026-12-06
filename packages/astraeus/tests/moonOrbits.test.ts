@@ -21,7 +21,7 @@ import {
   epochUtcMsOf,
   siderealPeriodDaysFor,
   type MeanElementRecord,
-} from "../src/core/satelliteMeanElements";
+} from "./helpers/satelliteMeanElements";
 
 // The bodies this Task measures. Each file in data/orbits/ is the saved source; the Horizons fixture is the saved comparison.
 const RECORDS = [

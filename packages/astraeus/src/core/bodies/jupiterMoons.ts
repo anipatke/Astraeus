@@ -38,8 +38,6 @@ export type JupiterMoonLoad = MoonSystemLoad;
 
 /** The loaded set; throws before `loadJupiterMoons` resolved rather than drawing a moon from nothing. */
 export const jupiterMoonEphemeris = JUPITER_MOON_SYSTEM.ephemeris;
-/** Hands in a set built elsewhere (tests read the committed chunks from disk). */
-export const installJupiterMoonEphemeris = JUPITER_MOON_SYSTEM.install;
 export const loadJupiterMoons = JUPITER_MOON_SYSTEM.load;
 export const osculatingPeriodMs = JUPITER_MOON_SYSTEM.osculatingPeriodMs;
 

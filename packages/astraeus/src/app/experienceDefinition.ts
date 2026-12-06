@@ -9,7 +9,7 @@ import { catalogue as builtInCatalogue, rootBodyId, type BodyAsset, type BodyCat
 import type { SystemComposition } from "../assets/compositions";
 import type { BodyVisual } from "../assets/visual";
 import type { Metric } from "../shell/metrics";
-import { requestObjectId, type ExperienceConfig, type ExperienceObject } from "../shell/experience";
+import { type ExperienceConfig, type ExperienceObject } from "../shell/experience";
 import { scaleChoicesFor, type ScaleId } from "../shell/scaleModel";
 import type { TrackedBody } from "./mission";
 import type { SkySettings } from "../assets/sky";
@@ -399,20 +399,6 @@ export function mountedBodiesOf(definition: ExperienceDefinition): readonly Body
   if (sunCentredOf(definition).sun !== undefined && !bodies.includes(root)) bodies.push(root);
   const overrides = visualOverridesOf(definition);
   return bodies.filter((id) => overrides.get(id)?.visible !== false);
-}
-
-/**
- * The object the shell starts with selected: the scene's own centre when the experience lists it, else its first
- * shell item (a group, path or tracked body included). Never a body the experience does not mount.
- */
-export function initialObjectIdOf(definition: ExperienceDefinition): string {
-  const config = experienceWithGroups(definition);
-  const objects = config.objects;
-  const start = config.cameraPresets.find((preset) => preset.id === config.startCameraPresetId)?.request;
-  const startId = start === undefined ? undefined : requestObjectId(start);
-  if (startId !== undefined && objects.some((object) => object.id === startId)) return startId;
-  const centre = sceneCenterOf(definition);
-  return objects.some((object) => object.id === centre) ? centre : (objects[0]?.id ?? centre);
 }
 
 /** The tracked bodies the scene should draw: none unless the layer is listed. */

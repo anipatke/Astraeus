@@ -1,10 +1,10 @@
-import { JD_UNIX_EPOCH, DAY_S, DAY_MS } from "./constants";
-import type { CenterId } from "./body";
-import { trueAnomalyFromMean } from "./keplerAnomaly";
-import { assertUtcUnixMs } from "./state";
-import { createTwoBodyTrajectory } from "./sunCentredSources";
-import type { Trajectory } from "./trajectory";
-import { createOrbTwoBodyAdapter } from "./twoBodyAdapter";
+import { JD_UNIX_EPOCH, DAY_S, DAY_MS } from "../../src/core/constants";
+import type { CenterId } from "../../src/core/body";
+import { trueAnomalyFromMean } from "../../src/core/keplerAnomaly";
+import { assertUtcUnixMs } from "../../src/core/state";
+import { createTwoBodyTrajectory } from "../../src/core/sunCentredSources";
+import type { Trajectory } from "../../src/core/trajectory";
+import { createOrbTwoBodyAdapter } from "../../src/core/twoBodyAdapter";
 
 const DEGREES = Math.PI / 180;
 
@@ -33,7 +33,7 @@ export interface MeanElementRecord {
   readonly bodyPhysical: { readonly gmKm3S2: number };
 }
 
-import { siderealPeriodDaysFor, type PeriodRule } from "./siderealPeriod";
+import { siderealPeriodDaysFor, type PeriodRule } from "../../src/core/siderealPeriod";
 export { siderealPeriodDaysFor, type PeriodRule };
 
 /** The instant the elements hold, UTC milliseconds: JD(TDB) taken as TT, less TT minus UTC. */

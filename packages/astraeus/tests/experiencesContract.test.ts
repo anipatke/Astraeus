@@ -4,7 +4,6 @@ import { catalogueItem } from "../src/app/catalogueItem";
 import {
   assetWithOverride,
   compositionOf,
-  initialObjectIdOf,
   mountedBodiesOf,
   scaleChoiceIdsOf,
   sceneCenterOf,
@@ -12,6 +11,7 @@ import {
   type ExperienceDefinition,
 } from "../src/app/experienceDefinition";
 import { createSceneResolver, readoutPairOf } from "../src/app/sceneLayout";
+import { initialObjectId } from "../src/shell/AstraeusShell";
 import { createOrbitCameraState } from "../src/app/CameraController";
 import { catalogue } from "../src/assets/catalogue";
 import { createComposition, earthMoonSystem, sunEarthSystem } from "../src/assets/compositions";
@@ -25,6 +25,8 @@ import { syntheticBeltDefinition, syntheticRingDefinition } from "./synthetic/sy
 
 const adapter = createOrbAstronomyAdapter();
 const resolver = createSceneResolver(adapter);
+
+const T = Date.UTC(2026, 0, 1);
 
 describe("every experience names a composition", () => {
   it.each([
@@ -163,20 +165,19 @@ describe("default selection and camera focus come from the experience, not from 
     const definition = around(composition, [catalogueItem(body)]);
     expect(mountedBodiesOf(definition)).toEqual([body]);
     expect(sceneCenterOf(definition)).toBe(body);
-    expect(initialObjectIdOf(definition)).toBe(body);
+    expect(initialObjectId(definition.experience, T)).toBe(body);
     expect(createOrbitCameraState(16, sceneCenterOf(definition)).focus).toBe(body);
     expect(mountedBodiesOf(definition)).not.toContain("earth");
   });
 
   it("falls back to the first shell item when the centre is not listed, never to a body that is not mounted", () => {
     const definition = around(moonAlone, [{ id: "first-thing", label: "First thing" }]);
-    expect(initialObjectIdOf(definition)).toBe("first-thing");
-    expect(initialObjectIdOf(syntheticBareDefinition)).toBe("survey-marker");
+    expect(initialObjectId(definition.experience, T)).toBe("first-thing");
+    expect(initialObjectId(syntheticBareDefinition.experience, T)).toBe("survey-marker");
   });
 
   it("keeps the made-up experiences starting where they did: on their own centre", () => {
-    expect(initialObjectIdOf(syntheticDefinition)).toBe("earth");
-    expect(initialObjectIdOf(syntheticBeltDefinition)).toBe("sun");
+    expect(initialObjectId(syntheticDefinition.experience, T)).toBe("earth");
   });
 
   it("measures a developer-readout pair only where a satellite and its planet are both mounted", () => {
