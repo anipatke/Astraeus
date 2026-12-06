@@ -262,7 +262,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
     otherIds: new Set([...objectIds, ...skyFigures.figures.keys()]),
   });
   const aidParts = parts.parts.aids;
-  const aids = sceneAids(aidParts, objectIds, labels);
+  const aids = sceneAids(aidParts, objectIds, labels, fixedPoints.setIds());
   // An aid's labels join the host's own (`loadAids` refuses an id either already uses), a fixed point without a centre standing about the scene's.
   const allLabels = [
     ...labels,
@@ -451,13 +451,14 @@ function sceneAids(
   parts: readonly SceneAidPart[],
   objectIds: readonly string[],
   labels: readonly { readonly id: string }[],
+  setIds: readonly string[],
 ): { readonly entry: Pick<ExperienceDefinition, "aids">; readonly settle: () => Promise<void> } {
   const aids: SceneAids = { makers: [] };
   return {
     entry: parts.length === 0 ? {} : { aids },
     settle: async () => {
       if (parts.length > 0 && aids.stage === undefined)
-        await (await parts[0]!.stage()).loadAids(aids, parts, objectIds, labels);
+        await (await parts[0]!.stage()).loadAids(aids, parts, objectIds, labels, setIds);
     },
   };
 }

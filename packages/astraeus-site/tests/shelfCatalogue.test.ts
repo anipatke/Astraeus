@@ -29,6 +29,7 @@ describe("the catalogue holds every shelf export and nothing else", () => {
       "chart",
       "colourKey",
       "customBlock",
+      "distanceReadout",
       "explainer",
       "filterChips",
       "lookSliders",

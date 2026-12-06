@@ -128,7 +128,7 @@ A sky-only viewer (Look out and its switches, no orbit-camera buttons): `scene.c
 
 ### Scale aids
 
-Scene parts that help a reader judge distance, added with `scene.addParts` like the shelf parts. Each kind shows while its display switch is on (it starts on; pass `on: false` to `setSwitches` to start it off, or place it `"developer"` and toggle it from a `switchToggles` block). Its drawing code loads only for a scene that adds one. Distances are in km; `KM_PER_PC` converts parsecs.
+Scene parts that help a reader judge distance, added with `scene.addParts` like the shelf parts. Each kind shows while its display switch is on (it starts on; pass `on: false` to `setSwitches` to start it off, or place it `"developer"` and toggle it from a `switchToggles` block). Its drawing code loads only for a scene that adds one. Distances are in km; `KM_PER_PC` converts parsecs. A body, set or target an aid names that the scene does not hold, or a `set` that is not a fixed-point set (`addFixedPoints`), is `bad-part` when the scene is built.
 
 | Factory | What it draws | Switch and looks |
 |---|---|---|
@@ -137,11 +137,50 @@ Scene parts that help a reader judge distance, added with `scene.addParts` like 
 | `boundarySphere({ id, set, radiusKm, label?, centerKm?, plane?, color? })` | An edge-lit sphere round a fixed-point set (default centred on the middle of its points, or `centerKm` from the set's centre body), with an equator ring in `plane` and an optional name. It hides in a view that hides the set. | `boundarySpheres`; `boundarySpheres.opacity` |
 | `distanceReadout({ id, label?, targets, units? })` | A readout tile with the camera's live distance from one to three scene objects ("27 pc · 88 ly from the core"; au under 0.01 pc, "—" when the scale is not linear). At most one tile shows in a view. | `distanceReadout` |
 
+The example adds all four to a scene holding a fixed-point set `"cluster"`, keeps their switches out of the bar (`"developer"`; the grid starts off) and gives the reader one panel with a toggle for each and sliders for their looks:
+
 ```js
-import { distanceShells, floorGrid, KM_PER_PC } from "astraeus";
+import { boundarySphere, distanceReadout, distanceShells, floorGrid, KM_PER_PC, lookSliders, panel, switchToggles } from "astraeus";
+
+scene.setSwitches({
+  distanceShells: { place: "developer" },
+  floorGrid: { place: "developer", on: false },
+  boundarySpheres: { place: "developer" },
+  distanceReadout: { place: "developer" },
+});
 scene.addParts([
-  distanceShells({ id: "rings", plane: "galactic", shells: [10, 20, 30].map((pc) => ({ radiusKm: pc * KM_PER_PC, label: `${pc} pc` })) }),
+  distanceShells({
+    id: "rings",
+    plane: "galactic",
+    shells: [10, 20, 30].map((pc) => ({ radiusKm: pc * KM_PER_PC, label: `${pc} pc` })),
+  }),
   floorGrid({ id: "grid", plane: "galactic", spacingKm: 5 * KM_PER_PC }),
+  boundarySphere({ id: "edge", set: "cluster", radiusKm: 10 * KM_PER_PC, label: "10 pc" }),
+  distanceReadout({ id: "far", targets: [{ id: "sun", label: "the Sun" }] }),
+  panel({
+    id: "scale",
+    button: { label: "Scale aids", shortLabel: "Scale" },
+    title: "Scale aids",
+    blocks: [
+      switchToggles({
+        id: "aid-toggles",
+        switches: [
+          { switch: "distanceShells" },
+          { switch: "floorGrid" },
+          { switch: "boundarySpheres" },
+          { switch: "distanceReadout" },
+        ],
+      }),
+      lookSliders({
+        id: "aid-sliders",
+        sliders: [
+          { look: "distanceShells.opacity", label: "Ring opacity" },
+          { look: "boundarySpheres.opacity", label: "Sphere opacity" },
+          { look: "floorGrid.spacing", label: "Grid spacing" },
+        ],
+      }),
+    ],
+  }),
 ]);
 ```
 

@@ -131,6 +131,7 @@ export const ALL_PAGES = [
       "filterChips.js",
       "lookSliders.js",
       "switchToggles.js",
+      "distanceReadout.js",
       "colourKey.js",
     ],
     rawLimit: 1_380_000,

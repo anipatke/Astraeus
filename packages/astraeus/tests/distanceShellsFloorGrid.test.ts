@@ -121,6 +121,12 @@ describe("distanceShells and floorGrid in a scene", () => {
     expect(held.aids!.makers).toHaveLength(2);
   });
 
+  it("refuses at build a grid centre set that names a body, not a fixed-point set (bad-part), naming it", async () => {
+    await expect(definitionOf(scene().addParts([grid({ center: { set: "earth" } })])).prepare!()).rejects.toMatchObject(
+      { code: "bad-part", message: expect.stringContaining('"earth" is not a fixed-point set in the scene') },
+    );
+  });
+
   it("shares the part id namespace: a repeated id is duplicate-id", () => {
     expect(message(() => scene().addParts([shells({}), shells({})]))).toMatch(/^duplicate-id: /);
     expect(message(() => scene().addParts([shells({ id: "x" }), grid({ id: "x" })]))).toMatch(/^duplicate-id: /);

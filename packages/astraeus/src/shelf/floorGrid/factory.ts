@@ -37,11 +37,11 @@ export interface FloorGridData {
   readonly color: string;
 }
 
-/** The checked `center` of a grid, and the scene object it names (checked at build). */
+/** The checked `center` of a grid, and the scene body or fixed-point set it names (checked at build). */
 function checkedCenter(
   value: unknown,
   who: string,
-): { readonly center?: FloorGridData["center"]; readonly ref?: string } {
+): { readonly center?: FloorGridData["center"]; readonly ref?: string; readonly set?: string } {
   if (value === undefined) return {};
   const shape = '{ body }, { set } or { positionKm, plane: "EQJ", center? }';
   if (typeof value !== "object" || value === null) throw badPart(who, `center must be ${shape}`);
@@ -52,7 +52,7 @@ function checkedCenter(
   }
   if ("set" in at) {
     const set = checkedText(at.set, who, "center.set");
-    return { center: { set }, ref: set };
+    return { center: { set }, set };
   }
   const km = at.positionKm;
   if (!Array.isArray(km) || km.length !== 3 || km.some((v) => typeof v !== "number" || !Number.isFinite(v)))
@@ -69,7 +69,7 @@ export function floorGrid(input: FloorGridInput): ScenePart<"floorGrid"> {
   const fields = checkedInput(input, who, "a { id, spacingKm } object");
   const id = checkedId(fields, who);
   const plane = checkedPlane(fields.plane, who);
-  const { center, ref } = checkedCenter(fields.center, who);
+  const { center, ref, set } = checkedCenter(fields.center, who);
   const spacingKm = checkedPositive(fields.spacingKm, who, "spacingKm");
   const cells = fields.cells ?? 24;
   if (typeof cells !== "number" || !Number.isInteger(cells) || cells < 4 || cells > 80)
@@ -86,6 +86,7 @@ export function floorGrid(input: FloorGridInput): ScenePart<"floorGrid"> {
     id,
     switch: "floorGrid",
     refs: ref === undefined ? [] : [ref],
+    ...(set === undefined ? {} : { sets: [set] }),
     load: async () => {
       const { floorGridView } = await import("./View");
       return () => floorGridView(data);

@@ -2,7 +2,8 @@
 id: T-517
 title: Document the scale aids and check them on a phone
 objective: O-112
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-517, reason: 'Owner said "Yes, build it as recommended (Recommended)" for 0.15.0 (2026-12-06), running O-112 like O-111: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T04:03:45Z'}
 depends_on: [{task: T-512, requires: clear}, {task: T-514, requires: clear}, {task: T-515, requires: clear}, {task: T-516, requires: clear}]
 owner_validation: {required: false}
@@ -51,8 +52,34 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+Extra reads (logged, beyond Context Files): T-511..T-516 Technical Evidence and Drift Notes (as-built reality, per brief); `agent-skills/savepoint-task/SKILL.md`; `docs/agents/browser-policy.md` (before the browser run); `src/shelf/{boundarySphere,floorGrid,distanceReadout}/factory.ts`, `src/shelf/{floorGrid,boundarySphere}/View.ts` (shaders), `src/app/{aidContract,aidStage}.ts`, `src/api/assembleScene.ts` (aid sections), `src/shelf/lookSliders/factory.ts` (input), `src/api/switches.ts` (places), `tests/{boundarySphere,distanceShellsFloorGrid,shelfInputTable}.test.ts`, site `tests/{shelfCatalogue,releaseBreaks}.test.ts`, `tools/validate/{driver,load-budget}.mjs` (catalogue helpers, page sets), `tools/site/{shelf-catalogue,api-reference}.mjs` (`@shelf` parsing, page sizes), `src/catalogue/{madeUpScene.ts,examples/*}`. Reason: the brief's items 4, 5 and 8.
+
+| Done When | Evidence |
+|---|---|
+| README example present and type-checks | No README-snippet test existed, so new `packages/astraeus/tests/readmeScaleAids.test.ts`: the README "Scale aids" `js` block must equal its import line plus the test file's marked region (so `npm run typecheck` compiles the README example against the public types), and the example builds on a Sun + fixed-point-set scene with `prepare` resolving and 4 aid makers. The example: all four aids, `setSwitches` with place `"developer"` for the four switches (grid `on: false`), `KM_PER_PC`, one panel holding `switchToggles` (four switches) and `lookSliders` (`distanceShells.opacity`, `boundarySpheres.opacity`, `floorGrid.spacing`). Pass (2 tests); typecheck clean. |
+| Catalogue entries added; `catalogue` step passes at both sizes | `switchToggles` example now one "Layers" panel with toggles for `labels` and a `floorGrid` ("Grid", placed `"developer"`) plus `lookSliders` for `floorGrid.opacity`/`.spacing`, and a `floorGrid` aid. `distanceReadout` tagged `@shelf`, with a catalogue entry (`data/shelf-catalogue.json`) and `src/catalogue/examples/distanceReadout.ts` (target Lantern). Journey: `ITS_WORDS.distanceReadout`, new `checkDistanceReadout` (own tile area inside the viewer, text measures "from Lantern", phone strip opens the sheet, desktop card top-left, long word fits); `load-budget.mjs` components page set gains `distanceReadout.js`. Browser: first run `npm run check:browser -- --tier quick --step catalogue` FAILED on console errors only (fit/overlap clean at 1280x720 and 375x667, 11 parts): the floor grid's ShaderMaterial did not compile, `isPerspectiveMatrix` undeclared (no `#include <common>`); evidence `docs/evidence/browser-quick-20261206T062358Z`. Fixed in `floorGrid/View.ts` and `boundarySphere/View.ts` (same defect), plus a mechanised check `tests/shaderCommonChunk.test.ts` (red on HEAD's floorGrid View, green after). Rerun passed: every step exit 0, catalogue 10 s, `docs/evidence/browser-quick-20261206T062652Z`. |
+| CHANGELOG `## 0.15.0` complete; viewer-interface.md §11 updated | CHANGELOG: T-514/T-515 lines say a `set` must be a fixed-point set; new Added (O-112 T-517) line; Breaking list unchanged (PanelBlock/ControlFor, `Scene.addParts`), `releaseBreaks.test.ts` passes; every part has an Added line (T-511..T-516). §11: rows for `lookSliders`, `switchToggles`, `distanceReadout` and the three scene aids, and an "As built (O-112, scale aids)" paragraph. |
+| (brief 3) scale-aids.md matches as-built | Intro now says reconciled; in-place fixes (lazy stage, `ShelfRuntime.switches.labelOf`, `placedSwitches`, `sets` check, aid contract fields) and a new "As built (T-511..T-517)" section covering aidPart.ts, aidStage.ts lazy stage, checks in prepare, labelsAt, AidFrame centre/fixedSet/cell, ShelfTile.switch/aid, ring opacity x2, markers, cost. |
+| (brief 4) non-fixed-point `set` refused | `SceneAidPart.sets` (new optional field, `app/aidContract.ts`); `loadAids` takes the scene's fixed-point set ids (`fixedPoints.setIds()` from assembly) and throws `bad-part` `"<id>" is not a fixed-point set in the scene`; `boundarySphere` passes `sets: [set]`, `floorGrid` `center: { set }` passes `sets` (no longer `refs`). Tests: `boundarySphere.test.ts` (set "sun" refused; a grid about a held fixed set builds), `distanceShellsFloorGrid.test.ts` (grid centre set "earth" refused). Pass. |
+
+Bytes and sizes (caps not raised; the coordinator asks the owner):
+- `npm run measure:example` first-open total: 1,865,298 raw / 535,657 gzip (T-516 left 1,865,283 / 535,652: +15 raw / +5 gzip, the set ids passed to `sceneAids`). Engine gzip cap 535,000 exceeded by 657.
+- api/index.html: 227,022 raw (cap 230,000) / 49,738 gzip (cap 48,800, over by 938).
+- api/shelf.html: 45,347 raw (cap 35,000, over by 10,347) / 9,082 gzip (cap 8,000, over by 1,082).
+
+Commands run (repo root): `npm run typecheck` clean; eslint (`node --require ./tools/lint/use-typescript6.cjs node_modules/eslint/bin/eslint.js`) on the 18 changed .ts/.mjs files clean; `npx prettier --check` on all changed files (docs, README, CHANGELOG, JSON included) clean; `npm run api:lock` (no change: the `@shelf` tag and `SceneAidPart` are not in the lock); `npx vitest run packages/astraeus/tests/{readmeScaleAids,shaderCommonChunk,boundarySphere,distanceShellsFloorGrid,distanceReadout,sceneAids,firstOpenGraph,apiImports,lookDrift,switchToggles,lookSliders,shelfInputTable,shelfParts,hostLabels,fixedPointsViews,sceneFrame,viewDisposal}.test.ts packages/astraeus-site/tests`: 874 tests, 872 pass; the 2 failures are the known page caps in `apiReference.test.ts` (sizes above). `npm run check:browser -- --tier quick --step catalogue` twice (fail, then pass after the shader fix; both evidence folders above). `npm run measure:example`.
+
+Files changed: `packages/astraeus/src/app/aidContract.ts` (`sets?`), `src/app/aidStage.ts` (set check), `src/api/assembleScene.ts` (set ids), `src/shelf/boundarySphere/{factory,View}.ts`, `src/shelf/floorGrid/{factory,View}.ts`, `src/shelf/distanceReadout/factory.ts` (`@shelf`), `README.md`, `CHANGELOG.md`; tests: new `tests/readmeScaleAids.test.ts`, `tests/shaderCommonChunk.test.ts`; new rows in `tests/boundarySphere.test.ts`, `tests/distanceShellsFloorGrid.test.ts`, `tests/shelfInputTable.test.ts` (6 distanceReadout rows; part count 10 -> 11, as T-512 did); site: `data/shelf-catalogue.json`, `src/catalogue/examples/switchToggles.ts`, new `src/catalogue/examples/distanceReadout.ts`, `tests/shelfCatalogue.test.ts` (expected @shelf list gains `distanceReadout`), `tools/validate/journey-catalogue.mjs`, `tools/validate/load-budget.mjs`; docs: `docs/architecture/scale-aids.md`, `docs/architecture/viewer-interface.md`.
+
+Limitations / deviations:
+- The shader fix in `floorGrid/View.ts` and `boundarySphere/View.ts` is outside the brief's list: a real compile defect from T-514/T-515 that the catalogue step exposed (happy-dom tests cannot see it). The Full Check's browser step should still cover a scene with a boundary sphere drawn; the catalogue only draws the grid.
+- The browser command ran twice (the first failed on that defect); the quick tier also ran smoke, planets-phone and the four hello examples, all passing.
+- The journey does not press the grid toggle or move the sliders (the overlap/fit and long-word checks cover the panel); nobody has looked at the aids on screen.
+- `check-shelf-split` not rerun (no marker or import change). Full `npm test` not run (coordinator's gate).
+- Engine gzip and both API page caps exceeded (numbers above); not raised.
 
 ## Drift Notes
 
-Record for reconciliation before the Full Check.
+- Design reconciliation input: `docs/architecture/scale-aids.md` now has an "As built (T-511..T-517)" section; Design.md takes it from there before the Full Check.
+- New in T-517: `SceneAidPart.sets` and the fixed-point-set check in `loadAids` (`bad-part`, no new code); `distanceReadout` is a `@shelf` part with a catalogue entry (the three scene aids stay off the catalogue); hand-written log-depth vertex shaders must `#include <common>` (`tests/shaderCommonChunk.test.ts`).
+- Owner decisions pending: engine gzip cap (535,657 vs 535,000), api/index.html gzip (49,738 vs 48,800), api/shelf.html raw/gzip (45,347 / 9,082 vs 35,000 / 8,000).

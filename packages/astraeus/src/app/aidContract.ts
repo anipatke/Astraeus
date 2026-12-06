@@ -24,6 +24,8 @@ export interface SceneAidPart {
   readonly follows?: string;
   /** The scene object ids the aid names; one the scene does not hold is `bad-part` when the scene is built. */
   readonly refs: readonly string[];
+  /** The ids the aid names as fixed-point sets (`Scene.addFixedPoints`); one that is not such a set is `bad-part` when the scene is built. Absent: none. */
+  readonly sets?: readonly string[];
   /** Host labels the aid places (a fixed point without `center` stands about the scene's centre); they join the one label layer and hide with the aid. Absent: none. */
   readonly labels?: readonly LabelInput[];
   /** The same labels placed once the scene holds its fixed-point set `follows` (its layer); assembly prefers it to `labels` (which gives the ids). */

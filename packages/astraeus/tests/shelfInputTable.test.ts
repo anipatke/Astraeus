@@ -14,6 +14,7 @@ import {
   panel,
   switchToggles,
   readoutTile,
+  distanceReadout,
 } from "astraeus";
 import { blockOf } from "../src/shelf/part";
 
@@ -422,6 +423,31 @@ const rows: Row[] = [
     run: tileWith({ facts: [] }),
     expect: none("an empty facts list is lawful"),
   },
+  // distanceReadout (O-112 T-517: tagged @shelf)
+  {
+    part: "distanceReadout",
+    kind: "blank text",
+    field: "targets[0].label",
+    run: () => distanceReadout({ id: "d", targets: [{ id: "earth", label: " " }] }),
+    expect: "targets[0].label must be a non-empty string",
+  },
+  { part: "distanceReadout", kind: "fraction", field: "-", run: () => undefined, expect: none(NO_FIELD) },
+  { part: "distanceReadout", kind: "backwards range", field: "-", run: () => undefined, expect: none(NO_FIELD) },
+  { part: "distanceReadout", kind: "overlapping range", field: "-", run: () => undefined, expect: none(NO_FIELD) },
+  {
+    part: "distanceReadout",
+    kind: "out-of-range value",
+    field: "units",
+    run: () => distanceReadout({ id: "d", targets: [{ id: "earth", label: "E" }], units: "km" as never }),
+    expect: 'units must be "pc-ly", "pc" or "ly"',
+  },
+  {
+    part: "distanceReadout",
+    kind: "empty list",
+    field: "targets",
+    run: () => distanceReadout({ id: "d", targets: [] }),
+    expect: "targets must be a non-empty list",
+  },
 ];
 
 describe("shelf input table (O-096 T-448)", () => {
@@ -440,7 +466,7 @@ describe("shelf input table (O-096 T-448)", () => {
 
   it("states every kind for every part", () => {
     const parts = [...new Set(rows.map((row) => row.part))];
-    expect(parts.length).toBe(10);
+    expect(parts.length).toBe(11);
     for (const part of parts)
       for (const kind of KINDS)
         expect(

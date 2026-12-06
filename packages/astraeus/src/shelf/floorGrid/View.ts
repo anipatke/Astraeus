@@ -24,6 +24,7 @@ uniform vec3 uOffset;
 uniform float uScale;
 varying vec2 vCell;
 varying vec3 vWorld;
+#include <common>
 #include <logdepthbuf_pars_vertex>
 void main() {
   vCell = position.xy;

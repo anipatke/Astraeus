@@ -82,6 +82,7 @@ export function boundarySphere(input: BoundarySphereInput): ScenePart<"boundaryS
     switch: "boundarySpheres",
     follows: set,
     refs: [],
+    sets: [set],
     labels: labelsAt(),
     labelsAt,
     load: async () => {

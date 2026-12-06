@@ -48,6 +48,7 @@ export const MAX_TARGETS = 3;
  * that shows while the `distanceReadout` switch is on.
  * @example
  * scene.addParts([distanceReadout({ id: "far", targets: [{ id: "earth", label: "Earth" }] })]);
+ * @shelf
  */
 export function distanceReadout(input: DistanceReadoutInput): TilePart {
   const who = "distanceReadout";

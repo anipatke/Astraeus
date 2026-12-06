@@ -7,7 +7,8 @@ import type { PlacedAid, SceneAidPart, SceneAids } from "./aidContract";
 import { hiddenOf, viewUpOf, type FrameContext, type FrameState, type PlacedScene } from "./sceneFrame";
 
 /**
- * Fills `aids` once per scene (in `prepare`, part of the build): refuses an aid that names or follows an object the scene does not hold (`bad-part`) and an aid label id an object, an aid or a
+ * Fills `aids` once per scene (in `prepare`, part of the build): refuses an aid that names or follows an object the scene does not hold, or names as a set something that is not one of its
+ * fixed-point sets (`bad-part`), and an aid label id an object, an aid or a
  * label (the host's or another aid's) already uses (`duplicate-id`), fetches each aid's drawing code and hands over this stage.
  */
 export async function loadAids(
@@ -15,11 +16,14 @@ export async function loadAids(
   parts: readonly SceneAidPart[],
   objectIds: readonly string[],
   labels: readonly { readonly id: string }[],
+  setIds: readonly string[],
 ): Promise<void> {
   const seen = new Set([...objectIds, ...labels.map(({ id }) => id), ...parts.map(({ id }) => id)]);
   for (const aid of parts) {
     for (const id of aid.follows === undefined ? aid.refs : [...aid.refs, aid.follows])
       if (!objectIds.includes(id)) throw badPart(aid.id, `"${id}" is not an object in the scene`);
+    for (const id of aid.sets ?? [])
+      if (!setIds.includes(id)) throw badPart(aid.id, `"${id}" is not a fixed-point set in the scene`);
     for (const { id } of aid.labels ?? [])
       if (seen.has(id) || !seen.add(id))
         throw new SceneError(

@@ -9,6 +9,7 @@ import type { BoundarySphereData } from "./factory";
 
 const VERTEX = `varying vec3 vNormal;
 varying vec3 vWorld;
+#include <common>
 #include <logdepthbuf_pars_vertex>
 void main() {
   vNormal = normalize(position);
