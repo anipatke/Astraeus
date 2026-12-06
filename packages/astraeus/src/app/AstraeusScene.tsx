@@ -231,7 +231,7 @@ export function AstraeusScene(props: Props) {
   );
   // One frame state for the whole canvas: the scene contents decide whether a frame is drawn and the layered render obeys.
   const frameState = useRef<FrameState>(createFrameState(props.controls.policy.id, props.onFirstDraw));
-  // Takes over the viewer's opening hold on the clock in the commit that mounts the canvas, so no time passes before the first frame is drawn.
+  // Holds the clock from the commit that mounts the canvas until this frame state's first drawn frame, so no time passes before it (the viewer's opening hold ends after this commit).
   useLayoutEffect(() => holdForFirstDraw(runtime.clock, frameState.current), [runtime.clock]);
   return (
     <Canvas

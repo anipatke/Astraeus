@@ -113,15 +113,17 @@ describe("the clock before the first drawn frame", () => {
     expect(paused.clock.now()).toBe(START + 600_000);
   });
 
-  it("a scene mounted after the opening hold is gone, or unmounted before drawing, does not hold the clock", () => {
+  // I-224 restated this case: it once said a scene mounted after the opening hold is gone does not hold. That is the state React StrictMode leaves for its replayed
+  // effect, so the rule is now keyed on the frame state's drawn frames, not the opening hold: a scene that has drawn nothing holds, whenever it mounts.
+  it("a scene mounted after the opening hold is gone still holds until its first drawn frame, and one unmounted before drawing lets go", () => {
     vi.spyOn(performance, "now").mockImplementation(() => monotonic);
     const clock = openClock(definition());
     clock.hold()();
     const state = createFrameState("true-scale");
     holdForFirstDraw(clock, state);
-    expect(clock.held).toBe(false);
+    expect(clock.held, "its frame state has drawn nothing yet").toBe(true);
     monotonic += 1000;
-    expect(clock.now()).toBe(START + 600_000);
+    expect(clock.now()).toBe(START);
 
     const again = openClock(definition());
     const releaseOpening = again.hold();
@@ -129,6 +131,40 @@ describe("the clock before the first drawn frame", () => {
     releaseOpening();
     unmount();
     expect(again.held, "an unmounted scene lets go").toBe(false);
+  });
+
+  it("an effect replayed after its cleanup (React StrictMode) holds again until the first drawn frame", () => {
+    vi.spyOn(performance, "now").mockImplementation(() => monotonic);
+    const clock = openClock(definition());
+    const releaseOpening = clock.hold();
+    const state = createFrameState("true-scale");
+    const cleanup = holdForFirstDraw(clock, state); // the scene's layout effect
+    releaseOpening(); // the viewer's mount effect
+    cleanup(); // StrictMode cleans the effects up...
+    holdForFirstDraw(clock, state); // ...and runs them again
+    releaseOpening();
+    monotonic += 1000;
+    expect(clock.held).toBe(true);
+    expect(clock.now(), "no time passes before the first frame is drawn").toBe(START);
+    frameDrawn(state);
+    monotonic += 1000;
+    expect(clock.now()).toBe(START + 600_000);
+  });
+
+  it("once its frame state has drawn, a remounted or rebuilt scene does not hold the clock", () => {
+    vi.spyOn(performance, "now").mockImplementation(() => monotonic);
+    const state = createFrameState("true-scale");
+    const first = openClock(definition());
+    holdForFirstDraw(first, state);
+    frameDrawn(state);
+    const remounted = holdForFirstDraw(first, state);
+    expect(first.held, "a remount after the first draw").toBe(false);
+    remounted();
+    const rebuilt = openClock(definition()); // a rebuild opens a new clock on the same frame state
+    holdForFirstDraw(rebuilt, state);
+    expect(rebuilt.held, "a rebuild after the first draw").toBe(false);
+    monotonic += 1000;
+    expect(rebuilt.now()).toBe(START + 600_000);
   });
 
   it("pacing does not move a held clock", () => {
