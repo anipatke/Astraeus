@@ -2,7 +2,7 @@
 id: T-523
 title: Add a Scale aids section to the Developer drawer
 objective: O-112
-status: planned
+status: done
 check_waiver: {task: T-523, reason: 'Owner: "under its own heading is best" (2026-12-06): standing orchestration rules waive the optional step check; the Full Objective re-check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T09:23:25Z'}
 depends_on: [{task: T-522, requires: clear}]
 owner_validation: {required: false}
@@ -73,3 +73,5 @@ Limitations: the handle lists a switch only when the scene places it (`setSwitch
 ## Drift Notes
 
 Design.md "Headless use and looks as settings" gains the Scale aids fold (fold id `scaleAids`, the drawer's `aids` prop bound to the live aid looks, `setAid` in App). Not yet reflected; for the integration Task.
+
+Coordinator, 2026-12-06 (resumed): evidence complete and gates passed at 175058d1 but the status was left `planned`; marked done under the standing orchestration rule (owner: "I mark them as they pass").
