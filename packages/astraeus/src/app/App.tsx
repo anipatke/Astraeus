@@ -13,7 +13,7 @@ import type { GlowLook } from "./bodyDraw";
 import { viewUpFromSearch, viewUpVector, type ViewUp } from "./viewUp";
 import { activeEventZones, applyPacing, startPaceEase, type PaceView } from "../presentation/pacing";
 import { frameTime } from "./sceneFrame";
-import { openClock } from "./openClock";
+import { openHeldClock } from "./openClock";
 import { createProvenance } from "../core/provenance";
 import type { ViewerControl, ViewerPort, ViewerState } from "./viewerPort";
 import { pickerSwitch } from "./listSwitch";
@@ -210,13 +210,12 @@ function buildRuntime(definition: ExperienceDefinition, search: string) {
   // The looks in force: the scene's, with the address over them; the one source every look reader below uses.
   const look = resolveLook(definition.look, search);
   // A copied view link carries the time it was copied at.
-  const clock = openClock(
+  // Held at the opening time, from before it plays, until the scene takes its own hold for its first frame (`holdForFirstDraw`); the viewer lets this one go once mounted.
+  const { clock, release: releaseOpening } = openHeldClock(
     definition,
     timeFromSearch(search),
     shownEventsOf(definition, startViewId(definition, search)),
   );
-  // Held at the opening time until the scene takes its own hold for its first frame (`holdForFirstDraw`); the viewer lets this one go once mounted.
-  const releaseOpening = clock.hold();
   // One resolver per mount: every position in the scene comes from it, whatever the scene centre.
   const resolver = createSceneResolver(adapter, catalogueOf(definition));
   return {

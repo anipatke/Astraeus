@@ -2,8 +2,7 @@
 id: T-512
 title: Toggle display switches from a host panel
 objective: O-112
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-512, reason: 'Owner said "Yes, build it as recommended (Recommended)" for 0.15.0 (2026-12-06), running O-112 like O-111: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T04:03:45Z'}
 depends_on: [{task: T-511, requires: clear}]
 owner_validation: {required: false}
@@ -76,3 +75,5 @@ Limitations: browser scripts (`journey-catalogue.mjs`) edited but not run (no br
 ## Drift Notes
 
 Design reconciliation (scale-aids.md, switchToggles): `ShelfRuntime.switches` is `{ read, labelOf, set, subscribe }` (the note lists read/set/subscribe); `PartPlan.checkSwitches(placed)` is fed by a new `ViewPlan.placedSwitches()`; the site shelf catalogue (entry, example, journey maps, load-budget chunk) needed a `switchToggles` entry, not named in the note. The shelf.html page is over its 35,000 raw cap (36,952) pending an owner decision.
+
+Coordinator, 2026-12-06: full gate (after the coordinator repair noted in T-517) lint 0, typecheck 0, npm test 406 files / 6,318 tests twice. Design reconciled ("Viewer interface", docs/architecture/scale-aids.md as built). Marked done under the standing orchestration rule (owner: "Yes, build it as recommended (Recommended)").

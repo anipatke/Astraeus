@@ -58,7 +58,8 @@ export function useShelfTile({ parts = NO_PARTS, runtime = NO_RUNTIME, panels, p
   const sheetId = `${useId()}-tile-sheet`;
   // A tile with a `switch` shows only while that switch is on.
   const switches = runtime.switches;
-  const on = useSyncExternalStore(switches?.subscribe ?? NO_LISTENER, () => switches?.read() ?? NO_SWITCHES);
+  const readSwitches = () => switches?.read() ?? NO_SWITCHES;
+  const on = useSyncExternalStore(switches?.subscribe ?? NO_LISTENER, readSwitches, readSwitches);
   const tile = parts.find(
     (part): part is ShelfTile =>
       part.kind === "readoutTile" && (part.switch === undefined || on[part.switch] !== false),

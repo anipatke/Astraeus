@@ -2,8 +2,7 @@
 id: T-511
 title: Add the aid switches and their looks
 objective: O-112
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-511, reason: 'Owner said "Yes, build it as recommended (Recommended)" for 0.15.0 (2026-12-06), running O-112 like O-111: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T04:03:45Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -78,3 +77,5 @@ Limitations / needs coordinator or owner:
 ## Drift Notes
 
 Design.md: add the four switch ids, the eight look rows and `AID_LOOK_DEFAULTS`/`aidLookOf` (aid looks live in `controls.aidLook`); `LOOK_STEPS` rename. Plan note: the design's `opacity`/`spacing` names trip API-04 unitless lint (owner approval needed).
+
+Coordinator, 2026-12-06: full gate (after the coordinator repair noted in T-517) lint 0, typecheck 0, npm test 406 files / 6,318 tests twice. Design reconciled ("Viewer interface", docs/architecture/scale-aids.md as built). Marked done under the standing orchestration rule (owner: "Yes, build it as recommended (Recommended)").

@@ -2,8 +2,7 @@
 id: T-517
 title: Document the scale aids and check them on a phone
 objective: O-112
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-517, reason: 'Owner said "Yes, build it as recommended (Recommended)" for 0.15.0 (2026-12-06), running O-112 like O-111: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T04:03:45Z'}
 depends_on: [{task: T-512, requires: clear}, {task: T-514, requires: clear}, {task: T-515, requires: clear}, {task: T-516, requires: clear}]
 owner_validation: {required: false}
@@ -78,8 +77,16 @@ Limitations / deviations:
 - `check-shelf-split` not rerun (no marker or import change). Full `npm test` not run (coordinator's gate).
 - Engine gzip and both API page caps exceeded (numbers above); not raised.
 
+Coordinator repair (2026-12-06, after the wave's full `npm test` showed 11 failures in 6 files):
+- `useSyncExternalStore` without `getServerSnapshot` broke every server render with a switch-aware tile ("Missing getServerSnapshot": experiencePlugInContract, listedOrbitGroup, syntheticRing, astraeus-demo-apollo11 pointsLayer). `src/shell/useShelfTile.tsx` and `src/shelf/switchToggles/View.tsx` now pass the same reader as the server snapshot; the switchToggles view also reads one frozen `NO_SWITCHES` constant instead of a fresh `{}` per read (an uncached snapshot). `lookSliders/View.tsx` (O-106, not O-112) left as is.
+- `src/app/sceneFrame.ts` `withAidLabels` read `ctx.runtime.aids` and threw for a FrameContext without `runtime` (shownDuring.test.ts); now `ctx.runtime?.aids`. Tests unchanged.
+- clockHoldStrictMode "opens at the opening time" (1072 ms > 1000 under load): `buildRuntime` opened the clock playing, then took the opening hold, so real time between `play()` and `hold()` leaked at x600. New `openHeldClock` in `src/app/openClock.ts` takes the hold before `play()`; `App.tsx` `buildRuntime` uses it. `openClock` keeps its behaviour (clockHold.test.ts, publicApiStory.test.ts unchanged and green). Test not loosened.
+- Gates: `npm run typecheck` clean; eslint + prettier on the 5 files clean; focused vitest (clockHold, clockHoldStrictMode, shownDuring, experiencePlugInContract, listedOrbitGroup, syntheticRing, apollo11 pointsLayer, publicApiStory) 172 pass; full `npm test` twice: 406 files, 6318 passed, 2 skipped, both runs; `npm run check:browser -- --step hello-scene --step hello-react` pass (evidence `docs/evidence/browser-steps-20261206T073341Z`).
+
 ## Drift Notes
 
 - Design reconciliation input: `docs/architecture/scale-aids.md` now has an "As built (T-511..T-517)" section; Design.md takes it from there before the Full Check.
 - New in T-517: `SceneAidPart.sets` and the fixed-point-set check in `loadAids` (`bad-part`, no new code); `distanceReadout` is a `@shelf` part with a catalogue entry (the three scene aids stay off the catalogue); hand-written log-depth vertex shaders must `#include <common>` (`tests/shaderCommonChunk.test.ts`).
 - Owner decisions pending: engine gzip cap (535,657 vs 535,000), api/index.html gzip (49,738 vs 48,800), api/shelf.html raw/gzip (45,347 / 9,082 vs 35,000 / 8,000).
+
+Coordinator, 2026-12-06: full gate (after the coordinator repair noted in T-517) lint 0, typecheck 0, npm test 406 files / 6,318 tests twice. Design reconciled ("Viewer interface", docs/architecture/scale-aids.md as built). Marked done under the standing orchestration rule (owner: "Yes, build it as recommended (Recommended)").

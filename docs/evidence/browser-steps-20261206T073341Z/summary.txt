@@ -1,0 +1,5 @@
+tier: steps
+logs: /tmp/astraeus-check-logs-POMOj4
+hello-scene | scene=examples/hello-scene from the packed tarballs: the made-up story (anchors, events, one panel, looking at the probe), Earth and Moon drawn, time set, desktop and phone | exit=0 | 07:34:03-07:34:15 | 12s | limit 25s | error-lines=0
+hello-react | scene=examples/hello-react (AstraeusScene) from the packed tarballs: Earth, Moon and the followed path drawn, time set, desktop and phone | exit=0 | 07:34:15-07:34:17 | 2s | limit 10s | error-lines=0
+total 36s (servers and public build included) | no limit

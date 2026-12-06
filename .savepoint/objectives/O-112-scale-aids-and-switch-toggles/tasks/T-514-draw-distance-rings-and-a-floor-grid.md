@@ -2,8 +2,7 @@
 id: T-514
 title: Draw distance rings and a floor grid
 objective: O-112
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-514, reason: 'Owner said "Yes, build it as recommended (Recommended)" for 0.15.0 (2026-12-06), running O-112 like O-111: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T04:03:45Z'}
 depends_on: [{task: T-513, requires: clear}]
 owner_validation: {required: false}
@@ -113,3 +112,5 @@ Design reconciliation (scale-aids.md "Shared inputs", "distanceShells", "floorGr
 - check-shelf-split markers are `aid-distance-shells` and `aid-floor-grid` (the group names).
 - The factories are not `@shelf`, so they have no catalogue entry, but they still appear on api/shelf.html (module rule).
 - `cells` is on the API-04 unitless list (owner).
+
+Coordinator, 2026-12-06: full gate (after the coordinator repair noted in T-517) lint 0, typecheck 0, npm test 406 files / 6,318 tests twice. Design reconciled ("Viewer interface", docs/architecture/scale-aids.md as built). Marked done under the standing orchestration rule (owner: "Yes, build it as recommended (Recommended)").

@@ -2,7 +2,8 @@
 id: T-518
 title: Check, land, release and verify 0.15.0
 objective: O-112
-status: planned
+status: in_progress
+stage: build
 check_waiver: {task: T-518, reason: 'Owner said "Yes, build it as recommended (Recommended)" for 0.15.0 (2026-12-06), running O-112 like O-111: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T04:03:45Z'}
 depends_on: [{task: T-517, requires: clear}]
 owner_validation: {required: true}
@@ -54,7 +55,9 @@ Full Objective Check under `docs/agents/verification.md` and `agent-skills/refer
 
 ## Technical Evidence
 
-Pending execution.
+Coordinator, 2026-12-06:
+- Size: `npm run measure:example` 1,865,389 raw / 535,687 gzip (0.14.6: 1,862,145 / 534,580; +3,244 raw / +1,107 gzip from the shared machinery; the aids themselves load only when used). Owner: "Raise all as proposed (Recommended)" — engine 1,866,000 / 536,200, api/index.html gzip 50,000, api/shelf.html 46,000 / 9,500; "Raise to 10.0 MB (Recommended)" — astraeus unpacked 10 MB (measured 9.53 MB). `ENGINE_LIMIT` and its `publicBuild.test.ts` pin moved together; check:pack passes.
+- Design reconciled ("Viewer interface" paragraph; docs/architecture/scale-aids.md as built).
 
 ## Drift Notes
 

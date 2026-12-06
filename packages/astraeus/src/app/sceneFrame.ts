@@ -524,7 +524,7 @@ export function applyViewVisibility(ctx: FrameContext, t?: number): void {
 
 /** The label-hidden set with the hidden scene aids' labels added (`app/aidStage.ts`, loaded with the aids); `base` itself for a scene without aids. */
 const withAidLabels = (ctx: FrameContext, base: ReadonlySet<string> | undefined) =>
-  ctx.runtime.aids?.stage?.withAidLabels(ctx.state, base) ?? base;
+  ctx.runtime?.aids?.stage?.withAidLabels(ctx.state, base) ?? base;
 
 /** A mounted body's drawn sphere and radius for the feature markers, or null when the body is not drawn as a sphere. */
 export function featureHostOf(
