@@ -59,6 +59,7 @@ export function placeAids(ctx: FrameContext, t: number, placed: PlacedScene): vo
     widthPx: size.width,
     heightPx: size.height,
     up: viewUpOf(ctx),
+    cell: (id: string) => controls.shelfCell?.(id),
   };
   let flipped = false;
   for (const aid of aids) {

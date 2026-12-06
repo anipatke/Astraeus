@@ -116,6 +116,10 @@ export interface ShelfTile extends ShelfBlock {
   readonly strip: ComponentType<{ readonly block: ShelfBlock; readonly runtime: ShelfRuntime }>;
   /** The tile's polite status for a screen reader, drawn once in the tile area beside the card or the strip (never in the button or the sheet); empty when drawn. */
   readonly live?: ComponentType<{ readonly block: ShelfBlock; readonly runtime: ShelfRuntime }>;
+  /** A display switch id: the tile shows only while that switch is on (absent: always). */
+  readonly switch?: string;
+  /** The scene half of a tile that reads the scene (`distanceReadout`): an aid sharing the tile's id, which writes the tile's cell each frame. */
+  readonly aid?: import("./aidContract").SceneAidPart;
 }
 
 /** A part a scene adds with `addParts`: a panel (a button and a panel in the left place) or a tile (its own place). */

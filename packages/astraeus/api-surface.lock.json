@@ -2357,6 +2357,56 @@
         }
       ]
     },
+    "distanceReadout": {
+      "kind": "function",
+      "signature": "distanceReadout(input: DistanceReadoutInput): TilePart",
+      "constructors": [],
+      "members": []
+    },
+    "DistanceReadoutInput": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "id",
+          "optional": false,
+          "signature": "string"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "signature": "string | undefined"
+        },
+        {
+          "name": "targets",
+          "optional": false,
+          "signature": "readonly DistanceReadoutTarget[]"
+        },
+        {
+          "name": "units",
+          "optional": true,
+          "signature": "\"pc-ly\" | \"pc\" | \"ly\" | undefined"
+        }
+      ]
+    },
+    "DistanceReadoutTarget": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "id",
+          "optional": false,
+          "signature": "string"
+        },
+        {
+          "name": "label",
+          "optional": false,
+          "signature": "string"
+        }
+      ]
+    },
     "floorGrid": {
       "kind": "function",
       "signature": "floorGrid(input: FloorGridInput): ScenePart<\"floorGrid\">",

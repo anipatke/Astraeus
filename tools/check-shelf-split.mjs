@@ -27,6 +27,7 @@ export const MARKERS = {
   distanceShells: "aid-distance-shells",
   floorGrid: "aid-floor-grid",
   boundarySphere: "aid-boundary-sphere",
+  distanceReadout: "aid-distance-readout",
 };
 
 // Every folder of src/shelf is a part: one without a marker here would never be proven tree-shakeable, so a new part cannot be missed.
@@ -79,7 +80,12 @@ const option = (name) => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const imports = (option("--import") ?? "filterChips").split(",").filter(Boolean);
-  const used = [...new Set([...imports, ...(imports.includes("panel") ? ["customBlock"] : [])])];
+  // A part that builds on another implies it: a panel holds a customBlock, a distanceReadout is a readoutTile.
+  const implied = [
+    ...(imports.includes("panel") ? ["customBlock"] : []),
+    ...(imports.includes("distanceReadout") ? ["readoutTile"] : []),
+  ];
+  const used = [...new Set([...imports, ...implied])];
   const allowed = (option("--allow") ?? used.join(",")).split(",").filter(Boolean);
   for (const part of [...imports, ...allowed])
     if (!(part in MARKERS)) {
@@ -105,6 +111,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     distanceShells: 'distanceShells({ id: "d", shells: [{ radiusKm: 1, label: "1" }] })',
     floorGrid: 'floorGrid({ id: "g", spacingKm: 1 })',
     boundarySphere: 'boundarySphere({ id: "b", set: "s", radiusKm: 1 })',
+    distanceReadout: 'distanceReadout({ id: "r", targets: [{ id: "earth", label: "Earth" }] })',
   };
   writeFileSync(
     join(page, "index.html"),

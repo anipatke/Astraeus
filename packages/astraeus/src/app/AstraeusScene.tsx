@@ -212,6 +212,8 @@ export interface SceneControls {
   pointBrightness?: number;
   /** The scale aids' looks (live; the looks of the same names), `on` being each aid switch's state. */
   aidLook?: AidLookRead;
+  /** A shelf block's cell for this viewer (a tile's scene half writes it); set by the app once the shelf exists. */
+  shelfCell?: (id: string) => import("./shelfContract").ShelfCell | undefined;
 }
 
 export type SceneReadout = DebugReadout;

@@ -9,6 +9,7 @@ import type { FixedPointsLayer } from "./experienceDefinition";
 import type { FloatingOrigin } from "./floatingOrigin";
 import type { AidLookRead } from "./look";
 import type { RenderVector } from "./renderCoordinates";
+import type { ShelfCell } from "./shelfContract";
 
 /** The plane an aid lies in: "galactic" (the galactic plane), "ecliptic" (the ecliptic, J2000) or "equatorial" (the celestial equator, J2000). */
 export type AidPlane = "galactic" | "ecliptic" | "equatorial";
@@ -50,6 +51,8 @@ export interface AidFrame {
   readonly heightPx: number;
   /** The render-frame up vector in force. */
   readonly up: RenderVector;
+  /** A shelf block's cell for this viewer, or undefined (a tile's scene half writes it). */
+  readonly cell?: (id: string) => ShelfCell | undefined;
 }
 
 /** One viewer's drawing of one aid. */

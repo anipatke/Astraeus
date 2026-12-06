@@ -135,6 +135,7 @@ Scene parts that help a reader judge distance, added with `scene.addParts` like 
 | `distanceShells({ id, shells: [{ radiusKm, label }], center?, plane?, form?, color? })` | Rings at given distances about a body (default the scene's centre), in the `"equatorial"`, `"ecliptic"` or `"galactic"` plane; `form: "globe"` draws three great circles per distance. Each ring is named at four points, each ring's names turned 22.5 degrees from the ring inside it, so every distance reads from inside. | `distanceShells`; `distanceShells.opacity` |
 | `floorGrid({ id, spacingKm, cells?, center?, plane?, color? })` | A square grid of `cells` (4 to 80, default 24) cells in a plane, about a body, a fixed-point set's middle or a point, fading toward its rim and away from the camera. | `floorGrid`; `floorGrid.opacity`, `floorGrid.spacing` (multiplies `spacingKm`) |
 | `boundarySphere({ id, set, radiusKm, label?, centerKm?, plane?, color? })` | An edge-lit sphere round a fixed-point set (default centred on the middle of its points, or `centerKm` from the set's centre body), with an equator ring in `plane` and an optional name. It hides in a view that hides the set. | `boundarySpheres`; `boundarySpheres.opacity` |
+| `distanceReadout({ id, label?, targets, units? })` | A readout tile with the camera's live distance from one to three scene objects ("27 pc · 88 ly from the core"; au under 0.01 pc, "—" when the scale is not linear). At most one tile shows in a view. | `distanceReadout` |
 
 ```js
 import { distanceShells, floorGrid, KM_PER_PC } from "astraeus";

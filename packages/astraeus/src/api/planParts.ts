@@ -26,15 +26,16 @@ export class PartPlan {
           "addParts",
           `parts[${index}] is not a part made by a shelf factory (a panel or a readoutTile); blocks go in a panel's blocks`,
         );
-      // An aid's own id is a part id like a tile's (its label ids are checked where the aids load, `app/aidStage.ts`).
-      const internal = aid ?? partOf(part as PanelPart | TilePart);
+      // An aid's own id is a part id like a tile's (its label ids are checked where the aids load, `app/aidStage.ts`); a tile's scene half shares the tile's id.
+      const tile = kind === "readoutTile";
+      const internal = aid === undefined || tile ? partOf(part as PanelPart | TilePart) : aid;
       for (const id of idsOfPart(internal as ShelfPart)) {
         if (taken.has(id))
           throw new SceneError("duplicate-id", `addParts: "${id}" is already the id of a part or block in this scene`);
         taken.add(id);
       }
-      if (aid === undefined) added.push(internal as ShelfPart);
-      else aids.push(aid);
+      if (aid === undefined || tile) added.push(internal as ShelfPart);
+      if (aid !== undefined) aids.push(aid);
     });
     this.#parts.push(...added);
     this.#aids.push(...aids);
@@ -53,7 +54,7 @@ export class PartPlan {
 
   /** The ids views may name: the parts' own and the aids'. */
   get ids(): readonly string[] {
-    return [...this.#parts, ...this.#aids].map(({ id }) => id);
+    return [...new Set([...this.#parts, ...this.#aids].map(({ id }) => id))];
   }
 
   /** Build-time check: a part id may not also be a story panel's id (a view names both in `panels`). */

@@ -7,9 +7,16 @@ import { createOrbTwoBodyAdapter } from "../core/twoBodyAdapter";
 import type { AidPlane, SceneAidPart } from "../app/aidContract";
 import { badPart, registered, type ScenePart } from "./part";
 
+/** The internal scene aid of `aid`: the part with the stage's lazy loader (`scenePart` and the tile that carries an aid use it). */
+export const sceneAidOf = (aid: Omit<SceneAidPart, "kind" | "stage">): SceneAidPart => ({
+  ...aid,
+  kind: "sceneAid",
+  stage: () => import("../app/aidStage"),
+});
+
 /** The public descriptor of a scene aid of kind `kind`: frozen and registered, carrying the internal part (with the stage's loader) for `addParts`. */
 export const scenePart = <K extends string>(kind: K, aid: Omit<SceneAidPart, "kind" | "stage">): ScenePart<K> =>
-  registered({ kind, id: aid.id, aid: { ...aid, kind: "sceneAid", stage: () => import("../app/aidStage") } });
+  registered({ kind, id: aid.id, aid: sceneAidOf(aid) });
 
 /** A vector in EQJ (x toward the J2000 equinox, z the celestial north pole). */
 export type Vec3 = readonly [number, number, number];
