@@ -1,6 +1,7 @@
 // Scene frame: one frame of the scene as named stages over one frame context. The React component keeps refs and effects; the work is here.
 import type { Camera, DirectionalLight, PerspectiveCamera } from "three";
 import type { BodyId } from "../core/body";
+import type { SimulationClock } from "../core/clock";
 import type { ScalePolicy } from "../presentation/scalePolicy";
 import type { BodyAsset, BodyCatalogue } from "../assets/catalogue";
 import type { AnchorLabelLayer } from "./AnchorLabels";
@@ -77,6 +78,8 @@ export interface FrameState {
   drawThisFrame: boolean;
   /** Frames the renderer has drawn since mount (`data-frames-drawn`). */
   framesDrawn: number;
+  /** Lets go of the scene's hold on the clock (`holdForFirstDraw`); called once a frame is drawn (`frameDrawn`). */
+  releaseClock?: () => void;
   /** Pictures asked for and still loading, a disc not yet rendered counted too (`PictureLoads`): before the first draw, nothing is drawn nor the first draw told until none is left. */
   picturesLoading: number;
   /** Bumped by anything that can change the picture without the clock, camera or controls moving (a finished load or a restored context). */
@@ -188,6 +191,23 @@ export interface CameraStep {
 /** The render-frame up vector in force this frame. */
 export function viewUpOf(ctx: Pick<FrameContext, "runtime" | "controls">): RenderVector {
   return ctx.controls.up ?? ctx.runtime.up ?? EQUATORIAL_UP;
+}
+
+/**
+ * The viewer opens with its clock held at the opening time (App's `buildRuntime`). While that hold is still on, the scene takes its own, which its first drawn frame
+ * lets go (`frameDrawn`), so no time passes before the first frame is on screen however long the scene and its opening pictures take. Returns the release, for an unmount before that frame.
+ */
+export function holdForFirstDraw(clock: SimulationClock, state: FrameState): () => void {
+  if (!clock.held) return () => {};
+  const release = clock.hold();
+  state.releaseClock = release;
+  return release;
+}
+
+/** The renderer has drawn a frame (`LayeredRender`): counts it, and the first lets go of the scene's hold on the clock, so playback runs on from the time that frame shows. */
+export function frameDrawn(state: FrameState): void {
+  state.framesDrawn += 1;
+  state.releaseClock?.();
 }
 
 /** A frame is drawn only once every body's group and orientation node is mounted. */

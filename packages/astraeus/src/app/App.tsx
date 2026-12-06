@@ -215,10 +215,13 @@ function buildRuntime(definition: ExperienceDefinition, search: string) {
     timeFromSearch(search),
     shownEventsOf(definition, startViewId(definition, search)),
   );
+  // Held at the opening time until the scene takes its own hold for its first frame (`holdForFirstDraw`); the viewer lets this one go once mounted.
+  const releaseOpening = clock.hold();
   // One resolver per mount: every position in the scene comes from it, whatever the scene centre.
   const resolver = createSceneResolver(adapter, catalogueOf(definition));
   return {
     clock,
+    releaseOpening,
     adapter,
     resolver,
     catalogue: catalogueOf(definition),
@@ -392,6 +395,8 @@ export function App({
   // The address text every reader below uses: the page's when the host turned the option on, else empty. Read once per scene, as before.
   const search = useMemo(() => addressSearch(address), [definition, address]); // eslint-disable-line react-hooks/exhaustive-deps -- definition and address are the scene's reset key: read once per scene, as before
   const runtime = useMemo(() => buildRuntime(definition, search), [definition, search]);
+  // A scene that draws holds the clock until its first frame (in its own commit, before this runs); without one the clock plays from here.
+  useEffect(() => runtime.releaseOpening(), [runtime]);
   // The host link hears the scene's first drawn frame (`onFirstDraw`).
   const told = useCallback(() => host?.firstDraw(), [host]);
   // The host's picker: the pressed option is the host's to move (`setPick`), and a press is only reported (`onPick`).

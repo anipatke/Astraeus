@@ -302,6 +302,7 @@ export function stepPacing(
   const continuous =
     last !== undefined &&
     clock.playing &&
+    !clock.held &&
     clock.rate === last.rate &&
     realMs > 0 &&
     Math.abs(clockMs - realMs) <= STEP_SLACK_MS + 2 / Math.abs(last.rate);

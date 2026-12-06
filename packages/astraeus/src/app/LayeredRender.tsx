@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import type { FrameState } from "./sceneFrame";
+import { frameDrawn, type FrameState } from "./sceneFrame";
 import { TRACK_LAYER } from "./TrackedBodyView";
 
 /**
@@ -35,7 +35,7 @@ export function LayeredRender({
     gl.render(scene, camera);
     camera.layers.mask = previousMask;
     gl.autoClear = previousAutoClear;
-    state.current.framesDrawn += 1;
+    frameDrawn(state.current);
     gl.domElement.dataset.framesDrawn = String(state.current.framesDrawn);
     gl.domElement.dataset.depthMode = gl.capabilities.logarithmicDepthBuffer ? "logarithmic" : "linear"; // read by the browser checks (O-048 T-209)
   }, 1);

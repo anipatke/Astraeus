@@ -14,6 +14,7 @@ export class SimulationClock {
   #anchorMonotonicMs: number;
   #rate = 1;
   #playing = false;
+  #holds = 0;
   #lastMonotonicMs = Number.NEGATIVE_INFINITY;
 
   constructor(
@@ -34,8 +35,29 @@ export class SimulationClock {
     return this.#rate;
   }
 
+  /** Whether anyone holds the clock at its time (`hold`): it may be playing, but its time does not move until the last holder lets go. */
+  get held(): boolean {
+    return this.#holds > 0;
+  }
+
+  /**
+   * Holds the time where it is until the returned release is called (once; later calls do nothing): a playing clock stays playing at its rate, but its time does not move.
+   * Several holders may hold at once; the time moves again, from where it was held or last set, when the last lets go. Seeking, pausing, playing and rate changes work as usual meanwhile.
+   */
+  hold(): () => void {
+    if (this.#holds === 0) this.#anchorUtcMs = this.now();
+    this.#holds += 1;
+    let holding = true;
+    return () => {
+      if (!holding) return;
+      holding = false;
+      this.#holds -= 1;
+      if (this.#holds === 0) this.#anchorMonotonicMs = this.#readMonotonic();
+    };
+  }
+
   now(): number {
-    if (!this.#playing) return this.#anchorUtcMs;
+    if (!this.#playing || this.#holds > 0) return this.#anchorUtcMs;
     const monotonicMs = this.#readMonotonic();
     const elapsedTimeUtcMs = this.#anchorUtcMs + (monotonicMs - this.#anchorMonotonicMs) * this.#rate;
     if (!Number.isFinite(elapsedTimeUtcMs) || Math.abs(elapsedTimeUtcMs) > MAX_DATE_MS) {
@@ -104,7 +126,7 @@ export class SimulationClock {
       throw new RangeError("playback rate must be a finite, non-zero number");
     }
     const monotonicMs = this.#readMonotonic();
-    if (this.#playing) {
+    if (this.#playing && this.#holds === 0) {
       const advancedUtcMs = this.#anchorUtcMs + (monotonicMs - this.#anchorMonotonicMs) * this.#rate;
       if (!Number.isFinite(advancedUtcMs) || Math.abs(advancedUtcMs) > MAX_DATE_MS) {
         throw new RangeError("clock advanced outside the JavaScript UTC Unix-millisecond range");

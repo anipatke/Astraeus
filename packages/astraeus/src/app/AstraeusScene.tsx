@@ -1,5 +1,5 @@
 import type { ViewHidden } from "./viewHiding";
-import { createFrameState, type FrameState } from "./sceneFrame";
+import { createFrameState, holdForFirstDraw, type FrameState } from "./sceneFrame";
 import {
   useBodyRefs,
   useDrawWakes,
@@ -9,7 +9,7 @@ import {
   useSceneFrame,
   refFor,
 } from "./sceneContentsHooks";
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import type { DirectionalLight, Group } from "three";
 import type { SimulationClock } from "../core/clock";
@@ -231,6 +231,8 @@ export function AstraeusScene(props: Props) {
   );
   // One frame state for the whole canvas: the scene contents decide whether a frame is drawn and the layered render obeys.
   const frameState = useRef<FrameState>(createFrameState(props.controls.policy.id, props.onFirstDraw));
+  // Takes over the viewer's opening hold on the clock in the commit that mounts the canvas, so no time passes before the first frame is drawn.
+  useLayoutEffect(() => holdForFirstDraw(runtime.clock, frameState.current), [runtime.clock]);
   return (
     <Canvas
       camera={{ fov: 45, near: 0.05, far: runtime.cameraReach.far ?? DEFAULT_CAMERA_FAR }}

@@ -51,7 +51,7 @@ await checkScript({ name: "check-hello-scene", viewports: SIZES }, async (page) 
   const set = Date.parse("2026-01-01T00:00:00Z");
   assert.ok(
     opened >= set && opened < set + 600_000,
-    "the scene opens at the time setTime gave (it plays on from there until paused)",
+    `the scene opens at the time setTime gave (it plays on from there until paused); opened at ${new Date(opened).toISOString()}`,
   );
   const { min, max } = await ui.seekRange(page);
   const target = Math.round((min + max) / 2);

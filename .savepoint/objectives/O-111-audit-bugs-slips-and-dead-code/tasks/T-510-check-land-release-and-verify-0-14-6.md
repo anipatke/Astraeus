@@ -63,3 +63,5 @@ Coordinator, 2026-12-06:
 ## Drift Notes
 
 None yet.
+
+Coordinator, 2026-12-06 (publish attempt): release v0.14.6 run 47603572854 failed twice at "Check the four packed examples in a browser" (hello-react, then also hello-scene locally): `check-hello-scene.mjs` "the scene opens at the time setTime gave". Reproduced locally in the workflow's order. Root cause (repair builder, measured): the clock (`core/clock.ts`) runs on real time from App mount; since T-505 the first draw comes later, so at rate 600 the first frame opened up to ~28 min of scene time past `setTime`. Fix: `Clock.hold()`; App holds at open, the scene holds until its first frame is drawn (`frameDrawn` in LayeredRender/sceneFrame), pacing does not step a held clock; `tests/clockHold.test.ts` (4 of 5 red before). Browser sequence passed 3/3. First open now 1,862,137 / 534,580 (cap 1,862,500 / 535,000). Nothing was published; the GitHub release/tag v0.14.6 will be recreated on the fixed commit after an independent check.
