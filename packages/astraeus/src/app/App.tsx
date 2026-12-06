@@ -446,7 +446,7 @@ export function App({
   const shelfCamera = useRef<(request: CameraRequest) => void>(() => undefined);
   const moveShelfCamera = useCallback((request: CameraRequest) => shelfCamera.current(request), []);
   const shelfLook = useShelfLook();
-  const shelf = useShelf(definition.parts, currentView, host, moveShelfCamera, shelfLook.look);
+  const shelf = useShelf(definition.parts, currentView, host, moveShelfCamera, shelfLook.look, shelfLook.switches);
   const viewExperience = useMemo(
     () => experienceInView(experience, definition.views, currentView),
     [experience, definition.views, currentView],
@@ -1039,7 +1039,12 @@ export function App({
     setScale: updateScale,
     items: () => displaySwitchItems({ ...bindingsNow(), settings: hostReachable(definition.displaySwitches) }),
   });
-  shelfLook.bind({ read: () => lookReadOf(controls.current), set: (look) => live.current?.setLook(look) });
+  shelfLook.bind({
+    read: () => lookReadOf(controls.current),
+    set: (look) => live.current?.setLook(look),
+    items: () => displaySwitchItems({ ...bindingsNow(), settings: hostReachable(definition.displaySwitches) }),
+    setSwitch: (id, on) => live.current?.setSwitch(id, on),
+  });
   // A change the visitor made (the scale or a switch in the shell, a slider or button in the Developer drawer) is told to the host once the screen has it; a host call has already been told, so this finds nothing new.
   useEffect(() => {
     shelfLook.announce(); // the shelf's look sliders follow any look, whoever set it

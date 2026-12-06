@@ -4,6 +4,7 @@ import { idsOfPart, type ShelfPart } from "../app/shelfContract";
 import { cameraIdsOf, type StoryPanelSet } from "../presentation/storyPanels";
 import type { ResolvedView } from "../app/views";
 import type { ActionsData } from "../shelf/actions/factory";
+import type { SwitchTogglesData } from "../shelf/switchToggles/factory";
 
 /** What a `Scene` has planned for its shelf parts (`addParts`), in the order added. */
 export class PartPlan {
@@ -78,6 +79,22 @@ export class PartPlan {
               `actions "${block.id}": action "${action.id}" camera turns toward "${toward}", which is neither an object nor a sky figure in the scene`,
             );
         }
+      }
+    }
+  }
+
+  /** Build-time check: a toggle may only name a switch the scene placed with `setSwitches` (`bad-part`). */
+  checkSwitches(placed: readonly string[]): void {
+    for (const part of this.#parts) {
+      if (part.kind !== "panel") continue;
+      for (const block of part.blocks) {
+        if (block.kind !== "switchToggles") continue;
+        for (const { id } of (block.data as SwitchTogglesData).toggles)
+          if (!placed.includes(id))
+            throw new SceneError(
+              "bad-part",
+              `switchToggles "${block.id}": the switch "${id}" was not placed; place it with setSwitches (place "developer" keeps it out of the bar)`,
+            );
       }
     }
   }

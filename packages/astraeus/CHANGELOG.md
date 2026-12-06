@@ -5,10 +5,11 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 ## 0.15.0
 
 - Added (O-112 T-511): four display switches, `distanceShells` ("Distance rings"), `boundarySpheres`, `distanceReadout` and `floorGrid`, with their looks (`on`, `opacity`, and the grid's `spacing`) in `LookInput` and `LookRead` and page address parameters `shells`, `shellsopacity`, `boundary`, `boundaryopacity`, `distances`, `grid`, `gridopacity`, `gridspacing`. A switch shows only when the scene has an aid of its kind, so nothing changes for existing scenes.
+- Added (O-112 T-512): `switchToggles`, a panel block with one button per display switch the scene placed with `setSwitches` (wherever, `"developer"` included). A press sets the switch as `setSwitch` does, and `setSwitch` moves the button; naming a switch the scene did not place is `bad-part` at build.
 
 ### Breaking changes in 0.15.0
 
-- None
+- `PanelBlock` and `ControlFor` gain the part `switchToggles`, and the doc of `SceneErrorCode`'s `bad-part` names it. Migration: code that only passes parts to `panel` needs nothing; an exhaustive `switch` over a block's `kind`, or a map keyed by the part kinds, adds a `switchToggles` case.
 
 ## 0.14.6 (2026-12-06)
 

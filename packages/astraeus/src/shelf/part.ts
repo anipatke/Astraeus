@@ -33,7 +33,8 @@ export interface BlockPart<K extends string = string> {
 
 /** The blocks a panel holds. */
 export type PanelBlock =
-  CustomBlockPart | BlockPart<"explainer" | "actions" | "filterChips" | "colourKey" | "chart" | "lookSliders">;
+  | CustomBlockPart
+  | BlockPart<"explainer" | "actions" | "filterChips" | "colourKey" | "chart" | "lookSliders" | "switchToggles">;
 
 /** A readout tile: a label and a live value with its own place on screen (not in a panel). Made with `readoutTile`; add it with `scene.addParts`. */
 export interface TilePart {
@@ -55,6 +56,7 @@ export type ControlFor<P extends AnyPart> = {
   colourKey: ColourKeyControl;
   chart: ChartControl;
   lookSliders: Record<string, never>;
+  switchToggles: Record<string, never>;
   readoutTile: ReadoutTileControl;
 }[P["kind"]];
 

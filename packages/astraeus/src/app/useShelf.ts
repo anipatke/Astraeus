@@ -6,6 +6,7 @@ import {
   type ShelfBlock,
   type ShelfCell,
   type ShelfLook,
+  type ShelfSwitches,
   type ShelfPart,
   type ShelfRuntime,
 } from "./shelfContract";
@@ -44,6 +45,7 @@ export function useShelf(
   host: ViewerPort | undefined,
   moveCamera: (request: CameraRequest) => void,
   look?: ShelfLook,
+  switches?: ShelfSwitches,
 ): ShelfState {
   const all = parts ?? NONE;
   // One element per custom block, per viewer: made here, so two viewers (or a rebuilt one) never share one.
@@ -144,8 +146,9 @@ export function useShelf(
       report: (id, event) => host?.partHeard(id, event),
       moveCamera,
       look,
+      switches,
     }),
-    [elements, cellOf, host, moveCamera, look],
+    [elements, cellOf, host, moveCamera, look, switches],
   );
   return { shown, runtime, request, onOpenChange, control };
 }

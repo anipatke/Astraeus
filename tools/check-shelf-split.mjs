@@ -23,6 +23,7 @@ export const MARKERS = {
   chart: "shelf-chart",
   readoutTile: "shelf-tile",
   lookSliders: "shelf-look-slider",
+  switchToggles: "shelf-switch-toggles",
 };
 
 // Every folder of src/shelf is a part: one without a marker here would never be proven tree-shakeable, so a new part cannot be missed.
@@ -97,6 +98,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     panel: 'panel({ id: "p", button: { label: "P" }, title: "P", blocks: [customBlock({ id: "b" })] })',
     customBlock: 'customBlock({ id: "b" })',
     lookSliders: 'lookSliders({ id: "l" })',
+    switchToggles: 'switchToggles({ id: "w", switches: [{ switch: "labels" }] })',
   };
   writeFileSync(
     join(page, "index.html"),

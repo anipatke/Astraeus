@@ -60,6 +60,7 @@ export { panel, type PanelInput, type PanelControl, type PanelOpenChange } from 
 export { customBlock, type CustomBlockInput, type CustomBlockControl } from "../shelf/customBlock/factory";
 export { explainer, type ExplainerInput, type ExplainerControl } from "../shelf/explainer/factory";
 export { lookSliders, type LookSlidersInput, type LookSliderInput } from "../shelf/lookSliders/factory";
+export { switchToggles, type SwitchTogglesInput, type SwitchToggleInput } from "../shelf/switchToggles/factory";
 export {
   actions,
   type ActionsInput,

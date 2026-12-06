@@ -1,0 +1,16 @@
+import { Scene, panel, switchToggles } from "astraeus";
+import { madeUpScene } from "../madeUpScene";
+
+/** The scene the catalogue runs for `switchToggles`: a button for the labels switch, which the scene keeps out of the bar. */
+export function buildScene(): Scene {
+  const scene = madeUpScene().setSwitches({ labels: { place: "developer" } });
+  scene.addParts([
+    panel({
+      id: "layers",
+      button: { label: "Layers", shortLabel: "Layers" },
+      title: "Layers",
+      blocks: [switchToggles({ id: "layer-toggles", switches: [{ switch: "labels" }] })],
+    }),
+  ]);
+  return scene;
+}

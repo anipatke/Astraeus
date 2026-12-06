@@ -21,6 +21,7 @@ const ITS_WORDS = {
   actions: "fly",
   filterChips: "kinds",
   lookSliders: "sizes",
+  switchToggles: "layers",
   colourKey: "key",
   chart: "chart",
   readoutTile: "distance",
@@ -34,6 +35,7 @@ const BAR_BUTTONS = {
   actions: ["Fly to", "Fly"],
   filterChips: ["Kinds", "Kinds"],
   lookSliders: ["Sizes", "Sizes"],
+  switchToggles: ["Layers", "Layers"],
   colourKey: ["Colour key", "Key"],
 };
 const fitNote = (name, part, fit) =>

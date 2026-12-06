@@ -40,6 +40,15 @@ export interface ShelfLook {
   subscribe(listener: () => void): () => void;
 }
 
+/** The viewer's live display switches, as a block's view reads and sets them: the same path as the host's `setSwitch`. Only switches with something to show are read. `read` gives the same object until a switch changes. */
+export interface ShelfSwitches {
+  read(): Readonly<Record<string, boolean>>;
+  /** The switch's label as the scene placed it, else the built-in one. */
+  labelOf(id: string): string;
+  set(id: string, on: boolean): void;
+  subscribe(listener: () => void): () => void;
+}
+
 /** What a block's view is handed. The members after `element` are the viewer's own; a bare runtime (a test of the shell) has none, and a view then keeps its own content and tells no one. */
 export interface ShelfRuntime {
   /** The element the engine made for the custom block `id` (alive from `ready` to `unmount`); undefined for an id that is not a custom block. */
@@ -52,6 +61,8 @@ export interface ShelfRuntime {
   readonly moveCamera?: (request: CameraRequest) => void;
   /** The viewer's live looks (the `lookSliders` part reads and sets them). */
   readonly look?: ShelfLook;
+  /** The viewer's live display switches (the `switchToggles` part reads and sets them). */
+  readonly switches?: ShelfSwitches;
 }
 
 /** What a block's control is handed for one viewer (`handle.part(block)`). */

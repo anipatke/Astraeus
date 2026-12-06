@@ -51,6 +51,11 @@ export class ViewPlan {
     });
   }
 
+  /** The ids of the switches `setSwitches` placed. */
+  placedSwitches(): readonly string[] {
+    return Object.keys(this.#switches ?? {});
+  }
+
   /** The `displaySwitches` entry of the definition (absent when none were placed). */
   switchesEntry(): { displaySwitches?: DisplaySwitchSettings } {
     return this.#switches === undefined ? {} : { displaySwitches: this.#switches };
