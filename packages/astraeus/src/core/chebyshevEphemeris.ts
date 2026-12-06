@@ -338,6 +338,8 @@ export class ChebyshevEphemeris {
    */
   loadedFromUtcMs(bodyId: BodyId, timeUtcMs: number): number | null {
     assertUtcUnixMs(timeUtcMs);
+    // Past the end of the coverage (the body's, the centre's or the table's) nothing is covered, whatever the last chunk holds.
+    if (timeUtcMs > this.boundsOf(bodyId).endUtcMs) return null;
     const tdbS = utcMsToTdbSeconds(this.index.timeScale, timeUtcMs);
     const own = this.#loadedRunStart(this.#body(bodyId), tdbS);
     const centre = this.#loadedRunStart(this.#centre, tdbS);

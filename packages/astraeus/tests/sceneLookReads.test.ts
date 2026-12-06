@@ -98,6 +98,16 @@ describe("Scene look, switches, panelPlayback and timeline.pacing", () => {
     }
   });
 
+  it("freezes every object-valued part of the look, the interface included, whatever the part is called", () => {
+    const read = base().setLook({ interface: { panel: "#000" } } as LookInput).look as unknown as Record<
+      string,
+      unknown
+    >;
+    const parts = Object.entries(read).filter(([, part]) => typeof part === "object" && part !== null);
+    expect(parts.map(([name]) => name)).toContain("interface");
+    for (const [name, part] of parts) expect([name, Object.isFrozen(part)]).toEqual([name, true]);
+  });
+
   it("a scene without the Sun has no sunGlow", () => {
     expect(new Scene().addBody(earth).look.sunGlow).toBeUndefined();
   });

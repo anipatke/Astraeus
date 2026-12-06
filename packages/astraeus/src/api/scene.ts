@@ -424,8 +424,8 @@ export class Scene {
       this.#viewPlan.switchesEntry(),
       [...this.#plan.bodies.keys()].map((id) => this.#plan.catalogue.get(id)),
     );
-    for (const part of [read.sunGlow, read.skyLines, read.labels, read.time])
-      if (part !== undefined) Object.freeze(part);
+    // Every object-valued part of the read is frozen, so a part added to `LookRead` later cannot be left writable.
+    for (const part of Object.values(read)) if (typeof part === "object" && part !== null) Object.freeze(part);
     return Object.freeze(read);
   }
 

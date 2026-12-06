@@ -22,7 +22,19 @@ export const MARKERS = {
   colourKey: "shelf-colour-key",
   chart: "shelf-chart",
   readoutTile: "shelf-tile",
+  lookSliders: "shelf-look-slider",
 };
+
+// Every folder of src/shelf is a part: one without a marker here would never be proven tree-shakeable, so a new part cannot be missed.
+const shelfParts = readdirSync(join(root, "packages", "astraeus", "src", "shelf"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+const unmarked = shelfParts.filter((part) => !(part in MARKERS));
+const stale = Object.keys(MARKERS).filter((part) => !shelfParts.includes(part));
+if (unmarked.length > 0 || stale.length > 0)
+  throw new Error(
+    `check-shelf-split: MARKERS and src/shelf differ (no marker for: ${unmarked.join(", ") || "none"}; no folder for: ${stale.join(", ") || "none"})`,
+  );
 
 /** Every .js and .css file under `dir`, as paths relative to it. */
 function emitted(dir, sub = "") {
@@ -84,6 +96,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     readoutTile: 'readoutTile({ id: "t", label: "x", value: "1" })',
     panel: 'panel({ id: "p", button: { label: "P" }, title: "P", blocks: [customBlock({ id: "b" })] })',
     customBlock: 'customBlock({ id: "b" })',
+    lookSliders: 'lookSliders({ id: "l" })',
   };
   writeFileSync(
     join(page, "index.html"),

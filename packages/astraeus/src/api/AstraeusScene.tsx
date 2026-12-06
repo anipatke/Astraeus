@@ -187,7 +187,13 @@ export function AstraeusScene({
           // The viewer attaches its clock in an effect after this render; onReady waits for it, so the handle's reads and sets work inside it.
           void link.whenAttached().then(
             () => {
-              if (open) latest.current.onReady?.(handle);
+              if (!open) return;
+              try {
+                latest.current.onReady?.(handle);
+              } catch (cause) {
+                // A throw in the host's own callback is reported like any other error, not left as an unhandled rejection.
+                report(latest.current.onError, asError(cause));
+              }
             },
             () => undefined,
           ); // a closed link (unmounted) rejects the wait: onReady does not fire

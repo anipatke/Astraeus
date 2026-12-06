@@ -10,6 +10,9 @@ Fixes only (O-111); no public type or default changes.
 - Fixed (O-111 T-507): `addBodyFromElements` reads its validity moments as `TimeInput` allows (date-only and offset ISO text, as well as `Z` text), and a moment outside the Date range (for example `1e16`) throws `bad-element` naming the field instead of a raw `RangeError`.
 - Fixed (O-111 T-507): a Symbol given as a time throws `bad-time` instead of a raw `TypeError`.
 - Fixed (O-111 T-507): under React StrictMode (development), the sky lines (ecliptic, celestial equator) are drawn again after the view is freed and reused, instead of vanishing.
+- Fixed (O-111 T-508): `scene.look.interface` is frozen like the other parts of the look (every object-valued part is now frozen, whatever it is called).
+- Fixed (O-111 T-508): `<AstraeusScene onReady>` that throws reports the error to `onError` (or `console.error` without one) instead of an unhandled promise rejection.
+- Fixed (O-111 T-508): the loaded-from time of a body's recent path is null past the end of the data, where it used to answer from the last chunk.
 
 ### Breaking changes in 0.14.6
 
