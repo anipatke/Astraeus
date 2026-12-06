@@ -77,6 +77,8 @@ export interface FrameState {
   drawThisFrame: boolean;
   /** Frames the renderer has drawn since mount (`data-frames-drawn`). */
   framesDrawn: number;
+  /** Pictures asked for and still loading, a disc not yet rendered counted too (`PictureLoads`): before the first draw, nothing is drawn nor the first draw told until none is left. */
+  picturesLoading: number;
   /** Bumped by anything that can change the picture without the clock, camera or controls moving (a finished load or a restored context). */
   wakes: number;
   /** Bumped by a picture that changes by itself in steps (a fixed-point set's rewrite or twinkle step): that one frame draws, without restarting the idle grace. */
@@ -117,6 +119,7 @@ export function createFrameState(policyId: ScalePolicy["id"], onFirstDraw?: () =
     skyFigures: () => [],
     drawThisFrame: true,
     framesDrawn: 0,
+    picturesLoading: 0,
     wakes: 0,
     steps: 0,
     drawn: {
@@ -328,7 +331,8 @@ export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedSc
   poseCamera(camera, orbit, focusRadius(focusBody, policy, catalogue), ctx.origin, far, viewUp);
   if (firstFrame && state.onFirstDraw !== undefined) {
     const told = state.onFirstDraw;
-    requestAnimationFrame(told);
+    const whenPictured = () => (state.picturesLoading > 0 ? requestAnimationFrame(whenPictured) : told());
+    requestAnimationFrame(whenPictured);
   }
   // Looking out, the angles are the way the camera looks, not an offset from a target: a sky reading, never orbit values.
   controls.viewReadout =
@@ -768,6 +772,6 @@ export function runFrame(ctx: FrameContext): void {
   const hoverGain = placeViews(ctx, t, placed, setLook);
   updateOverlays(ctx, t, step, hoverGain);
   placeLightsAndReadout(ctx, t, placed);
-  ctx.state.drawThisFrame = decideDraw(ctx, t);
+  ctx.state.drawThisFrame = decideDraw(ctx, t) && (ctx.state.framesDrawn > 0 || ctx.state.picturesLoading === 0);
   countDrawnFrame(ctx);
 }

@@ -1,5 +1,5 @@
 // Scene contents hooks: the refs, DOM layers, pointer listeners and frame callback `SceneContents` wires together.
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { addLoadingWake } from "./loadingWakes";
 import { type DirectionalLight, type Group, type PerspectiveCamera } from "three";
@@ -46,7 +46,7 @@ export function refFor<T>(map: Map<BodyId, T>, id: BodyId) {
 }
 
 /** The mounted nodes of every body: groups, orientation nodes, lights and body parts, with one stable parts callback per body. */
-export function useBodyRefs(runtime: SceneRuntime) {
+export function useBodyRefs(runtime: SceneRuntime, loads?: { readonly current: { picturesLoading: number } }) {
   const groupRefs = useRef(new Map<BodyId, Group>());
   const orientRefs = useRef(new Map<BodyId, Group>());
   const lightRefs = useRef(new Map<BodyId, DirectionalLight>());
@@ -56,8 +56,38 @@ export function useBodyRefs(runtime: SceneRuntime) {
     () => new Map(runtime.bodies.map((id) => [id, refFor(partsRefs.current, id)] as const)),
     [runtime.bodies],
   );
-  const bodyRefs: BodyRefs = { groups: groupRefs.current, orients: orientRefs.current, parts: partsRefs.current };
-  return { groupRefs, orientRefs, lightRefs, partsFor, bodyRefs };
+  // A body's picture is fetched the first time it is drawn as a disc and kept after: one latch per body, so state changes once, not per frame.
+  // A disc counts as a loading picture from its latch until it is rendered, when its surface counts itself if its picture is still loading.
+  const seenDiscs = useRef(new Set<BodyId>());
+  const [discs, setDiscs] = useState<ReadonlySet<BodyId>>(seenDiscs.current);
+  const onDisc = useCallback(
+    (id: BodyId) => {
+      if (seenDiscs.current.has(id)) return;
+      seenDiscs.current.add(id);
+      if (loads) loads.current.picturesLoading += 1;
+      setDiscs(new Set(seenDiscs.current));
+    },
+    [loads],
+  );
+  const rendered = useRef(0);
+  useLayoutEffect(() => {
+    if (loads) loads.current.picturesLoading -= discs.size - rendered.current;
+    rendered.current = discs.size;
+  }, [discs, loads]);
+  // A scene gone before its pictures landed waits for nothing (the first draw's wait would otherwise run on).
+  useEffect(
+    () => () => {
+      if (loads) loads.current.picturesLoading = 0;
+    },
+    [loads],
+  );
+  const bodyRefs: BodyRefs = {
+    groups: groupRefs.current,
+    orients: orientRefs.current,
+    parts: partsRefs.current,
+    onDisc,
+  };
+  return { groupRefs, orientRefs, lightRefs, partsFor, bodyRefs, discs };
 }
 
 /** What the scene derives from its runtime: the placement, the readout pair and its labels, the body assets and the families of bodies drawn outside the sets. */

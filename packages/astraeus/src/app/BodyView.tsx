@@ -40,6 +40,8 @@ interface BodyViewProps {
   readonly desktopTextures?: boolean;
   /** The pictures this viewer was given; a look naming a picture not held here is a flat colour. */
   readonly pictures?: Pictures;
+  /** The body's picture is fetched only once this is true (the scene sets it the first time the body is drawn as a disc); default true. */
+  readonly pictureWanted?: boolean;
   /** The live halo settings for a body whose record has a glow. */
   readonly glowLook?: GlowLook;
   /** The group the scene positions. */
@@ -65,12 +67,14 @@ export function BodyView({
   glowLook,
   desktopTextures = false,
   pictures,
+  pictureWanted = true,
   groupRef,
   orientRef,
   onParts,
   ringLookOf,
 }: BodyViewProps) {
   const plan = describeBody(asset, policy, desktopTextures, pictures);
+  const textureUrl = pictureWanted ? plan.textureUrl : undefined;
   // A body with a halo draws no marker dot: the halo is its marker.
   const marker = useMemo(
     () => (plan.kind === "marker" && asset.visual.glow === undefined ? createMarker(asset, layer).group : null),
@@ -146,7 +150,7 @@ export function BodyView({
           {asset.visual.emissive === true && (
             <BodyMesh
               radius={plan.radii.equatorial}
-              {...(plan.textureUrl === undefined ? {} : { textureUrl: plan.textureUrl })}
+              {...(textureUrl === undefined ? {} : { textureUrl })}
               material={plan.material}
               layer={layer}
               unlit
@@ -161,12 +165,7 @@ export function BodyView({
     <group ref={groupRef}>
       <group ref={orientRef}>
         <group ref={sphereRef} scale={[1, plan.poleScale, 1]}>
-          <BodyMesh
-            radius={plan.radii.equatorial}
-            textureUrl={plan.textureUrl}
-            material={plan.material}
-            layer={layer}
-          />
+          <BodyMesh radius={plan.radii.equatorial} textureUrl={textureUrl} material={plan.material} layer={layer} />
           {plan.atmosphere !== undefined && (
             <AtmosphereGlow radius={plan.radii.equatorial} atmosphere={plan.atmosphere} layer={layer} />
           )}

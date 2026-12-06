@@ -1,0 +1,28 @@
+{
+  "name": "check-hello-scene",
+  "at": "2026-12-06T01:40:51.327Z",
+  "ok": true,
+  "results": [
+    {
+      "viewport": "desktop",
+      "result": {
+        "opened": 1767226035120,
+        "moved": 1767236400000,
+        "earthPx": 7.933,
+        "orbitInView": 126,
+        "moonAs": "marker"
+      }
+    },
+    {
+      "viewport": "phone",
+      "result": {
+        "opened": 1767226014000,
+        "moved": 1767236400000,
+        "earthPx": 7.343,
+        "orbitInView": 50,
+        "moonAs": "marker"
+      }
+    }
+  ],
+  "errors": []
+}

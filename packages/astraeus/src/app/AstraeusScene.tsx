@@ -20,6 +20,7 @@ import type { StateResolver } from "../core/stateResolver";
 import { catalogue as builtInCatalogue, type BodyAsset, type BodyCatalogue } from "../assets/catalogue";
 import type { SystemComposition } from "../assets/compositions";
 import { BodyView, type BodyParts } from "./BodyView";
+import { PictureLoads } from "./BodyMesh";
 import { type BodyMarkerSettings, type GlowLook } from "./bodyDraw";
 import type { OrbitLook } from "../assets/orbitLook";
 import { createOrbitCameraState, type CameraRequest, type OrbitCameraState } from "./CameraController";
@@ -262,7 +263,7 @@ function SceneContents({ runtime, controls, readout, layers, frameState }: Scene
   const catalogue = runtime.catalogue ?? builtInCatalogue;
   const { gl } = useThree();
   const rootRef = useRef<Group>(null);
-  const { groupRefs, orientRefs, lightRefs, partsFor, bodyRefs } = useBodyRefs(runtime);
+  const { groupRefs, orientRefs, lightRefs, partsFor, bodyRefs, discs } = useBodyRefs(runtime, frameState);
   const ringLookOf = useMemo(() => () => controls.ringLook, [controls]);
   const origin = useMemo(() => new FloatingOrigin(), []);
   const orbit = useRef<OrbitCameraState>(createOrbitCameraState(START_CAMERA_DISTANCE, runtime.sceneCenter));
@@ -305,21 +306,24 @@ function SceneContents({ runtime, controls, readout, layers, frameState }: Scene
 
   return (
     <group ref={rootRef}>
-      {assets.map((asset) => (
-        <SceneBody
-          key={asset.definition.id}
-          asset={asset}
-          layer={layers.get(asset.definition.id)!}
-          controls={controls}
-          desktopTextures={runtime.desktopTextures === true}
-          pictures={runtime.pictures}
-          ringLookOf={ringLookOf}
-          onParts={partsFor.get(asset.definition.id)}
-          groupRef={refFor(groupRefs.current, asset.definition.id)}
-          orientRef={refFor(orientRefs.current, asset.definition.id)}
-          lightRef={refFor(lightRefs.current, asset.definition.id)}
-        />
-      ))}
+      <PictureLoads.Provider value={frameState}>
+        {assets.map((asset) => (
+          <SceneBody
+            key={asset.definition.id}
+            asset={asset}
+            layer={layers.get(asset.definition.id)!}
+            controls={controls}
+            desktopTextures={runtime.desktopTextures === true}
+            pictures={runtime.pictures}
+            pictureWanted={discs.has(asset.definition.id)}
+            ringLookOf={ringLookOf}
+            onParts={partsFor.get(asset.definition.id)}
+            groupRef={refFor(groupRefs.current, asset.definition.id)}
+            orientRef={refFor(orientRefs.current, asset.definition.id)}
+            lightRef={refFor(lightRefs.current, asset.definition.id)}
+          />
+        ))}
+      </PictureLoads.Provider>
       {skyView !== null && <primitive object={skyView.group} />}
       <primitive object={skyFiguresView.group} />
       {compositionPaths.map((view) => (
@@ -353,6 +357,7 @@ interface SceneBodyProps {
   readonly controls: SceneControls;
   readonly desktopTextures: boolean;
   readonly pictures: Pictures | undefined;
+  readonly pictureWanted: boolean;
   readonly ringLookOf: () => RingLook | undefined;
   readonly onParts: ((parts: BodyParts | null) => void) | undefined;
   readonly groupRef: (node: Group | null) => void;
@@ -367,6 +372,7 @@ function SceneBody({
   controls,
   desktopTextures,
   pictures,
+  pictureWanted,
   ringLookOf,
   onParts,
   groupRef,
@@ -381,6 +387,7 @@ function SceneBody({
         policy={controls.policy}
         desktopTextures={desktopTextures}
         pictures={pictures}
+        pictureWanted={pictureWanted}
         layer={layer}
         markerLayer={TRACK_LAYER}
         markerPx={controls.bodyMarker.markerPx}

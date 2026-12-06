@@ -8,6 +8,7 @@ A card fact can hold a list of lines; additions only, defaults unchanged, and th
 
 - Added (O-110 T-503): `CardFactInput.value` may be a non-empty list of non-empty texts, drawn as one line per entry in one fact tile; a text value looks as before, and an empty list or a bad entry throws the same error as a bad text. Fact rows are keyed by position, so two facts may share a label.
 - Fixed (O-110 T-504): a tap or click on the body the camera already focuses or follows selects it (its card opens as the tap rule says) and leaves the camera where it is, instead of flying in to the default close framing; a tap on any other body still flies to it, and the object menu's Focus still re-frames.
+- Fixed (O-110 T-505): a body's surface picture is fetched only once the body is first drawn as a disc (above the marker swap size) and kept after, instead of at load for every body; a scene where the Sun stays a glow no longer downloads the Sun's ~822 kB `sun-2k.jpg`. A body drawn as a disc at open still fetches at open, and the first draw and `onFirstDraw` still wait for its picture; a body that becomes a disc later draws in its flat colour until its picture lands.
 
 ### Breaking changes in 0.14.5
 

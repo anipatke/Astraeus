@@ -24,6 +24,8 @@ export interface BodyRefs {
   readonly groups: ReadonlyMap<BodyId, Group>;
   readonly orients: ReadonlyMap<BodyId, Group>;
   readonly parts: ReadonlyMap<BodyId, BodyParts>;
+  /** Told each frame a body is drawn as a disc (not a marker), so the scene can fetch its picture the first time (a latch on the receiving side). */
+  readonly onDisc?: (id: BodyId) => void;
 }
 
 /** Puts every drawn body at its state, relative to the floating origin. */
@@ -44,7 +46,7 @@ export function placeBodies(
 
 /**
  * The marker rule: a sphere that would be under a few pixels across is drawn as a marker at the same place. Presentation only.
- * Returns the ids of the bodies now drawn as markers.
+ * Returns the ids of the bodies now drawn as markers. Every body drawn as a disc, one without a stand-in dot too (the Sun), is reported to `refs.onDisc`.
  */
 export function swapSmallBodiesToMarkers(
   assets: readonly BodyAsset[],
@@ -57,19 +59,22 @@ export function swapSmallBodiesToMarkers(
 ): BodyId[] {
   const swapped: BodyId[] = [];
   for (const asset of assets) {
-    const parts = refs.parts.get(asset.definition.id);
-    if (parts === undefined) continue;
-    const at = refs.groups.get(asset.definition.id)!.position;
+    const id = asset.definition.id;
+    const group = refs.groups.get(id);
+    if (group === undefined) continue;
     const radiusPx = projectedRadiusPx(
       drawnRadii(asset.definition, policy).equatorial,
-      at.distanceTo(camera.position),
+      group.position.distanceTo(camera.position),
       fovDeg,
       heightPx,
     );
     const asMarker = drawsAsMarker(radiusPx, marker);
+    if (!asMarker) refs.onDisc?.(id);
+    const parts = refs.parts.get(id);
+    if (parts === undefined) continue;
     parts.sphere.visible = !asMarker;
     parts.marker.visible = asMarker;
-    if (asMarker) swapped.push(asset.definition.id);
+    if (asMarker) swapped.push(id);
   }
   return swapped;
 }
