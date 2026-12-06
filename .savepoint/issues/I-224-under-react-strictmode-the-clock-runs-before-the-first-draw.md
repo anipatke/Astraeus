@@ -2,16 +2,22 @@
 id: I-224
 title: Under React StrictMode (development) the scene drops its first-draw hold, so the clock runs before the first frame as in 0.14.5
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-241
   actor: {role: checker, session: check-o111-t510-20261206}
   at: '2026-12-06T04:39:41Z'
 tasks: [T-510]
-checks: [C-241, C-242]
+checks: [C-241, C-242, C-243]
 guardrail_ids: [API-07, TEST-01]
 severity: low
+resolution:
+  disposition: verified
+  check: C-243
+  actor: {role: checker, session: recheck-o111-i225-20261206}
+  at: '2026-12-06T05:09:06Z'
+  reason: 'C-243 CLEAR: Proof Needed met in C-242 (red-first 3 failed at 13f6c13f, 8/8 at HEAD; StrictMode probe onFirstDraw 00:00:00.360Z); sceneFrame.ts, AstraeusScene.tsx and clock-hold tests unchanged since (only two docs size lines changed).'
 history:
   - at: '2026-12-06T04:39:41Z'
     actor: {role: checker, session: check-o111-t510-20261206}
@@ -27,6 +33,11 @@ history:
     kind: observed
     note: 'C-242 recheck of 0f7eb5a0: Proof Needed met. clockHold + clockHoldStrictMode 3 failed / 5 passed with sceneFrame.ts at 13f6c13f, 8/8 at HEAD. The fix is general (framesDrawn guard). The restated case was written in 13f6c13f and its old assertion encoded the StrictMode state; the no-hold intent is kept and mutation-guarded. Browser probe (Vite dev, development React, rate 600, setTime 00:00Z, Earth picture +2 s): StrictMode onFirstDraw 2026-01-01T00:00:00.360Z (was 00:23:01.980Z); without StrictMode 00:00:00.060Z; mount() 00:00:00.060Z; 0 errors. Not closed: C-242 is NEEDS WORK on I-225 (stale size lines), and verified needs a CLEAR Check; the next CLEAR recheck closes this Issue.'
     check: C-242
+  - at: '2026-12-06T05:09:06Z'
+    actor: {role: checker, session: recheck-o111-i225-20261206}
+    kind: rechecked
+    note: 'C-243 CLEAR: Proof Needed met in C-242 (red-first 3 failed at 13f6c13f, 8/8 at HEAD; StrictMode probe onFirstDraw 00:00:00.360Z); sceneFrame.ts, AstraeusScene.tsx and clock-hold tests unchanged since (only two docs size lines changed).'
+    check: C-243
 ---
 
 # I-224: Under React StrictMode (development) the scene drops its first-draw hold, so the clock runs before the first frame as in 0.14.5

@@ -2,22 +2,33 @@
 id: I-225
 title: The 0.14.6 changelog and release notes state a first-download size that the I-224 repair changed (1,862,137 recorded, 1,862,145 measured)
 type: drift
-status: open
+status: resolved
 source:
   kind: check
   check: C-242
   actor: {role: checker, session: recheck-o111-i224-20261206}
   at: '2026-12-06T05:06:19Z'
 tasks: [T-510]
-checks: [C-242]
+checks: [C-242, C-243]
 guardrail_ids: [API-07]
 severity: low
+resolution:
+  disposition: verified
+  check: C-243
+  actor: {role: checker, session: recheck-o111-i225-20261206}
+  at: '2026-12-06T05:09:06Z'
+  reason: 'C-243: measure:example at fe655e92 (repair commit; code equal to 0f7eb5a0) prints first-open 1862145 534580; CHANGELOG.md:9 and release-notes-0.14.6.md:7 both state 1,862,145 raw / 534,580 gzip, (-15 raw, +140 gzip) against 0.14.5; only those two lines changed since C-242, so C-242 gates and browser evidence are reused (metadata-only).'
 history:
   - at: '2026-12-06T05:06:19Z'
     actor: {role: checker, session: recheck-o111-i224-20261206}
     kind: observed
     note: 'C-242 gates at HEAD 0f7eb5a0: `npm run measure:example` (04:53:06Z) and `npm run check:pack` (04:51:40Z) both give first-open 1,862,145 raw / 534,580 gzip. packages/astraeus/CHANGELOG.md:9 and docs/release-notes-0.14.6.md:7 still say 1,862,137 raw (-23 raw against 0.14.5), the 13f6c13f measurement. The I-224 repair (sceneFrame.ts condition) added 8 raw bytes and did not re-measure.'
     check: C-242
+  - at: '2026-12-06T05:09:06Z'
+    actor: {role: checker, session: recheck-o111-i225-20261206}
+    kind: rechecked
+    note: 'C-243: measure:example at fe655e92 (repair commit; code equal to 0f7eb5a0) prints first-open 1862145 534580; CHANGELOG.md:9 and release-notes-0.14.6.md:7 both state 1,862,145 raw / 534,580 gzip, (-15 raw, +140 gzip) against 0.14.5; only those two lines changed since C-242, so C-242 gates and browser evidence are reused (metadata-only).'
+    check: C-243
 ---
 
 # I-225: The 0.14.6 changelog and release notes state a first-download size that the I-224 repair changed
