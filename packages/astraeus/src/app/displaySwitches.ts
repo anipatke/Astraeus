@@ -1,7 +1,7 @@
 import type { DisplaySwitchItem } from "../shell/DisplaySwitches";
 import type { OrbitLook } from "../assets/orbitLook";
 import type { BodySetLook } from "./bodySet";
-import { AID_IDS, type AidId, type AidLookRead } from "./look";
+import { AID_IDS, type AidId } from "./look";
 import type { SkyLineSwitches } from "./skyFigures";
 
 /** The display switches a story can place. Each one drives the same state as its Developer-drawer buttons, so the two never disagree. */
@@ -15,7 +15,7 @@ export const DISPLAY_SWITCH_IDS = [
   "celestialEquator",
   ...AID_IDS,
 ] as const;
-/** The name of one display switch: "orbitLines", "labels", "milkyWay", "skyFigures", "skyBoundaries", "ecliptic", "celestialEquator" or "boundarySpheres" (a key of `SwitchesInput`). */
+/** The name of one display switch: "orbitLines", "labels", "milkyWay", "skyFigures", "skyBoundaries", "ecliptic", "celestialEquator", "boundarySpheres" or "distanceLines" (a key of `SwitchesInput`). */
 export type DisplaySwitchId = (typeof DISPLAY_SWITCH_IDS)[number];
 
 /** Where a switch shows: a button in the top bar, a row in the story switch panel opened from the bar, or only in the Developer drawer (where every switch stays). `"developer"` gives a switch no viewer control of its own; the host reaches it with `switchToggles` and `setSwitch`. */
@@ -41,6 +41,7 @@ export const DISPLAY_SWITCH_LABELS: Readonly<Record<DisplaySwitchId, string>> = 
   ecliptic: "Ecliptic",
   celestialEquator: "Celestial equator",
   boundarySpheres: "Boundary spheres",
+  distanceLines: "Distance line",
 };
 
 /** Orbit lines are on while the ring, the trailing arc or the moon orbits show: the Developer buttons for any of them keep the switch in step. */
@@ -88,7 +89,7 @@ export interface SwitchBindings {
   /** The scale aids: the kinds the scene has an aid of, their looks now, and a setter for one's `on`. */
   readonly aids?: {
     readonly present: ReadonlySet<AidId>;
-    readonly look: AidLookRead;
+    readonly look: Readonly<Partial<Record<AidId, { readonly on: boolean }>>>;
     readonly set: (id: AidId, on: boolean) => void;
   };
   readonly labels: {
@@ -152,7 +153,7 @@ export function displaySwitchItems(bindings: SwitchBindings): readonly DisplaySw
   type State = { readonly applies: boolean; readonly on: boolean; readonly toggle: () => void };
   const aids = Object.fromEntries(
     AID_IDS.map((id) => {
-      const on = bindings.aids?.look[id].on ?? true;
+      const on = bindings.aids?.look[id]?.on ?? true;
       return [id, { applies: bindings.aids?.present.has(id) === true, on, toggle: () => bindings.aids?.set(id, !on) }];
     }),
   ) as Record<AidId, State>;

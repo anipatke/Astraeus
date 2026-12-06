@@ -19,14 +19,14 @@ export interface SceneAidPart {
   readonly id: string;
   /** The display switch whose boolean look shows it (`aidLook[switch].on`). */
   readonly switch: string;
-  /** An object id the aid goes with: a view that hides that object hides the aid. Absent: none. */
-  readonly follows?: string;
+  /** An object id (or several) the aid goes with: a view that hides one of them hides the aid. Absent: none. */
+  readonly follows?: string | readonly string[];
   /** The ids the aid names as fixed-point sets (`Scene.addFixedPoints`); one that is not such a set is `bad-part` when the scene is built. Absent: none. */
   readonly sets?: readonly string[];
   /** Host labels the aid places (a fixed point without `center` stands about the scene's centre); they join the one label layer and hide with the aid. Absent: none. */
   readonly labels?: readonly LabelInput[];
-  /** The same labels placed once the scene holds its fixed-point set `follows` (its layer); assembly prefers it to `labels` (which gives the ids). */
-  readonly labelsAt?: (set: FixedPointsLayer | undefined) => readonly LabelInput[];
+  /** The same labels placed once the scene holds its fixed-point sets (`setOf`) and its centre body; assembly prefers it to `labels` (which gives the ids). */
+  readonly labelsAt?: (setOf: (id: string) => FixedPointsLayer | undefined, centre: BodyId) => readonly LabelInput[];
   /** Fetches the drawing code once per scene; the maker gives each viewer its own view. */
   readonly load: () => Promise<() => SceneAidView>;
   /** Fetches the shared aid stage (`app/aidStage.ts`); set by `scenePart`, so the core never imports it. */

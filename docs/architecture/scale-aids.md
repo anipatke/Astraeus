@@ -4,7 +4,7 @@ Design confirmed by the owner on 2026-12-06 ("Yes, build it as recommended (Reco
 
 ## Dropped before release (owner, 2026-12-06, T-519)
 
-After looking at the build on the preview, the owner dropped three of the four aids from 0.15.0, and T-519 took them out of the code, tests, docs and catalogue: `distanceShells` ("Drop the rings from 0.15.0": rings round the Sun say little unless they relate the Sun and the cluster), `floorGrid` ("Drop it from 0.15.0": unclear on screen) and `distanceReadout` ("Drop it; use the existing tile": the need is the fixed Sun-to-cluster distance, which a `readoutTile` or the info panel already shows). 0.15.0 ships `boundarySphere` and `switchToggles`, the shared lazy aid stage, `ScenePart`, `AidPlane`, `KM_PER_PC` and the opening-clock fix. Their looks, switch ids, address params (`shells`, `shellsopacity`, `grid`, `gridopacity`, `gridspacing`, `distances`), the `floorGrid.spacing` slider step, the unitless entries `spacing` and `cells`, and the parts the readout alone needed (`ShelfTile.switch`/`.aid`, `AidFrame.cell`, `SceneControls.shelfCell`, `sceneAidOf`, the tile-with-aid path in `PartPlan.add`, `SceneAidPart.refs`) went with them. The sections below keep only what ships.
+After looking at the build on the preview, the owner dropped three of the four aids from 0.15.0, and T-519 took them out of the code, tests, docs and catalogue: `distanceShells` ("Drop the rings from 0.15.0": rings round the Sun say little unless they relate the Sun and the cluster), `floorGrid` ("Drop it from 0.15.0": unclear on screen) and `distanceReadout` ("Drop it; use the existing tile": the need is the fixed Sun-to-cluster distance, which a `readoutTile` or the info panel already shows). 0.15.0 ships `boundarySphere`, `distanceLine` (owner, 2026-12-06: "the ability to draw a line between the sun and the centre of the cluster with disance in LY"; T-520) and `switchToggles`, the shared lazy aid stage, `ScenePart`, `AidPlane`, `KM_PER_PC` and the opening-clock fix. Their looks, switch ids, address params (`shells`, `shellsopacity`, `grid`, `gridopacity`, `gridspacing`, `distances`), the `floorGrid.spacing` slider step, the unitless entries `spacing` and `cells`, and the parts the readout alone needed (`ShelfTile.switch`/`.aid`, `AidFrame.cell`, `SceneControls.shelfCell`, `sceneAidOf`, the tile-with-aid path in `PartPlan.add`, `SceneAidPart.refs`) went with them. The sections below keep only what ships.
 
 ## Shape
 
@@ -60,6 +60,16 @@ Edge-lit sphere (alpha = opacity·(1−|n·v|)², both sides) + equator ring + o
 ## Drawing and cost
 
 Generic aid contract in `app/aidContract.ts`: `SceneAidPart { kind: "sceneAid"; id; switch; follows?; sets?; labels?; labelsAt?; load(): Promise<() => SceneAidView>; stage }`, `SceneAidView { group; frame(f): boolean; dispose() }`. `prepare` loads the stage (`app/aidStage.ts` `loadAids`), which checks follows and sets (`bad-part`) and aid label ids (`duplicate-id`) and awaits each `load()`; assembly merges the labels; `useAidViews` shares `useOwnViews` with `useFixedPointViews`; `placeAids` runs after view visibility (visible = look on && !hidden(follows) && !hidden panel id); labels hide with their aid. Geometry helpers in `src/shelf/aid.ts` (lazy) and `src/shelf/aidPart.ts` (the light helpers the factories need at the call): km offsets mapped through `policy.mapPosition` on policy change and rebased about the floating origin in Float64 (as `FixedPointsView`); line shader with `depthWrite: false`, sky-figure settings, and the fixed points' clip clamp. check-shelf-split gains markers (`shelf-switch-toggles`, `aid-boundary-sphere`). Estimated first-open cost for scenes without aids: ~450–600 B gzip (headroom 585 B at 0.14.6) — measure after the core steps; a cap raise goes to the owner with numbers.
+
+### distanceLine (`src/shelf/distanceLine/`, T-520)
+
+```ts
+export type AidEnd = BodyId | { readonly set: string; readonly centerKm?: readonly [number, number, number] };
+export interface DistanceLineInput { id; from?: AidEnd /* default the scene's centre body */; to: AidEnd; label?; units?: "ly" | "pc"; color? }
+export function distanceLine(input: DistanceLineInput): ScenePart<"distanceLines">;
+```
+
+Switch `distanceLines` ("Distance line"); looks `distanceLines.on` (`lines`) and `distanceLines.opacity` (0.6, `linesopacity`). A set end stands at its centre body plus `centerKm` or the mean of its points. The distance is the true separation in km (`KM_PER_LY` in `core/constants.ts`, internal), text "153 light-years" (whole at 10 or more, one decimal below, singular for 1) or "47 parsecs"; the label (`<id>-label`, priority 30) stands at the midpoint about the ends' body. Both ends must stand about the same body (a time-varying midpoint cannot be a fixed label anchor): otherwise `bad-part` at assembly. The line is an `AidLines` of the two offsets about that body, so it joins the ends' drawn places under any scale policy. `SceneAidPart.follows` may now list several ids (hidden when any is hidden) and `labelsAt(setOf, centre)` takes a set lookup and the scene's centre body (the sphere adapted).
 
 ## Decisions (owner-confirmed)
 

@@ -20,8 +20,8 @@ export async function loadAids(
 ): Promise<void> {
   const seen = new Set([...objectIds, ...labels.map(({ id }) => id), ...parts.map(({ id }) => id)]);
   for (const aid of parts) {
-    if (aid.follows !== undefined && !objectIds.includes(aid.follows))
-      throw badPart(aid.id, `"${aid.follows}" is not an object in the scene`);
+    for (const id of [aid.follows ?? []].flat())
+      if (!objectIds.includes(id)) throw badPart(aid.id, `"${id}" is not an object in the scene`);
     for (const id of aid.sets ?? [])
       if (!setIds.includes(id)) throw badPart(aid.id, `"${id}" is not a fixed-point set in the scene`);
     for (const { id } of aid.labels ?? [])
@@ -69,7 +69,7 @@ export function placeAids(ctx: FrameContext, t: number, placed: PlacedScene): vo
     const { part, view } = aid;
     const shown =
       look?.[part.switch]?.on !== false &&
-      (part.follows === undefined || hidden?.objects.has(part.follows) !== true) &&
+      [part.follows ?? []].flat().every((id) => hidden?.objects.has(id) !== true) &&
       hidden?.panels.has(part.id) !== true;
     view.group.visible = shown;
     if (shown !== aid.shown) {

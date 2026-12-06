@@ -2,8 +2,7 @@
 id: T-519
 title: Take out the three aids the owner dropped
 objective: O-112
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-519, reason: 'Owner said "Yes, trim, recheck, then ask me (Recommended)" (2026-12-06): standing orchestration rules waive the optional step check; the Full Objective re-check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T08:30:49Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -88,3 +87,5 @@ Deleted: `src/shelf/{distanceShells,floorGrid,distanceReadout}/{factory.ts,View.
 ## Drift Notes
 
 - Design.md "Viewer interface" O-112 paragraph must drop `distanceShells`, `floorGrid`, `distanceReadout` (switch ids, looks, address params, the tile-with-aid and `ShelfTile.switch` details, `SceneAidPart.refs`, `AidFrame.cell`, `LOOK_STEPS`) and the raised caps; record the owner's drop (2026-12-06) and the new limits (engine 1,865,500 / 536,100; api/index.html gzip 49,900; api/shelf.html 39,800 / 8,150; astraeus unpacked 9.6 MB). Not edited by this builder; for the coordinator's reconciliation before the Full Check.
+
+Coordinator, 2026-12-06: site tests 501/501 after the owner approvals ("Keep from/to, record exception (Recommended)", "Raise to 41,800 / 8,500 (Recommended)"); check:pack passes (1,865,010 / 535,569; unpacked 9.51 MB). Marked done under the standing orchestration rule.

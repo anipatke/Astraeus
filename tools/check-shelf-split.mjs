@@ -25,6 +25,7 @@ export const MARKERS = {
   lookSliders: "shelf-look-slider",
   switchToggles: "shelf-switch-toggles",
   boundarySphere: "aid-boundary-sphere",
+  distanceLine: "aid-distance-line",
 };
 
 // Every folder of src/shelf is a part: one without a marker here would never be proven tree-shakeable, so a new part cannot be missed.
@@ -101,6 +102,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     lookSliders: 'lookSliders({ id: "l" })',
     switchToggles: 'switchToggles({ id: "w", switches: [{ switch: "labels" }] })',
     boundarySphere: 'boundarySphere({ id: "b", set: "s", radiusKm: 1 })',
+    distanceLine: 'distanceLine({ id: "d", to: { set: "s" } })',
   };
   writeFileSync(
     join(page, "index.html"),

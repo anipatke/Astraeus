@@ -28,7 +28,9 @@ export type LookParam =
   | "pointmin"
   | "pointbrightness"
   | "boundary"
-  | "boundaryopacity";
+  | "boundaryopacity"
+  | "lines"
+  | "linesopacity";
 
 /** How a look is written: a number in a range, an `on`/`off` switch, a switch the address can only turn off, a CSS colour text or a font-family text. */
 export type LookKind =
@@ -114,11 +116,14 @@ export const LOOK_FIELDS: readonly LookField[] = [
   // The scale aids (O-112 T-511): one switch each, with the look's `on` as its state; the opacity is a live slider.
   { path: ["boundarySpheres", "on"], param: "boundary", spec: { kind: "onoff" } },
   range(["boundarySpheres", "opacity"], "boundaryopacity", 0, 1),
+  { path: ["distanceLines", "on"], param: "lines", spec: { kind: "onoff" } },
+  range(["distanceLines", "opacity"], "linesopacity", 0, 1),
 ];
 
 /** What each scale aid's look holds besides `on`, with its default (the one table the aid switches, `aidLookOf` and the reads derive from). */
 export const AID_LOOK_DEFAULTS = {
   boundarySpheres: { opacity: 0.25 },
+  distanceLines: { opacity: 0.6 },
 } as const;
 export type AidId = keyof typeof AID_LOOK_DEFAULTS;
 export const AID_IDS = Object.keys(AID_LOOK_DEFAULTS) as AidId[];

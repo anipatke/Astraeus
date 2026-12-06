@@ -2,7 +2,7 @@
 id: T-520
 title: Draw a labelled line from the Sun to a cluster
 objective: O-112
-status: planned
+status: done
 check_waiver: {task: T-520, reason: 'Owner said "Yes, add it to 0.15.0 (Recommended)" (2026-12-06): standing orchestration rules waive the optional step check; the Full Objective re-check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T08:40:00Z'}
 depends_on: [{task: T-519, requires: clear}]
 owner_validation: {required: false}
@@ -69,8 +69,25 @@ Focused gates (typecheck, eslint via the use-typescript6 shim, prettier, vitest 
 
 ## Technical Evidence
 
-Pending execution.
+Status: built to audit, with two gates OVER and stopped for the coordinator (not raised): (1) `api/shelf.html` measures 41,003 B raw / 8,337 B gzip against limits 39,800 / 8,150 (`apiReference.test.ts` fails); (2) the API-04 type lint reports `DistanceLineInput: from/to` (span) and `DistanceLineInput.from`/`.to: AidEnd` (time) as new breaks (`apiRules.test.ts`), so `from`/`to` need an allowlist entry or a rename (owner choice). Other numbers: `api/index.html` gzip 49,495 (limit 49,900), `measure:example` first-open 1,865,010 raw / 535,569 gzip (engine limit 1,865,500 / 536,100; pre-T-520 first-open not re-measured here), `check-shelf-split --import distanceLine` ok (2,250,443 raw, 770,380 gzip emitted).
+
+| Done When | Evidence |
+|---|---|
+| True separation, text "153 light-years" / "47 parsecs", label replaces | `tests/distanceLine.test.ts` "formatDistance" table (9 rows incl. singular, one decimal below 10) and "labels the middle with the distance" |
+| Line between the ends' drawn places; label at midpoint, hides with aid / Labels | "distanceLine drawing" test (float positions about the set's centre body at trueScale; opacity look; wake); label anchor test; labels share the aid label hide path of `placeAids` |
+| Hidden by switch and by either end's set; unknown body/set, non-set, bad input = bad-part | "follows both ends" (views a/b/c), "is hidden by its switch", "refuses at build ..." and the call-input table (9 rows) |
+| `aidSwitchesMounted` gains `distanceLines` | new row in the table (toggle row, press, setSwitch, top-bar button): passes |
+| Off first-open; split check; README; CHANGELOG; lock additions only; unit lint | split check ok; README Scale aids + `readmeScaleAids.test.ts` (example mirrored, 2 makers); CHANGELOG 0.15.0 Added line; lock diff additions plus the widened `DisplaySwitchId` union; unit lint: see stop (1)/(2) above |
+| Limits | see stop above |
+
+Commands: `npm run typecheck` clean; eslint (shim) and prettier clean on changed files; vitest `distanceLine`, `aidSwitchesMounted`, `readmeScaleAids`, `look` all pass; full `npm test` once: before fixes 5 failed (look table, shelf.html size, API-04, API-06 settings allowlist, API-01 DistanceLinesLook export); the look table (two rows added), settings allowlist (`lines`, `linesopacity`) and export are fixed; two remain (shelf.html size, API-04 from/to).
+
+Files: new `src/shelf/distanceLine/{factory,View}.ts`, `tests/distanceLine.test.ts`; changed `api/index.ts` (exports `distanceLine`, `AidEnd`, `DistanceLineInput`, `DistanceLinesLook`), `api/look.ts`, `app/look.ts` (rows, default 0.6), `app/displaySwitches.ts` (label; `aids.look` typed `Partial<Record<AidId, {on}>>` so adding an aid never breaks unrelated fixtures), `app/aidContract.ts` (`follows` may be a list; `labelsAt(setOf, centre)`), `app/aidStage.ts`, `api/assembleScene.ts`, `shelf/boundarySphere/factory.ts` (adapted to `labelsAt`), `core/constants.ts` (`KM_PER_LY`, internal), tests `aidSwitchesMounted` (row), `look` (two cases), `readmeScaleAids` (example now also shows the line, mirroring the README), site `apiSettings.allowlist.json`, `tools/check-shelf-split.mjs`, README, CHANGELOG, `api-surface.lock.json`, docs `scale-aids.md`, `viewer-interface.md`, Design.md O-112 paragraph (shorter).
+
+Limitations: both ends must stand about the same body (a set's centre body; default `from` is the scene's centre) because the label anchor is fixed; otherwise `bad-part` at assembly. The line draws nothing until its sets exist. No browser run.
 
 ## Drift Notes
 
-Design.md O-112 paragraph and docs/architecture/scale-aids.md gain distanceLine.
+Reflected in Design.md (O-112 paragraph) and `docs/architecture/scale-aids.md` ("distanceLine"): `follows` may list several ids; `labelsAt(setOf, centre)`; same-body ends rule; `KM_PER_LY` internal.
+
+Coordinator, 2026-12-06: site tests 501/501 after the owner approvals ("Keep from/to, record exception (Recommended)", "Raise to 41,800 / 8,500 (Recommended)"); check:pack passes (1,865,010 / 535,569; unpacked 9.51 MB). Marked done under the standing orchestration rule.

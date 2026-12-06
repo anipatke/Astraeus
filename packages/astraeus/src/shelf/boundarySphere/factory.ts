@@ -59,7 +59,8 @@ export function boundarySphere(input: BoundarySphereInput): ScenePart<"boundaryS
   });
   const basis = planeBasis(plane);
   /** The name stands on the equator at the plane's `u`, about the set's centre body and the middle of its points unless `centerKm` is given. */
-  const labelsAt = (layer?: FixedPointsLayer): readonly LabelInput[] => {
+  const labelsAt = (setOf: (id: string) => FixedPointsLayer | undefined = () => undefined): readonly LabelInput[] => {
+    const layer = setOf(set);
     if (label === undefined) return [];
     const from = centerKm ?? (layer === undefined ? [0, 0, 0] : meanKm(layer.positionsKm));
     const at = onRing(radiusKm, basis, 0);

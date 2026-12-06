@@ -310,6 +310,24 @@ const CASES: readonly {
     read: (l) => aidLookOf(l, undefined).boundarySpheres.opacity,
     defaultRead: 0.25,
   },
+  {
+    key: "distanceLines.on",
+    set: false,
+    param: "lines",
+    asked: "on",
+    askedValue: true,
+    read: (l) => aidLookOf(l, undefined).distanceLines.on,
+    defaultRead: true,
+  },
+  {
+    key: "distanceLines.opacity",
+    set: 0.3,
+    param: "linesopacity",
+    asked: "0.8",
+    askedValue: 0.8,
+    read: (l) => aidLookOf(l, undefined).distanceLines.opacity,
+    defaultRead: 0.6,
+  },
 ];
 
 describe("looks are public settings", () => {

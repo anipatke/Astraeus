@@ -132,21 +132,36 @@ A scale aid is a scene part that helps a reader judge distance, added with `scen
 
 `boundarySphere({ id, set, radiusKm, label?, centerKm?, plane?, color? })` draws an edge-lit sphere round a fixed-point set (`addFixedPoints`), centred on the middle of its points (or `centerKm` from the set's centre body), with an equator ring in the `"equatorial"` (default), `"ecliptic"` or `"galactic"` plane and an optional name. It hides in a view that hides the set; a `set` that is not a fixed-point set in the scene is `bad-part` when the scene is built. Its switch is `boundarySpheres`, its look `boundarySpheres.opacity`.
 
-`switchToggles({ id, switches: [{ switch, label? }] })` is a panel block with a button for each named display switch, bound both ways to the viewer's switches (the same path as `handle.setSwitch`); a switch the scene did not place with `setSwitches` is `bad-part` when the scene is built. The example keeps the sphere's switch out of the bar and gives the reader a panel with its toggle and an opacity slider:
+`distanceLine({ id, to, from?, label?, units?, color? })` draws a faint straight line between two places with their distance at its middle, in light-years (`units: "pc"` for parsecs; a `label` replaces the text). An end is a body id or `{ set, centerKm? }` (a fixed-point set, at the middle of its points or `centerKm` from its centre body); `from` is the scene's centre body when absent. Both ends must stand about the same body (else `bad-part` when the scene is built), and the line hides in a view that hides either end's set. Its switch is `distanceLines`, its look `distanceLines.opacity` (address `lines`, `linesopacity`).
+
+`switchToggles({ id, switches: [{ switch, label? }] })` is a panel block with a button for each named display switch, bound both ways to the viewer's switches (the same path as `handle.setSwitch`); a switch the scene did not place with `setSwitches` is `bad-part` when the scene is built. The example keeps both switches out of the bar and gives the reader a panel with their toggles and opacity sliders:
 
 ```js
-import { boundarySphere, KM_PER_PC, lookSliders, panel, switchToggles } from "astraeus";
+import { boundarySphere, distanceLine, KM_PER_PC, lookSliders, panel, switchToggles } from "astraeus";
 
-scene.setSwitches({ boundarySpheres: { place: "developer" } });
+scene.setSwitches({ boundarySpheres: { place: "developer" }, distanceLines: { place: "developer" } });
 scene.addParts([
   boundarySphere({ id: "edge", set: "cluster", radiusKm: 10 * KM_PER_PC, label: "10 pc" }),
+  distanceLine({ id: "span", to: { set: "cluster" } }),
   panel({
     id: "scale",
     button: { label: "Scale aids", shortLabel: "Scale" },
     title: "Scale aids",
     blocks: [
-      switchToggles({ id: "aid-toggles", switches: [{ switch: "boundarySpheres", label: "Sphere" }] }),
-      lookSliders({ id: "aid-sliders", sliders: [{ look: "boundarySpheres.opacity", label: "Sphere opacity" }] }),
+      switchToggles({
+        id: "aid-toggles",
+        switches: [
+          { switch: "boundarySpheres", label: "Sphere" },
+          { switch: "distanceLines", label: "Line" },
+        ],
+      }),
+      lookSliders({
+        id: "aid-sliders",
+        sliders: [
+          { look: "boundarySpheres.opacity", label: "Sphere opacity" },
+          { look: "distanceLines.opacity", label: "Line opacity" },
+        ],
+      }),
     ],
   }),
 ]);
@@ -357,6 +372,8 @@ Behaviour change from 0.7.0: 0.7.0 read these parameters and wrote the address w
 | `pointbrightness` | How bright every fixed-point set draws, glow layers included | number 0 to 2 (default 1) | yes | no |
 | `boundary` | The boundary spheres switch (shows only when the scene added a `boundarySphere`) | `on` or `off` (default on) | yes | no |
 | `boundaryopacity` | Opacity of the boundary spheres | number 0 to 1 (default 0.25) | yes | no |
+| `lines` | The distance line switch (shows only when the scene added a `distanceLine`) | `on` or `off` (default on) | yes | no |
+| `linesopacity` | Opacity of the distance lines | number 0 to 1 (default 0.6) | yes | no |
 | `desktop` | Larger desktop pictures on a wide screen; a body's picture is fetched only once the body is first drawn as a disc, so a Sun that stays a glow never loads its picture | `on` or `off` | yes | no |
 
 The Sun's glow also has two looks set with `scene.setLook` or the address parameters `sunglowfalloff` and `sunglowmin`: `sunGlow.falloff` (`"fixed"`, the default, or `"distance"`, which shrinks the glow with the camera's distance from the Sun past 1 parsec) and `sunGlow.minPx` (pixels, 0 to 400, default 4: the least the glow shrinks to). Both are read back in `handle.look.sunGlow`; a Sun-size slider is `lookSliders({ id: "sun", sliders: [{ look: "sunGlow.sizePx", label: "Sun size" }, { look: "sunGlow.minPx", label: "Smallest Sun" }] })`.

@@ -1,10 +1,11 @@
 // O-112 T-517: the README "Scale aids" example is real code. The lines between the README markers below are the README's code block after its import line, character for
-// character, so `npm run typecheck` compiles the README example against the public types and this test builds it (the boundary sphere, its toggle and slider in one panel; T-519 dropped the other three aids).
+// character, so `npm run typecheck` compiles the README example against the public types and this test builds it (the boundary sphere and distance line, their toggles and sliders in one panel).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   boundarySphere,
+  distanceLine,
   KM_PER_PC,
   lookSliders,
   panel,
@@ -15,7 +16,8 @@ import {
 } from "../src/api";
 import { definitionOf } from "../src/api/definitionOf";
 
-const README_IMPORT = 'import { boundarySphere, KM_PER_PC, lookSliders, panel, switchToggles } from "astraeus";';
+const README_IMPORT =
+  'import { boundarySphere, distanceLine, KM_PER_PC, lookSliders, panel, switchToggles } from "astraeus";';
 
 const cluster: FixedPointsInput = {
   id: "cluster",
@@ -30,16 +32,29 @@ const cluster: FixedPointsInput = {
 /** The README example, run on a scene holding the Sun and a fixed-point set "cluster". */
 function readmeExample(scene: Scene): Scene {
   // README:start
-  scene.setSwitches({ boundarySpheres: { place: "developer" } });
+  scene.setSwitches({ boundarySpheres: { place: "developer" }, distanceLines: { place: "developer" } });
   scene.addParts([
     boundarySphere({ id: "edge", set: "cluster", radiusKm: 10 * KM_PER_PC, label: "10 pc" }),
+    distanceLine({ id: "span", to: { set: "cluster" } }),
     panel({
       id: "scale",
       button: { label: "Scale aids", shortLabel: "Scale" },
       title: "Scale aids",
       blocks: [
-        switchToggles({ id: "aid-toggles", switches: [{ switch: "boundarySpheres", label: "Sphere" }] }),
-        lookSliders({ id: "aid-sliders", sliders: [{ look: "boundarySpheres.opacity", label: "Sphere opacity" }] }),
+        switchToggles({
+          id: "aid-toggles",
+          switches: [
+            { switch: "boundarySpheres", label: "Sphere" },
+            { switch: "distanceLines", label: "Line" },
+          ],
+        }),
+        lookSliders({
+          id: "aid-sliders",
+          sliders: [
+            { look: "boundarySpheres.opacity", label: "Sphere opacity" },
+            { look: "distanceLines.opacity", label: "Line opacity" },
+          ],
+        }),
       ],
     }),
   ]);
@@ -67,9 +82,9 @@ describe("the README Scale aids example", () => {
     expect(readmeBlock()).toBe(`${README_IMPORT}\n\n${body}\n`);
   });
 
-  it("builds: the sphere loads, and the panel holds its toggle and slider", async () => {
+  it("builds: the sphere and line load, and the panel holds their toggles and sliders", async () => {
     const definition = definitionOf(readmeExample(new Scene().addBody(sun).addFixedPoints(cluster)));
     await expect(definition.prepare!()).resolves.toBeUndefined();
-    expect(definition.aids!.makers).toHaveLength(1);
+    expect(definition.aids!.makers).toHaveLength(2);
   });
 });

@@ -2240,7 +2240,7 @@
         {
           "name": "switch",
           "optional": false,
-          "signature": "\"orbitLines\" | \"labels\" | \"milkyWay\" | \"skyFigures\" | \"skyBoundaries\" | \"ecliptic\" | \"celestialEquator\" | \"boundarySpheres\""
+          "signature": "\"orbitLines\" | \"labels\" | \"milkyWay\" | \"skyFigures\" | \"skyBoundaries\" | \"ecliptic\" | \"celestialEquator\" | \"boundarySpheres\" | \"distanceLines\""
         },
         {
           "name": "label",
@@ -2289,6 +2289,55 @@
           "name": "plane",
           "optional": true,
           "signature": "AidPlane | undefined"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "signature": "string | undefined"
+        }
+      ]
+    },
+    "distanceLine": {
+      "kind": "function",
+      "signature": "distanceLine(input: DistanceLineInput): ScenePart<\"distanceLines\">",
+      "constructors": [],
+      "members": []
+    },
+    "AidEnd": {
+      "kind": "type",
+      "signature": "BodyId | { readonly set: string; readonly centerKm?: readonly [number, number, number] }",
+      "constructors": [],
+      "members": []
+    },
+    "DistanceLineInput": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "id",
+          "optional": false,
+          "signature": "string"
+        },
+        {
+          "name": "from",
+          "optional": true,
+          "signature": "AidEnd | undefined"
+        },
+        {
+          "name": "to",
+          "optional": false,
+          "signature": "AidEnd"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "signature": "string | undefined"
+        },
+        {
+          "name": "units",
+          "optional": true,
+          "signature": "\"ly\" | \"pc\" | undefined"
         },
         {
           "name": "color",
@@ -3591,6 +3640,11 @@
           "name": "boundarySpheres",
           "optional": true,
           "signature": "BoundarySpheresLook | undefined"
+        },
+        {
+          "name": "distanceLines",
+          "optional": true,
+          "signature": "DistanceLinesLook | undefined"
         }
       ]
     },
@@ -3693,6 +3747,11 @@
           "name": "boundarySpheres",
           "optional": false,
           "signature": "{ readonly on: boolean; readonly opacity: number; }"
+        },
+        {
+          "name": "distanceLines",
+          "optional": false,
+          "signature": "{ readonly on: boolean; readonly opacity: number; }"
         }
       ]
     },
@@ -3741,6 +3800,23 @@
       ]
     },
     "BoundarySpheresLook": {
+      "kind": "interface",
+      "signature": "AidLookInput",
+      "constructors": [],
+      "members": [
+        {
+          "name": "opacity",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "on",
+          "optional": true,
+          "signature": "boolean | undefined"
+        }
+      ]
+    },
+    "DistanceLinesLook": {
       "kind": "interface",
       "signature": "AidLookInput",
       "constructors": [],

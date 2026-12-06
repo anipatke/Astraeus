@@ -85,6 +85,11 @@ export interface BoundarySpheresLook extends AidLookInput {
   /** Strength of the spheres, 0 to 1. Default 0.25. */
   readonly opacity?: number;
 }
+/** The distance lines. */
+export interface DistanceLinesLook extends AidLookInput {
+  /** Strength of the lines, 0 to 1. Default 0.6. */
+  readonly opacity?: number;
+}
 
 /** The looks a scene may set with `Scene.setLook`: presentation settings that change how the scene is drawn, never where anything is. Each is optional and keeps its default when absent. */
 export interface LookInput {
@@ -126,6 +131,8 @@ export interface LookInput {
   readonly pointBrightness?: number;
   /** The boundary spheres (`on`, `opacity`); page address `boundary`, `boundaryopacity`. */
   readonly boundarySpheres?: BoundarySpheresLook;
+  /** The distance lines (`on`, `opacity`); page address `lines`, `linesopacity`. */
+  readonly distanceLines?: DistanceLinesLook;
 }
 
 /** The looks a running viewer shows, every one filled in (`ViewerHandle.look`): the scene's `setLook`, the page address and the Developer drawer laid over the defaults. `sunGlow` is absent in a scene without the Sun. */
@@ -170,4 +177,5 @@ export interface LookRead {
   readonly pointBrightness: number;
   /** The scale aids' looks in force, every one filled in. */
   readonly boundarySpheres: { readonly on: boolean; readonly opacity: number };
+  readonly distanceLines: { readonly on: boolean; readonly opacity: number };
 }

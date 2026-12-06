@@ -62,6 +62,7 @@ export { explainer, type ExplainerInput, type ExplainerControl } from "../shelf/
 export { lookSliders, type LookSlidersInput, type LookSliderInput } from "../shelf/lookSliders/factory";
 export { switchToggles, type SwitchTogglesInput, type SwitchToggleInput } from "../shelf/switchToggles/factory";
 export { boundarySphere, type BoundarySphereInput } from "../shelf/boundarySphere/factory";
+export { distanceLine, type AidEnd, type DistanceLineInput } from "../shelf/distanceLine/factory";
 export {
   actions,
   type ActionsInput,
@@ -131,6 +132,7 @@ export {
   type SunGlowLook,
   type AidLookInput,
   type BoundarySpheresLook,
+  type DistanceLinesLook,
   type SkyLinesLook,
   type LabelsLook,
   type TimeLook,

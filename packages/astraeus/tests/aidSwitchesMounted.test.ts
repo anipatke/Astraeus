@@ -13,7 +13,16 @@ vi.mock("../src/assets/sky", async (importOriginal) => ({
   loadStarCatalogue: vi.fn().mockResolvedValue(null),
 }));
 
-import { KM_PER_PC, Scene, boundarySphere, panel, sun, switchToggles, type FixedPointsInput } from "astraeus";
+import {
+  KM_PER_PC,
+  Scene,
+  boundarySphere,
+  distanceLine,
+  panel,
+  sun,
+  switchToggles,
+  type FixedPointsInput,
+} from "astraeus";
 import { mount } from "../src/api/mount";
 import { pretendScreen } from "./domSetup";
 
@@ -29,9 +38,10 @@ const cluster: FixedPointsInput = {
   provenance: { sourceType: "illustrative", sources: ["Made up"], accuracy: "None claimed.", notes: "Fixture." },
 } as FixedPointsInput;
 
-type AidKind = "boundarySpheres";
+type AidKind = "boundarySpheres" | "distanceLines";
 const aids: readonly (readonly [AidKind, () => unknown])[] = [
   ["boundarySpheres", () => boundarySphere({ id: "edge", set: "cluster", radiusKm: 10 * KM_PER_PC, label: "10 pc" })],
+  ["distanceLines", () => distanceLine({ id: "span", to: { set: "cluster" } })],
 ];
 
 describe("an aid's display switch in a mounted viewer", () => {

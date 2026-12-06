@@ -167,6 +167,36 @@
       "rule": "time",
       "site": "ViewsOptions.start: string",
       "reason": "`start` is the id of the view to show first, not a moment"
+    },
+    {
+      "rule": "span",
+      "site": "DistanceLineInput: from/to",
+      "reason": "The ends of a distanceLine are places (a body or a fixed-point set), not times: from/to name the line's two ends (O-112 T-520)",
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-06",
+        "reason": "Owner chose \"Keep from/to, record exception (Recommended)\" for DistanceLineInput.from/to (O-112 T-520, session plan-g036-20261206)"
+      }
+    },
+    {
+      "rule": "time",
+      "site": "DistanceLineInput.from: AidEnd",
+      "reason": "The ends of a distanceLine are places (a body or a fixed-point set), not times: from/to name the line's two ends (O-112 T-520)",
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-06",
+        "reason": "Owner chose \"Keep from/to, record exception (Recommended)\" for DistanceLineInput.from/to (O-112 T-520, session plan-g036-20261206)"
+      }
+    },
+    {
+      "rule": "time",
+      "site": "DistanceLineInput.to: AidEnd",
+      "reason": "The ends of a distanceLine are places (a body or a fixed-point set), not times: from/to name the line's two ends (O-112 T-520)",
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-06",
+        "reason": "Owner chose \"Keep from/to, record exception (Recommended)\" for DistanceLineInput.from/to (O-112 T-520, session plan-g036-20261206)"
+      }
     }
   ],
   "breaks": []

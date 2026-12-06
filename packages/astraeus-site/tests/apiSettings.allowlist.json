@@ -25,7 +25,9 @@
     "sunglowfalloff": "SunGlowLook.falloff",
     "sunglowmin": "SunGlowLook.minPx",
     "boundary": "AidLookInput.on",
-    "boundaryopacity": "BoundarySpheresLook.opacity"
+    "boundaryopacity": "BoundarySpheresLook.opacity",
+    "lines": "AidLookInput.on",
+    "linesopacity": "DistanceLinesLook.opacity"
   },
   "addressOnly": []
 }

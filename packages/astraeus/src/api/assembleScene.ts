@@ -267,7 +267,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
   const allLabels = [
     ...labels,
     ...aidParts
-      .flatMap((aid) => aid.labelsAt?.(fixedLayers.find(({ id }) => id === aid.follows)) ?? aid.labels ?? [])
+      .flatMap((aid) => aid.labelsAt?.((set) => fixedLayers.find(({ id }) => id === set), ids[0]!) ?? aid.labels ?? [])
       .map((label) => resolvedLabel(label, ids[0]!)),
   ];
   const objects: ExperienceObject[] = [
