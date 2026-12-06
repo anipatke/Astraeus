@@ -34,6 +34,8 @@ docs/architecture/scale-aids.md (contract, files, risks). Guardrails: API-01..07
 
 Owner, 2026-12-06: "Yes, build it as recommended (Recommended)" — camelCase switch ids; host-only switches placed "developer"; rings default, "globe" optional; readout as a tile; km + KM_PER_PC; colour as input; aids start on; Labels switch hides aid labels; grid spacing as a multiplier; size cap asked with measured numbers. Version 0.15.0 named in the brief. Standing orchestration rules (branch o112-scale-aids after 0.14.6 is published).
 
+Owner review on the preview, 2026-12-06 (after the build, before publishing): "Drop the rings from 0.15.0" (rings round the Sun are pointless unless they relate the Sun and the cluster); "Drop it from 0.15.0" (floor grid: unclear on screen); boundary sphere "kinda interesting, lets leave that"; readout units "Light-years only (Recommended)", then "Drop it; use the existing tile (Recommended)" (the need is the fixed Sun-to-cluster distance, which the existing readoutTile or info panel shows); "Yes, trim, recheck, then ask me (Recommended)" (re-measure and lower the size limits where possible; owner go before publishing). 0.15.0 is now `boundarySphere` + `switchToggles` (+ the shared lazy aid stage and the opening-clock fix).
+
 ## Boundaries
 
 **In scope:** the five parts, looks, switches, address params, README, CHANGELOG, Design reconciliation, Full Check, release, npm verification.
