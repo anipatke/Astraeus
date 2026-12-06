@@ -82,7 +82,7 @@ import { experienceInView, hiddenByView, hiddenWithShownSpans, viewById } from "
 import { cameraIdsOf } from "../presentation/storyPanels";
 import type { RingLook } from "../assets/rings";
 import { baseGlowOf, glowLookOf, markerSettingsOf } from "./bodyDraw";
-import { AID_IDS, aidLookOf, pointBrightnessOf, pointPxOf, resolveLook } from "./look";
+import { AID_IDS, aidLookOf, type AidId, pointBrightnessOf, pointPxOf, resolveLook } from "./look";
 import {
   applyLook,
   desktopPicturesOf,
@@ -566,7 +566,7 @@ export function App({
     ...pointPxOf(controls.current),
     ...pointBrightnessOf(controls.current),
   }));
-  const [, setAidLook] = useState(controls.current.aidLook);
+  const [aidLookShown, setAidLook] = useState(controls.current.aidLook);
   const [storyAutoOpen, setStoryAutoOpen] = useState(storyStartOf(storySet).autoOpen);
   const [storyPauseSeconds, setStoryPauseSeconds] = useState(storyStartOf(storySet).pauseSeconds);
   const [panelRequest, setPanelRequest] = useState<{
@@ -970,6 +970,11 @@ export function App({
             host?.publish(stateNow(), "visitor");
           },
         };
+  /** One aid's live look changed (its switch or its opacity): the scene's controls and the drawer's state move together. */
+  const setAid = (id: AidId, change: { readonly on?: boolean; readonly opacity?: number }) => {
+    const look = controls.current.aidLook!;
+    setAidLook((controls.current.aidLook = { ...look, [id]: { ...look[id], ...change } }));
+  };
   const bindingsNow = (): SwitchBindings => ({
     settings: definition.displaySwitches,
     orbit: { present: orbitPaths.length > 0, look: { ...orbitDefault, ...controls.current.orbitLook }, set: setOrbit },
@@ -998,10 +1003,7 @@ export function App({
     aids: {
       present: new Set(AID_IDS.filter((id) => definition.aidSwitches?.includes(id) === true)),
       look: controls.current.aidLook!,
-      set: (id, on) => {
-        const look = controls.current.aidLook!;
-        setAidLook((controls.current.aidLook = { ...look, [id]: { ...look[id], on } }));
-      },
+      set: (id, on) => setAid(id, { on }),
     },
     labels: {
       objectIds: labelIdsOf(experience, definition),
@@ -1062,6 +1064,7 @@ export function App({
     glowShown,
     markerPx,
     pointPx,
+    aidLookShown,
     loadFade,
     orbitShown,
     setLook,
@@ -1116,6 +1119,11 @@ export function App({
               : undefined,
           }}
           orbit={{ present: orbitPaths.length > 0, shown: orbitShown, set: setOrbit, reset: resetOrbit }}
+          aids={{
+            present: new Set(AID_IDS.filter((id) => definition.aidSwitches?.includes(id) === true)),
+            look: controls.current.aidLook!,
+            set: setAid,
+          }}
           moons={{ bodySets, ringSystems, setLook, changeSetLook, ringLook, changeRing, setSetLook, setRingLook }}
           sky={{
             illuminateAll,

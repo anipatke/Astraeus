@@ -15,7 +15,8 @@ import type { SceneControls, SceneRuntime } from "./AstraeusScene";
 import { ORBIT_LOOK_LIMITS, type OrbitLook } from "../assets/orbitLook";
 import { INTERNAL_LOOK_COLOURS, type InterfaceLookRead } from "../shell/look/interfaceLook";
 import { shareViewLink } from "./address";
-import { POINT_LOOK_STEPS, POINT_PX_LIMIT } from "./look";
+import { AID_IDS, AID_OPACITY_STEP, POINT_LOOK_STEPS, POINT_PX_LIMIT, type AidId, type AidLookRead } from "./look";
+import { DISPLAY_SWITCH_LABELS } from "./displaySwitches";
 import type { CameraView } from "./viewLink";
 import {
   LabelSettings,
@@ -130,6 +131,12 @@ export interface DeveloperDrawerProps {
     readonly set: (change: Partial<OrbitLook>) => void;
     readonly reset: () => void;
   };
+  /** The scale aids: the kinds the scene holds, their looks now, and a setter for one's switch or opacity (the Scale aids fold). */
+  readonly aids: {
+    readonly present: ReadonlySet<AidId>;
+    readonly look: AidLookRead;
+    readonly set: (id: AidId, change: { readonly on?: boolean; readonly opacity?: number }) => void;
+  };
   readonly moons: MoonsProps;
   readonly sky: SkyProps;
   readonly labels: LabelProps;
@@ -158,6 +165,7 @@ export default function DeveloperDrawer({
   camera,
   timeline,
   orbit,
+  aids,
   moons,
   sky,
   labels,
@@ -354,6 +362,36 @@ export default function DeveloperDrawer({
                     setPointPx({ ...pointPx, [key]: value });
                   }}
                 />
+              ))}
+            </>
+          ),
+        },
+    aids.present.size === 0
+      ? null
+      : {
+          id: "scaleAids",
+          title: "Scale aids",
+          body: (
+            <>
+              {AID_IDS.filter((id) => aids.present.has(id)).map((id) => (
+                <SettingGroup key={id} name={`aid-${id}`} title={DISPLAY_SWITCH_LABELS[id]}>
+                  <SettingButtons>
+                    <button aria-pressed={aids.look[id].on} onClick={() => aids.set(id, { on: !aids.look[id].on })}>
+                      {DISPLAY_SWITCH_LABELS[id]}
+                    </button>
+                  </SettingButtons>
+                  <SettingSlider
+                    label="Opacity"
+                    ariaLabel={`${DISPLAY_SWITCH_LABELS[id]} opacity`}
+                    testId={`aid-${id}-opacity-value`}
+                    display={aids.look[id].opacity.toFixed(2)}
+                    min={0}
+                    max={1}
+                    step={AID_OPACITY_STEP}
+                    value={aids.look[id].opacity}
+                    onChange={(opacity) => aids.set(id, { opacity })}
+                  />
+                </SettingGroup>
               ))}
             </>
           ),
