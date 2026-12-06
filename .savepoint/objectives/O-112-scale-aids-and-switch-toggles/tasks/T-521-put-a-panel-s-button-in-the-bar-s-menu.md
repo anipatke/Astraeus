@@ -2,8 +2,7 @@
 id: T-521
 title: Put a panel's button in the bar's Menu
 objective: O-112
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-521, reason: 'Owner said "Yes, in 0.15.0" (2026-12-06): standing orchestration rules waive the optional step check; the Full Objective re-check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T09:03:54Z'}
 depends_on: [{task: T-520, requires: clear}]
 owner_validation: {required: false}
