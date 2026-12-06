@@ -2,9 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
-## 0.14.6
+## 0.14.6 (2026-12-06)
 
-Fixes only (O-111); no public type or default changes.
+Fixes from a code audit, plus dead-code removal (O-111); no public type or default changes, and the `astraeus-data*` packages' `astraeus` peer stays `>=0.14.0 <0.15.0`.
+
+First download of the packed example (`npm run measure:example`): 1,861,688 bytes raw, 534,415 bytes gzip, against 1,862,160 raw and 534,440 gzip at 0.14.5 (-472 raw, -25 gzip). The engine limit stays 1,862,500 raw and 535,000 gzip.
 
 - Fixed (O-111 T-507): `Scene.panels` and `Scene.views` no longer throw `bad-panels` when a panel names a fixed-point set or point id; `mount` and the reads now share one list of the ids a panel may name.
 - Fixed (O-111 T-507): `addBodyFromElements` reads its validity moments as `TimeInput` allows (date-only and offset ISO text, as well as `Z` text), and a moment outside the Date range (for example `1e16`) throws `bad-element` naming the field instead of a raw `RangeError`.
