@@ -2,7 +2,8 @@
 id: T-510
 title: Check, land, release and verify 0.14.6
 objective: O-111
-status: planned
+status: in_progress
+stage: build
 check_waiver: {task: T-510, reason: 'Owner said "Also fix minor bugs and remove dead code as part of 0.14.6" (2026-12-06), running O-111 like O-110: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g035-20261206}, recorded_at: '2026-12-06T02:38:19Z'}
 depends_on: [{task: T-507, requires: clear}, {task: T-508, requires: clear}, {task: T-509, requires: clear}]
 owner_validation: {required: true}
@@ -54,7 +55,9 @@ Full Objective Check under `docs/agents/verification.md` and `agent-skills/refer
 
 ## Technical Evidence
 
-Pending execution.
+Coordinator, 2026-12-06:
+- Size: `npm run measure:example` 1,861,573 raw / 534,358 gzip (0.14.5: 1,862,160 / 534,440; smaller after the dead-code removal); under the 1,862,500 / 535,000 cap with ~640 B gzip local headroom; no cap change. check:pack passes.
+- Design: no drift notes name Design.md headings (T-509 repointed doc paths in docs/; reconciliation-history kept as history).
 
 ## Drift Notes
 

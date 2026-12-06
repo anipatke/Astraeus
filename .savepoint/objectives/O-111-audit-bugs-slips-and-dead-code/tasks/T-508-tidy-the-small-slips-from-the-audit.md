@@ -2,8 +2,7 @@
 id: T-508
 title: Tidy the small slips from the audit
 objective: O-111
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-508, reason: 'Owner said "Also fix minor bugs and remove dead code as part of 0.14.6" (2026-12-06), running O-111 like O-110: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g035-20261206}, recorded_at: '2026-12-06T02:38:19Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -76,3 +75,5 @@ Limitations: the throwing-onReady test relies on an 80 ms settle wait. The shelf
 ## Drift Notes
 
 None (no architecture change; the shelf-split script now fails at load when a `src/shelf` folder lacks a marker).
+
+Coordinator, 2026-12-06: full gate lint 0, typecheck 0, npm test 397 files / 6,137 tests. Marked done under the standing orchestration rule (owner: "Also fix minor bugs and remove dead code as part of 0.14.6").

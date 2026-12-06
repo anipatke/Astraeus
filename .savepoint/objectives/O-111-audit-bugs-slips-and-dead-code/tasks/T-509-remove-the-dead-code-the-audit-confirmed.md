@@ -2,8 +2,7 @@
 id: T-509
 title: Remove the dead code the audit confirmed
 objective: O-111
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-509, reason: 'Owner said "Also fix minor bugs and remove dead code as part of 0.14.6" (2026-12-06), running O-111 like O-110: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g035-20261206}, recorded_at: '2026-12-06T02:38:19Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -71,3 +70,5 @@ Files changed: src/app/{mission,trackedMetrics,experienceDefinition}.ts, src/ass
 ## Drift Notes
 
 Doc references to `src/core/satelliteMeanElements.ts` were repointed to `tests/helpers/satelliteMeanElements.ts` in MOON_ORBITS, ASTRONOMY_VALIDATION and codebase-details; no other Design.md change needed (none of the removed items is named in Design.md).
+
+Coordinator, 2026-12-06: full gate lint 0, typecheck 0, npm test 397 files / 6,137 tests. Marked done under the standing orchestration rule (owner: "Also fix minor bugs and remove dead code as part of 0.14.6").
