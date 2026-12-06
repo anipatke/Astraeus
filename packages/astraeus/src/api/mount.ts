@@ -4,6 +4,7 @@ import "../app/style.css";
 import { App } from "../app/App";
 import { makeContainingBlock } from "./containingBlock";
 import { SceneError } from "./errors";
+import { checkDeveloperTools, type DeveloperToolsOptions } from "./developerTools";
 import { prepareScene } from "./prepared";
 import { hasWebgl2, noWebglError, noWebglMessage } from "./webglCheck";
 import type { DataSource, Scene } from "./scene";
@@ -18,8 +19,8 @@ export interface MountOptions {
   readonly onChange?: (change: ViewerChange) => void;
   /** Whether the viewer reads the page address and offers a copy-link button that writes it (default false: the address stays the host page's own). See the README's "Page address" section. */
   readonly address?: boolean;
-  /** Whether the viewer shows the Developer toggle and drawer (default false: an outside page gets no developer cog and the drawer's code is never fetched). The "Copy view link" button lives in the drawer, so `address: true` without this has no copy button. A switch placed `"developer"` shows only when this is on. */
-  readonly developerTools?: boolean;
+  /** Whether the viewer shows the Developer toggle and drawer (default false: an outside page gets no developer cog and the drawer's code is never fetched). The "Copy view link" button lives in the drawer, so `address: true` without this has no copy button. A switch placed `"developer"` shows only when this is on. `{ hide }`: see `DeveloperToolsOptions`. */
+  readonly developerTools?: boolean | DeveloperToolsOptions;
   /** On the phone layout, whether a tap on a body or point opens its card at once (default false: the tap only selects). */
   readonly openCardOnTap?: boolean;
 }
@@ -56,8 +57,10 @@ export function mount(element: HTMLElement, scene: Scene, options: MountOptions 
   let open = true;
   const link = new ViewerLink();
   if (options.onChange !== undefined) link.onChange(options.onChange);
+  // `developerTools: { hide }` is checked first, with the drawer's code, fetched only for it.
+  const checked = loaded.then(() => checkDeveloperTools(options.developerTools, "mount"));
   // Resolves once the viewer has attached its clock (its effect runs after the render), so every handle call works straight after `await ready`.
-  const attached = loaded.then(() => {
+  const attached = checked.then(() => {
     if (!open) throw new SceneError("not-mounted", "mount: unmounted before the viewer was drawn");
     if (!hasWebgl2()) {
       root.render(noWebglMessage());
@@ -68,7 +71,7 @@ export function mount(element: HTMLElement, scene: Scene, options: MountOptions 
         definition,
         writeTitle: false,
         address: options.address === true,
-        developerTools: options.developerTools === true,
+        developerTools: options.developerTools,
         openCardOnTap: options.openCardOnTap === true,
         host: link,
       }),

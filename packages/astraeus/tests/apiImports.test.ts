@@ -37,6 +37,10 @@ const ALLOWED: Readonly<Record<string, string>> = {
   "app/viewerPort": "the viewer port: the control and state a host link talks to",
   "app/CameraController": "the viewer port: the camera request a host link sends",
   "app/App": "the viewer: mount renders it",
+  "app/developerSections":
+    "the Developer drawer's section names: the index exports the one table `developerTools: { hide }` names sections from (O-112 T-524)",
+  "app/DeveloperDrawer":
+    "the viewer's drawer, imported on demand: `checkDeveloperTools` fetches it to check `hide` names against its table, so they stay out of the first-open code (O-112 T-524)",
   "app/style.css": "the viewer: mount loads its stylesheet",
 };
 

@@ -11,6 +11,7 @@ import "../app/style.css";
 import { App } from "../app/App";
 import type { ExperienceDefinition } from "../app/experienceDefinition";
 import { makeContainingBlock } from "./containingBlock";
+import { checkDeveloperTools, type DeveloperToolsOptions } from "./developerTools";
 import { prepareScene } from "./prepared";
 import { hasWebgl2, noWebglError, noWebglMessage } from "./webglCheck";
 import type { DataSource, Scene } from "./scene";
@@ -52,8 +53,8 @@ export interface AstraeusSceneProps {
   readonly onFrameStats?: (reading: FrameStatsReading) => void;
   /** Whether the viewer reads the page address and offers a copy-link button that writes it (default false: the address stays the host page's own). Read when the viewer is built. See the README's "Page address" section. */
   readonly address?: boolean;
-  /** Whether the viewer shows the Developer toggle and drawer (default false: no cog, and the drawer's code is never fetched). Read when the viewer is built. "Copy view link" lives in the drawer, so `address` without this has no copy button; a switch placed `"developer"` shows only when this is on. */
-  readonly developerTools?: boolean;
+  /** Whether the viewer shows the Developer toggle and drawer (default false: no cog, and the drawer's code is never fetched). Read when the viewer is built. "Copy view link" lives in the drawer, so `address` without this has no copy button; a switch placed `"developer"` shows only when this is on. `{ hide }`: see `DeveloperToolsOptions`. */
+  readonly developerTools?: boolean | DeveloperToolsOptions;
   /** On the phone layout, whether a tap on a body or point opens its card at once (default false: the tap only selects). */
   readonly openCardOnTap?: boolean;
   /** Class for the wrapper element, which fills its parent's width and height unless `style` says otherwise. */
@@ -115,8 +116,18 @@ export function AstraeusScene({
   const [definition, setDefinition] = useState<ExperienceDefinition | undefined>();
   const [noWebgl, setNoWebgl] = useState(false);
   // The latest data and callbacks, read when the scene is built, so a new array or arrow function each render does not rebuild it.
-  const latest = useRef({ data, onReady, onError, onChange, onEventZone, onPick, onFirstDraw, onFrameStats });
-  latest.current = { data, onReady, onError, onChange, onEventZone, onPick, onFirstDraw, onFrameStats };
+  const latest = useRef({
+    data,
+    developerTools,
+    onReady,
+    onError,
+    onChange,
+    onEventZone,
+    onPick,
+    onFirstDraw,
+    onFrameStats,
+  });
+  latest.current = { data, developerTools, onReady, onError, onChange, onEventZone, onPick, onFirstDraw, onFrameStats };
   const [link] = useState(() => new ViewerLink());
   const [handle] = useState(() => viewerHandleOf(link));
   useImperativeHandle(ref, () => handle, [handle]);
@@ -175,7 +186,7 @@ export function AstraeusScene({
     link.detach(); // a rebuild: the old viewer is going, so `onReady` below waits for the new one's attach
     try {
       const prepared = prepareScene(scene, latest.current.data);
-      prepared.ready.then(
+      Promise.all([prepared.ready, checkDeveloperTools(latest.current.developerTools, "AstraeusScene")]).then(
         () => {
           if (!open) return;
           if (!hasWebgl2()) {
@@ -222,7 +233,7 @@ export function AstraeusScene({
           definition={definition}
           writeTitle={false}
           address={address === true}
-          developerTools={developerTools === true}
+          developerTools={developerTools}
           openCardOnTap={openCardOnTap === true}
           host={link}
         />

@@ -10,6 +10,7 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 - Added (O-112 T-520): the `distanceLine` aid, a faint straight line between two places (a body, or a fixed-point set at its middle or `centerKm`; `from` defaults to the scene's centre body) with their distance at its middle, in light-years or `units: "pc"`, added with `scene.addParts`. New types `AidEnd`, `DistanceLineInput`; the display switch `distanceLines` ("Distance line") with its look (`on`, `opacity`) and address parameters `lines`, `linesopacity`. It hides in a view that hides either end's set; ends about different bodies are `bad-part`.
 - Added (O-112 T-521): `panel`'s `button.place`, `"bar"` (the default, as before) or `"menu"`: a `"menu"` panel's button is an item in the bar's Menu at every width (under "This story"), opening the same panel in the same place, and the Menu button shows whenever the Menu holds one. Any other value is `bad-part`.
 - Added (O-112 T-523): the Developer drawer's "Scale aids" fold, shown only when the scene holds an aid: each aid's on/off and opacity slider, the same live switches and looks as `setSwitch`, `setLook` and the address.
+- Added (O-112 T-524): `developerTools: { hide: [...] }` (`mount` and `<AstraeusScene>`; new `DeveloperToolsOptions`) turns the Developer tools on without the drawer sections (`DEVELOPER_SECTIONS`, type `DeveloperSection`) and single controls (a look name such as `"sunGlow.scale"`, or a display switch id such as `"milkyWay"`) named there; a section whose controls are all hidden goes too. An unknown name is `bad-look` (`ready` rejects; `onError` for the component) naming it and listing the known names. `true` is unchanged.
 - Fixed (O-112): the opening clock is held from before it plays until the scene's first drawn frame, with no gap when React replays the mount (StrictMode).
 - Added (O-112 T-517, T-522): the README "Scale aids" section shows a boundary sphere and a distance line, their switches in the Display panel (one starting off) and their strengths set as looks (the example is compiled and built by the tests).
 
@@ -17,6 +18,7 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 
 - `Scene.addParts` takes `readonly (PanelPart | TilePart | ScenePart)[]` (wider). Migration: none for callers; code that wraps or re-declares `addParts` widens its parameter.
 - `PanelInput.button` gains the optional `place?: "bar" | "menu"` (wider). Migration: none for callers; code that reads a panel input's `button` and copies it field by field keeps or passes on `place`.
+- `MountOptions.developerTools` and `AstraeusSceneProps.developerTools` take `boolean | DeveloperToolsOptions` (wider). Migration: none for callers; code that reads the option and expects a boolean handles the object (it means on).
 
 ## 0.14.6 (2026-12-06)
 

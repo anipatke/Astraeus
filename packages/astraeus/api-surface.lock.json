@@ -4030,7 +4030,7 @@
         {
           "name": "developerTools",
           "optional": true,
-          "signature": "boolean | undefined"
+          "signature": "boolean | DeveloperToolsOptions | undefined"
         },
         {
           "name": "openCardOnTap",
@@ -4250,6 +4250,30 @@
           "signature": "(listener: (change: ViewerChange) => void): () => void"
         }
       ]
+    },
+    "DeveloperToolsOptions": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "hide",
+          "optional": true,
+          "signature": "readonly string[] | undefined"
+        }
+      ]
+    },
+    "DEVELOPER_SECTIONS": {
+      "kind": "const",
+      "signature": "readonly [\"camera\", \"copyViewLink\", \"points\", \"scaleAids\", \"boundarySpheres\", \"distanceLines\", \"timeline\", \"timelineGlow\", \"storyPanels\", \"orbitLines\", \"orbitFineTune\", \"moonsAndRings\", \"smallMoons\", \"moonOrbits\", \"rings\", \"skyAndSun\", \"lighting\", \"sky\", \"sunGlow\", \"labels\", \"skyLineColours\", \"phoneLayout\", \"underTheHood\"]",
+      "constructors": [],
+      "members": []
+    },
+    "DeveloperSection": {
+      "kind": "type",
+      "signature": "(typeof DEVELOPER_SECTIONS)[number]",
+      "constructors": [],
+      "members": []
     },
     "ViewerHandle": {
       "kind": "interface",
@@ -4569,7 +4593,7 @@
         {
           "name": "developerTools",
           "optional": true,
-          "signature": "boolean | undefined"
+          "signature": "boolean | DeveloperToolsOptions | undefined"
         },
         {
           "name": "openCardOnTap",

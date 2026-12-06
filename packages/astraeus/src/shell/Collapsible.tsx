@@ -38,6 +38,7 @@ function browserStorage(): Storage | undefined {
  */
 export function Collapsible({
   fold,
+  section,
   title,
   defaultOpen = false,
   level = 3,
@@ -49,6 +50,8 @@ export function Collapsible({
 }: {
   /** The fold's name: its storage key and its `data-fold` hook (not a DOM id). */
   readonly fold: string;
+  /** Its `data-section` hook: the Developer drawer section the fold is (`DEVELOPER_SECTIONS`). */
+  readonly section?: string;
   readonly title: string;
   readonly defaultOpen?: boolean;
   readonly level?: 3 | 4;
@@ -74,6 +77,7 @@ export function Collapsible({
     <section
       className={`collapsible${nested ? " collapsible-nested" : ""}${className === "" ? "" : ` ${className}`}`}
       data-fold={fold}
+      data-section={section}
     >
       <Heading className="collapsible-heading">
         <button

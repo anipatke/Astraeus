@@ -22,7 +22,7 @@ vi.mock("@react-three/fiber", async (orig) => ({
 // The public `mount`, recorded: what the site gave it, and every viewer it drew so each test can take its viewers down again.
 const mounts = vi.hoisted(() => ({
   calls: [] as {
-    options: { address?: boolean; developerTools?: boolean } | undefined;
+    options: { address?: boolean; developerTools?: boolean | object } | undefined;
     handle: { unmount(): void };
     picker: { id: string } | undefined;
     onPick: number;

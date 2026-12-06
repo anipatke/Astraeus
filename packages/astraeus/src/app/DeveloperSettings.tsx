@@ -23,6 +23,7 @@ import { formatView, type CameraView } from "./viewLink";
 import { isSkyView } from "../presentation/startView";
 import type { ViewUp } from "./viewUp";
 import { HudSection, SettingButtons, SettingColor, SettingGroup, SettingSlider } from "./SettingControls";
+import { useDrawerShown } from "./drawerHide";
 
 /** The Developer tools' settings bodies that App.tsx hands whole to its folds; each only reads its props and writes the scene's live controls. */
 type Controls = MutableRefObject<SceneControls>;
@@ -39,7 +40,7 @@ export function StoryPanelSettings({
   readonly setStoryPauseSeconds: (seconds: number) => void;
 }) {
   return (
-    <SettingGroup name="story-panels" title="Story panels">
+    <SettingGroup name="story-panels" section="storyPanels" title="Story panels">
       <SettingButtons>
         <button aria-pressed={storyAutoOpen} onClick={() => setStoryAutoOpen(!storyAutoOpen)}>
           Open panels automatically
@@ -84,7 +85,7 @@ export function MoonsAndRingsSettings({
   return (
     <>
       {bodySets.length > 0 && (
-        <SettingGroup name="body-set-dots" title="Small moons">
+        <SettingGroup name="body-set-dots" section="smallMoons" title="Small moons">
           <SettingSlider
             label="Dot size (px)"
             ariaLabel="Small moon dot size"
@@ -117,7 +118,7 @@ export function MoonsAndRingsSettings({
         </SettingGroup>
       )}
       {bodySets.length > 0 && (
-        <SettingGroup name="body-set-orbits" title="Moon orbits by family">
+        <SettingGroup name="body-set-orbits" section="moonOrbits" title="Moon orbits by family">
           <SettingButtons>
             <button aria-pressed={setLook.orbitsOn} onClick={() => changeSetLook({ orbitsOn: !setLook.orbitsOn })}>
               Moon orbits
@@ -188,7 +189,7 @@ export function MoonsAndRingsSettings({
         </SettingGroup>
       )}
       {ringSystems.map((rings) => (
-        <SettingGroup key={rings.body} name={`rings-${rings.body}`} title="Rings">
+        <SettingGroup key={rings.body} name={`rings-${rings.body}`} section="rings" title="Rings">
           {ringBandsWithLook(rings, ringLook).map((band) => (
             <div key={band.id}>
               <SettingColor
@@ -255,9 +256,10 @@ export function SkyAndSunSettings({
   readonly milkyWayBrightness: number;
   readonly setMilkyWayBrightness: (value: number) => void;
 }) {
+  const shown = useDrawerShown();
   return (
     <>
-      <SettingGroup name="lighting" title="Lighting">
+      <SettingGroup name="lighting" section="lighting" title="Lighting">
         <SettingButtons>
           <button
             aria-pressed={illuminateAll}
@@ -272,19 +274,22 @@ export function SkyAndSunSettings({
         </SettingButtons>
       </SettingGroup>
       {visible && (
-        <SettingGroup name="sky" title="Sky">
-          <SettingButtons>
-            <button
-              aria-pressed={milkyWayOn}
-              onClick={() => {
-                controls.current.showMilkyWay = !milkyWayOn;
-                setMilkyWayOn(!milkyWayOn);
-              }}
-            >
-              Milky Way picture
-            </button>
-          </SettingButtons>
+        <SettingGroup name="sky" section="sky" title="Sky">
+          {shown("milkyWay") && (
+            <SettingButtons>
+              <button
+                aria-pressed={milkyWayOn}
+                onClick={() => {
+                  controls.current.showMilkyWay = !milkyWayOn;
+                  setMilkyWayOn(!milkyWayOn);
+                }}
+              >
+                Milky Way picture
+              </button>
+            </SettingButtons>
+          )}
           <SettingSlider
+            setting="starBrightness"
             label="Star brightness"
             ariaLabel="Star brightness"
             testId="star-brightness-value"
@@ -299,6 +304,7 @@ export function SkyAndSunSettings({
             }}
           />
           <SettingSlider
+            setting="milkyWayBrightness"
             label="Milky Way brightness"
             ariaLabel="Milky Way brightness"
             testId="milky-way-brightness-value"
@@ -315,19 +321,22 @@ export function SkyAndSunSettings({
         </SettingGroup>
       )}
       {glowShown !== null && (
-        <SettingGroup name="glow" title="Sun glow">
-          <SettingButtons>
-            <button
-              aria-pressed={glowShown.falloff === "distance"}
-              onClick={() => {
-                controls.current.glowLook!.falloff = glowShown.falloff === "distance" ? "fixed" : "distance";
-                setGlowShown({ ...controls.current.glowLook! });
-              }}
-            >
-              Shrink with distance
-            </button>
-          </SettingButtons>
+        <SettingGroup name="glow" section="sunGlow" title="Sun glow">
+          {shown("sunGlow.falloff") && (
+            <SettingButtons>
+              <button
+                aria-pressed={glowShown.falloff === "distance"}
+                onClick={() => {
+                  controls.current.glowLook!.falloff = glowShown.falloff === "distance" ? "fixed" : "distance";
+                  setGlowShown({ ...controls.current.glowLook! });
+                }}
+              >
+                Shrink with distance
+              </button>
+            </SettingButtons>
+          )}
           <SettingSlider
+            setting="sunGlow.minPx"
             label="Smallest Sun (px)"
             ariaLabel="Smallest Sun"
             testId="sun-glow-min-value"
@@ -342,6 +351,7 @@ export function SkyAndSunSettings({
             }}
           />
           <SettingSlider
+            setting="sunGlow.sizePx"
             label="Glow size (px)"
             ariaLabel="Sun glow size"
             testId="sun-glow-size-value"
@@ -356,6 +366,7 @@ export function SkyAndSunSettings({
             }}
           />
           <SettingSlider
+            setting="sunGlow.brightness"
             label="Glow brightness"
             ariaLabel="Sun glow brightness"
             testId="sun-glow-brightness-value"
@@ -370,6 +381,7 @@ export function SkyAndSunSettings({
             }}
           />
           <SettingSlider
+            setting="sunGlow.scale"
             label="Glow reach (× disc)"
             ariaLabel="Sun glow reach"
             testId="sun-glow-scale-value"
@@ -435,6 +447,7 @@ export function LabelSettings({
   readonly hiddenLabels: ReadonlySet<string>;
   readonly setHiddenLabels: (hidden: ReadonlySet<string>) => void;
 }) {
+  const shown = useDrawerShown();
   return (
     <>
       <SettingSlider
@@ -452,6 +465,7 @@ export function LabelSettings({
         }}
       />
       <SettingSlider
+        setting="labels.sizePx"
         label="Label size (px)"
         ariaLabel="Label size"
         testId="label-size-value"
@@ -465,27 +479,30 @@ export function LabelSettings({
           setLabelStyle(controls.current.labelStyle);
         }}
       />
-      <label className="setting">
-        <span className="setting-label">Label font</span>
-        <input
-          type="text"
-          aria-label="Label font"
-          data-testid="label-font"
-          defaultValue={labelStyle.fontFamily}
-          spellCheck={false}
-          onChange={(event) => {
-            if (isFontFamily(event.target.value)) {
-              controls.current.labelStyle = { ...controls.current.labelStyle, fontFamily: event.target.value.trim() };
-              setLabelStyle(controls.current.labelStyle);
-            }
-          }}
-        />
-      </label>
+      {shown("labels.fontFamily") && (
+        <label className="setting">
+          <span className="setting-label">Label font</span>
+          <input
+            type="text"
+            aria-label="Label font"
+            data-testid="label-font"
+            defaultValue={labelStyle.fontFamily}
+            spellCheck={false}
+            onChange={(event) => {
+              if (isFontFamily(event.target.value)) {
+                controls.current.labelStyle = { ...controls.current.labelStyle, fontFamily: event.target.value.trim() };
+                setLabelStyle(controls.current.labelStyle);
+              }
+            }}
+          />
+        </label>
+      )}
       {hasSky && (
-        <SettingGroup name="sky-line-colours" title="Sky line colours">
+        <SettingGroup name="sky-line-colours" section="skyLineColours" title="Sky line colours">
           {SKY_COLOUR_ROWS.map(([key, label]) => (
             <SettingColor
               key={key}
+              setting={`skyLines.${key}`}
               label={label}
               ariaLabel={`Sky ${label} colour`}
               testId={`sky-colour-${key}`}

@@ -139,6 +139,8 @@ export {
 } from "./look";
 export { type ViewsOptions, type ViewInput, type ViewCameraInput } from "./views";
 export { mount, type MountOptions, type MountedScene } from "./mount";
+export type { DeveloperToolsOptions } from "./developerTools";
+export { DEVELOPER_SECTIONS, type DeveloperSection } from "../app/developerSections";
 export { type ViewerHandle } from "./viewerHandle";
 export type { FrameStatsReading } from "./viewerFrameStats";
 export { AstraeusScene, type AstraeusSceneProps } from "./AstraeusScene";

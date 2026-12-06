@@ -104,6 +104,20 @@ describe("the Developer drawer's Scale aids fold", () => {
     expect(fold()!.querySelectorAll('input[type="range"]')).toHaveLength(kinds.length);
   });
 
+  // T-524 (found in T-523): the aid is present, so its drawer controls work although the scene never places its switch, as the Milky Way and Points controls do.
+  it("an aid whose switch the scene never places: its drawer button and slider still work", async () => {
+    const mounted = await open([sphere, line]);
+    await openFold();
+    expect(button("Boundary spheres").getAttribute("aria-pressed")).toBe("true");
+    button("Boundary spheres").click();
+    await vi.waitFor(() => expect(button("Boundary spheres").getAttribute("aria-pressed")).toBe("false"));
+    expect(sceneProps.controls!.aidLook!.boundarySpheres.on).toBe(false);
+    expect(mounted.look?.boundarySpheres?.on).toBe(false);
+    slide("Distance line opacity", "0.4");
+    await vi.waitFor(() => expect(sceneProps.controls!.aidLook!.distanceLines.opacity).toBe(0.4));
+    expect(fold()!.querySelector('[data-testid="aid-distanceLines-opacity-value"]')!.textContent).toBe("0.40");
+  });
+
   it("a press sets the switch; setSwitch and setLook move the drawer's controls", async () => {
     const mounted = await open([sphere, line], true);
     await openFold();

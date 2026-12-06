@@ -59,6 +59,7 @@ import { addressSearch } from "./address";
 import { PanelLoadBoundary } from "./PanelLoadBoundary";
 import { bootFadeSeconds } from "../shell/bootLoader";
 import { DeveloperDrawer } from "./developerPanels";
+import type { DeveloperToolsOptions } from "../api/developerTools";
 import { DEFAULT_ILLUMINATE_ALL } from "./lighting";
 import { DEFAULT_TIMELINE_GLOW, type TimelineGlowLook } from "../shell/timelineGlow";
 import { DEFAULT_PHONE_LAYOUT, type PhoneLayoutSettings } from "../shell/phoneLayout";
@@ -360,7 +361,8 @@ function initialSceneControls(
 }
 
 /** The Developer drawer when the host asked for developer tools, else nothing (the shell then draws no toggle and no drawer). */
-const drawerWhen = (asked: boolean | undefined, drawer: ReactNode): ReactNode => (asked === true ? drawer : undefined);
+const drawerWhen = (asked: boolean | DeveloperToolsOptions | undefined, drawer: ReactNode): ReactNode =>
+  asked ? drawer : undefined;
 
 /** The About the viewer shows: the host's live one once attached (its `setAbout`), else the scene's own. */
 function useAbout(definition: ExperienceDefinition, host: ViewerPort | undefined) {
@@ -370,7 +372,7 @@ function useAbout(definition: ExperienceDefinition, host: ViewerPort | undefined
 
 /**
  * `writeTitle`: whether the page heading is set to the experience's name (default true); `mount` and `AstraeusScene` pass false so a host page keeps its own title.
- * `developerTools`: whether the viewer shows the Developer toggle and drawer (default false; the drawer's code is fetched only when a visitor opens it, so off never fetches it; the demo site passes true).
+ * `developerTools`: whether the viewer shows the Developer toggle and drawer (default false; the drawer's code is fetched only when a visitor opens it, so off never fetches it; the demo site passes true); `{ hide }` shows it without the named sections and controls (checked by `mount` and `AstraeusScene`).
  * `openCardOnTap`: whether, on the phone layout, a tap on a body, selectable point or sky figure opens its card at once (default false; wide screens always do).
  * `address`: whether the viewer reads the page address (`view`, `t`, `scale`, `up`, `show`, `stars`, `milkyway`, `labels` and the other parameters in the README) and offers a copy-link button that writes it (default false: a host page's address is its own; the demo site passes true).
  * `host`: the link a host page reads and sets the one clock through (time, speed) and hears its changes from; every change goes through the same handlers as the timeline's own controls.
@@ -386,7 +388,7 @@ export function App({
   readonly definition: ExperienceDefinition;
   readonly writeTitle?: boolean;
   readonly address?: boolean;
-  readonly developerTools?: boolean;
+  readonly developerTools?: boolean | DeveloperToolsOptions;
   readonly openCardOnTap?: boolean;
   readonly host?: ViewerPort;
 }) {
@@ -1093,6 +1095,7 @@ export function App({
           readout={readout}
           runtime={runtime}
           showDisplay={showDisplay}
+          tools={developerTools}
           camera={{
             upChoice,
             setUpChoice,

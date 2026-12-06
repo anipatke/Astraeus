@@ -1,18 +1,29 @@
-import { useId, type ReactNode } from "react";
+import { useContext, useId, type ReactNode } from "react";
+import type { DeveloperSection } from "./developerSections";
+import { DrawerHide } from "./drawerHide";
 
-/** A titled group of developer settings. The title names the group for assistive technology too. */
+/** A titled group of developer settings, the drawer section `section` (not drawn when the host hid it, or all of its named controls). The title names the group for assistive technology too. */
 export function SettingGroup({
   name,
+  section,
   title,
   children,
 }: {
   readonly name: string;
+  readonly section: DeveloperSection;
   readonly title: string;
   readonly children: ReactNode;
 }) {
   const titleId = `${useId()}-title`;
+  if (useContext(DrawerHide)(section)) return null;
   return (
-    <div className="setting-group" role="group" aria-labelledby={titleId} data-setting-group={name}>
+    <div
+      className="setting-group"
+      role="group"
+      aria-labelledby={titleId}
+      data-setting-group={name}
+      data-section={section}
+    >
       <h4 id={titleId}>{title}</h4>
       {children}
     </div>
@@ -43,8 +54,9 @@ export function HudSection({
   );
 }
 
-/** One slider setting on one row: label on the left, the control in the middle, the value on the right. */
+/** One slider setting on one row: label on the left, the control in the middle, the value on the right. `setting`: its look name, by which a host may hide it. */
 export function SettingSlider({
+  setting,
   label,
   ariaLabel,
   testId,
@@ -55,6 +67,7 @@ export function SettingSlider({
   value,
   onChange,
 }: {
+  readonly setting?: string;
   readonly label: string;
   readonly ariaLabel: string;
   readonly testId: string;
@@ -65,6 +78,8 @@ export function SettingSlider({
   readonly value: number;
   readonly onChange: (value: number) => void;
 }) {
+  const gone = useContext(DrawerHide);
+  if (setting !== undefined && gone(setting)) return null;
   return (
     <label className="setting">
       <span className="setting-label">{label}</span>
@@ -94,20 +109,24 @@ export function SettingButtons({ label, children }: { readonly label?: string; r
   );
 }
 
-/** One colour setting on one row: label on the left, the picker in the middle, the value on the right. */
+/** One colour setting on one row: label on the left, the picker in the middle, the value on the right. `setting`: its look name, by which a host may hide it. */
 export function SettingColor({
+  setting,
   label,
   ariaLabel,
   testId,
   value,
   onChange,
 }: {
+  readonly setting?: string;
   readonly label: string;
   readonly ariaLabel: string;
   readonly testId: string;
   readonly value: string;
   readonly onChange: (value: string) => void;
 }) {
+  const gone = useContext(DrawerHide);
+  if (setting !== undefined && gone(setting)) return null;
   return (
     <label className="setting">
       <span className="setting-label">{label}</span>

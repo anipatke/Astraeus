@@ -18,6 +18,10 @@ import { shareViewLink } from "./address";
 import { AID_IDS, AID_OPACITY_STEP, POINT_LOOK_STEPS, POINT_PX_LIMIT, type AidId, type AidLookRead } from "./look";
 import { DISPLAY_SWITCH_LABELS } from "./displaySwitches";
 import type { CameraView } from "./viewLink";
+import type { DeveloperSection } from "./developerSections";
+export { developerToolsFault } from "./developerSections";
+import { DrawerHide, goneOf } from "./drawerHide";
+import type { DeveloperToolsOptions } from "../api/developerTools";
 import {
   LabelSettings,
   MoonsAndRingsSettings,
@@ -35,7 +39,7 @@ function glowColoursShown(glow: TimelineGlowLook, accent: string): { readonly ah
   return { ahead: glow.color ?? INTERNAL_LOOK_COLOURS.glow, played: glow.playedColor ?? accent };
 }
 
-/** The "Copy view link" button and its readout: offered only when the host turned the address option on (nothing else writes the address). */
+/** The "Copy view link" button and its readout: offered only when the host turned the address option on (nothing else writes the address); the section `copyViewLink`. */
 function ViewLinkGroup({
   offered,
   onCopy,
@@ -43,7 +47,7 @@ function ViewLinkGroup({
 }: { readonly offered: boolean; readonly onCopy: () => void } & ComponentProps<typeof ViewLinkReadout>) {
   if (!offered) return null;
   return (
-    <div className="view-link" role="group" aria-label="Camera view">
+    <div className="view-link" role="group" aria-label="Camera view" data-section="copyViewLink">
       <SettingButtons label="Camera view">
         <button onClick={onCopy}>Copy view link</button>
       </SettingButtons>
@@ -98,6 +102,8 @@ export interface DeveloperDrawerProps {
   readonly runtime: SceneRuntime;
   /** Whether the display folds (camera, timeline, phone layout) are shown for this scene. */
   readonly showDisplay: boolean;
+  /** The host's `developerTools`: with `hide`, the sections and controls left out. */
+  readonly tools?: boolean | DeveloperToolsOptions | undefined;
   readonly camera: {
     readonly upChoice: ViewUp;
     readonly setUpChoice: (choice: ViewUp) => void;
@@ -157,11 +163,29 @@ interface PointLooks {
   readonly pointBrightness: number;
 }
 
+/** The sections this scene lacks: they count as hidden when deciding whether a section's every part is (a fold with nothing left is not drawn). */
+function absentSections(
+  aids: DeveloperDrawerProps["aids"],
+  timeline: DeveloperDrawerProps["timeline"],
+  moons: MoonsProps,
+  sky: SkyProps,
+): ReadonlySet<string> {
+  return new Set([
+    ...AID_IDS.filter((id) => !aids.present.has(id)),
+    ...(timeline.story === undefined ? ["storyPanels"] : []),
+    ...(moons.bodySets.length === 0 ? ["smallMoons", "moonOrbits"] : []),
+    ...(moons.ringSystems.length === 0 ? ["rings"] : []),
+    ...(sky.visible ? [] : ["sky"]),
+    ...(sky.glowShown === null ? ["sunGlow"] : []),
+  ]);
+}
+
 export default function DeveloperDrawer({
   controls,
   readout,
   runtime,
   showDisplay,
+  tools,
   camera,
   timeline,
   orbit,
@@ -177,6 +201,7 @@ export default function DeveloperDrawer({
   const { glow: timelineGlow, setGlow: setTimelineGlow, accent, story } = timeline;
   const { present: orbitPresent, shown: orbitShown, set: setOrbit, reset: resetOrbit } = orbit;
   const { layout: phoneLayout, own: phoneLayoutOwn, setOwn: setPhoneLayout, setSheetShown, setInterfaceShown } = phone;
+  const gone = goneOf(new Set(typeof tools === "object" ? tools.hide : []), absentSections(aids, timeline, moons, sky));
   /** Writes the current view, scale, up direction and time into the address, then copies the full link (or shows it to copy by hand). */
   const copyViewLink = async () => {
     const view = controls.current.viewReadout;
@@ -231,6 +256,7 @@ export default function DeveloperDrawer({
   // The panel's folds, in order; the first one present opens by default and the rest start closed (T-090).
   const groups: ReadonlyArray<{
     readonly id: string;
+    readonly section: DeveloperSection;
     readonly title: string;
     readonly className?: string;
     readonly body: ReactNode;
@@ -239,6 +265,7 @@ export default function DeveloperDrawer({
       ? null
       : {
           id: "camera",
+          section: "camera",
           title: "Camera and view",
           body: (
             <>
@@ -262,6 +289,7 @@ export default function DeveloperDrawer({
                 ))}
               </SettingButtons>
               <SettingSlider
+                setting="markerSwapRadiusPx"
                 label="Marker threshold (px)"
                 ariaLabel="Body marker threshold"
                 testId="body-marker-value"
@@ -276,6 +304,7 @@ export default function DeveloperDrawer({
                 }}
               />
               <SettingSlider
+                setting="loadFadeSeconds"
                 label="Loading fade (s, next load)"
                 ariaLabel="Loading fade"
                 testId="load-fade-value"
@@ -291,7 +320,7 @@ export default function DeveloperDrawer({
                 }}
               />
               <ViewLinkGroup
-                offered={offered}
+                offered={offered && !gone("copyViewLink")}
                 onCopy={() => void copyViewLink()}
                 viewNow={viewNow}
                 viewLink={viewLink}
@@ -316,6 +345,7 @@ export default function DeveloperDrawer({
       ? null
       : {
           id: "points",
+          section: "points",
           title: "Points",
           body: (
             <>
@@ -349,6 +379,7 @@ export default function DeveloperDrawer({
               ).map(([key, label, testId, min, max, step]) => (
                 <SettingSlider
                   key={key}
+                  setting={key}
                   label={label}
                   ariaLabel={label}
                   testId={testId}
@@ -370,17 +401,21 @@ export default function DeveloperDrawer({
       ? null
       : {
           id: "scaleAids",
+          section: "scaleAids",
           title: "Scale aids",
           body: (
             <>
               {AID_IDS.filter((id) => aids.present.has(id)).map((id) => (
-                <SettingGroup key={id} name={`aid-${id}`} title={DISPLAY_SWITCH_LABELS[id]}>
-                  <SettingButtons>
-                    <button aria-pressed={aids.look[id].on} onClick={() => aids.set(id, { on: !aids.look[id].on })}>
-                      {DISPLAY_SWITCH_LABELS[id]}
-                    </button>
-                  </SettingButtons>
+                <SettingGroup key={id} name={`aid-${id}`} section={id} title={DISPLAY_SWITCH_LABELS[id]}>
+                  {!gone(`${id}.on`) && (
+                    <SettingButtons>
+                      <button aria-pressed={aids.look[id].on} onClick={() => aids.set(id, { on: !aids.look[id].on })}>
+                        {DISPLAY_SWITCH_LABELS[id]}
+                      </button>
+                    </SettingButtons>
+                  )}
                   <SettingSlider
+                    setting={`${id}.opacity`}
                     label="Opacity"
                     ariaLabel={`${DISPLAY_SWITCH_LABELS[id]} opacity`}
                     testId={`aid-${id}-opacity-value`}
@@ -400,10 +435,11 @@ export default function DeveloperDrawer({
       ? null
       : {
           id: "timeline",
+          section: "timeline",
           title: "Timeline and stories",
           body: (
             <>
-              <SettingGroup name="timeline-glow" title="Timeline glow">
+              <SettingGroup name="timeline-glow" section="timelineGlow" title="Timeline glow">
                 <SettingColor
                   label="Glow colour"
                   ariaLabel="Timeline glow colour"
@@ -461,6 +497,7 @@ export default function DeveloperDrawer({
       ? null
       : {
           id: "orbit-lines",
+          section: "orbitLines",
           title: "Orbit lines",
           body: (
             <>
@@ -482,9 +519,11 @@ export default function DeveloperDrawer({
                 </button>
               </SettingButtons>
               {orbitSliders.main.map(orbitSlider)}
-              <Collapsible fold="orbit-fine-tune" title="Fine-tune" level={4} nested>
-                {orbitSliders.fine.map(orbitSlider)}
-              </Collapsible>
+              {!gone("orbitFineTune") && (
+                <Collapsible fold="orbit-fine-tune" section="orbitFineTune" title="Fine-tune" level={4} nested>
+                  {orbitSliders.fine.map(orbitSlider)}
+                </Collapsible>
+              )}
               <SettingButtons>
                 <button onClick={resetOrbit}>Reset orbit lines</button>
               </SettingButtons>
@@ -495,6 +534,7 @@ export default function DeveloperDrawer({
       ? null
       : {
           id: "moons-rings",
+          section: "moonsAndRings",
           title: "Moons and rings",
           body: <MoonsAndRingsSettings {...moons} controls={controls} />,
         },
@@ -502,11 +542,13 @@ export default function DeveloperDrawer({
       ? null
       : {
           id: "sky-sun",
+          section: "skyAndSun",
           title: "Sky and Sun",
           body: <SkyAndSunSettings {...sky} controls={controls} />,
         },
     {
       id: "labels",
+      section: "labels",
       title: "Labels",
       body: <LabelSettings {...labels} controls={controls} />,
     },
@@ -514,6 +556,7 @@ export default function DeveloperDrawer({
       ? null
       : {
           id: "phone-layout",
+          section: "phoneLayout",
           title: "Phone layout",
           body: (
             <>
@@ -538,6 +581,7 @@ export default function DeveloperDrawer({
               ).map(([key, label, ariaLabel, testId]) => (
                 <SettingSlider
                   key={key}
+                  setting={key === "animationMs" ? "interface.motionMs" : key}
                   label={label}
                   ariaLabel={ariaLabel}
                   testId={testId}
@@ -578,28 +622,32 @@ export default function DeveloperDrawer({
         },
     {
       id: "under-the-hood",
+      section: "underTheHood",
       title: "Under the hood",
       body: <UnderTheHoodSettings hud={hud} frames={frames} fills={fills} fpsHistory={fpsHistory} />,
     },
   ];
-  const presentGroups = groups.filter((group) => group !== null);
+  const presentGroups = groups.filter((group) => group !== null).filter((group) => !gone(group.section));
   return (
-    <div className="hud">
-      <header className="developer-heading">
-        <h2>Developer tools</h2>
-        <p>Live readouts, controls and diagnostics for this scene.</p>
-      </header>
-      {presentGroups.map((group, index) => (
-        <Collapsible
-          key={group.id}
-          fold={group.id}
-          title={group.title}
-          defaultOpen={index === 0}
-          className={`dev-group${group.className === undefined ? "" : ` ${group.className}`}`}
-        >
-          {group.body}
-        </Collapsible>
-      ))}
-    </div>
+    <DrawerHide.Provider value={gone}>
+      <div className="hud">
+        <header className="developer-heading">
+          <h2>Developer tools</h2>
+          <p>Live readouts, controls and diagnostics for this scene.</p>
+        </header>
+        {presentGroups.map((group, index) => (
+          <Collapsible
+            key={group.id}
+            fold={group.id}
+            section={group.section}
+            title={group.title}
+            defaultOpen={index === 0}
+            className={`dev-group${group.className === undefined ? "" : ` ${group.className}`}`}
+          >
+            {group.body}
+          </Collapsible>
+        ))}
+      </div>
+    </DrawerHide.Provider>
   );
 }
