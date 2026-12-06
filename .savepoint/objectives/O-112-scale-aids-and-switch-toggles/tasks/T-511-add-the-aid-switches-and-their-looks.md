@@ -2,7 +2,8 @@
 id: T-511
 title: Add the aid switches and their looks
 objective: O-112
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-511, reason: 'Owner said "Yes, build it as recommended (Recommended)" for 0.15.0 (2026-12-06), running O-112 like O-111: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T04:03:45Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -51,8 +52,29 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+Done When -> evidence:
+
+| Done When | Evidence |
+|---|---|
+| `displaySwitches`: ids, labels, applies only with an aid kind present, start on / `on: false` | `tests/displaySwitches.test.ts` "aid switches" (4 cases: nowhere without aids, labels/on/press, only present kinds with `on: false`, `setSwitches` accepts the four ids) |
+| `look.test.ts` table rows + params, good/bad values | 8 new CASES rows (table-order, appended: `distanceShells.on/.opacity`, `boundarySpheres.on/.opacity`, `distanceReadout.on`, `floorGrid.on/.opacity/.spacing`); bad-value cases for `gridspacing`/`gridopacity`; start-precedence case (`aidLookOf`) |
+| `sceneLookReads` defaults filled in | new case "aid looks, defaults filled in" in `tests/sceneLookReads.test.ts` |
+| `lookSliders` accepts `distanceShells.opacity`, `floorGrid.spacing` (step 0.25) | new ROWS row in `tests/lookSliders.test.ts` |
+| Address `?shells=off&gridopacity=0.5` with `address: true` | new test in `tests/addressDom.test.ts` (mount, reads `handle.look`) |
+| README "Page address" rows; CHANGELOG `## 0.15.0` | `packages/astraeus/README.md` three rows; CHANGELOG top section with Added line, `### Breaking changes in 0.15.0` / `- None` |
+| `measure:example` before/after | before 1,862,145 raw / 534,580 gzip; after 1,863,483 raw / 535,004 gzip (+1,338 raw, +424 gzip). Local is now 4 B over the 535,000 cap and ~212 B more on the publish server; cap NOT raised. |
+
+Commands: `npm run typecheck` (clean); eslint (use-typescript6) on all changed src/tests files (clean); prettier --write on changed files; `npx vitest run` from root on tests/{addressDom,sceneLookReads,lookSliders,look,displaySwitches,lookDrift,apiImports,cameraChoices,pointsFold,pointBrightness,developerSettingsDom,fixedPointsCards}.test.ts + packages/astraeus-site/tests: all astraeus tests pass; site tests: 2 failures (below). `npm run api:lock` run (lock updated).
+
+Files changed: src/app/look.ts (8 LOOK_FIELDS rows, `LOOK_STEPS` renamed from `POINT_LOOK_STEPS` with `"floorGrid.spacing": 0.25`, `AID_LOOK_DEFAULTS`/`AID_IDS`/`aidLookOf`), src/app/displaySwitches.ts (4 ids derived from `AID_IDS`, labels, `aids` binding, "developer" doc reword), src/app/liveLook.ts, src/app/AstraeusScene.tsx (`aidLook?` control), src/app/App.tsx (aidLook control, aids binding, state), src/api/look.ts (types, LookRead groups), src/api/index.ts (export 4 types), src/app/DeveloperDrawer.tsx and src/shelf/lookSliders/factory.ts (rename), README, CHANGELOG, api-surface.lock.json, packages/astraeus-site/tests/apiSettings.allowlist.json (8 address mappings), tests above, tests/helpers/viewerPresentation.ts (FAKE_LOOK gains `...aidLookOf({}, undefined)`, needed because `LookRead` gained required groups; no behaviour change).
+
+Limitations / needs coordinator or owner:
+1. First-open gzip 535,004 local, over the 535,000 cap (cap untouched). Needs trim or owner raise.
+2. `apiRules` API-04 fails: new unitless number fields `opacity` and `spacing` (8 sites) need owner-approved `unitless` entries in `packages/astraeus-site/tests/apiTypeLint.allowlist.json` (I did not add them; approval is the owner's).
+3. `apiReference` test: generated api/index.html 49,331 > 48,800 limit (was 49,067 before the type exports; limit in load-budget.mjs).
+4. Added `aids?` optional in `SwitchBindings` and `aidLook?` in `SceneControls` so existing test literals stay unchanged.
+5. Not run: full test, build, browser.
 
 ## Drift Notes
 
-Record for reconciliation before the Full Check.
+Design.md: add the four switch ids, the eight look rows and `AID_LOOK_DEFAULTS`/`aidLookOf` (aid looks live in `controls.aidLook`); `LOOK_STEPS` rename. Plan note: the design's `opacity`/`spacing` names trip API-04 unitless lint (owner approval needed).

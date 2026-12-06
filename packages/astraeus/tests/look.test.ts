@@ -6,6 +6,7 @@ import { glowLookOf, markerSettingsOf, DEFAULT_BODY_MARKER } from "../src/app/bo
 import { featureMinBodyPxOf, DEFAULT_FEATURE_MIN_BODY_PX } from "../src/app/FeatureMarkers";
 import {
   LOOK_FIELDS,
+  aidLookOf,
   lookName,
   lookWith,
   pointBrightnessOf,
@@ -291,6 +292,78 @@ const CASES: readonly {
     read: (l) => pointBrightnessOf(l).pointBrightness,
     defaultRead: 1,
   },
+  {
+    key: "distanceShells.on",
+    set: false,
+    param: "shells",
+    asked: "on",
+    askedValue: true,
+    read: (l) => aidLookOf(l, undefined).distanceShells.on,
+    defaultRead: true,
+  },
+  {
+    key: "distanceShells.opacity",
+    set: 0.5,
+    param: "shellsopacity",
+    asked: "0.8",
+    askedValue: 0.8,
+    read: (l) => aidLookOf(l, undefined).distanceShells.opacity,
+    defaultRead: 0.35,
+  },
+  {
+    key: "boundarySpheres.on",
+    set: false,
+    param: "boundary",
+    asked: "on",
+    askedValue: true,
+    read: (l) => aidLookOf(l, undefined).boundarySpheres.on,
+    defaultRead: true,
+  },
+  {
+    key: "boundarySpheres.opacity",
+    set: 0.5,
+    param: "boundaryopacity",
+    asked: "0.8",
+    askedValue: 0.8,
+    read: (l) => aidLookOf(l, undefined).boundarySpheres.opacity,
+    defaultRead: 0.25,
+  },
+  {
+    key: "distanceReadout.on",
+    set: false,
+    param: "distances",
+    asked: "on",
+    askedValue: true,
+    read: (l) => aidLookOf(l, undefined).distanceReadout.on,
+    defaultRead: true,
+  },
+  {
+    key: "floorGrid.on",
+    set: false,
+    param: "grid",
+    asked: "on",
+    askedValue: true,
+    read: (l) => aidLookOf(l, undefined).floorGrid.on,
+    defaultRead: true,
+  },
+  {
+    key: "floorGrid.opacity",
+    set: 0.5,
+    param: "gridopacity",
+    asked: "0.8",
+    askedValue: 0.8,
+    read: (l) => aidLookOf(l, undefined).floorGrid.opacity,
+    defaultRead: 0.3,
+  },
+  {
+    key: "floorGrid.spacing",
+    set: 2,
+    param: "gridspacing",
+    asked: "0.5",
+    askedValue: 0.5,
+    read: (l) => aidLookOf(l, undefined).floorGrid.spacing,
+    defaultRead: 1,
+  },
 ];
 
 describe("looks are public settings", () => {
@@ -308,6 +381,31 @@ describe("looks are public settings", () => {
     const search =
       c.param === null ? `?${c.key}=${c.asked}&${c.key.split(".").pop()}=${c.asked}` : `?${c.param}=${c.asked}`;
     expect(c.read(resolveLook(set, search))).toBe(c.askedValue);
+  });
+
+  // O-112 T-511: the aid looks' bad values keep the scene's look and warn once; a switch's start sits between the look and the default.
+  it.each([["?gridspacing=0.2"], ["?gridspacing=5"], ["?gridopacity=2"], ["?gridopacity="]] as const)(
+    "%s keeps the scene's floor grid look and warns",
+    (search) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      expect(resolveLook({ floorGrid: { spacing: 2, opacity: 0.5 } }, search).floorGrid).toEqual({
+        spacing: 2,
+        opacity: 0.5,
+      });
+      expect(warn).toHaveBeenCalledTimes(1);
+      warn.mockRestore();
+    },
+  );
+  it("starts an aid switch by the look, else setSwitches.on, else on", () => {
+    const starts = { floorGrid: { on: false }, distanceShells: { on: false } };
+    expect(aidLookOf({}, starts).floorGrid.on).toBe(false);
+    expect(aidLookOf({ floorGrid: { on: true } }, starts).floorGrid.on).toBe(true);
+    expect(aidLookOf({}, starts).boundarySpheres.on).toBe(true);
+    expect(aidLookOf({ floorGrid: { spacing: 2 } }, undefined).floorGrid).toEqual({
+      on: true,
+      opacity: 0.3,
+      spacing: 2,
+    });
   });
 
   // O-109 T-501: the Sun glow's two newer looks, a word and a number, read from the address like `sunglow`; bad values keep the scene's look and warn once.

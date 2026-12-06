@@ -15,7 +15,7 @@ import type { SceneControls, SceneRuntime } from "./AstraeusScene";
 import { ORBIT_LOOK_LIMITS, type OrbitLook } from "../assets/orbitLook";
 import { INTERNAL_LOOK_COLOURS, type InterfaceLookRead } from "../shell/look/interfaceLook";
 import { shareViewLink } from "./address";
-import { POINT_LOOK_STEPS, POINT_PX_LIMIT } from "./look";
+import { LOOK_STEPS, POINT_PX_LIMIT } from "./look";
 import type { CameraView } from "./viewLink";
 import {
   LabelSettings,
@@ -313,30 +313,9 @@ export default function DeveloperDrawer({
             <>
               {(
                 [
-                  [
-                    "pointMaxPx",
-                    "Largest point (px)",
-                    "point-max-value",
-                    0,
-                    POINT_PX_LIMIT,
-                    POINT_LOOK_STEPS.pointMaxPx,
-                  ],
-                  [
-                    "pointMinPx",
-                    "Smallest point (px)",
-                    "point-min-value",
-                    0,
-                    POINT_PX_LIMIT,
-                    POINT_LOOK_STEPS.pointMinPx,
-                  ],
-                  [
-                    "pointBrightness",
-                    "Point brightness",
-                    "point-brightness-value",
-                    0,
-                    2,
-                    POINT_LOOK_STEPS.pointBrightness,
-                  ],
+                  ["pointMaxPx", "Largest point (px)", "point-max-value", 0, POINT_PX_LIMIT, LOOK_STEPS.pointMaxPx],
+                  ["pointMinPx", "Smallest point (px)", "point-min-value", 0, POINT_PX_LIMIT, LOOK_STEPS.pointMinPx],
+                  ["pointBrightness", "Point brightness", "point-brightness-value", 0, 2, LOOK_STEPS.pointBrightness],
                 ] as const
               ).map(([key, label, testId, min, max, step]) => (
                 <SettingSlider

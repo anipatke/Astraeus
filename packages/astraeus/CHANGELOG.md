@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
+## 0.15.0
+
+- Added (O-112 T-511): four display switches, `distanceShells` ("Distance rings"), `boundarySpheres`, `distanceReadout` and `floorGrid`, with their looks (`on`, `opacity`, and the grid's `spacing`) in `LookInput` and `LookRead` and page address parameters `shells`, `shellsopacity`, `boundary`, `boundaryopacity`, `distances`, `grid`, `gridopacity`, `gridspacing`. A switch shows only when the scene has an aid of its kind, so nothing changes for existing scenes.
+
+### Breaking changes in 0.15.0
+
+- None
+
 ## 0.14.6 (2026-12-06)
 
 Fixes from a code audit, plus dead-code removal (O-111); no public type or default changes, and the `astraeus-data*` packages' `astraeus` peer stays `>=0.14.0 <0.15.0`.

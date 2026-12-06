@@ -75,6 +75,29 @@ export interface TimeLook {
   readonly precision?: "day" | "minute" | "second";
 }
 
+/** A scale aid's look: its switch state (default: the switch's own start, which is on) and, for those that have them, its opacity and spacing. */
+export interface AidLookInput {
+  /** Whether the aids of this kind are drawn. Default on, unless `setSwitches` starts the switch off. */
+  readonly on?: boolean;
+}
+/** The distance rings. */
+export interface DistanceShellsLook extends AidLookInput {
+  /** Strength of the rings, 0 to 1. Default 0.35. */
+  readonly opacity?: number;
+}
+/** The boundary spheres. */
+export interface BoundarySpheresLook extends AidLookInput {
+  /** Strength of the spheres, 0 to 1. Default 0.25. */
+  readonly opacity?: number;
+}
+/** The floor grid. */
+export interface FloorGridLook extends AidLookInput {
+  /** Strength of the grid, 0 to 1. Default 0.3. */
+  readonly opacity?: number;
+  /** A multiplier of the grid's own spacing, 0.25 to 4. Default 1. */
+  readonly spacing?: number;
+}
+
 /** The looks a scene may set with `Scene.setLook`: presentation settings that change how the scene is drawn, never where anything is. Each is optional and keeps its default when absent. */
 export interface LookInput {
   /** Brightness of the catalogue stars, 0 to 2; 1 is the baseline star curve and 0 hides them in effect. Default 1. */
@@ -113,6 +136,14 @@ export interface LookInput {
   readonly pointMinPx?: number;
   /** How bright every fixed-point set draws, 0 to 2 (glow layers included), page address `pointbrightness`. Default 1, which draws as before. */
   readonly pointBrightness?: number;
+  /** The distance rings (`on`, `opacity`); page address `shells`, `shellsopacity`. */
+  readonly distanceShells?: DistanceShellsLook;
+  /** The boundary spheres (`on`, `opacity`); page address `boundary`, `boundaryopacity`. */
+  readonly boundarySpheres?: BoundarySpheresLook;
+  /** The distance readout tile (`on`); page address `distances`. */
+  readonly distanceReadout?: AidLookInput;
+  /** The floor grid (`on`, `opacity`, `spacing`); page address `grid`, `gridopacity`, `gridspacing`. */
+  readonly floorGrid?: FloorGridLook;
 }
 
 /** The looks a running viewer shows, every one filled in (`ViewerHandle.look`): the scene's `setLook`, the page address and the Developer drawer laid over the defaults. `sunGlow` is absent in a scene without the Sun. */
@@ -155,4 +186,9 @@ export interface LookRead {
   readonly pointMaxPx: number;
   readonly pointMinPx: number;
   readonly pointBrightness: number;
+  /** The scale aids' looks in force, every one filled in. */
+  readonly distanceShells: { readonly on: boolean; readonly opacity: number };
+  readonly boundarySpheres: { readonly on: boolean; readonly opacity: number };
+  readonly distanceReadout: { readonly on: boolean };
+  readonly floorGrid: { readonly on: boolean; readonly opacity: number; readonly spacing: number };
 }

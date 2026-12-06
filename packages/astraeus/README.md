@@ -329,6 +329,9 @@ Behaviour change from 0.7.0: 0.7.0 read these parameters and wrote the address w
 | `loadfade` | Seconds the loading cover fades | number 0 to 3 | yes | no |
 | `pointmax`, `pointmin` | Fixed-point size in pixels at weight 1 and 0 | numbers 0 to 32 (the smaller draws weight 0) | yes | no |
 | `pointbrightness` | How bright every fixed-point set draws, glow layers included | number 0 to 2 (default 1) | yes | no |
+| `shells`, `boundary`, `distances`, `grid` | The distance rings, boundary spheres, distance readout and floor grid switches (an aid shows only when the scene added one of that kind) | `on` or `off` (default on) | yes | no |
+| `shellsopacity`, `boundaryopacity`, `gridopacity` | Opacity of the rings, the spheres and the floor grid | numbers 0 to 1 (defaults 0.35, 0.25, 0.3) | yes | no |
+| `gridspacing` | Floor grid spacing, a multiplier of the grid's own | number 0.25 to 4 (default 1) | yes | no |
 | `desktop` | Larger desktop pictures on a wide screen; a body's picture is fetched only once the body is first drawn as a disc, so a Sun that stays a glow never loads its picture | `on` or `off` | yes | no |
 
 The Sun's glow also has two looks set with `scene.setLook` or the address parameters `sunglowfalloff` and `sunglowmin`: `sunGlow.falloff` (`"fixed"`, the default, or `"distance"`, which shrinks the glow with the camera's distance from the Sun past 1 parsec) and `sunGlow.minPx` (pixels, 0 to 400, default 4: the least the glow shrinks to). Both are read back in `handle.look.sunGlow`; a Sun-size slider is `lookSliders({ id: "sun", sliders: [{ look: "sunGlow.sizePx", label: "Sun size" }, { look: "sunGlow.minPx", label: "Smallest Sun" }] })`.

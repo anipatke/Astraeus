@@ -26,7 +26,15 @@ export type LookParam =
   | "desktop"
   | "pointmax"
   | "pointmin"
-  | "pointbrightness";
+  | "pointbrightness"
+  | "shells"
+  | "shellsopacity"
+  | "boundary"
+  | "boundaryopacity"
+  | "distances"
+  | "grid"
+  | "gridopacity"
+  | "gridspacing";
 
 /** How a look is written: a number in a range, an `on`/`off` switch, a switch the address can only turn off, a CSS colour text or a font-family text. */
 export type LookKind =
@@ -109,10 +117,45 @@ export const LOOK_FIELDS: readonly LookField[] = [
   range(["pointMinPx"], "pointmin", 0, POINT_PX_LIMIT),
   // The fixed points' brightness (T-486): live, with a Developer drawer slider.
   range(["pointBrightness"], "pointbrightness", 0, 2),
+  // The scale aids (O-112 T-511): one switch each, with the look's `on` as its state; the opacities and the grid's spacing multiplier are live sliders.
+  { path: ["distanceShells", "on"], param: "shells", spec: { kind: "onoff" } },
+  range(["distanceShells", "opacity"], "shellsopacity", 0, 1),
+  { path: ["boundarySpheres", "on"], param: "boundary", spec: { kind: "onoff" } },
+  range(["boundarySpheres", "opacity"], "boundaryopacity", 0, 1),
+  { path: ["distanceReadout", "on"], param: "distances", spec: { kind: "onoff" } },
+  { path: ["floorGrid", "on"], param: "grid", spec: { kind: "onoff" } },
+  range(["floorGrid", "opacity"], "gridopacity", 0, 1),
+  range(["floorGrid", "spacing"], "gridspacing", 0.25, 4),
 ];
 
-/** The slider step the fixed-point looks move by (the Developer drawer's Points fold and the `lookSliders` part share it, STYLE-07). */
-export const POINT_LOOK_STEPS = { pointMaxPx: 0.25, pointMinPx: 0.25, pointBrightness: 0.05 } as const;
+/** What each scale aid's look holds besides `on`, with its default (the one table the four aid switches, `aidLookOf` and the reads derive from). */
+export const AID_LOOK_DEFAULTS = {
+  distanceShells: { opacity: 0.35 },
+  boundarySpheres: { opacity: 0.25 },
+  distanceReadout: {},
+  floorGrid: { opacity: 0.3, spacing: 1 },
+} as const;
+export type AidId = keyof typeof AID_LOOK_DEFAULTS;
+export const AID_IDS = Object.keys(AID_LOOK_DEFAULTS) as AidId[];
+export type AidLookRead = { readonly [id in AidId]: { readonly on: boolean } & (typeof AID_LOOK_DEFAULTS)[id] };
+
+/** The aid looks in force, defaults filled in: a look's `on`, else the switch's start (`on` of `setSwitches`), else on. */
+export function aidLookOf(
+  look: LookInput,
+  starts: Readonly<Partial<Record<string, { readonly on?: boolean }>>> | undefined,
+): AidLookRead {
+  return Object.fromEntries(
+    AID_IDS.map((id) => [id, { ...AID_LOOK_DEFAULTS[id], ...look[id], on: look[id]?.on ?? starts?.[id]?.on ?? true }]),
+  ) as AidLookRead;
+}
+
+/** The slider step the looks with a notch move by (the Developer drawer's Points fold and the `lookSliders` part share it, STYLE-07). */
+export const LOOK_STEPS = {
+  pointMaxPx: 0.25,
+  pointMinPx: 0.25,
+  pointBrightness: 0.05,
+  "floorGrid.spacing": 0.25,
+} as const;
 
 /** The fixed points' sizes in force (a look, or the live controls, which hold the same keys), defaults filled in. */
 export const pointPxOf = (look: Pick<LookInput, "pointMaxPx" | "pointMinPx">) => ({

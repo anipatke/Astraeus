@@ -1,6 +1,7 @@
 import type { DisplaySwitchItem } from "../shell/DisplaySwitches";
 import type { OrbitLook } from "../assets/orbitLook";
 import type { BodySetLook } from "./bodySet";
+import { AID_IDS, type AidId, type AidLookRead } from "./look";
 import type { SkyLineSwitches } from "./skyFigures";
 
 /** The display switches a story can place. Each one drives the same state as its Developer-drawer buttons, so the two never disagree. */
@@ -12,11 +13,12 @@ export const DISPLAY_SWITCH_IDS = [
   "skyBoundaries",
   "ecliptic",
   "celestialEquator",
+  ...AID_IDS,
 ] as const;
-/** The name of one display switch: "orbitLines", "labels", "milkyWay", "skyFigures", "skyBoundaries", "ecliptic" or "celestialEquator" (a key of `SwitchesInput`). */
+/** The name of one display switch: "orbitLines", "labels", "milkyWay", "skyFigures", "skyBoundaries", "ecliptic", "celestialEquator", "distanceShells", "boundarySpheres", "distanceReadout" or "floorGrid" (a key of `SwitchesInput`). */
 export type DisplaySwitchId = (typeof DISPLAY_SWITCH_IDS)[number];
 
-/** Where a switch shows: a button in the top bar, a row in the story switch panel opened from the bar, or only in the Developer drawer (where every switch stays). */
+/** Where a switch shows: a button in the top bar, a row in the story switch panel opened from the bar, or only in the Developer drawer (where every switch stays). `"developer"` gives a switch no viewer control of its own; the host reaches it with `switchToggles` and `setSwitch`. */
 export const DISPLAY_SWITCH_PLACES = ["top-bar", "panel", "developer"] as const;
 /** Where a switch shows: "top-bar", "panel" or "developer". */
 export type DisplaySwitchPlace = (typeof DISPLAY_SWITCH_PLACES)[number];
@@ -38,6 +40,10 @@ export const DISPLAY_SWITCH_LABELS: Readonly<Record<DisplaySwitchId, string>> = 
   skyBoundaries: "Sky outlines",
   ecliptic: "Ecliptic",
   celestialEquator: "Celestial equator",
+  distanceShells: "Distance rings",
+  boundarySpheres: "Boundary spheres",
+  distanceReadout: "Distances",
+  floorGrid: "Floor grid",
 };
 
 /** Orbit lines are on while the ring, the trailing arc or the moon orbits show: the Developer buttons for any of them keep the switch in step. */
@@ -81,6 +87,12 @@ export interface SwitchBindings {
     readonly boundaries: boolean;
     readonly on: Readonly<SkyLineSwitches>;
     readonly set: (key: keyof SkyLineSwitches, on: boolean) => void;
+  };
+  /** The scale aids: the kinds the scene has an aid of, their looks now, and a setter for one's `on`. */
+  readonly aids?: {
+    readonly present: ReadonlySet<AidId>;
+    readonly look: AidLookRead;
+    readonly set: (id: AidId, on: boolean) => void;
   };
   readonly labels: {
     readonly objectIds: readonly string[];
@@ -127,7 +139,7 @@ export function skyLineStart(
   };
 }
 
-/** The switches to draw in the top bar and the switch panel: the placed ones the scene has something for, in the order orbit lines, labels, Milky Way, sky figures, sky outlines, ecliptic, celestial equator. */
+/** The switches to draw in the top bar and the switch panel: the placed ones the scene has something for, in the order orbit lines, labels, Milky Way, sky figures, sky outlines, ecliptic, celestial equator, then the scale aids. */
 export function displaySwitchItems(bindings: SwitchBindings): readonly DisplaySwitchItem[] {
   const { settings } = bindings;
   if (settings === undefined) return [];
@@ -140,10 +152,14 @@ export function displaySwitchItems(bindings: SwitchBindings): readonly DisplaySw
     bindings.labels.hidden,
     bindings.labels.anchorsPresent ? bindings.labels.anchors : null,
   );
-  const state: Record<
-    DisplaySwitchId,
-    { readonly applies: boolean; readonly on: boolean; readonly toggle: () => void }
-  > = {
+  type State = { readonly applies: boolean; readonly on: boolean; readonly toggle: () => void };
+  const aids = Object.fromEntries(
+    AID_IDS.map((id) => {
+      const on = bindings.aids?.look[id].on ?? true;
+      return [id, { applies: bindings.aids?.present.has(id) === true, on, toggle: () => bindings.aids?.set(id, !on) }];
+    }),
+  ) as Record<AidId, State>;
+  const state: Record<DisplaySwitchId, State> = {
     orbitLines: {
       applies: bindings.orbit.present || bindings.moons.present,
       on: orbitOn,
@@ -159,6 +175,7 @@ export function displaySwitchItems(bindings: SwitchBindings): readonly DisplaySw
     skyBoundaries: skyLineState(bindings, "boundaries", bindings.skyLines.boundaries),
     ecliptic: skyLineState(bindings, "ecliptic", true),
     celestialEquator: skyLineState(bindings, "celestialEquator", true),
+    ...aids,
   };
   return DISPLAY_SWITCH_IDS.flatMap((id) => {
     const place = settings[id]?.place;

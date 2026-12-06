@@ -82,7 +82,7 @@ import { experienceInView, hiddenByView, hiddenWithShownSpans, viewById } from "
 import { cameraIdsOf } from "../presentation/storyPanels";
 import type { RingLook } from "../assets/rings";
 import { baseGlowOf, glowLookOf, markerSettingsOf } from "./bodyDraw";
-import { pointBrightnessOf, pointPxOf, resolveLook } from "./look";
+import { aidLookOf, pointBrightnessOf, pointPxOf, resolveLook } from "./look";
 import {
   applyLook,
   desktopPicturesOf,
@@ -348,6 +348,7 @@ function initialSceneControls(
     featureMinBodyPx: featureMinBodyPxOf(runtime.look),
     ...pointPxOf(runtime.look),
     ...pointBrightnessOf(runtime.look),
+    aidLook: aidLookOf(runtime.look, definition.displaySwitches),
     get selectedObjectId() {
       return selection.id(); // read through: the viewer's one selection, never a copy (an own enumerable property, which the draw rule's `for...in` finds)
     },
@@ -564,6 +565,7 @@ export function App({
     ...pointPxOf(controls.current),
     ...pointBrightnessOf(controls.current),
   }));
+  const [, setAidLook] = useState(controls.current.aidLook);
   const [storyAutoOpen, setStoryAutoOpen] = useState(storyStartOf(storySet).autoOpen);
   const [storyPauseSeconds, setStoryPauseSeconds] = useState(storyStartOf(storySet).pauseSeconds);
   const [panelRequest, setPanelRequest] = useState<{
@@ -992,6 +994,14 @@ export function App({
         setMilkyWayOn(on);
       },
     },
+    aids: {
+      present: new Set(), // no aid parts exist yet in this step
+      look: controls.current.aidLook!,
+      set: (id, on) => {
+        const look = controls.current.aidLook!;
+        setAidLook((controls.current.aidLook = { ...look, [id]: { ...look[id], on } }));
+      },
+    },
     labels: {
       objectIds: labelIdsOf(experience, definition),
       hidden: controls.current.hiddenLabels ?? hiddenLabels,
@@ -1018,6 +1028,7 @@ export function App({
       if (read.sunGlow !== undefined) setGlowShown({ ...controls.current.glowLook! });
       setMarkerPx(read.markerSwapRadiusPx);
       setPointPx({ ...pointPxOf(read), ...pointBrightnessOf(read) });
+      setAidLook(controls.current.aidLook);
       setLoadFade(read.loadFadeSeconds);
       setSkyColoursShown(controls.current.skyColours);
       setLabelStyleShown(controls.current.labelStyle);

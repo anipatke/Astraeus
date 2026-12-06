@@ -26,6 +26,7 @@ import type { OrbitLook } from "../assets/orbitLook";
 import { createOrbitCameraState, type CameraRequest, type OrbitCameraState } from "./CameraController";
 import type { DebugReadout } from "./debugReadout";
 import { FloatingOrigin } from "./floatingOrigin";
+import type { AidLookRead } from "./look";
 import {
   DEFAULT_CAMERA_FAR,
   type CameraReach,
@@ -207,6 +208,8 @@ export interface SceneControls {
   pointMinPx?: number;
   /** Every fixed-point set's brightness, 0 to 2 (live; the look of the same name). Absent: 1. */
   pointBrightness?: number;
+  /** The scale aids' looks (live; the looks of the same names), `on` being each aid switch's state. */
+  aidLook?: AidLookRead;
 }
 
 export type SceneReadout = DebugReadout;

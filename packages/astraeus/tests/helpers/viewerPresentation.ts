@@ -1,4 +1,5 @@
 import type { LookRead } from "../../src/api/look";
+import { aidLookOf } from "../../src/app/look";
 import { DEFAULT_INTERFACE_LOOK } from "../../src/shell/look/interfaceLook";
 
 /** The presentation part of a stand-in viewer reading (the scale, the looks and the switches), for tests that fake a `ViewerControl`. */
@@ -29,6 +30,7 @@ export const FAKE_LOOK: LookRead = {
   pointMaxPx: 6,
   pointMinPx: 1,
   pointBrightness: 1,
+  ...aidLookOf({}, undefined),
 };
 export const FAKE_PRESENTATION = { scale: "true-scale", look: FAKE_LOOK, switches: {} } as const;
 

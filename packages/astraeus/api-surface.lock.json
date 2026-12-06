@@ -3469,6 +3469,26 @@
           "name": "pointBrightness",
           "optional": true,
           "signature": "number | undefined"
+        },
+        {
+          "name": "distanceShells",
+          "optional": true,
+          "signature": "DistanceShellsLook | undefined"
+        },
+        {
+          "name": "boundarySpheres",
+          "optional": true,
+          "signature": "BoundarySpheresLook | undefined"
+        },
+        {
+          "name": "distanceReadout",
+          "optional": true,
+          "signature": "AidLookInput | undefined"
+        },
+        {
+          "name": "floorGrid",
+          "optional": true,
+          "signature": "FloorGridLook | undefined"
         }
       ]
     },
@@ -3566,6 +3586,26 @@
           "name": "pointBrightness",
           "optional": false,
           "signature": "number"
+        },
+        {
+          "name": "distanceShells",
+          "optional": false,
+          "signature": "{ readonly on: boolean; readonly opacity: number; }"
+        },
+        {
+          "name": "boundarySpheres",
+          "optional": false,
+          "signature": "{ readonly on: boolean; readonly opacity: number; }"
+        },
+        {
+          "name": "distanceReadout",
+          "optional": false,
+          "signature": "{ readonly on: boolean; }"
+        },
+        {
+          "name": "floorGrid",
+          "optional": false,
+          "signature": "{ readonly on: boolean; readonly opacity: number; readonly spacing: number; }"
         }
       ]
     },
@@ -3598,6 +3638,74 @@
           "name": "minPx",
           "optional": true,
           "signature": "number | undefined"
+        }
+      ]
+    },
+    "AidLookInput": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "on",
+          "optional": true,
+          "signature": "boolean | undefined"
+        }
+      ]
+    },
+    "DistanceShellsLook": {
+      "kind": "interface",
+      "signature": "AidLookInput",
+      "constructors": [],
+      "members": [
+        {
+          "name": "opacity",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "on",
+          "optional": true,
+          "signature": "boolean | undefined"
+        }
+      ]
+    },
+    "BoundarySpheresLook": {
+      "kind": "interface",
+      "signature": "AidLookInput",
+      "constructors": [],
+      "members": [
+        {
+          "name": "opacity",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "on",
+          "optional": true,
+          "signature": "boolean | undefined"
+        }
+      ]
+    },
+    "FloorGridLook": {
+      "kind": "interface",
+      "signature": "AidLookInput",
+      "constructors": [],
+      "members": [
+        {
+          "name": "opacity",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "spacing",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "on",
+          "optional": true,
+          "signature": "boolean | undefined"
         }
       ]
     },

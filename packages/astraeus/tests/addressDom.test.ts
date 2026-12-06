@@ -216,6 +216,20 @@ describe("the address option through mount and AstraeusScene", () => {
     host.remove();
   });
 
+  it("mount: the aid looks read from the address when it is on (O-112 T-511)", async () => {
+    visit("?shells=off&gridopacity=0.5");
+    const host = document.createElement("div");
+    document.body.append(host);
+    const on = mount(host, new Scene(), { address: true });
+    await drawn(on);
+    expect(on.look!.distanceShells).toEqual({ on: false, opacity: 0.35 });
+    expect(on.look!.floorGrid).toEqual({ on: true, opacity: 0.5, spacing: 1 });
+    act(() => {
+      on.unmount();
+    });
+    host.remove();
+  });
+
   it("AstraeusScene: off by default, on when asked", async () => {
     visit(LINK);
     const scene = new Scene();

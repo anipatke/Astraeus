@@ -4,42 +4,74 @@
     {
       "field": "fps",
       "reason": "frames per second, a rate: no unit suffix fits (O-106 T-489, FrameStatsReading)",
-      "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Yes, approve all three (Recommended)\" for the frame report fields fps, drawnFrames, skippedFrames (O-106 T-489, session orchestrate-o106-20261205)" }
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "reason": "Owner chose \"Yes, approve all three (Recommended)\" for the frame report fields fps, drawnFrames, skippedFrames (O-106 T-489, session orchestrate-o106-20261205)"
+      }
     },
     {
       "field": "drawnFrames",
       "reason": "a count of frames drawn since the previous reading (O-106 T-489, FrameStatsReading)",
-      "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Yes, approve all three (Recommended)\" for the frame report fields fps, drawnFrames, skippedFrames (O-106 T-489, session orchestrate-o106-20261205)" }
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "reason": "Owner chose \"Yes, approve all three (Recommended)\" for the frame report fields fps, drawnFrames, skippedFrames (O-106 T-489, session orchestrate-o106-20261205)"
+      }
     },
     {
       "field": "skippedFrames",
       "reason": "a count of frames the on-demand loop skipped since the previous reading (O-106 T-489, FrameStatsReading)",
-      "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Yes, approve all three (Recommended)\" for the frame report fields fps, drawnFrames, skippedFrames (O-106 T-489, session orchestrate-o106-20261205)" }
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "reason": "Owner chose \"Yes, approve all three (Recommended)\" for the frame report fields fps, drawnFrames, skippedFrames (O-106 T-489, session orchestrate-o106-20261205)"
+      }
     },
     {
       "field": "sizeScale",
       "reason": "a multiplier on a fixed-point set's sizes (a layer drawn N times the look size, so it follows the point-size sliders): a ratio, no unit (O-104 T-479, addFixedPoints)",
-      "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Add the multiplier (Recommended)\" for a general per-set size multiplier so a glow layer follows the point-size sliders (O-104 T-479, session orchestrate-o104-20261205)" }
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "reason": "Owner chose \"Add the multiplier (Recommended)\" for a general per-set size multiplier so a glow layer follows the point-size sliders (O-104 T-479, session orchestrate-o104-20261205)"
+      }
     },
     {
       "field": "index",
       "reason": "a point's position in its own list (0, 1, 2...): an identifier within the set, not a measured quantity, so it has no unit (O-103 T-470, addFixedPoints selectable points)",
-      "approved": { "by": "owner", "at": "2026-12-04", "reason": "Owner chose \"Approve 'index' (Recommended)\" for the experimental fixed-points layer's selectable points (O-103 T-470, branch o103-hyades-renderer-spike)" }
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-04",
+        "reason": "Owner chose \"Approve 'index' (Recommended)\" for the experimental fixed-points layer's selectable points (O-103 T-470, branch o103-hyades-renderer-spike)"
+      }
     },
     {
       "field": "star",
       "reason": "a Hipparcos catalogue number: an identifier, not a measured quantity, so it has no unit (O-065 T-295)",
-      "approved": { "by": "owner", "at": "2026-11-10", "reason": "Owner chose \"Approve it\": a figure names a star by its catalogue number, an identifier with no unit (O-065 T-295)" }
+      "approved": {
+        "by": "owner",
+        "at": "2026-11-10",
+        "reason": "Owner chose \"Approve it\": a figure names a star by its catalogue number, an identifier with no unit (O-065 T-295)"
+      }
     },
     {
       "field": "low",
       "reason": "a position on the app's own axis; the app names the unit in the part's label (O-081 T-337)",
-      "approved": { "by": "owner", "at": "2026-11-21", "reason": "Owner chose \"low / high / value for both (Recommended)\" for the shelf chart and readout tile ranges (O-081 T-337)" }
+      "approved": {
+        "by": "owner",
+        "at": "2026-11-21",
+        "reason": "Owner chose \"low / high / value for both (Recommended)\" for the shelf chart and readout tile ranges (O-081 T-337)"
+      }
     },
     {
       "field": "high",
       "reason": "a position on the app's own axis; the app names the unit in the part's label (O-081 T-337)",
-      "approved": { "by": "owner", "at": "2026-11-21", "reason": "Owner chose \"low / high / value for both (Recommended)\" for the shelf chart and readout tile ranges (O-081 T-337)" }
+      "approved": {
+        "by": "owner",
+        "at": "2026-11-21",
+        "reason": "Owner chose \"low / high / value for both (Recommended)\" for the shelf chart and readout tile ranges (O-081 T-337)"
+      }
     },
     {
       "field": "rate",
@@ -92,7 +124,11 @@
     {
       "field": "pointBrightness",
       "reason": "a brightness multiplier on every fixed-point set (1 = unchanged, 0 to 2): a ratio, no unit (O-106 T-486, look pointBrightness)",
-      "approved": { "by": "owner", "at": "2026-12-05", "reason": "Owner chose \"Yes, approve it (Recommended)\" for the unitless look pointBrightness (O-106 T-486, session orchestrate-o106-20261205)" }
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "reason": "Owner chose \"Yes, approve it (Recommended)\" for the unitless look pointBrightness (O-106 T-486, session orchestrate-o106-20261205)"
+      }
     },
     {
       "field": "brightness",
@@ -105,6 +141,24 @@
     {
       "field": "distance",
       "reason": "CameraPose field names stay (API review, 'would NOT change'); the distance is in the scene's own length unit"
+    },
+    {
+      "field": "opacity",
+      "reason": "a 0 to 1 strength of a scale aid's lines (distanceShells, boundarySpheres, floorGrid looks): a fraction, no unit (O-112 T-511)",
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-06",
+        "reason": "Owner chose \"Yes, approve as unitless (Recommended)\" for opacity and floorGrid.spacing (O-112 T-511, session plan-g036-20261206)"
+      }
+    },
+    {
+      "field": "spacing",
+      "reason": "a multiplier (0.25 to 4) of the host's floorGrid spacingKm: a ratio, no unit (O-112 T-511)",
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-06",
+        "reason": "Owner chose \"Yes, approve as unitless (Recommended)\" for opacity and floorGrid.spacing (O-112 T-511, session plan-g036-20261206)"
+      }
     }
   ],
   "exceptions": [
