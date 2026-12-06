@@ -1,5 +1,5 @@
 {
-  "version": "0.14.4",
+  "version": "0.14.5",
   "root": {
     "Scene": {
       "kind": "class",
@@ -434,7 +434,7 @@
         {
           "name": "value",
           "optional": false,
-          "signature": "string"
+          "signature": "string | readonly string[]"
         }
       ]
     },
@@ -581,7 +581,7 @@
         {
           "name": "facts",
           "optional": true,
-          "signature": "readonly { readonly label: string; readonly value: string; }[] | undefined"
+          "signature": "readonly CardFactInput[] | undefined"
         },
         {
           "name": "texture",
@@ -815,7 +815,7 @@
         {
           "name": "facts",
           "optional": true,
-          "signature": "readonly { readonly label: string; readonly value: string; }[] | undefined"
+          "signature": "readonly CardFactInput[] | undefined"
         },
         {
           "name": "listed",

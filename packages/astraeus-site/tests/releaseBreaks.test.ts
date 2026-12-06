@@ -30,10 +30,7 @@ const REFRESH =
   "node -e to write {version, root} from the lock into fixtures/api-surface-previous.json (docs/RELEASING.md, step 3)";
 
 /** Changes since the last release that ask nothing of a host: each only widens what is accepted or adds to what is there. Name -> why. */
-const NOT_BREAKING = new Map<string, string>([
-  ["SceneBodyRead.facts", "a read returns a list value only where the host gave one (O-110 T-503)"],
-  ["SceneSkyFigureRead.facts", "a read returns a list value only where the host gave one (O-110 T-503)"],
-]);
+const NOT_BREAKING = new Map<string, string>([]);
 
 /** The backticked names in a cell that start with a public root name: `Scene.bodies`, `PacingInput.near.within`. */
 const namesIn = (cell: string): string[] =>
