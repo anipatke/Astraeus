@@ -1,0 +1,41 @@
+---
+id: O-112
+title: Scale aids and switch toggles
+status: planned
+depends_on: [O-111]
+release: G-036
+priority: high
+rank: 1
+---
+
+# O-112: Scale aids and switch toggles
+
+## Outcome
+
+As designed in docs/architecture/scale-aids.md: `switchToggles` (panel block bound both ways to live display switches); four switch ids `distanceShells`, `boundarySpheres`, `distanceReadout`, `floorGrid` whose state is a boolean look read from the address (`shells`, `boundary`, `distances`, `grid`); numeric looks `distanceShells.opacity`, `boundarySpheres.opacity`, `floorGrid.opacity`, `floorGrid.spacing` (params `shellsopacity`, `boundaryopacity`, `gridopacity`, `gridspacing`) drivable by `lookSliders`; four aid factories `distanceShells`, `boundarySphere`, `distanceReadout`, `floorGrid` added with `scene.addParts`, each lazily loaded; `KM_PER_PC` and `AidPlane` exported.
+
+## Why
+
+G-036; the clusters app's "Sizes, sky and scale" panel (owner board decision 2026-12-06: the 3D scale ideas become Astraeus display switches).
+
+## Success Conditions
+
+1. Per part: input checks (`bad-part`, `duplicate-id`), behaviour tests named in each Task, and a README example.
+2. `switchToggles`: a press sets the switch; `handle.setSwitch` moves the toggle; a toggle for an unplaced switch is `bad-part` at build.
+3. Each aid hides with its switch and (boundary sphere) with its set's view; distance shells and the grid read from inside (camera at the Sun) and outside; the readout updates as the camera moves and stays clear at 375x667 and 1280x720.
+4. First-open bytes measured after the core steps; scenes without aids grow only by the shared machinery; any cap raise to the owner with numbers. check-shelf-split proves each aid loads only when imported.
+5. API lock gains only the named additions; CHANGELOG `## 0.15.0`; data peers `>=0.15.0 <0.16.0`; Full Objective Check CLEAR with real-browser probes of each part at both sizes; 0.15.0 published (owner brief: "Then publish"); each part verified from npm.
+
+## Architectural Considerations
+
+docs/architecture/scale-aids.md (contract, files, risks). Guardrails: API-01..07, ARCH-02, ARCH-04, TEST-01..04, STYLE-05, STYLE-07, STYLE-10.
+
+## Decisions
+
+Owner, 2026-12-06: "Yes, build it as recommended (Recommended)" — camelCase switch ids; host-only switches placed "developer"; rings default, "globe" optional; readout as a tile; km + KM_PER_PC; colour as input; aids start on; Labels switch hides aid labels; grid spacing as a multiplier; size cap asked with measured numbers. Version 0.15.0 named in the brief. Standing orchestration rules (branch o112-scale-aids after 0.14.6 is published).
+
+## Boundaries
+
+**In scope:** the five parts, looks, switches, address params, README, CHANGELOG, Design reconciliation, Full Check, release, npm verification.
+
+**Out of scope:** later candidates listed in G-036; clusters repo changes.
