@@ -5,7 +5,7 @@ objective: O-112
 status: in_progress
 stage: build
 check_waiver: {task: T-518, reason: 'Owner said "Yes, build it as recommended (Recommended)" for 0.15.0 (2026-12-06), running O-112 like O-111: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g036-20261206}, recorded_at: '2026-12-06T04:03:45Z'}
-depends_on: [{task: T-517, requires: clear}, {task: T-519, requires: clear}]
+depends_on: [{task: T-517, requires: clear}, {task: T-519, requires: clear}, {task: T-520, requires: clear}]
 owner_validation: {required: true}
 planned_by: {role: planner, session: plan-g036-20261206}
 ---
