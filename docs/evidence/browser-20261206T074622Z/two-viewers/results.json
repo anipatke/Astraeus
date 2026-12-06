@@ -1,0 +1,14 @@
+{
+  "name": "journey-two-viewers",
+  "at": "2026-12-06T07:51:32.460Z",
+  "ok": true,
+  "results": [
+    {
+      "viewport": "desktop"
+    },
+    {
+      "viewport": "phone"
+    }
+  ],
+  "errors": []
+}
