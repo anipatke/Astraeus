@@ -1,0 +1,62 @@
+---
+id: T-507
+title: Fix the three audit bugs hosts can hit
+objective: O-111
+status: planned
+check_waiver: {task: T-507, reason: 'Owner said "Also fix minor bugs and remove dead code as part of 0.14.6" (2026-12-06), running O-111 like O-110: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g035-20261206}, recorded_at: '2026-12-06T02:38:19Z'}
+depends_on: []
+owner_validation: {required: false}
+planned_by: {role: planner, session: plan-g035-20261206}
+---
+
+# Fix the three audit bugs hosts can hit
+
+## Outcome
+
+O-111 Outcome 1: audit rows 1.3, 1.5a, 1.5b, 1.1.
+
+## User Check
+
+None.
+
+## Done When
+
+- 1.3: a scene with a fixed-point set and a panel/view naming a fixed-point id: `scene.panels` and `scene.views` read without throwing (test fails on 0.14.5). The id list comes from one collector shared with `api/assembleScene.ts` (~203-209), not a second hand-kept list in `api/scene.ts` (~381-394).
+- 1.5b: `addBodyFromElements` accepts a date-only (`"2026-12-06"`) and an offset (`"2026-12-06T10:00:00+11:00"`) epoch as `TimeInput` allows, and 1e16 gives the element error code with a named message (no raw RangeError); `core/elementsBody.ts` (~97-112) reads time through `core/timeInput.ts`.
+- 1.5a: `timeInputMs` (core/timeInput.ts ~16-20) refuses a Symbol/object with its named error; extend `packages/astraeus/tests/publicErrorContract.test.ts` (or the file of that name) with a Symbol and 1e16 on time inputs.
+- 1.1: `SkyFiguresView.dispose()` (app/SkyFiguresView.ts ~400-407) frees GPU resources but keeps its group children, as `disposeOwned` does elsewhere; `tests/viewDisposal.test.ts` gains a check that every view listed there keeps its group children after dispose and redraws after reuse (the StrictMode replay path).
+- CHANGELOG: create `## 0.14.6` at the top (above `## 0.14.5 (2026-12-06)`) with Fixed lines and `### Breaking changes in 0.14.6` / `- None`.
+
+## Context Files
+
+`packages/astraeus/src/api/scene.ts` (panels/views getters), `packages/astraeus/src/api/assembleScene.ts`, `packages/astraeus/src/core/elementsBody.ts`, `packages/astraeus/src/core/timeInput.ts`, `packages/astraeus/src/api/planBodies.ts` (~98-103), `packages/astraeus/src/app/SkyFiguresView.ts`, `packages/astraeus/src/app/sceneHooks.ts` (~119-120), `packages/astraeus/tests/viewDisposal.test.ts`, the public error contract test. The verified audit rows (evidence with file:line) are in the audit page https://claude.ai/artifact/FFvLbNcDn1GPUuHidDcJ8H ("Every finding" table); a copy of the verification notes is at `/tmp/claude-1000/-home-user-code-Astraeus/c99413ae-0498-4fec-94dc-3e845206ec36/scratchpad/drafts111/verified.md` (read only the rows named here). `packages/astraeus/CHANGELOG.md` (top only).
+
+## Design References
+
+None beyond the files named.
+
+## Guardrails
+
+API-03, API-05, ARCH-02, TEST-01..04, STYLE-07, STYLE-10.
+
+## Implementation Plan
+
+1. Shared id collector; tests.
+2. Time reader in elementsBody; guard in timeInputMs; tests.
+3. Keep-graph dispose; generic disposal test row; CHANGELOG.
+
+## Boundaries
+
+Only the items named; no public API change; never change an existing test's setup (new cases fine).
+
+## Technical Verification
+
+Focused gates during the build: typecheck, eslint (via `node --require ./tools/lint/use-typescript6.cjs node_modules/eslint/bin/eslint.js`) and prettier on changed files, vitest from the REPO ROOT on added/changed and covering tests plus `grep -rl "<changed module>" packages/*/tests` hits, `apiImports.test.ts`, `lookDrift.test.ts`, the API lock test and `packages/astraeus-site/tests`. No browser runs. Full gate at the Full Objective Check (`docs/agents/verification.md`; `agent-skills/references/check-method.md`).
+
+## Technical Evidence
+
+Pending execution.
+
+## Drift Notes
+
+Record for reconciliation before the Full Check.
