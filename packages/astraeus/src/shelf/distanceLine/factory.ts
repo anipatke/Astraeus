@@ -2,9 +2,8 @@
 // build the scene part. It must not draw: the view (`./View`) loads through `load()` only for a scene that adds the line.
 import type { LabelInput } from "../../api/labelInput";
 import type { BodyId } from "../../core/body";
-import { KM_PER_LY, KM_PER_PC } from "../../core/constants";
 import type { FixedPointsLayer } from "../../app/experienceDefinition";
-import { meanKm, scenePart, type Vec3 } from "../aidPart";
+import { formatDistance, meanKm, scenePart, type Vec3 } from "../aidPart";
 import { isPlainObject } from "../../api/plainObject";
 import { badPart, checkedColour, checkedId, checkedInput, checkedText, type ScenePart } from "../part";
 
@@ -37,13 +36,7 @@ export interface DistanceLineData {
   readonly color: string;
 }
 
-/** The distance in the unit, as "153 light-years": whole at or above 10, one decimal below, singular for 1. */
-export function formatDistance(km: number, units: "ly" | "pc"): string {
-  const value = km / (units === "ly" ? KM_PER_LY : KM_PER_PC);
-  const shown = value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
-  const name = units === "ly" ? "light-year" : "parsec";
-  return `${shown} ${name}${shown === 1 ? "" : "s"}`;
-}
+export { formatDistance };
 
 /** Where the two ends stand: the one body both are measured from and each end's offset from it, EQJ km; undefined while a set is missing or the ends stand about different bodies. */
 export function distanceEnds(

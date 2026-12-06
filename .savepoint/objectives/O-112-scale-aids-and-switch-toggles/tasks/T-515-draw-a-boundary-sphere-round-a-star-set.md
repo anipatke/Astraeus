@@ -67,6 +67,8 @@ Commands (repo root): `npm run typecheck` clean; eslint (use-typescript6) on 9 c
 
 Files changed: new `src/shelf/boundarySphere/{factory.ts,View.ts}`, `tests/boundarySphere.test.ts`; modified `src/app/aidContract.ts` (`labelsAt`), `src/api/assembleScene.ts`, `src/api/index.ts`, `src/shelf/aid.ts`, `src/shelf/aidPart.ts` (`meanKm` moved here, re-exported by `aid.ts`), `tools/check-shelf-split.mjs`, README, CHANGELOG, `api-surface.lock.json`.
 
+Owner review (2026-12-06): "todal radius needs a number too". The name now shows the radius ("Tidal radius · 33 light-years", or "33 light-years" with no label) and `units?: "ly" | "pc"` is checked like `distanceLine`; both share `formatDistance` (moved to `src/shelf/aidPart.ts`, re-exported from the distanceLine factory). Test rows added in `tests/boundarySphere.test.ts`; two existing assertions (the label text, and "none without a label") changed to the new text.
+
 Limitations: no browser run, nobody has seen it on screen (edge-lit look, ring opacity = 2 x sphere opacity, capped at 1, is my choice); radius and centre exact only under linear scale policies; a `set` naming a body set rather than a fixed-point set passes the build check and the sphere stands about the scene's centre; no new API-04 allowlist entry was needed.
 
 ## Drift Notes

@@ -3,7 +3,16 @@
 import type { LabelInput } from "../../api/labelInput";
 import type { AidPlane } from "../../app/aidContract";
 import type { FixedPointsLayer } from "../../app/experienceDefinition";
-import { checkedPlane, checkedPositive, meanKm, onRing, planeBasis, scenePart, type Vec3 } from "../aidPart";
+import {
+  checkedPlane,
+  checkedPositive,
+  formatDistance,
+  meanKm,
+  onRing,
+  planeBasis,
+  scenePart,
+  type Vec3,
+} from "../aidPart";
 import { badPart, checkedColour, checkedId, checkedInput, checkedText, type ScenePart } from "../part";
 
 /** What `boundarySphere` takes. */
@@ -14,8 +23,10 @@ export interface BoundarySphereInput {
   readonly set: string;
   /** Sphere radius, km. */
   readonly radiusKm: number;
-  /** Name drawn on the sphere's equator; none when absent. */
+  /** Name drawn on the equator before the radius, as "Tidal radius · 33 light-years"; the radius alone when absent. */
   readonly label?: string;
+  /** Unit of the radius in the text: "ly" (default) or "pc". */
+  readonly units?: "ly" | "pc";
   /** Centre, EQJ km from the set's centre body (default: the middle of the set's points). */
   readonly centerKm?: readonly [number, number, number];
   /** Plane of the equator ring, default "equatorial". */
@@ -41,6 +52,9 @@ export function boundarySphere(input: BoundarySphereInput): ScenePart<"boundaryS
   const set = checkedText(fields.set, who, "set");
   const radiusKm = checkedPositive(fields.radiusKm, who, "radiusKm");
   const label = fields.label === undefined ? undefined : checkedText(fields.label, who, "label");
+  const units = fields.units ?? "ly";
+  if (units !== "ly" && units !== "pc") throw badPart(who, `units must be "ly" or "pc" (got ${JSON.stringify(units)})`);
+  const text = `${label === undefined ? "" : `${label} · `}${formatDistance(radiusKm, units)}`;
   const km = fields.centerKm;
   if (
     km !== undefined &&
@@ -61,13 +75,12 @@ export function boundarySphere(input: BoundarySphereInput): ScenePart<"boundaryS
   /** The name stands on the equator at the plane's `u`, about the set's centre body and the middle of its points unless `centerKm` is given. */
   const labelsAt = (setOf: (id: string) => FixedPointsLayer | undefined = () => undefined): readonly LabelInput[] => {
     const layer = setOf(set);
-    if (label === undefined) return [];
     const from = centerKm ?? (layer === undefined ? [0, 0, 0] : meanKm(layer.positionsKm));
     const at = onRing(radiusKm, basis, 0);
     return [
       {
         id: `${id}-label`,
-        label,
+        label: text,
         color,
         labelPriority: 30,
         anchor: {

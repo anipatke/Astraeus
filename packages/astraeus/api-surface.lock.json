@@ -2281,6 +2281,11 @@
           "signature": "string | undefined"
         },
         {
+          "name": "units",
+          "optional": true,
+          "signature": "\"ly\" | \"pc\" | undefined"
+        },
+        {
           "name": "centerKm",
           "optional": true,
           "signature": "readonly [number, number, number] | undefined"

@@ -14,6 +14,7 @@ import { eqjToRenderVector, type RenderVector } from "../src/app/renderCoordinat
 import type { PlacedScene } from "../src/app/sceneFrame";
 import { hiddenByView, viewById } from "../src/app/viewHiding";
 import type { BodyId } from "../src/core/body";
+import { KM_PER_LY } from "../src/core/constants";
 import { trueScale } from "../src/presentation/scalePolicy";
 import { planeBasis } from "../src/shelf/aid";
 import { makeContext, T0 } from "./helpers/frameContext";
@@ -76,6 +77,7 @@ describe("boundarySphere refuses bad input at the call (bad-part)", () => {
     ["radius NaN", () => sphere({ radiusKm: Number.NaN }), "radiusKm must be a finite number above 0"],
     ["radius missing", () => sphere({ radiusKm: undefined }), "radiusKm must be a finite number above 0"],
     ["blank label", () => sphere({ label: " " }), "label"],
+    ["unknown units", () => sphere({ units: "au" }), 'units must be "ly" or "pc"'],
     ["centre of two numbers", () => sphere({ centerKm: [1, 2] }), "centerKm must be three finite numbers"],
     ["centre with NaN", () => sphere({ centerKm: [1, 2, Number.NaN] }), "centerKm must be three finite numbers"],
     ["unknown plane", () => sphere({ plane: "horizon" }), "plane must be one of"],
@@ -113,11 +115,25 @@ describe("boundarySphere in a scene", () => {
     const k = (id: string) =>
       definitionOf(scene().addParts([sphere({ label: "30 pc" })])).labels!.filter((l) => l.id === id);
     const [label] = k("edge-label");
-    expect(label!.label).toBe("30 pc");
+    expect(label!.label).toBe("30 pc · 0 light-years");
     expect(label!.anchor).toMatchObject({ plane: "EQJ", center: "sun", positionKm: [1e6 + 1e6, 2e6, 0] });
     const given = definitionOf(scene().addParts([sphere({ label: "x", centerKm: [0, 0, 5e6] })])).labels!;
     expect(given.find((l) => l.id === "edge-label")!.anchor).toMatchObject({ positionKm: [1e6, 0, 5e6] });
-    expect(definitionOf(scene().addParts([sphere()])).labels ?? []).toEqual([]);
+    expect(definitionOf(scene().addParts([sphere()])).labels!.find((l) => l.id === "edge-label")!.label).toBe(
+      "0 light-years",
+    );
+  });
+
+  const textRows: [string, Record<string, unknown>, string][] = [
+    ["label and units default", { label: "Tidal radius", radiusKm: 33 * KM_PER_LY }, "Tidal radius · 33 light-years"],
+    ["no label", { radiusKm: 33 * KM_PER_LY }, "33 light-years"],
+    ["pc", { radiusKm: 10 * KM_PER_PC, units: "pc" }, "10 parsecs"],
+    ["label and pc", { label: "Edge", radiusKm: 1 * KM_PER_PC, units: "pc" }, "Edge · 1 parsec"],
+    ["under 10 ly", { radiusKm: 2.54 * KM_PER_LY }, "2.5 light-years"],
+  ];
+  it.each(textRows)("text of the name: %s", (_n, input, text) => {
+    const labels = definitionOf(scene().addParts([sphere(input)])).labels!;
+    expect(labels.find((l) => l.id === "edge-label")!.label).toBe(text);
   });
 
   it("hides where the view hides its set, and shows where the set shows (through hiddenByView)", () => {

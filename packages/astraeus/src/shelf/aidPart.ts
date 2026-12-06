@@ -1,6 +1,7 @@
 // The factory side of the scale aids (scale-aids note, "Shared inputs"). Job: what an aid factory needs at the call, with no drawing: the descriptor maker `scenePart` (which carries
 // the lazy loader of the shared aid stage), the plane bases and ring points in EQJ km (an aid's labels are placed at the call), and the input checks the aids share. The engine entry
 // re-exports the factories, so this file is the most of the aids it reaches; the drawing (`shelf/aid.ts`, each aid's view) loads only through `load()`.
+import { KM_PER_LY, KM_PER_PC } from "../core/constants";
 import { galacticAxes } from "../assets/sky";
 import { createOrbTwoBodyAdapter } from "../core/twoBodyAdapter";
 import type { AidPlane, SceneAidPart } from "../app/aidContract";
@@ -64,4 +65,12 @@ export function meanKm(positionsKm: Float64Array): Vec3 {
   const count = positionsKm.length / 3;
   for (let i = 0; i < positionsKm.length; i += 1) sum[i % 3]! += positionsKm[i]!;
   return count === 0 ? [0, 0, 0] : [sum[0]! / count, sum[1]! / count, sum[2]! / count];
+}
+
+/** A distance in the unit, as "153 light-years": whole at or above 10, one decimal below, singular for 1. */
+export function formatDistance(km: number, units: "ly" | "pc"): string {
+  const value = km / (units === "ly" ? KM_PER_LY : KM_PER_PC);
+  const shown = value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
+  const name = units === "ly" ? "light-year" : "parsec";
+  return `${shown} ${name}${shown === 1 ? "" : "s"}`;
 }
