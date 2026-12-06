@@ -2240,72 +2240,12 @@
         {
           "name": "switch",
           "optional": false,
-          "signature": "\"orbitLines\" | \"labels\" | \"milkyWay\" | \"skyFigures\" | \"skyBoundaries\" | \"ecliptic\" | \"celestialEquator\" | \"distanceShells\" | \"boundarySpheres\" | \"distanceReadout\" | \"floorGrid\""
+          "signature": "\"orbitLines\" | \"labels\" | \"milkyWay\" | \"skyFigures\" | \"skyBoundaries\" | \"ecliptic\" | \"celestialEquator\" | \"boundarySpheres\""
         },
         {
           "name": "label",
           "optional": true,
           "signature": "string | undefined"
-        }
-      ]
-    },
-    "distanceShells": {
-      "kind": "function",
-      "signature": "distanceShells(input: DistanceShellsInput): ScenePart<\"distanceShells\">",
-      "constructors": [],
-      "members": []
-    },
-    "DistanceShellsInput": {
-      "kind": "interface",
-      "signature": "",
-      "constructors": [],
-      "members": [
-        {
-          "name": "id",
-          "optional": false,
-          "signature": "string"
-        },
-        {
-          "name": "center",
-          "optional": true,
-          "signature": "string | BodyRef | undefined"
-        },
-        {
-          "name": "shells",
-          "optional": false,
-          "signature": "readonly DistanceShellInput[]"
-        },
-        {
-          "name": "plane",
-          "optional": true,
-          "signature": "AidPlane | undefined"
-        },
-        {
-          "name": "form",
-          "optional": true,
-          "signature": "\"ring\" | \"globe\" | undefined"
-        },
-        {
-          "name": "color",
-          "optional": true,
-          "signature": "string | undefined"
-        }
-      ]
-    },
-    "DistanceShellInput": {
-      "kind": "interface",
-      "signature": "",
-      "constructors": [],
-      "members": [
-        {
-          "name": "radiusKm",
-          "optional": false,
-          "signature": "number"
-        },
-        {
-          "name": "label",
-          "optional": false,
-          "signature": "string"
         }
       ]
     },
@@ -2356,105 +2296,6 @@
           "signature": "string | undefined"
         }
       ]
-    },
-    "distanceReadout": {
-      "kind": "function",
-      "signature": "distanceReadout(input: DistanceReadoutInput): TilePart",
-      "constructors": [],
-      "members": []
-    },
-    "DistanceReadoutInput": {
-      "kind": "interface",
-      "signature": "",
-      "constructors": [],
-      "members": [
-        {
-          "name": "id",
-          "optional": false,
-          "signature": "string"
-        },
-        {
-          "name": "label",
-          "optional": true,
-          "signature": "string | undefined"
-        },
-        {
-          "name": "targets",
-          "optional": false,
-          "signature": "readonly DistanceReadoutTarget[]"
-        },
-        {
-          "name": "units",
-          "optional": true,
-          "signature": "\"pc-ly\" | \"pc\" | \"ly\" | undefined"
-        }
-      ]
-    },
-    "DistanceReadoutTarget": {
-      "kind": "interface",
-      "signature": "",
-      "constructors": [],
-      "members": [
-        {
-          "name": "id",
-          "optional": false,
-          "signature": "string"
-        },
-        {
-          "name": "label",
-          "optional": false,
-          "signature": "string"
-        }
-      ]
-    },
-    "floorGrid": {
-      "kind": "function",
-      "signature": "floorGrid(input: FloorGridInput): ScenePart<\"floorGrid\">",
-      "constructors": [],
-      "members": []
-    },
-    "FloorGridInput": {
-      "kind": "interface",
-      "signature": "",
-      "constructors": [],
-      "members": [
-        {
-          "name": "id",
-          "optional": false,
-          "signature": "string"
-        },
-        {
-          "name": "plane",
-          "optional": true,
-          "signature": "AidPlane | undefined"
-        },
-        {
-          "name": "center",
-          "optional": true,
-          "signature": "FloorGridCenterInput | undefined"
-        },
-        {
-          "name": "spacingKm",
-          "optional": false,
-          "signature": "number"
-        },
-        {
-          "name": "cells",
-          "optional": true,
-          "signature": "number | undefined"
-        },
-        {
-          "name": "color",
-          "optional": true,
-          "signature": "string | undefined"
-        }
-      ]
-    },
-    "FloorGridCenterInput": {
-      "kind": "type",
-      "signature": "{ readonly body: BodyId } | { readonly set: string } | { readonly positionKm: readonly [number, number, number]; readonly plane: \"EQJ\"; readonly center?: BodyId }",
-      "constructors": [],
-      "members": []
     },
     "actions": {
       "kind": "function",
@@ -3747,24 +3588,9 @@
           "signature": "number | undefined"
         },
         {
-          "name": "distanceShells",
-          "optional": true,
-          "signature": "DistanceShellsLook | undefined"
-        },
-        {
           "name": "boundarySpheres",
           "optional": true,
           "signature": "BoundarySpheresLook | undefined"
-        },
-        {
-          "name": "distanceReadout",
-          "optional": true,
-          "signature": "AidLookInput | undefined"
-        },
-        {
-          "name": "floorGrid",
-          "optional": true,
-          "signature": "FloorGridLook | undefined"
         }
       ]
     },
@@ -3864,24 +3690,9 @@
           "signature": "number"
         },
         {
-          "name": "distanceShells",
-          "optional": false,
-          "signature": "{ readonly on: boolean; readonly opacity: number; }"
-        },
-        {
           "name": "boundarySpheres",
           "optional": false,
           "signature": "{ readonly on: boolean; readonly opacity: number; }"
-        },
-        {
-          "name": "distanceReadout",
-          "optional": false,
-          "signature": "{ readonly on: boolean; }"
-        },
-        {
-          "name": "floorGrid",
-          "optional": false,
-          "signature": "{ readonly on: boolean; readonly opacity: number; readonly spacing: number; }"
         }
       ]
     },
@@ -3929,23 +3740,6 @@
         }
       ]
     },
-    "DistanceShellsLook": {
-      "kind": "interface",
-      "signature": "AidLookInput",
-      "constructors": [],
-      "members": [
-        {
-          "name": "opacity",
-          "optional": true,
-          "signature": "number | undefined"
-        },
-        {
-          "name": "on",
-          "optional": true,
-          "signature": "boolean | undefined"
-        }
-      ]
-    },
     "BoundarySpheresLook": {
       "kind": "interface",
       "signature": "AidLookInput",
@@ -3953,28 +3747,6 @@
       "members": [
         {
           "name": "opacity",
-          "optional": true,
-          "signature": "number | undefined"
-        },
-        {
-          "name": "on",
-          "optional": true,
-          "signature": "boolean | undefined"
-        }
-      ]
-    },
-    "FloorGridLook": {
-      "kind": "interface",
-      "signature": "AidLookInput",
-      "constructors": [],
-      "members": [
-        {
-          "name": "opacity",
-          "optional": true,
-          "signature": "number | undefined"
-        },
-        {
-          "name": "spacing",
           "optional": true,
           "signature": "number | undefined"
         },

@@ -379,25 +379,23 @@ describe("the four sky-line switches (O-065 T-295)", () => {
   });
 });
 
-// O-112 T-511: the four scale-aid switches. No aid parts exist yet, so the rule is tested directly: a switch shows only when an aid of its kind is present.
+// O-112 T-511: the scale-aid switch (the boundary spheres' only since T-519). The rule is tested directly: the switch shows only when an aid of its kind is present.
 describe("aid switches", () => {
-  const AIDS = ["distanceShells", "boundarySpheres", "distanceReadout", "floorGrid"] as const;
-  const LABELS = ["Distance rings", "Boundary spheres", "Distances", "Floor grid"];
-  const bindings = (
-    present: readonly (typeof AIDS)[number][],
-    look: Partial<Record<(typeof AIDS)[number], boolean>> = {},
-  ) => {
+  const bindings = (present: boolean, on = true) => {
     const writes: [string, boolean][] = [];
     const quiet = { present: false, look: { orbitsOn: true, baseOn: true, arcOn: true }, set: () => undefined };
     const full = aidLookOf({}, undefined);
-    const aidLook = Object.fromEntries(AIDS.map((id) => [id, { ...full[id], on: look[id] ?? true }])) as typeof full;
     const result: SwitchBindings = {
-      settings: Object.fromEntries(AIDS.map((id) => [id, { place: "panel" }])),
+      settings: { boundarySpheres: { place: "panel" } },
       skyLines: noSkyLines,
       orbit: quiet,
       moons: quiet,
       sky: { present: false, on: false, set: () => undefined },
-      aids: { present: new Set(present), look: aidLook, set: (id, on) => void writes.push([id, on]) },
+      aids: {
+        present: new Set(present ? (["boundarySpheres"] as const) : []),
+        look: { boundarySpheres: { ...full.boundarySpheres, on } },
+        set: (id, value) => void writes.push([id, value]),
+      },
       labels: {
         objectIds: [],
         hidden: new Set(),
@@ -409,28 +407,25 @@ describe("aid switches", () => {
     };
     return { result, writes };
   };
-  it("shows nowhere while the scene has no aid of that kind", () => {
-    expect(displaySwitchItems(bindings([]).result).filter((item) => AIDS.includes(item.id as never))).toEqual([]);
+  it("shows nowhere while the scene has no boundary sphere", () => {
+    expect(displaySwitchItems(bindings(false).result)).toEqual([]);
   });
-  it("shows each present kind with its label, on by default, and a press sets the opposite", () => {
-    const { result, writes } = bindings([...AIDS]);
+  it("shows with its label, on by default, and a press sets the opposite", () => {
+    const { result, writes } = bindings(true);
     const items = displaySwitchItems(result);
-    expect(items.map((item) => [item.id, item.label, item.on])).toEqual(AIDS.map((id, i) => [id, LABELS[i], true]));
-    items[3]!.onToggle();
-    expect(writes).toEqual([["floorGrid", false]]);
+    expect(items.map((item) => [item.id, item.label, item.on])).toEqual([
+      ["boundarySpheres", "Boundary spheres", true],
+    ]);
+    items[0]!.onToggle();
+    expect(writes).toEqual([["boundarySpheres", false]]);
   });
-  it("shows only the kinds present, and a start with on: false reads off", () => {
-    const items = displaySwitchItems(bindings(["floorGrid"], { floorGrid: false }).result);
-    expect(items.map((item) => [item.id, item.on])).toEqual([["floorGrid", false]]);
+  it("a start with on: false reads off", () => {
+    expect(displaySwitchItems(bindings(true, false).result).map((item) => [item.id, item.on])).toEqual([
+      ["boundarySpheres", false],
+    ]);
   });
-  it("setSwitches accepts the four ids with place, label and on: false", () => {
-    const scene = base().setSwitches({
-      floorGrid: { place: "developer", on: false },
-      distanceShells: { place: "panel", label: "Rings" },
-    });
-    expect(definitionOf(scene).displaySwitches).toMatchObject({
-      floorGrid: { on: false },
-      distanceShells: { label: "Rings" },
-    });
+  it("setSwitches accepts the id with place, label and on: false", () => {
+    const scene = base().setSwitches({ boundarySpheres: { place: "developer", label: "Spheres", on: false } });
+    expect(definitionOf(scene).displaySwitches).toMatchObject({ boundarySpheres: { on: false, label: "Spheres" } });
   });
 });

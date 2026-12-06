@@ -52,8 +52,7 @@ function fakeView(changed = false) {
 const part = (over: Partial<SceneAidPart> = {}): SceneAidPart => ({
   kind: "sceneAid",
   id: "rings",
-  switch: "distanceShells",
-  refs: [],
+  switch: "boundarySpheres",
   load: async () => () => fakeView(),
   stage: () => import("../src/app/aidStage"),
   ...over,
@@ -74,7 +73,7 @@ function stage(
   return { ctx, view, aid };
 }
 
-const off = (id: "distanceShells" | "floorGrid") => {
+const off = (id: "boundarySpheres") => {
   const look = aidLookOf({}, undefined);
   return { ...look, [id]: { ...look[id], on: false } };
 };
@@ -86,12 +85,12 @@ describe("the aid frame stage (placeAids)", () => {
     expect(shown.view.group.visible).toBe(true);
     expect(shown.view.frames).toHaveLength(1);
     expect(shown.view.frames[0]!.timeUtcMs).toBe(T0);
-    const hidden = stage(part(), { aidLook: off("distanceShells") });
+    const hidden = stage(part(), { aidLook: off("boundarySpheres") });
     placeAids(hidden.ctx, T0, placed);
     expect(hidden.view.group.visible).toBe(false);
     expect(hidden.view.frames).toHaveLength(0);
     // Another aid kind's switch does not touch it.
-    const other = stage(part(), { aidLook: off("floorGrid") });
+    const other = stage(part({ switch: "anotherAid" }), { aidLook: off("boundarySpheres") });
     placeAids(other.ctx, T0, placed);
     expect(other.view.group.visible).toBe(true);
   });
@@ -125,7 +124,7 @@ describe("the aid frame stage (placeAids)", () => {
 
   it("hides an aid's labels with it and shows them again when it shows", () => {
     const { ctx } = stage(part({ labels: [label("rings-1"), label("rings-2")] }), {
-      aidLook: off("distanceShells"),
+      aidLook: off("boundarySpheres"),
       hiddenLabels: new Set(["earth"]),
     });
     placeAids(ctx, T0, placed);
@@ -202,13 +201,8 @@ describe("scene aids through addParts and the build", () => {
     return undefined;
   };
 
-  it("refuses at build (prepare, where the aids load) an aid that names or follows an object the scene does not hold (bad-part)", async () => {
-    await expect(
-      definitionOf(sceneWith(part({ refs: ["earth"], follows: "sun" }))).prepare!(),
-    ).resolves.toBeUndefined();
-    await expect(definitionOf(sceneWith(part({ refs: ["nowhere"] }))).prepare!()).rejects.toMatchObject({
-      code: "bad-part",
-    });
+  it("refuses at build (prepare, where the aids load) an aid that follows an object the scene does not hold (bad-part)", async () => {
+    await expect(definitionOf(sceneWith(part({ follows: "sun" }))).prepare!()).resolves.toBeUndefined();
     await expect(definitionOf(sceneWith(part({ follows: "nowhere" }))).prepare!()).rejects.toMatchObject({
       code: "bad-part",
     });

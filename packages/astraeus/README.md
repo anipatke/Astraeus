@@ -128,57 +128,25 @@ A sky-only viewer (Look out and its switches, no orbit-camera buttons): `scene.c
 
 ### Scale aids
 
-Scene parts that help a reader judge distance, added with `scene.addParts` like the shelf parts. Each kind shows while its display switch is on (it starts on; pass `on: false` to `setSwitches` to start it off, or place it `"developer"` and toggle it from a `switchToggles` block). Its drawing code loads only for a scene that adds one. Distances are in km; `KM_PER_PC` converts parsecs. A body, set or target an aid names that the scene does not hold, or a `set` that is not a fixed-point set (`addFixedPoints`), is `bad-part` when the scene is built.
+A scale aid is a scene part that helps a reader judge distance, added with `scene.addParts` like the shelf parts. It shows while its display switch is on (it starts on; pass `on: false` to `setSwitches` to start it off, or place it `"developer"` and toggle it from a `switchToggles` block). Its drawing code loads only for a scene that adds one. Distances are in km; `KM_PER_PC` converts parsecs.
 
-| Factory | What it draws | Switch and looks |
-|---|---|---|
-| `distanceShells({ id, shells: [{ radiusKm, label }], center?, plane?, form?, color? })` | Rings at given distances about a body (default the scene's centre), in the `"equatorial"`, `"ecliptic"` or `"galactic"` plane; `form: "globe"` draws three great circles per distance. Each ring is named at four points, each ring's names turned 22.5 degrees from the ring inside it, so every distance reads from inside. | `distanceShells`; `distanceShells.opacity` |
-| `floorGrid({ id, spacingKm, cells?, center?, plane?, color? })` | A square grid of `cells` (4 to 80, default 24) cells in a plane, about a body, a fixed-point set's middle or a point, fading toward its rim and away from the camera. | `floorGrid`; `floorGrid.opacity`, `floorGrid.spacing` (multiplies `spacingKm`) |
-| `boundarySphere({ id, set, radiusKm, label?, centerKm?, plane?, color? })` | An edge-lit sphere round a fixed-point set (default centred on the middle of its points, or `centerKm` from the set's centre body), with an equator ring in `plane` and an optional name. It hides in a view that hides the set. | `boundarySpheres`; `boundarySpheres.opacity` |
-| `distanceReadout({ id, label?, targets, units? })` | A readout tile with the camera's live distance from one to three scene objects ("27 pc · 88 ly from the core"; au under 0.01 pc, "—" when the scale is not linear). At most one tile shows in a view. | `distanceReadout` |
+`boundarySphere({ id, set, radiusKm, label?, centerKm?, plane?, color? })` draws an edge-lit sphere round a fixed-point set (`addFixedPoints`), centred on the middle of its points (or `centerKm` from the set's centre body), with an equator ring in the `"equatorial"` (default), `"ecliptic"` or `"galactic"` plane and an optional name. It hides in a view that hides the set; a `set` that is not a fixed-point set in the scene is `bad-part` when the scene is built. Its switch is `boundarySpheres`, its look `boundarySpheres.opacity`.
 
-The example adds all four to a scene holding a fixed-point set `"cluster"`, keeps their switches out of the bar (`"developer"`; the grid starts off) and gives the reader one panel with a toggle for each and sliders for their looks:
+`switchToggles({ id, switches: [{ switch, label? }] })` is a panel block with a button for each named display switch, bound both ways to the viewer's switches (the same path as `handle.setSwitch`); a switch the scene did not place with `setSwitches` is `bad-part` when the scene is built. The example keeps the sphere's switch out of the bar and gives the reader a panel with its toggle and an opacity slider:
 
 ```js
-import { boundarySphere, distanceReadout, distanceShells, floorGrid, KM_PER_PC, lookSliders, panel, switchToggles } from "astraeus";
+import { boundarySphere, KM_PER_PC, lookSliders, panel, switchToggles } from "astraeus";
 
-scene.setSwitches({
-  distanceShells: { place: "developer" },
-  floorGrid: { place: "developer", on: false },
-  boundarySpheres: { place: "developer" },
-  distanceReadout: { place: "developer" },
-});
+scene.setSwitches({ boundarySpheres: { place: "developer" } });
 scene.addParts([
-  distanceShells({
-    id: "rings",
-    plane: "galactic",
-    shells: [10, 20, 30].map((pc) => ({ radiusKm: pc * KM_PER_PC, label: `${pc} pc` })),
-  }),
-  floorGrid({ id: "grid", plane: "galactic", spacingKm: 5 * KM_PER_PC }),
   boundarySphere({ id: "edge", set: "cluster", radiusKm: 10 * KM_PER_PC, label: "10 pc" }),
-  distanceReadout({ id: "far", targets: [{ id: "sun", label: "the Sun" }] }),
   panel({
     id: "scale",
     button: { label: "Scale aids", shortLabel: "Scale" },
     title: "Scale aids",
     blocks: [
-      switchToggles({
-        id: "aid-toggles",
-        switches: [
-          { switch: "distanceShells" },
-          { switch: "floorGrid" },
-          { switch: "boundarySpheres" },
-          { switch: "distanceReadout" },
-        ],
-      }),
-      lookSliders({
-        id: "aid-sliders",
-        sliders: [
-          { look: "distanceShells.opacity", label: "Ring opacity" },
-          { look: "boundarySpheres.opacity", label: "Sphere opacity" },
-          { look: "floorGrid.spacing", label: "Grid spacing" },
-        ],
-      }),
+      switchToggles({ id: "aid-toggles", switches: [{ switch: "boundarySpheres", label: "Sphere" }] }),
+      lookSliders({ id: "aid-sliders", sliders: [{ look: "boundarySpheres.opacity", label: "Sphere opacity" }] }),
     ],
   }),
 ]);
@@ -387,9 +355,8 @@ Behaviour change from 0.7.0: 0.7.0 read these parameters and wrote the address w
 | `loadfade` | Seconds the loading cover fades | number 0 to 3 | yes | no |
 | `pointmax`, `pointmin` | Fixed-point size in pixels at weight 1 and 0 | numbers 0 to 32 (the smaller draws weight 0) | yes | no |
 | `pointbrightness` | How bright every fixed-point set draws, glow layers included | number 0 to 2 (default 1) | yes | no |
-| `shells`, `boundary`, `distances`, `grid` | The distance rings, boundary spheres, distance readout and floor grid switches (an aid shows only when the scene added one of that kind) | `on` or `off` (default on) | yes | no |
-| `shellsopacity`, `boundaryopacity`, `gridopacity` | Opacity of the rings, the spheres and the floor grid | numbers 0 to 1 (defaults 0.35, 0.25, 0.3) | yes | no |
-| `gridspacing` | Floor grid spacing, a multiplier of the grid's own | number 0.25 to 4 (default 1) | yes | no |
+| `boundary` | The boundary spheres switch (shows only when the scene added a `boundarySphere`) | `on` or `off` (default on) | yes | no |
+| `boundaryopacity` | Opacity of the boundary spheres | number 0 to 1 (default 0.25) | yes | no |
 | `desktop` | Larger desktop pictures on a wide screen; a body's picture is fetched only once the body is first drawn as a disc, so a Sun that stays a glow never loads its picture | `on` or `off` | yes | no |
 
 The Sun's glow also has two looks set with `scene.setLook` or the address parameters `sunglowfalloff` and `sunglowmin`: `sunGlow.falloff` (`"fixed"`, the default, or `"distance"`, which shrinks the glow with the camera's distance from the Sun past 1 parsec) and `sunGlow.minPx` (pixels, 0 to 400, default 4: the least the glow shrinks to). Both are read back in `handle.look.sunGlow`; a Sun-size slider is `lookSliders({ id: "sun", sliders: [{ look: "sunGlow.sizePx", label: "Sun size" }, { look: "sunGlow.minPx", label: "Smallest Sun" }] })`.

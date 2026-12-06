@@ -9,7 +9,6 @@ import type { FixedPointsLayer } from "./experienceDefinition";
 import type { FloatingOrigin } from "./floatingOrigin";
 import type { AidLookRead } from "./look";
 import type { RenderVector } from "./renderCoordinates";
-import type { ShelfCell } from "./shelfContract";
 
 /** The plane an aid lies in: "galactic" (the galactic plane), "ecliptic" (the ecliptic, J2000) or "equatorial" (the celestial equator, J2000). */
 export type AidPlane = "galactic" | "ecliptic" | "equatorial";
@@ -22,8 +21,6 @@ export interface SceneAidPart {
   readonly switch: string;
   /** An object id the aid goes with: a view that hides that object hides the aid. Absent: none. */
   readonly follows?: string;
-  /** The scene object ids the aid names; one the scene does not hold is `bad-part` when the scene is built. */
-  readonly refs: readonly string[];
   /** The ids the aid names as fixed-point sets (`Scene.addFixedPoints`); one that is not such a set is `bad-part` when the scene is built. Absent: none. */
   readonly sets?: readonly string[];
   /** Host labels the aid places (a fixed point without `center` stands about the scene's centre); they join the one label layer and hide with the aid. Absent: none. */
@@ -53,8 +50,6 @@ export interface AidFrame {
   readonly heightPx: number;
   /** The render-frame up vector in force. */
   readonly up: RenderVector;
-  /** A shelf block's cell for this viewer, or undefined (a tile's scene half writes it). */
-  readonly cell?: (id: string) => ShelfCell | undefined;
 }
 
 /** One viewer's drawing of one aid. */

@@ -143,7 +143,7 @@
     {
       "export": "switchToggles",
       "name": "Switch toggles",
-      "purpose": "Buttons that turn the scene's display switches on and off from a panel of your own, such as its labels or its distance rings.",
+      "purpose": "Buttons that turn the scene's display switches on and off from a panel of your own, such as its labels or its boundary spheres.",
       "example": "a \"Layers\" button that opens a button for the labels, which hides and shows them and follows your page when it does the same.",
       "uses": [
         {
@@ -193,18 +193,6 @@
         {
           "job": "readout",
           "text": "Keep one live number in view without opening a panel: on a phone it is a one-line strip that opens the full tile when tapped."
-        }
-      ]
-    },
-    {
-      "export": "distanceReadout",
-      "name": "Distance readout",
-      "purpose": "A ready-made readout tile that keeps the camera's distance from one to three objects in view, worked out live as the visitor flies.",
-      "example": "a tile that says how far the camera is from a star cluster's core, in parsecs and light years, with the Sun's distance beneath it.",
-      "uses": [
-        {
-          "job": "readout",
-          "text": "Show how far away the visitor is with no code of your own; a display switch hides it, and on a phone it is a one-line strip."
         }
       ]
     }

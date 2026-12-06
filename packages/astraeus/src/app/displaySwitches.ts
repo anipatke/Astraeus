@@ -15,7 +15,7 @@ export const DISPLAY_SWITCH_IDS = [
   "celestialEquator",
   ...AID_IDS,
 ] as const;
-/** The name of one display switch: "orbitLines", "labels", "milkyWay", "skyFigures", "skyBoundaries", "ecliptic", "celestialEquator", "distanceShells", "boundarySpheres", "distanceReadout" or "floorGrid" (a key of `SwitchesInput`). */
+/** The name of one display switch: "orbitLines", "labels", "milkyWay", "skyFigures", "skyBoundaries", "ecliptic", "celestialEquator" or "boundarySpheres" (a key of `SwitchesInput`). */
 export type DisplaySwitchId = (typeof DISPLAY_SWITCH_IDS)[number];
 
 /** Where a switch shows: a button in the top bar, a row in the story switch panel opened from the bar, or only in the Developer drawer (where every switch stays). `"developer"` gives a switch no viewer control of its own; the host reaches it with `switchToggles` and `setSwitch`. */
@@ -40,10 +40,7 @@ export const DISPLAY_SWITCH_LABELS: Readonly<Record<DisplaySwitchId, string>> = 
   skyBoundaries: "Sky outlines",
   ecliptic: "Ecliptic",
   celestialEquator: "Celestial equator",
-  distanceShells: "Distance rings",
   boundarySpheres: "Boundary spheres",
-  distanceReadout: "Distances",
-  floorGrid: "Floor grid",
 };
 
 /** Orbit lines are on while the ring, the trailing arc or the moon orbits show: the Developer buttons for any of them keep the switch in step. */

@@ -260,9 +260,9 @@ export interface ExperienceDefinition {
   readonly labels?: readonly ExperienceLabel[];
   /** Sets of points at fixed places (`Scene.addFixedPoints`): one maker per set, filled by `prepare` once the drawing code has loaded; each viewer makes its own views. Absent: none. */
   readonly fixedPoints?: readonly (() => import("./FixedPointsView").FixedPointsView)[];
-  /** The scene aids (scene parts such as `distanceShells`): one entry per aid, filled by `prepare` once each aid's drawing code has loaded; each viewer makes its own views. Absent: none. */
+  /** The scene aids (scene parts such as `boundarySphere`): one entry per aid, filled by `prepare` once each aid's drawing code has loaded; each viewer makes its own views. Absent: none. */
   readonly aids?: import("./aidContract").SceneAids;
-  /** The display switches the scene's aids show by (each aid part's `switch`, a readout tile's scene half included), known when the scene is built. Absent: no aids. */
+  /** The display switches the scene's aids show by (each aid part's `switch`), known when the scene is built. Absent: no aids. */
   readonly aidSwitches?: readonly string[];
   /** Data to load before the scene mounts (for example the curve-fit chunks of the window). The entry awaits it once. */
   readonly prepare?: () => Promise<void>;

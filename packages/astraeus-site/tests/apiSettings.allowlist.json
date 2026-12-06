@@ -24,14 +24,8 @@
     "sunglowscale": "SunGlowLook.scale",
     "sunglowfalloff": "SunGlowLook.falloff",
     "sunglowmin": "SunGlowLook.minPx",
-    "shells": "AidLookInput.on",
-    "shellsopacity": "DistanceShellsLook.opacity",
     "boundary": "AidLookInput.on",
-    "boundaryopacity": "BoundarySpheresLook.opacity",
-    "distances": "AidLookInput.on",
-    "grid": "AidLookInput.on",
-    "gridopacity": "FloorGridLook.opacity",
-    "gridspacing": "FloorGridLook.spacing"
+    "boundaryopacity": "BoundarySpheresLook.opacity"
   },
   "addressOnly": []
 }

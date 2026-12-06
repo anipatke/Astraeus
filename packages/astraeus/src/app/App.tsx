@@ -494,7 +494,6 @@ export function App({
       selection,
     ),
   );
-  controls.current.shelfCell = shelf.control?.cell;
   const readout = useRef<DebugReadout | null>(null);
   const [clockSnapshot, setClockSnapshot] = useState(() => runtime.clock.snapshot());
   const [scale, setScale] = useState<ScaleId>(startScale);

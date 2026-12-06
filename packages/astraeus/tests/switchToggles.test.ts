@@ -43,9 +43,9 @@ describe("switchToggles input", () => {
 
   it("keeps the order and an own label", () => {
     const { toggles } = blockOf(
-      switchToggles({ id: "t", switches: [{ switch: "floorGrid", label: "Grid" }, { switch: "labels" }] }),
+      switchToggles({ id: "t", switches: [{ switch: "boundarySpheres", label: "Spheres" }, { switch: "labels" }] }),
     ).data as SwitchTogglesData;
-    expect(toggles).toEqual([{ id: "floorGrid", label: "Grid" }, { id: "labels" }]);
+    expect(toggles).toEqual([{ id: "boundarySpheres", label: "Spheres" }, { id: "labels" }]);
   });
 });
 
@@ -90,7 +90,7 @@ describe("switchToggles in a viewer", () => {
   });
 
   it("a switch the scene did not place is refused at build, naming the toggle", async () => {
-    const toggles = switchToggles({ id: "t", switches: [{ switch: "floorGrid" }] });
+    const toggles = switchToggles({ id: "t", switches: [{ switch: "boundarySpheres" }] });
     const shelf = panel({ id: "p", button: { label: "P" }, title: "P", blocks: [toggles] });
     const scene = new Scene().addBody(earth).addParts([shelf]);
     const error = await Promise.resolve()
@@ -105,21 +105,21 @@ describe("switchToggles in a viewer", () => {
       );
     expect(error).toBeInstanceOf(SceneError);
     expect((error as SceneError).code).toBe("bad-part");
-    expect((error as SceneError).message).toMatch(/switchToggles "t".*"floorGrid"/);
+    expect((error as SceneError).message).toMatch(/switchToggles "t".*"boundarySpheres"/);
   });
 
   it("a placed switch with nothing to show draws no row", async () => {
-    const toggles = switchToggles({ id: "t", switches: [{ switch: "floorGrid" }, { switch: "labels" }] });
+    const toggles = switchToggles({ id: "t", switches: [{ switch: "boundarySpheres" }, { switch: "labels" }] });
     const shelf = panel({ id: "p", button: { label: "P" }, title: "P", blocks: [toggles] });
     const scene = new Scene()
       .addBody(earth)
-      .setSwitches({ floorGrid: { place: "developer" }, labels: { place: "developer" } })
+      .setSwitches({ boundarySpheres: { place: "developer" }, labels: { place: "developer" } })
       .addParts([shelf]);
     const mounted = mount(host, scene);
     stop = () => mounted.unmount();
     await mounted.ready;
     mounted.part(shelf).setOpen(true);
     await vi.waitFor(() => expect(host.querySelector('[data-display-switch="labels"]')).not.toBeNull());
-    expect(host.querySelector('[data-display-switch="floorGrid"]')).toBeNull();
+    expect(host.querySelector('[data-display-switch="boundarySpheres"]')).toBeNull();
   });
 });

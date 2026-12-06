@@ -43,7 +43,7 @@ export interface TilePart {
   readonly label: string;
 }
 
-/** A part drawn in the scene itself (a scale aid such as `distanceShells`): `kind` names the factory. Frozen; add it with `scene.addParts`. */
+/** A part drawn in the scene itself (a scale aid such as `boundarySphere`): `kind` names the factory. Frozen; add it with `scene.addParts`. */
 export interface ScenePart<K extends string = string> {
   readonly kind: K;
   readonly id: string;

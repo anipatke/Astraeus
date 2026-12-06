@@ -144,29 +144,11 @@
     },
     {
       "field": "opacity",
-      "reason": "a 0 to 1 strength of a scale aid's lines (distanceShells, boundarySpheres, floorGrid looks): a fraction, no unit (O-112 T-511)",
+      "reason": "a 0 to 1 strength of a scale aid's lines (the boundarySpheres look; distanceShells and floorGrid dropped, owner 2026-12-06, T-519): a fraction, no unit (O-112 T-511)",
       "approved": {
         "by": "owner",
         "at": "2026-12-06",
         "reason": "Owner chose \"Yes, approve as unitless (Recommended)\" for opacity and floorGrid.spacing (O-112 T-511, session plan-g036-20261206)"
-      }
-    },
-    {
-      "field": "spacing",
-      "reason": "a multiplier (0.25 to 4) of the host's floorGrid spacingKm: a ratio, no unit (O-112 T-511)",
-      "approved": {
-        "by": "owner",
-        "at": "2026-12-06",
-        "reason": "Owner chose \"Yes, approve as unitless (Recommended)\" for opacity and floorGrid.spacing (O-112 T-511, session plan-g036-20261206)"
-      }
-    },
-    {
-      "field": "cells",
-      "reason": "how many grid squares across a floorGrid (4 to 80): a count, no unit (O-112 T-514)",
-      "approved": {
-        "by": "owner",
-        "at": "2026-12-06",
-        "reason": "Owner chose \"Yes, approve as unitless (Recommended)\" for FloorGridInput.cells (O-112 T-514, session plan-g036-20261206)"
       }
     }
   ],

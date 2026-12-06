@@ -92,17 +92,9 @@ const ROWS: readonly Row[] = [
     /sliders\[0\]\.look must name a look/,
   ],
   [
-    "the aid opacity and grid spacing",
-    {
-      sliders: [
-        { look: "distanceShells.opacity", label: "Rings" },
-        { look: "floorGrid.spacing", label: "Grid" },
-      ],
-    },
-    [
-      ["distanceShells.opacity", "Rings", 0, 1, 0.01],
-      ["floorGrid.spacing", "Grid", 0.25, 4, 0.25],
-    ],
+    "the boundary spheres' opacity",
+    { sliders: [{ look: "boundarySpheres.opacity", label: "Spheres" }] },
+    [["boundarySpheres.opacity", "Spheres", 0, 1, 0.01]],
   ],
   ["no sliders", { sliders: [] }, /sliders must be a non-empty list/],
 ];

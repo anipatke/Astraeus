@@ -2,7 +2,7 @@
 // middle), the edge-lit shader and equator ring, and the switch.
 import { Group, Mesh, PerspectiveCamera, ShaderMaterial } from "three";
 import { describe, expect, it } from "vitest";
-import { boundarySphere, floorGrid, KM_PER_PC, Scene, SceneError, type FixedPointsInput } from "../src/api";
+import { boundarySphere, KM_PER_PC, Scene, SceneError, type FixedPointsInput } from "../src/api";
 import { sun } from "../src/api/bodies";
 import { definitionOf } from "../src/api/definitionOf";
 import { placeAids, withAidLabels } from "../src/app/aidStage";
@@ -102,13 +102,11 @@ describe("boundarySphere in a scene", () => {
     await expect(definitionOf(scene().addParts([sphere()])).prepare!()).resolves.toBeUndefined();
   });
 
-  it("refuses at build a set that names a scene object which is not a fixed-point set (bad-part); a grid about a held set builds", async () => {
+  it("refuses at build a set that names a scene object which is not a fixed-point set (bad-part)", async () => {
     await expect(definitionOf(scene().addParts([sphere({ set: "sun" })])).prepare!()).rejects.toMatchObject({
       code: "bad-part",
       message: expect.stringContaining('"sun" is not a fixed-point set in the scene'),
     });
-    const grid = floorGrid({ id: "grid", spacingKm: 1e6, center: { set: "stars" } });
-    await expect(definitionOf(scene().addParts([grid])).prepare!()).resolves.toBeUndefined();
   });
 
   it("names itself as a host label on the equator at the set's middle, about the set's centre body; none without a label", () => {

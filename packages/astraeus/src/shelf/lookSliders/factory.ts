@@ -1,6 +1,6 @@
 // The look sliders part: live sliders bound to numeric looks. Job: check its input against the look table (`LOOK_FIELDS`) and build the descriptor that carries its view. It must not hold a look value
 // or name a dataset: the viewer's own looks are read and set live by the view, through the same path as `setLook`.
-import { LOOK_FIELDS, LOOK_STEPS, lookName, type LookField } from "../../app/look";
+import { LOOK_FIELDS, POINT_LOOK_STEPS, lookName, type LookField } from "../../app/look";
 import type { ShelfBlock } from "../../app/shelfContract";
 import { badPart, checkedId, checkedInput, checkedItems, checkedText, registered, type BlockPart } from "../part";
 import { LookSlidersView } from "./View";
@@ -79,7 +79,7 @@ function checkedSlider(record: Record<string, unknown>, at: string, who: string)
     throw badPart(who, `${at} range ${min} to ${max} must lie within ${name}'s own range, ${lowest} to ${highest}`);
   if (min >= max) throw badPart(who, `${at}.low must be below ${at}.high`);
   // The look's own notch, kept when the range is narrowed.
-  const step = (LOOK_STEPS as Readonly<Record<string, number>>)[name] ?? (highest - lowest) / 100;
+  const step = (POINT_LOOK_STEPS as Readonly<Record<string, number>>)[name] ?? (highest - lowest) / 100;
   return Object.freeze({
     name,
     path: field.path,

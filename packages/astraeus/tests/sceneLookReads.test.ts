@@ -42,13 +42,8 @@ describe("Scene look, switches, panelPlayback and timeline.pacing", () => {
     },
     {
       name: "aid looks, defaults filled in",
-      scene: () => withEvents().setLook({ floorGrid: { spacing: 2 }, distanceShells: { on: false } }),
-      look: {
-        distanceShells: { on: false, opacity: 0.35 },
-        boundarySpheres: { on: true, opacity: 0.25 },
-        distanceReadout: { on: true },
-        floorGrid: { on: true, opacity: 0.3, spacing: 2 },
-      },
+      scene: () => withEvents().setLook({ boundarySpheres: { on: false } }),
+      look: { boundarySpheres: { on: false, opacity: 0.25 } },
       switches: {},
       playback: { pauseSeconds: 6, autoOpen: true },
       pacing: undefined,
