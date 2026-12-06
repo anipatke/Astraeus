@@ -39,7 +39,7 @@ import {
 import type { TrackedBody } from "./mission";
 import { LayeredRender } from "./LayeredRender";
 import type { RenderVector } from "./renderCoordinates";
-import { useFixedPointViews, useSceneViews, useSkyStars } from "./sceneHooks";
+import { useAidViews, useFixedPointViews, useSceneViews, useSkyStars } from "./sceneHooks";
 import type { FixedPointsView } from "./FixedPointsView";
 import type { CameraView } from "./viewLink";
 import type { OpeningView } from "./sceneCamera";
@@ -99,6 +99,8 @@ export interface SceneRuntime {
   readonly skyFigures: readonly SkyFigureLayer[];
   /** Sets of points at fixed places, one maker each; absent or empty when the experience has none. */
   readonly fixedPoints?: readonly (() => FixedPointsView)[];
+  /** The scene aids, loaded, one maker each; absent when the experience has none. */
+  readonly aids?: import("./aidContract").SceneAids;
   /** The experience's declared camera reach; empty keeps the built-in limits. */
   readonly cameraReach: CameraReach;
   /** The sky behind the scene: whether it is drawn and how bright. Absent means no sky. `live`: the host may show a sky that starts hidden (`SceneControls.skyVisible`), so it is built either way. */
@@ -275,6 +277,7 @@ function SceneContents({ runtime, controls, readout, layers, frameState }: Scene
   const { placement, readoutPair, pairLabels, assets, bodyFamilies } = useSceneDerived(runtime, catalogue);
   const views = useSceneViews(runtime, gl);
   const fixedPoints = useFixedPointViews(runtime);
+  const aids = useAidViews(runtime);
   const {
     trackedViews,
     groupViews,
@@ -303,6 +306,7 @@ function SceneContents({ runtime, controls, readout, layers, frameState }: Scene
     placement,
     views,
     fixedPoints,
+    aids,
     layers: layerRefs,
     bodyFamilies,
     readoutPair,
@@ -351,6 +355,9 @@ function SceneContents({ runtime, controls, readout, layers, frameState }: Scene
       ))}
       {fixedPoints.map((view) => (
         <primitive key={view.id} object={view.group} />
+      ))}
+      {aids.map(({ part, view }) => (
+        <primitive key={part.id} object={view.group} />
       ))}
     </group>
   );

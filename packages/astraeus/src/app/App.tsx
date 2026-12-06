@@ -236,6 +236,7 @@ function buildRuntime(definition: ExperienceDefinition, search: string) {
     bodySets: bodySetsOf(definition),
     skyFigures: definition.skyFigures ?? [],
     fixedPoints: definition.fixedPoints ?? [],
+    aids: definition.aids,
     ...sunCentredOf(definition),
     cameraReach: cameraReachOf(definition),
     look,

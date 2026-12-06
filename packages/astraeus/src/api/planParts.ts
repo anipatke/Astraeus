@@ -1,40 +1,49 @@
 import { SceneError } from "./errors";
-import { badPart, isMade, partOf, type PanelPart, type TilePart } from "../shelf/part";
+import { badPart, isMade, partOf, type PanelPart, type ScenePart, type TilePart } from "../shelf/part";
 import { idsOfPart, type ShelfPart } from "../app/shelfContract";
 import { cameraIdsOf, type StoryPanelSet } from "../presentation/storyPanels";
 import type { ResolvedView } from "../app/views";
 import type { ActionsData } from "../shelf/actions/factory";
 import type { SwitchTogglesData } from "../shelf/switchToggles/factory";
+import type { SceneAidPart } from "../app/aidContract";
 
 /** What a `Scene` has planned for its shelf parts (`addParts`), in the order added. */
 export class PartPlan {
   readonly #parts: ShelfPart[] = [];
+  readonly #aids: SceneAidPart[] = [];
   readonly #ids = new Set<string>();
 
   /** Appends parts, all or none: a value no factory made is `bad-part`, and an id (a part's or a block's) already used in the scene, or twice in this call, is `duplicate-id`. */
-  add(parts: readonly (PanelPart | TilePart)[]): void {
+  add(parts: readonly (PanelPart | TilePart | ScenePart)[]): void {
     if (!Array.isArray(parts)) throw badPart("addParts", "give a list of parts, such as [panel({ ... })]");
     const taken = new Set(this.#ids);
     const added: ShelfPart[] = [];
+    const aids: SceneAidPart[] = [];
     parts.forEach((part, index) => {
-      if (
-        !isMade(part) ||
-        ((part as { kind?: unknown }).kind !== "panel" && (part as { kind?: unknown }).kind !== "readoutTile")
-      )
+      const { kind, aid } = (isMade(part) ? part : {}) as { kind?: unknown; aid?: SceneAidPart };
+      if (!isMade(part) || (aid === undefined && kind !== "panel" && kind !== "readoutTile"))
         throw badPart(
           "addParts",
           `parts[${index}] is not a part made by a shelf factory (a panel or a readoutTile); blocks go in a panel's blocks`,
         );
-      const internal = partOf(part);
-      for (const id of idsOfPart(internal)) {
+      // An aid's own id is a part id like a tile's (its label ids are checked where the aids load, `app/aidStage.ts`).
+      const internal = aid ?? partOf(part as PanelPart | TilePart);
+      for (const id of idsOfPart(internal as ShelfPart)) {
         if (taken.has(id))
           throw new SceneError("duplicate-id", `addParts: "${id}" is already the id of a part or block in this scene`);
         taken.add(id);
       }
-      added.push(internal);
+      if (aid === undefined) added.push(internal as ShelfPart);
+      else aids.push(aid);
     });
     this.#parts.push(...added);
+    this.#aids.push(...aids);
     for (const id of taken) this.#ids.add(id);
+  }
+
+  /** The scene aids, in the order added. */
+  get aids(): readonly SceneAidPart[] {
+    return this.#aids;
   }
 
   /** The parts, in the order added. */
@@ -42,9 +51,9 @@ export class PartPlan {
     return this.#parts;
   }
 
-  /** The ids views may name: the parts' own. */
+  /** The ids views may name: the parts' own and the aids'. */
   get ids(): readonly string[] {
-    return this.#parts.map(({ id }) => id);
+    return [...this.#parts, ...this.#aids].map(({ id }) => id);
   }
 
   /** Build-time check: a part id may not also be a story panel's id (a view names both in `panels`). */

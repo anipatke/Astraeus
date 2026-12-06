@@ -145,7 +145,7 @@
         {
           "name": "addParts",
           "optional": false,
-          "signature": "(parts: readonly (PanelPart | TilePart)[]): Scene"
+          "signature": "(parts: readonly (PanelPart | TilePart | ScenePart)[]): Scene"
         },
         {
           "name": "setPicker",
@@ -2824,6 +2824,23 @@
         }
       ]
     },
+    "ScenePart": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "kind",
+          "optional": false,
+          "signature": "K"
+        },
+        {
+          "name": "id",
+          "optional": false,
+          "signature": "string"
+        }
+      ]
+    },
     "AnyPart": {
       "kind": "type",
       "signature": "PanelPart | PanelBlock | TilePart",
@@ -2833,6 +2850,12 @@
     "ControlFor": {
       "kind": "type",
       "signature": "{ panel: PanelControl; customBlock: CustomBlockControl; explainer: ExplainerControl; actions: ActionsControl; filterChips: FilterChipsControl; colourKey: ColourKeyControl; chart: ChartControl; lookSliders: Record<string, never>; switchToggles: Record<string, never>; readoutTile: ReadoutTileControl }[P[\"kind\"]]",
+      "constructors": [],
+      "members": []
+    },
+    "AidPlane": {
+      "kind": "type",
+      "signature": "\"galactic\" | \"ecliptic\" | \"equatorial\"",
       "constructors": [],
       "members": []
     },

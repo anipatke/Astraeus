@@ -55,6 +55,7 @@ import type { SkyFigurePlan } from "./planSkyFigures";
 import type { FixedPointsPlan } from "./fixedPoints";
 import { loadStarCatalogue, starIdsOf } from "../assets/sky";
 import type { SkyFigureLayer } from "../app/skyFigures";
+import type { SceneAidPart, SceneAids } from "../app/aidContract";
 
 /** What a `Scene` hands the assembler: the planners it has filled, its camera and its scale choice. Internal; never exported from the package. */
 export interface ScenePlanners {
@@ -260,6 +261,10 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
     bodyIds: ids,
     otherIds: new Set([...objectIds, ...skyFigures.figures.keys()]),
   });
+  const aidParts = parts.parts.aids;
+  const aids = sceneAids(aidParts, objectIds, labels);
+  // An aid's labels join the host's own (`checkAids` refused an id either already uses).
+  const allLabels = [...labels, ...aidParts.flatMap((aid) => aid.labels ?? [])];
   const objects: ExperienceObject[] = [
     ...[...plan.bodies.values()].map((body) => plan.bodyObject(body, ids, sunCentred, camera)),
     ...[...trackedMap.values()].map(
@@ -315,7 +320,8 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
     ...(sunOrbitIds.length === 0 ? {} : { paths: sunPaths }),
     ...(setLayers.length === 0 ? {} : { bodySets: setLayers }),
     ...figures.entry,
-    ...(labels.length === 0 ? {} : { labels }),
+    ...(allLabels.length === 0 ? {} : { labels: allLabels }),
+    ...aids.entry,
     ...(fixedLayers.length === 0 ? {} : { fixedPoints: fixedViews }),
     catalogue: plan.catalogue,
     ...plan.visualOverrides(),
@@ -389,6 +395,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
       if (fixedLayers.length > fixedViews.length) {
         fixedViews.push(...(await fixedPointMakers(fixedLayers)));
       }
+      await aids.settle();
     },
   };
   checkOpeningLook(camera, definition, groupPlan.groups.keys(), skyFigures.figures.keys());
@@ -432,6 +439,22 @@ function panelIdsOf(storyPanels: ExperienceDefinition["experience"]["storyPanels
     ...[...(storyPanels?.panels ?? []), ...(storyPanels?.steps ?? [])].map(({ id }) => id),
     ...shelf.parts.filter(({ kind }) => kind === "panel").map(({ id }) => id),
   ]);
+}
+
+/** The scene aids' entry, filled by `settle` (in `prepare`) through the aid stage, which loads with the aids; absent for a scene without aids, which loads none. */
+function sceneAids(
+  parts: readonly SceneAidPart[],
+  objectIds: readonly string[],
+  labels: readonly { readonly id: string }[],
+): { readonly entry: Pick<ExperienceDefinition, "aids">; readonly settle: () => Promise<void> } {
+  const aids: SceneAids = { makers: [] };
+  return {
+    entry: parts.length === 0 ? {} : { aids },
+    settle: async () => {
+      if (parts.length > 0 && aids.stage === undefined)
+        await (await parts[0]!.stage()).loadAids(aids, parts, objectIds, labels);
+    },
+  };
 }
 
 /** The sky figures' drawable layers: placed now when no end names a star, else by `settle` (in `prepare`), once the star list has loaded (the viewer draws only after `prepare` resolves). */

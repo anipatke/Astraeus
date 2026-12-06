@@ -92,7 +92,17 @@ export {
   type ChartRange,
   type ChartControl,
 } from "../shelf/chart/factory";
-export type { PanelPart, CustomBlockPart, BlockPart, PanelBlock, TilePart, AnyPart, ControlFor } from "../shelf/part";
+export type {
+  PanelPart,
+  CustomBlockPart,
+  BlockPart,
+  PanelBlock,
+  TilePart,
+  ScenePart,
+  AnyPart,
+  ControlFor,
+} from "../shelf/part";
+export type { AidPlane } from "../app/aidContract";
 export type { PickerInput, PickerOptionInput, PickChange } from "./pickerInput";
 export type {
   BodySetInput,

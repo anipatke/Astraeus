@@ -26,6 +26,8 @@ const ALLOWED: Readonly<Record<string, string>> = {
   "app/shelfContract":
     "the shelf contract: the internal shape of a part descriptor (its public fields and the view that draws it) that `Scene.addParts` stores and the definition carries",
   "app/views": "the definition contract: view places and camera rules (the viewer's own settings shape)",
+  "app/aidContract":
+    "the scale-aid contract: the internal shape of a scene part (its checks, labels and lazy loader) that `Scene.addParts` stores and the definition carries, as `app/shelfContract` is for panels (O-112 T-513)",
   "app/sceneFraming":
     "the viewer limit: the one constant for how many lit bodies the viewer draws, which the build checks the scene against (T-345)",
   "app/viewHiding":

@@ -5,6 +5,7 @@ import { NO_PICTURES } from "../assets/pictures";
 import { loadStarCatalogue, milkyWayPicture } from "../assets/sky";
 import type { SceneRuntime } from "./AstraeusScene";
 import type { FixedPointsView } from "./FixedPointsView";
+import type { PlacedAid } from "./aidContract";
 import { compositionPathView, createPathViews } from "./PathView";
 import { BodySetView } from "./BodySetView";
 import { OrbitSetView } from "./OrbitSetView";
@@ -150,9 +151,9 @@ export function useSceneViews(runtime: SceneRuntime, gl: WebGLRenderer) {
   };
 }
 
-/** This viewer's own views of the scene's fixed-point sets (`Scene.addFixedPoints`), freed when the scene goes. */
-export function useFixedPointViews(runtime: SceneRuntime): readonly FixedPointsView[] {
-  const views = useMemo(() => (runtime.fixedPoints ?? []).map((make) => make()), [runtime.fixedPoints]);
+/** This viewer's own views, one per maker, freed when the makers change or the scene goes. */
+function useOwnViews<V extends { dispose(): void }>(makers: readonly (() => V)[] | undefined): readonly V[] {
+  const views = useMemo(() => (makers ?? []).map((make) => make()), [makers]);
   useEffect(
     () => () => {
       for (const view of views) view.dispose();
@@ -161,3 +162,10 @@ export function useFixedPointViews(runtime: SceneRuntime): readonly FixedPointsV
   );
   return views;
 }
+
+/** This viewer's own views of the scene's fixed-point sets (`Scene.addFixedPoints`), freed when the scene goes. */
+export const useFixedPointViews = (runtime: SceneRuntime): readonly FixedPointsView[] =>
+  useOwnViews(runtime.fixedPoints);
+
+/** This viewer's own views of the scene aids (`Scene.addParts` scene parts), freed when the scene goes. */
+export const useAidViews = (runtime: SceneRuntime): readonly PlacedAid[] => useOwnViews(runtime.aids?.makers);

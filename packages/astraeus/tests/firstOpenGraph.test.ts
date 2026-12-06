@@ -93,6 +93,12 @@ describe("first-open import graph (T-179)", () => {
     );
   });
 
+  it("does not reach the scale aids' drawing helpers or their contract (O-112 T-513)", () => {
+    expect(graph).not.toContain("shelf/aid.ts");
+    expect(graph).not.toContain("app/aidContract.ts");
+    expect(graph).not.toContain("app/aidStage.ts");
+  });
+
   it("loads the developer panels through a dynamic import", () => {
     const text = readFileSync(join(SRC, "app/developerPanels.tsx"), "utf8");
     expect(text).toContain('import("./DeveloperDrawer")');

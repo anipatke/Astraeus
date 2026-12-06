@@ -16,6 +16,7 @@ import { DEFAULT_CAMERA_FAR } from "./experienceDefinition";
 import { DEFAULT_FEATURE_MIN_BODY_PX, type FeatureHost, type FeatureMarkerLayer } from "./FeatureMarkers";
 import type { FloatingOrigin } from "./floatingOrigin";
 import type { FixedPointsView } from "./FixedPointsView";
+import type { PlacedAid } from "./aidContract";
 import type { PathView } from "./PathView";
 import type { RenderVector } from "./renderCoordinates";
 import { cameraTargetAbsolute, rescaleCameraForPolicy, stepCameraTarget } from "./sceneCamera";
@@ -94,6 +95,8 @@ export interface FrameState {
   canvasBox: { readonly left: number; readonly top: number };
   /** Where the host's labels stand, made on the first frame that has labels and kept (it remembers the member each group label sits on). */
   hostPlacer?: HostLabelPlacer;
+  /** The labels of the aids hidden this frame (`placeAids`, `app/aidStage.ts`), with the label-hidden set they were last merged into. Absent: every aid with labels shows. */
+  aidLabelsOff?: { readonly ids: readonly string[]; base?: ReadonlySet<string>; merged?: ReadonlySet<string> };
 }
 
 /** What `decideDraw` remembers from frame to frame. */
@@ -169,6 +172,8 @@ export interface FrameContext {
   readonly views: ReturnType<typeof useSceneViews>;
   /** This viewer's fixed-point sets (`Scene.addFixedPoints`). Absent: none. */
   readonly fixedPoints?: readonly FixedPointsView[];
+  /** This viewer's scene aids (`addParts` scene parts). Absent: none. */
+  readonly aids?: readonly PlacedAid[];
   readonly layers: FrameLayers;
   readonly bodyFamilies: readonly { readonly layer: BodySetLayer; readonly body: string; readonly family: string }[];
   readonly bodyIdFor: (id: string) => BodyId | null;
@@ -517,6 +522,10 @@ export function applyViewVisibility(ctx: FrameContext, t?: number): void {
   for (const view of ctx.fixedPoints ?? []) show(view.id, view.group);
 }
 
+/** The label-hidden set with the hidden scene aids' labels added (`app/aidStage.ts`, loaded with the aids); `base` itself for a scene without aids. */
+const withAidLabels = (ctx: FrameContext, base: ReadonlySet<string> | undefined) =>
+  ctx.runtime.aids?.stage?.withAidLabels(ctx.state, base) ?? base;
+
 /** A mounted body's drawn sphere and radius for the feature markers, or null when the body is not drawn as a sphere. */
 export function featureHostOf(
   assets: readonly BodyAsset[],
@@ -531,16 +540,20 @@ export function featureHostOf(
     : { sphere, radius: drawnRadii(asset.definition, policy).equatorial };
 }
 
-/** What the labels and taps see under the current view: the objects and body sets it shows, and the label-hidden ids with the view's own added. Allocates only when a view hides something. */
+/** What the labels and taps see under the current view: the objects and body sets it shows, and the label-hidden ids with the view's own and the hidden aids' labels added. Allocates only when a view hides something or an aid's shown state changed. */
 export function shownUnderView(ctx: FrameContext, t?: number) {
   const { controls, views } = ctx;
   const hidden = hiddenOf(ctx, t)?.objects;
   if (hidden === undefined || hidden.size === 0)
-    return { objects: controls.labelObjects, bodySetViews: views.bodySetViews, hiddenLabels: controls.hiddenLabels };
+    return {
+      objects: controls.labelObjects,
+      bodySetViews: views.bodySetViews,
+      hiddenLabels: withAidLabels(ctx, controls.hiddenLabels),
+    };
   return {
     objects: controls.labelObjects.filter((object) => !hidden.has(object.id)),
     bodySetViews: views.bodySetViews.filter((view) => !hidden.has(view.id)),
-    hiddenLabels: new Set([...(controls.hiddenLabels ?? []), ...hidden]),
+    hiddenLabels: withAidLabels(ctx, new Set([...(controls.hiddenLabels ?? []), ...hidden])),
   };
 }
 
@@ -789,6 +802,7 @@ export function runFrame(ctx: FrameContext): void {
   placeSkyFigures(ctx);
   advanceSkyTraces(ctx);
   applyViewVisibility(ctx, t);
+  ctx.runtime.aids?.stage?.placeAids(ctx, t, placed); // the aid stage loads with the aids (`app/aidStage.ts`)
   placeFixedPoints(ctx); // before the views publish their readouts, so the fixed points are read where this frame draws them
   const hoverGain = placeViews(ctx, t, placed, setLook);
   updateOverlays(ctx, t, step, hoverGain);

@@ -38,7 +38,7 @@ import { PickerPlan } from "./planPicker";
 import type { PickerInput } from "./pickerInput";
 import { AboutPlan } from "./planAbout";
 import { PartPlan } from "./planParts";
-import type { PanelPart, TilePart } from "../shelf/part";
+import type { PanelPart, ScenePart, TilePart } from "../shelf/part";
 import type { AboutInput } from "./aboutInput";
 import { PlacesPlan } from "./planPlaces";
 import { SkyFigurePlan } from "./planSkyFigures";
@@ -586,10 +586,11 @@ export class Scene {
    * Adds shelf panels (each holds blocks such as `explainer`, `filterChips`) and readout tiles (`readoutTile`). A panel puts a button in the bar's story group, in the order added, and opens in the left place; a tile has its own place
    * (top of the left column on a wide viewer, a one-line strip above the timeline on a phone). Appends; an id already used by a part or block throws `duplicate-id`, and a value no shelf factory made throws `bad-part`.
    * A part id listed in some `ViewInput.panels` shows only in those views; at most one tile shows in a view (two that would throw `bad-part` when the scene is built). Hear and set a part through `handle.part`.
+   * Scene parts (scale aids such as `distanceShells`) draw in the scene itself, shown while their display switch is on; their drawing code loads only for a scene that adds one, and an object one names that the scene does not hold throws `bad-part` when the scene is built.
    * @example
    * scene.addParts([panel({ id: "notes", button: { label: "Notes" }, title: "Notes", blocks: [customBlock({ id: "notes-body" })] })]);
    */
-  addParts(parts: readonly (PanelPart | TilePart)[]): this {
+  addParts(parts: readonly (PanelPart | TilePart | ScenePart)[]): this {
     this.#editable();
     this.#parts.add(parts);
     return this;
