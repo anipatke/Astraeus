@@ -2,7 +2,8 @@
 id: T-504
 title: Keep the camera still when the framed body is tapped
 objective: O-110
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-504, reason: 'Owner brief 2026-12-06 "Please plan and release an Astraeus 0.14.5 patch" with the three item choices, running O-110 like O-109: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g034-20261206}, recorded_at: '2026-12-06T01:17:01Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -55,8 +56,24 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+Done When -> evidence (all in `packages/astraeus/tests/viewCameraDom.test.ts`, describe "a tap on the body the camera already frames (O-110 T-504)", 5 new tests):
+
+| Done When | Evidence |
+|---|---|
+| Tap on framed X selects, no camera request; tap on Y requests focus on Y; menu Focus still re-frames | tests "selects the framed body ... no camera request", "a tap on another body requests focus on it", "the object menu's Focus on the framed body still re-frames it". Host `setCamera` with a distance and a follow both reach the shell as the readout's focus id (one path), so one framed-target test covers both. Not run red against HEAD (the old code always requests focus, so the first test would fail). |
+| Card rule: wide screen opens card, phone without `openCardOnTap` selects only | same first test (card open) and "on a phone the card stays closed" test; the shell reuses `pickOpensInfo(phone, openCardOnTap)` |
+| One source for the live target | App.tsx `cameraTarget` reads `controls.current.viewReadout?.focus` (else the opening view), passed as the shell prop `cameraTarget`; the shell keeps no copy |
+| Look-out taps and sky figures unchanged | sky-figure branch and keepSky branch are earlier in the chain and untouched; test "looking out (no orbit focus in the readout) ... old rule"; selectionOwner rows pass |
+| README and CHANGELOG | README tap paragraph (line ~95) one clause; CHANGELOG 0.14.5 Fixed line |
+
+Fixed point or group as target: `readout.focus` names it, so a tap on a listed body equal to it selects only; a non-listed tapped id equal to the framed target (group/fixed-point set id) now makes no camera request (was a focus request). Not separately tested.
+
+Commands: `npm run typecheck` clean; eslint (typescript6 shim) on AstraeusShell.tsx, App.tsx, viewCameraDom.test.ts clean; prettier --check on those and CHANGELOG/README clean; `npx vitest run` on apiImports, lookDrift, selectionOwner, viewCameraDom, appScreenDom, focusPreset, lookOutGlide, sceneHooksDom (astraeus/tests) plus packages/astraeus-site/tests: 55 files, 597 tests pass. No browser run.
+
+Files changed: packages/astraeus/src/shell/AstraeusShell.tsx, packages/astraeus/src/app/App.tsx, packages/astraeus/tests/viewCameraDom.test.ts, packages/astraeus/CHANGELOG.md, packages/astraeus/README.md, this Task file.
+
+Limitations: a tap in the same frame as a pending (not yet drawn) camera request reads the previous readout; the API lock test was not separately run (no public API change).
 
 ## Drift Notes
 
-Record for reconciliation before the Full Check.
+None for Design.md: the shell gains an internal `cameraTarget` prop (App to shell, read from the camera readout); not architectural.

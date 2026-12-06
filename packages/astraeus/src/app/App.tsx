@@ -789,6 +789,11 @@ export function App({
     [runtime],
   );
   const hostCameraSet = useCallback(() => controls.current.hostCameraRequest != null, []);
+  /** The one source of the framed id: the camera readout's focus (a body, follow target, group or fixed point); a look-out reading has none. */
+  const cameraTarget = useCallback((): string | undefined => {
+    const view = controls.current.viewReadout ?? opening;
+    return view !== undefined && "focus" in view ? view.focus : undefined;
+  }, [opening]);
   const hostScales = useMemo(() => scaleChoiceIds ?? SCALE_CHOICES.map((choice) => choice.id), [scaleChoiceIds]);
   const hostSetLook = useCallback((look: LookInput) => live.current?.setLook(look), []);
   const hostSetScale = useCallback((id: ScaleId) => live.current?.setScale(id), []);
@@ -1164,6 +1169,7 @@ export function App({
       onCameraHold={holdCamera}
       onTimeShown={holdCameraOffShown}
       hostCameraSet={hostCameraSet}
+      cameraTarget={cameraTarget}
       storySeekNote={storySeekNote}
       selection={selection}
       scaleId={scale}

@@ -240,6 +240,8 @@ interface Props {
   readonly onTimeShown?: (timeUtcMs: number) => void;
   /** True when the host has set the camera since the last view switch: that call answers the switch, so the view's own camera rule does not replace it. */
   readonly hostCameraSet?: () => boolean;
+  /** The id the live camera frames now (its focus or follow target), read from the scene's camera readout; undefined while looking out or before the first frame. A tap on that body selects it and leaves the camera still. */
+  readonly cameraTarget?: () => string | undefined;
   /** Filled with the shell's story seek note, so a host's time jump re-bases the panel crossing check exactly as a visitor's seek does. */
   readonly storySeekNote?: { current: ((timeUtcMs: number) => void) | null };
   /** The viewer's one selected object. A new selection path calls `choose` and must say who chose: "visitor" (a menu choice, pick, preset or marker) or "move" (time or the view moved and the selection followed). */
@@ -433,6 +435,7 @@ export function AstraeusShell({
   onCameraHold,
   onTimeShown,
   hostCameraSet,
+  cameraTarget,
   storySeekNote,
   selection,
   scaleId,
@@ -652,10 +655,14 @@ export function AstraeusShell({
       // A tap from a look-out camera: select it and stay in the sky (owner, 2026-11-15); the menu's Focus and Follow still fly there.
       selection.choose(object.id, "visitor");
       if (pickOpensInfo(phone, openCardOnTap)) showInfo({ kind: "object" });
+    } else if (object !== undefined && cameraTarget?.() === object.id) {
+      // The camera already frames this body (a host's `setCamera` at its own distance, or a follow): select only, never re-frame it closer.
+      selection.choose(object.id, "visitor");
+      if (pickOpensInfo(phone, openCardOnTap)) showInfo({ kind: "object" });
     } else if (object !== undefined) {
       activatePreset(focusPresetFor(experience, object));
       if (pickOpensInfo(phone, openCardOnTap)) showInfo({ kind: "object" });
-    } else if (!experience.objects.some((candidate) => candidate.id === id))
+    } else if (!experience.objects.some((candidate) => candidate.id === id) && cameraTarget?.() !== id)
       onCameraRequest({ kind: "focus", target: id });
   };
   const requestedPickSerial = serialOf(pickRequest);

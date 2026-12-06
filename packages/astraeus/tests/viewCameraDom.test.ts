@@ -152,6 +152,66 @@ describe("the camera rule of the view switched to", () => {
   });
 });
 
+describe("a tap on the body the camera already frames (O-110 T-504)", () => {
+  /** What the scene's camera readout reports while it frames `focus` (a host `setCamera` with a distance, or a follow: the readout names the target the same way). */
+  const framing = (focus: string) => {
+    controls().viewReadout = { focus, azimuthDeg: 0, elevationDeg: 0, distance: 5 };
+  };
+  it("selects the framed body and opens its card with no camera request", async () => {
+    await open(undefined);
+    framing("pa");
+    await pickThenSettle("pa");
+    expect(request()).toBeNull();
+    expect(controls().selectedObjectId).toBe("pa");
+    expect(cardOpen()).toBe(true);
+  });
+  it("on a phone the card stays closed (the existing rule), still no camera request", async () => {
+    pretendScreen({ phone: true });
+    await open(undefined);
+    framing("pa");
+    await act(async () => {
+      controls().onPickObject!("pa");
+    });
+    expect(request()).toBeNull();
+    expect(controls().selectedObjectId).toBe("pa");
+    expect(cardOpen()).toBe(false);
+  });
+  it("the object menu's Focus on the framed body still re-frames it", async () => {
+    await open(undefined);
+    framing("pa");
+    await pickThenSettle("pa");
+    await act(async () => {
+      press(container.querySelector<HTMLElement>('[data-camera-preset*="focus"]')!);
+    });
+    expect(request()).toEqual({ kind: "focus", target: "pa" });
+  });
+  it("a tap on another body requests focus on it", async () => {
+    await open(undefined);
+    framing("pa");
+    await act(async () => {
+      controls().onPickObject!("moon");
+    });
+    expect(request()).toEqual({ kind: "focus", target: "moon" });
+  });
+  it("the same tap on the framed body leaves the request untouched", async () => {
+    await open(undefined);
+    framing("moon");
+    await act(async () => {
+      controls().onPickObject!("moon");
+    });
+    expect(request()).toBeNull();
+    expect(controls().selectedObjectId).toBe("moon");
+  });
+  it("looking out (no orbit focus in the readout) a tap still follows the old rule", async () => {
+    await open(undefined);
+    controls().viewReadout = { lookOut: "earth", raDeg: 0, decDeg: 0, fovDeg: 60 } as never;
+    await act(async () => {
+      controls().onPickObject!("moon");
+    });
+    expect(request()).toEqual({ kind: "focus", target: "moon" });
+  });
+});
+
 describe("presetForViewRule", () => {
   const experience = {
     objects: [],
