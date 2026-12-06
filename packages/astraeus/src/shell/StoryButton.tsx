@@ -7,6 +7,8 @@ export interface StoryButtonSpec {
   readonly id: string;
   readonly label: string;
   readonly shortLabel?: string | undefined;
+  /** `"menu"`: the button is a menu item at every width (O-112 T-521); absent: the bar. */
+  readonly place?: "bar" | "menu" | undefined;
   readonly open: boolean;
   /** The id of the panel this button opens while it is drawn, so no reference dangles. */
   readonly controls?: string | undefined;

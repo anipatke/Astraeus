@@ -28,10 +28,13 @@ export interface BarFit {
   readonly fits: boolean;
 }
 
-/** Decides the bar. The steps (while the row is wider than `width`, take the next one that applies): short labels; engine items to the menu, lowest priority first; short title; "i"; story buttons to the menu from the end; the switch as a drop-down; then give the title its longer forms back. */
+/** Decides the bar. A pinned item (`menuOnly`) starts in the menu and stays there. The steps (while the row is wider than `width`, take the next one that applies): short labels; engine items to the menu, lowest priority first; short title; "i"; story buttons to the menu from the end; the switch as a drop-down; then give the title its longer forms back. */
 export function fitBar({ width, gap, phone, items, widths }: FitInput): BarFit {
   const place = new Map<string, Placement>(
-    items.map((item) => [item.id, { place: item.kind === "engine" && phone ? "menu" : "row", form: "full" }]),
+    items.map((item) => [
+      item.id,
+      { place: item.menuOnly === true || (item.kind === "engine" && phone) ? "menu" : "row", form: "full" },
+    ]),
   );
   const get = (item: BarItem): Placement => place.get(item.id)!;
   const set = (item: BarItem, next: Partial<Placement>): void => {
@@ -48,7 +51,11 @@ export function fitBar({ width, gap, phone, items, widths }: FitInput): BarFit {
 
   const shorten = (): boolean => {
     const wanting = items.filter(
-      (item) => (item.kind === "switch" || item.kind === "story") && has(item, "short") && get(item).form === "full",
+      (item) =>
+        (item.kind === "switch" || item.kind === "story") &&
+        get(item).place === "row" &&
+        has(item, "short") &&
+        get(item).form === "full",
     );
     wanting.forEach((item) => set(item, { form: "short" }));
     return wanting.length > 0;

@@ -17,8 +17,8 @@ import { PanelView } from "./View";
 export interface PanelInput {
   /** Unique among part and block ids in the scene; `ViewInput.panels` lists it to show it in some views only. */
   readonly id: string;
-  /** The bar button; `shortLabel` shows when tight. */
-  readonly button: { readonly label: string; readonly shortLabel?: string };
+  /** The button; `shortLabel` shows when tight. `place`: `"bar"` (default) puts it on the bar, `"menu"` makes it an item in the bar's Menu at every width. */
+  readonly button: { readonly label: string; readonly shortLabel?: string; readonly place?: "bar" | "menu" };
   readonly title: string;
   /** The blocks it holds, in order; at least one. */
   readonly blocks: readonly PanelBlock[];
@@ -54,6 +54,9 @@ export function panel(input: PanelInput): PanelPart {
   const label = checkedText(button.label, who, "button.label");
   const shortLabel =
     button.shortLabel === undefined ? undefined : checkedText(button.shortLabel, who, "button.shortLabel");
+  const place = button.place;
+  if (place !== undefined && place !== "bar" && place !== "menu")
+    throw badPart(who, `button.place must be "bar" or "menu", not ${JSON.stringify(place)}`);
   const title = checkedText(fields.title, who, "title");
   const blocks = fields.blocks;
   if (!Array.isArray(blocks) || blocks.length === 0)
@@ -69,7 +72,11 @@ export function panel(input: PanelInput): PanelPart {
   const shelf: ShelfPanel = {
     kind: "panel",
     id,
-    button: Object.freeze({ label, ...(shortLabel === undefined ? {} : { shortLabel }) }),
+    button: Object.freeze({
+      label,
+      ...(shortLabel === undefined ? {} : { shortLabel }),
+      ...(place === undefined ? {} : { place: place as "bar" | "menu" }),
+    }),
     title,
     blocks: Object.freeze((blocks as readonly PanelBlock[]).map(blockOf)),
     view: PanelView,

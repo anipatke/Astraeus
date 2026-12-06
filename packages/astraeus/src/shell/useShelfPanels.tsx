@@ -62,6 +62,7 @@ export function useShelfPanels({
     id: part.id,
     label: part.button.label,
     shortLabel: part.button.shortLabel,
+    place: part.button.place,
     open: openId === part.id,
     controls: openId === part.id ? domId(part.id) : undefined,
     onPress: () => panels.toggle(occupantOf(part.id)),

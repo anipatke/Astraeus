@@ -287,3 +287,61 @@ describe("a two-view top bar beside a two-option picker set to display: select (
     expect(used).toBeLessThanOrEqual(375 - 24);
   });
 });
+
+describe('a panel button placed "menu" (O-112 T-521): an item pinned to the menu at every width', () => {
+  const withSettings = (gaps: boolean): readonly BarItem[] => {
+    const items = belt({ gaps });
+    const settings = storyItem("settings", 3, "Sizes, sky and scale", undefined, "menu");
+    return [...items.slice(0, -1), settings, items[items.length - 1]!];
+  };
+  const settingsWidths = (base: Widths): Widths => ({ ...base, settings: { full: 190 } });
+
+  it("1280x720: the button is in the menu, the rest of the row is as without it, and the menu button shows though everything else fits", () => {
+    const fit = fitBar({
+      width: 1280 - 36,
+      gap: 6,
+      phone: false,
+      items: withSettings(true),
+      widths: settingsWidths(WIDE_WIDTHS),
+    });
+    expect(fit.placements.settings!.place).toBe("menu");
+    expect(fit.menuButton).toBe(true);
+    expect(forms(fit, ["title", "views", "gaps", "empty", "scale"]).every((entry) => entry.endsWith(":row:full"))).toBe(
+      true,
+    );
+    expect(fit.placements.menu!.place).toBe("row");
+    expect(fit.fits).toBe(true);
+  });
+
+  it("375x667: the button is in the menu, never on the row", () => {
+    const fit = fitBar({
+      width: 375 - 24,
+      gap: 6,
+      phone: true,
+      items: withSettings(true),
+      widths: settingsWidths(PHONE_WIDTHS),
+    });
+    expect(fit.placements.settings!.place).toBe("menu");
+    expect(fit.menuButton).toBe(true);
+    expect(fit.placements.gaps!.place).toBe("row");
+  });
+
+  it("a very wide bar and an unmeasured one keep it in the menu, with the menu button", () => {
+    for (const width of [0, 4000]) {
+      const fit = fitBar({
+        width,
+        gap: 6,
+        phone: false,
+        items: withSettings(false),
+        widths: settingsWidths(WIDE_WIDTHS),
+      });
+      expect(fit.placements.settings!.place, `width ${width}`).toBe("menu");
+      expect(fit.menuButton, `width ${width}`).toBe(true);
+    }
+  });
+
+  it('"bar" is the default: the same item without a place is on the row', () => {
+    expect(storyItem("x", 1, "X").menuOnly).toBeUndefined();
+    expect(storyItem("x", 1, "X", undefined, "bar").menuOnly).toBeUndefined();
+  });
+});

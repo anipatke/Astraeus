@@ -27,6 +27,8 @@ export interface BarItem {
   readonly priority: number;
   /** The forms the item can take, each as the ghosts that measure it. `full` is always present. */
   readonly forms: Readonly<Partial<Record<BarForm, readonly Ghost[]>>>;
+  /** In the menu at every width (a panel button placed `"menu"`, O-112 T-521); the fit rule never puts it on the row. */
+  readonly menuOnly?: true;
 }
 
 /** The engine items' priorities (note section 4): object picker and Info 1, scale and its help 2, camera presets 3, display switches and moons 4, related objects 5, the developer cog 6. */
@@ -81,13 +83,20 @@ export function switchItem(
   return { id, kind: "switch", priority: 0, forms };
 }
 
-/** A story button (O-080): full label, short label when given. `order` is its place in the story's order. */
-export function storyItem(id: string, order: number, label: string, shortLabel?: string): BarItem {
+/** A story button (O-080): full label, short label when given. `order` is its place in the story's order; `place: "menu"` pins it to the menu (O-112 T-521). */
+export function storyItem(
+  id: string,
+  order: number,
+  label: string,
+  shortLabel?: string,
+  place: "bar" | "menu" = "bar",
+): BarItem {
   return {
     id,
     kind: "story",
     priority: order,
     forms: { full: [text(label)], ...(shortLabel === undefined ? {} : { short: [text(shortLabel)] }) },
+    ...(place === "menu" ? { menuOnly: true as const } : {}),
   };
 }
 
@@ -96,7 +105,7 @@ export function engineItem(id: string, priority: number, ghosts: readonly Ghost[
   return { id, kind: "engine", priority, forms: { full: ghosts } };
 }
 
-/** The menu button (a phone's ☰, a wide bar's ⋯): shown only when the menu holds something. */
+/** The menu button (a phone's ☰, a wide bar's ⋯): shown only when the menu holds something (a pinned item included). */
 export function menuItem(): BarItem {
   return { id: MENU_ITEM_ID, kind: "menu", priority: 0, forms: { full: [{ shape: "icon" }] } };
 }

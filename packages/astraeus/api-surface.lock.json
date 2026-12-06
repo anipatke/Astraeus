@@ -2031,7 +2031,7 @@
         {
           "name": "button",
           "optional": false,
-          "signature": "{ readonly label: string; readonly shortLabel?: string; }"
+          "signature": "{ readonly label: string; readonly shortLabel?: string; readonly place?: \"bar\" | \"menu\"; }"
         },
         {
           "name": "title",

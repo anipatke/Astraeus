@@ -97,7 +97,7 @@ function leadEntries(input: BarEntriesInput): readonly BarEntry[] {
 /** The story's buttons, in the order the scene added its parts; each leaves the row from the end of that order (fit rule step 5). */
 function storyEntries(input: BarEntriesInput): readonly BarEntry[] {
   return (input.storyButtons ?? []).map((spec, index) =>
-    entry(storyItem(`story-${spec.id}`, index + 1, spec.label, spec.shortLabel), (form) => (
+    entry(storyItem(`story-${spec.id}`, index + 1, spec.label, spec.shortLabel, spec.place), (form) => (
       <StoryButton key={`story-${spec.id}`} spec={spec} form={form} />
     )),
   );

@@ -38,7 +38,7 @@ function readmeExample(scene: Scene): Scene {
     distanceLine({ id: "span", to: { set: "cluster" } }),
     panel({
       id: "scale",
-      button: { label: "Scale aids", shortLabel: "Scale" },
+      button: { label: "Scale aids", shortLabel: "Scale", place: "menu" },
       title: "Scale aids",
       blocks: [
         switchToggles({

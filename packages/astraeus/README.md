@@ -122,7 +122,7 @@ A shown name is a tap target: a tap or click on a body's or a group's name selec
 | `scene.setMoonPanel(panel)` | The sliding panel of a planet's moons by family. | [`MoonPanelInput`](https://astraeus.anipatke.com/api/#moonpanelinput) |
 | `scene.setPicker(picker)` | A choice in the bar that only tells the host (`handle.onPick`). `display` fixes the form: `"select"` is always a drop-down, `"buttons"` never one, `"auto"` (default) collapses as the bar narrows. | [`PickerInput`](https://astraeus.anipatke.com/api/#pickerinput) |
 | `scene.setAbout(about)` | The viewer's title and About panel. | [`AboutInput`](https://astraeus.anipatke.com/api/#aboutinput) |
-| `scene.addParts(parts)` | Story parts from the shelf: panels with their blocks (including `lookSliders`, live sliders for numeric looks such as the point sizes and brightness), and the readout tile. | [Shelf parts](https://astraeus.anipatke.com/api/shelf.html) |
+| `scene.addParts(parts)` | Story parts from the shelf: panels with their blocks (including `lookSliders`, live sliders for numeric looks such as the point sizes and brightness), and the readout tile. A panel's button is on the bar, or with `button.place: "menu"` an item in the bar's Menu at every width. | [Shelf parts](https://astraeus.anipatke.com/api/shelf.html) |
 
 A sky-only viewer (Look out and its switches, no orbit-camera buttons): `scene.camera.setFocusChoices([]).setFollowChoices([]).setOverview(false).setLookOutChoices(["earth"])`, with `scene.setScale(x, { only: true })` to drop the scale choice.
 
@@ -134,7 +134,7 @@ A scale aid is a scene part that helps a reader judge distance, added with `scen
 
 `distanceLine({ id, to, from?, label?, units?, color? })` draws a faint straight line between two places with their distance at its middle, in light-years (`units: "pc"` for parsecs; a `label` replaces the text). An end is a body id or `{ set, centerKm? }` (a fixed-point set, at the middle of its points or `centerKm` from its centre body); `from` is the scene's centre body when absent. Both ends must stand about the same body (else `bad-part` when the scene is built), and the line hides in a view that hides either end's set. Its switch is `distanceLines`, its look `distanceLines.opacity` (address `lines`, `linesopacity`).
 
-`switchToggles({ id, switches: [{ switch, label? }] })` is a panel block with a button for each named display switch, bound both ways to the viewer's switches (the same path as `handle.setSwitch`); a switch the scene did not place with `setSwitches` is `bad-part` when the scene is built. The example keeps both switches out of the bar and gives the reader a panel with their toggles and opacity sliders:
+`switchToggles({ id, switches: [{ switch, label? }] })` is a panel block with a button for each named display switch, bound both ways to the viewer's switches (the same path as `handle.setSwitch`); a switch the scene did not place with `setSwitches` is `bad-part` when the scene is built. The example keeps both switches out of the bar and gives the reader a panel with their toggles and opacity sliders, its button in the bar's Menu:
 
 ```js
 import { boundarySphere, distanceLine, KM_PER_PC, lookSliders, panel, switchToggles } from "astraeus";
@@ -145,7 +145,7 @@ scene.addParts([
   distanceLine({ id: "span", to: { set: "cluster" } }),
   panel({
     id: "scale",
-    button: { label: "Scale aids", shortLabel: "Scale" },
+    button: { label: "Scale aids", shortLabel: "Scale", place: "menu" },
     title: "Scale aids",
     blocks: [
       switchToggles({

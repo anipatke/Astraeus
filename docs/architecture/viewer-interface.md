@@ -176,11 +176,11 @@ As built, `look.css` also holds internal tokens the table does not list: the ord
 |---|---|---|---|
 | `title` | About title, else the selected object's name | full, `shortTitle`, `"i"` | row only |
 | `switch` | picker (`setPicker`), then views (`setViews` with `place: "top-bar"`) | full, `shortLabel`; or compact drop-down | row only |
-| `story` (O-080) | shelf panel buttons, in `addParts` order, hidden outside their views | full, `shortLabel` | row, or menu under "This story" |
+| `story` (O-080) | shelf panel buttons, in `addParts` order, hidden outside their views | full, `shortLabel` | row, or menu under "This story"; `button.place: "menu"` (O-112 T-521): menu only, at every width |
 | `engine` | priority high→low: object picker 1, Info 1, scale + help 2, camera presets 3, display switches and Display 4, moons 4, related objects 5, developer cog 6 | icon + name | wide: row or menu; phone: menu only |
 | `menu` | ☰ (phone) / ⋯ (wide) | | row, shown only when the menu holds something |
 
-**Fit rule** (`shell/bar/fitBar.ts`, pure). Input: available width `W`, gap `g`, and the items with their measured widths per form. A hidden measuring row renders every form once and a `ResizeObserver` re-measures it on font or label change. Output: each item's place (`row` or `menu`) and form. Start with every row item at full form. While the total is greater than `W`, take the next step:
+**Fit rule** (`shell/bar/fitBar.ts`, pure). Input: available width `W`, gap `g`, and the items with their measured widths per form. A hidden measuring row renders every form once and a `ResizeObserver` re-measures it on font or label change. Output: each item's place (`row` or `menu`) and form. Start with every row item at full form; an item pinned to the menu (`menuOnly`, a panel button placed `"menu"`) starts in the menu, no step moves it, and the menu button shows while it is there. While the total is greater than `W`, take the next step:
 
 1. Switch tabs and story buttons take their short labels.
 2. Engine items move to the menu, lowest priority first, one at a time. The menu button appears with the first one.

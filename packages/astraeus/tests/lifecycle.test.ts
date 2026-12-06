@@ -795,6 +795,35 @@ describe.each([mountDriver, reactDriver(false)])("lifecycle: $name", (driver) =>
     expect(lastGaps.onOpen(() => undefined)).toBeTypeOf("function");
   });
 
+  it('a panel placed "menu" (O-112 T-521): its button is a menu item, a visitor\'s press from the menu is heard by onOpen and opens it, setOpen opens and closes it silently', async () => {
+    prepared.real = true;
+    openNow();
+    const settingsPanel = panel({
+      id: "settings",
+      button: { label: "Sizes, sky and scale", place: "menu" },
+      title: "Sizes, sky and scale",
+      blocks: [customBlock({ id: "settings-body" })],
+    });
+    const opened = await driver.open(new Scene().addBody(earth).addParts([settingsPanel]));
+    await opened.ready();
+    const settings = opened.handle!.part(settingsPanel);
+    const heard: unknown[] = [];
+    settings.onOpen((change) => heard.push(change));
+    const shown = (): string | null | undefined =>
+      document.querySelector("[data-shelf-panel]")?.getAttribute("data-shelf-panel");
+    expect(document.querySelector('.top-bar [data-story-button="settings"]')).toBeNull();
+    flushSync(() => document.querySelector<HTMLElement>("button.bar-menu-button")!.click());
+    flushSync(() => document.querySelector<HTMLElement>('.bar-menu-story [data-story-button="settings"]')!.click());
+    expect([settings.open, shown()]).toEqual([true, "settings"]);
+    expect(heard).toEqual([{ part: "settings", open: true }]);
+    settings.setOpen(false);
+    await until(() => expect([settings.open, shown()]).toEqual([false, undefined]));
+    settings.setOpen(true);
+    await until(() => expect([settings.open, shown()]).toEqual([true, "settings"]));
+    expect(heard).toHaveLength(1);
+    opened.unmount();
+  });
+
   it("a host setter undone between the part's draw and its report is silent (I-189): open then close, and close then open from an open panel, from a MutationObserver; chips' setSelected likewise; the host hears nothing and reads its last word throughout", async () => {
     prepared.real = true;
     openNow();

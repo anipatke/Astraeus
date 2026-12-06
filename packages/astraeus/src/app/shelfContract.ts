@@ -99,7 +99,7 @@ export interface ShelfPanelViewProps {
 export interface ShelfPanel {
   readonly kind: "panel";
   readonly id: string;
-  readonly button: { readonly label: string; readonly shortLabel?: string };
+  readonly button: { readonly label: string; readonly shortLabel?: string; readonly place?: "bar" | "menu" };
   readonly title: string;
   readonly blocks: readonly ShelfBlock[];
   readonly view: ComponentType<ShelfPanelViewProps>;
