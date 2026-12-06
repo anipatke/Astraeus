@@ -72,6 +72,8 @@ FAILING, not fixed (rule 5): existing `packages/astraeus/tests/skyFigures.test.t
 Files changed: src/api/assembleScene.ts, src/api/scene.ts, src/core/elementsBody.ts, src/core/timeInput.ts, src/app/SkyFiguresView.ts, tests/publicErrorContract.test.ts, tests/viewDisposal.test.ts, new tests/sceneReadsFixedPoints.test.ts, packages/astraeus/CHANGELOG.md. No public types changed. Extra reads: src/app/disposeOwned.ts and tests/skyFigureSelect.test.ts (~205-215) to reuse helper and place() usage; api/planViews.ts read() to see views only call this.panels.
 
 
+Repair (I-223, from C-239), 2026-12-06: `moment()` in `core/elementsBody.ts` also refuses a moment outside years 0000-9999 UTC (for example `8.64e15`, `-8.64e15`, or offset text landing in year 10000) with `bad-element` naming `addBodyFromElements.accuracy.valid.*`, so the second parse in `buildElementsBody` always reads what the first returned. New table test in `publicErrorContract.test.ts` (5 rows failed at HEAD, all 9 pass; year edges accepted). Gates: typecheck clean, eslint/prettier clean on touched files, vitest 77 files / 1,447 passed (elements/addBodyFromElements tests, apiImports, astraeus-site, astraeus-demo-showers). CHANGELOG 0.14.6 gains one I-223 Fixed line.
+
 ## Drift Notes
 
 SkyView.dispose() also empties its group by design (it rebuilds stars and picture on the next request), so the group-keeps-children test excludes it by class; non-architectural. Otherwise none: no Design.md note.

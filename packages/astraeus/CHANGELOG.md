@@ -8,6 +8,7 @@ Fixes only (O-111); no public type or default changes.
 
 - Fixed (O-111 T-507): `Scene.panels` and `Scene.views` no longer throw `bad-panels` when a panel names a fixed-point set or point id; `mount` and the reads now share one list of the ids a panel may name.
 - Fixed (O-111 T-507): `addBodyFromElements` reads its validity moments as `TimeInput` allows (date-only and offset ISO text, as well as `Z` text), and a moment outside the Date range (for example `1e16`) throws `bad-element` naming the field instead of a raw `RangeError`.
+- Fixed (O-111 T-507, I-223): an `addBodyFromElements` validity moment must fall in years 0000-9999 UTC; one inside the Date range but outside those years (for example `8.64e15`) throws `bad-element` naming the field instead of an uncoded error.
 - Fixed (O-111 T-507): a Symbol given as a time throws `bad-time` instead of a raw `TypeError`.
 - Fixed (O-111 T-507): under React StrictMode (development), the sky lines (ecliptic, celestial equator) are drawn again after the view is freed and reused, instead of vanishing.
 - Fixed (O-111 T-508): `scene.look.interface` is frozen like the other parts of the look (every object-valued part is now frozen, whatever it is called).

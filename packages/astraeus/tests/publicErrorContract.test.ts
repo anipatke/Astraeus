@@ -281,4 +281,32 @@ describe("time inputs refuse what they cannot read with a coded error", () => {
     expect((thrown as SceneError).code).toBe("bad-element");
     expect((thrown as SceneError).message).toContain("valid.start");
   });
+
+  // I-223: a moment inside the Date range but outside years 0000-9999 is refused with bad-element naming the field, never an uncoded error; the year edges read.
+  it.each([
+    ["8.64e15 (the largest Date)", "end", 8.64e15, false],
+    ["-8.64e15 (the smallest Date)", "start", -8.64e15, false],
+    ["year 10000", "end", Date.parse("9999-12-31T23:59:59.999Z") + 1, false],
+    ["year -1", "start", Date.parse("0000-01-01T00:00:00Z") - 1, false],
+    ["an offset that lands in year 10000", "end", "9999-12-31T23:30:00-01:00", false],
+    ["9999-12-31T23:59:59.999Z as a number", "end", Date.parse("9999-12-31T23:59:59.999Z"), true],
+    ["0000-01-01T00:00:00Z as a number", "start", Date.parse("0000-01-01T00:00:00Z"), true],
+    ["9999-12-31T23:59:59.999Z as text", "end", "9999-12-31T23:59:59.999Z", true],
+    ["0000-01-01T00:00:00Z as text", "start", "0000-01-01T00:00:00Z", true],
+  ] as const)(
+    "addBodyFromElements with a validity moment of %s works or throws bad-element",
+    (_name, key, value, works) => {
+      const valid = { start: "2025-01-01T00:00:00Z", end: "2027-01-01T00:00:00Z", [key]: value };
+      const record = { ...MARKER, accuracy: { ...MARKER.accuracy, valid } };
+      const thrown = catchOf(() => new Scene().addBodyFromElements(record));
+      if (works) {
+        expect(thrown).toBeUndefined();
+        return;
+      }
+      expect(thrown).toBeInstanceOf(SceneError);
+      expect((thrown as SceneError).code).toBe("bad-element");
+      expect((thrown as SceneError).message).toContain(`addBodyFromElements.accuracy.valid.${key}`);
+      expect((thrown as SceneError).message).toContain("0000");
+    },
+  );
 });

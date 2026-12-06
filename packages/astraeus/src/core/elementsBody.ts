@@ -94,14 +94,18 @@ function fail(path: string, problem: string): never {
 
 const { record, text, finite } = fieldReaders(fail);
 
-/** A moment a record gives, read as `TimeInput` allows (a Date, Unix milliseconds, date-only or offset ISO text): ISO UTC text with `Z` is kept as written, anything else is returned as ISO text; anything else is refused naming the field. */
+/** The first and last instants ISO text with a four-digit year can write: a moment outside them has no form the record can be read again in. */
+const FIRST_FOUR_DIGIT_YEAR_MS = Date.parse("0000-01-01T00:00:00Z");
+const LAST_FOUR_DIGIT_YEAR_MS = Date.parse("9999-12-31T23:59:59.999Z");
+
+/** A moment a record gives, read as `TimeInput` allows (a Date, Unix milliseconds, date-only or offset ISO text) and falling in years 0000-9999 UTC: ISO UTC text with `Z` is kept as written, anything else is returned as ISO text; anything else is refused naming the field. */
 function moment(parent: Raw, key: string, path: string): string {
   const value = parent[key];
   const ms =
     typeof value === "string" || typeof value === "number" || value instanceof Date ? timeInputMs(value) : Number.NaN;
-  if (!isUtcUnixMs(ms)) {
+  if (!isUtcUnixMs(ms) || ms < FIRST_FOUR_DIGIT_YEAR_MS || ms > LAST_FOUR_DIGIT_YEAR_MS) {
     const form =
-      "an ISO-8601 UTC time like 2030-01-01T00:00:00Z (a date, or a time with Z or an offset), a Date or whole Unix milliseconds inside the Date range";
+      "an ISO-8601 UTC time like 2030-01-01T00:00:00Z (a date, or a time with Z or an offset), a Date or whole Unix milliseconds, falling in years 0000-9999 UTC";
     fail(
       `${path}.${key}`,
       typeof value === "string"
