@@ -5,7 +5,8 @@ import { tdbMinusTtSeconds } from "./timeScale";
 import { trueAnomalyFromMean } from "./keplerAnomaly";
 import { fieldReaders, type Raw } from "./fieldReaders";
 import { createProvenance } from "./provenance";
-import type { TimeInput } from "./timeInput";
+import { timeInputMs, type TimeInput } from "./timeInput";
+import { isUtcUnixMs } from "./state";
 import { createTwoBodyTrajectory, type EccentricSampling } from "./sunCentredSources";
 import type { Trajectory } from "./trajectory";
 import { createOrbTwoBodyAdapter } from "./twoBodyAdapter";
@@ -93,22 +94,22 @@ function fail(path: string, problem: string): never {
 
 const { record, text, finite } = fieldReaders(fail);
 
-/** A moment a record gives: ISO text (kept as written), a Date or Unix milliseconds (both returned as ISO text); anything else is refused naming the field. */
+/** A moment a record gives, read as `TimeInput` allows (a Date, Unix milliseconds, date-only or offset ISO text): ISO UTC text with `Z` is kept as written, anything else is returned as ISO text; anything else is refused naming the field. */
 function moment(parent: Raw, key: string, path: string): string {
   const value = parent[key];
-  if (typeof value === "string") {
-    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value) || !Number.isFinite(Date.parse(value))) {
-      fail(`${path}.${key}`, `must be an ISO-8601 UTC time like 2030-01-01T00:00:00Z, got "${value}"`);
-    }
-    return value;
-  }
-  const ms = value instanceof Date ? value.getTime() : value;
-  if (typeof ms !== "number" || !Number.isFinite(ms))
+  const ms =
+    typeof value === "string" || typeof value === "number" || value instanceof Date ? timeInputMs(value) : Number.NaN;
+  if (!isUtcUnixMs(ms)) {
+    const form =
+      "an ISO-8601 UTC time like 2030-01-01T00:00:00Z (a date, or a time with Z or an offset), a Date or whole Unix milliseconds inside the Date range";
     fail(
       `${path}.${key}`,
-      `is required and must be an ISO-8601 UTC time like 2030-01-01T00:00:00Z, a Date or Unix milliseconds, got ${String(value)}`,
+      typeof value === "string"
+        ? `must be ${form}, got "${value}"`
+        : `is required and must be ${form}, got ${String(value)}`,
     );
-  return new Date(ms).toISOString();
+  }
+  return typeof value === "string" && /T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value) ? value : new Date(ms).toISOString();
 }
 
 /** The five orbit-shape elements and the one placement along the orbit (exactly one of mean anomaly and perihelion time). */

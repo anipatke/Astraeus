@@ -318,7 +318,8 @@ describe("SkyFiguresView: drawn at infinity, above the Sun's glow", () => {
     view.place(camera, { ...DEFAULT_SKY_LINES, ecliptic: true }, DEFAULT_SKY_COLOURS);
     expect(view.shown).toEqual(["sky-ecliptic"]);
     expect(() => view.dispose()).not.toThrow();
-    expect(view.group.children).toHaveLength(0);
+    // O-111 T-507 (audit 1.1): dispose frees GPU resources but keeps the scene graph, so a StrictMode replay reuses the view.
+    expect(view.group.children.length).toBeGreaterThan(0);
   });
 });
 

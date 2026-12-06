@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, Group, LineBasicMaterial, LineSegments, Vector3 } from "three";
+import { disposeOwned } from "./disposeOwned";
 import type { PerspectiveCamera } from "three";
 import {
   celestialEquatorSegments,
@@ -398,11 +399,6 @@ export class SkyFiguresView {
   }
 
   dispose(): void {
-    for (const child of this.group.children) {
-      const line = child as LineSegments;
-      line.geometry.dispose();
-      (line.material as LineBasicMaterial).dispose();
-    }
-    this.group.clear();
+    disposeOwned(this.group);
   }
 }

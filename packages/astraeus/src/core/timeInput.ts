@@ -16,5 +16,6 @@ export function isZonelessDateTime(text: string): boolean {
 export function timeInputMs(time: TimeInput): number {
   if (time instanceof Date) return time.getTime();
   if (typeof time === "number") return time;
+  if (typeof time !== "string") return Number.NaN;
   return DATE_ONLY.test(time) || ZONED_DATE_TIME.test(time) ? Date.parse(time) : Number.NaN;
 }

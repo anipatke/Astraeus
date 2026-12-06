@@ -3,7 +3,7 @@
 // from made-up data, listens for `dispose` on everything reachable from its root, and calls `dispose()`. A scan fails when a new view class makes
 // geometry, materials or textures and is not in the table (the trap becomes a failing test).
 import { PICTURES } from "astraeus-data";
-import { Texture, TextureLoader, type BufferGeometry, type Object3D } from "three";
+import { PerspectiveCamera, Texture, TextureLoader, type BufferGeometry, type Object3D } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { milkyWayPicture } from "../src/assets/sky";
 import { BodySetView } from "../src/app/BodySetView";
@@ -14,6 +14,7 @@ import { PathView } from "../src/app/PathView";
 import { PointsView } from "../src/app/PointsView";
 import { RingView } from "../src/app/RingView";
 import { SkyFiguresView } from "../src/app/SkyFiguresView";
+import { DEFAULT_SKY_COLOURS, DEFAULT_SKY_LINES } from "../src/app/skyFigures";
 import { SkyView } from "../src/app/SkyView";
 import { TrackedBodyView } from "../src/app/TrackedBodyView";
 import {
@@ -193,6 +194,31 @@ describe("a view frees what it made when it goes", () => {
     for (const [object, count] of heard) expect(count, `${object.type} ${object.uuid}`).toBeGreaterThanOrEqual(1);
     // Only the GPU copies go: every attribute keeps its array, so a view freed and then drawn again is uploaded afresh (StrictMode).
     expect(sizes()).toEqual(before);
+  });
+
+  // SkyView drops its stars and pictures on dispose by design and rebuilds them on the next request (`requestPicture`, `setStars`), so it is the one view that keeps no children.
+  it.each(rows.filter((row) => row.cls !== "SkyView"))(
+    "$name: the group keeps its children after dispose (the StrictMode replay reuses the view)",
+    ({ make }) => {
+      const { roots, dispose } = make();
+      const count = (): number[] => roots.map((root) => root.children.length);
+      const before = count();
+      dispose();
+      expect(count()).toEqual(before);
+    },
+  );
+
+  it("SkyFiguresView draws its lines again when placed after dispose", () => {
+    const view = new SkyFiguresView(figures);
+    const camera = new PerspectiveCamera();
+    const on = { ...DEFAULT_SKY_LINES, ecliptic: true };
+    view.place(camera, on, DEFAULT_SKY_COLOURS);
+    const before = view.group.children.length;
+    expect(view.shown).toContain("sky-ecliptic");
+    view.dispose();
+    view.place(camera, on, DEFAULT_SKY_COLOURS);
+    expect(view.group.children).toHaveLength(before);
+    expect(view.shown).toContain("sky-ecliptic");
   });
 
   it.each(rows)("$name: two views of one layer share nothing, and freeing one leaves the other alone", ({ make }) => {

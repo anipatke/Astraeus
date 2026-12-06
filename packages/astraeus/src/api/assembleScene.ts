@@ -144,6 +144,23 @@ function deferredRead<T>(
   }
 }
 
+/** The ids a panel or camera may name: bodies, tracked objects, groups, body-set members and fixed-point sets and points. The one list `mount` and the `Scene.panels` read share. */
+export function sceneObjectIds(
+  plan: Pick<BodyPlan, "bodies">,
+  tracked: ReadonlyMap<string, unknown>,
+  groupPlan: Pick<GroupPlan, "groups">,
+  bodySets: Pick<BodySetPlan, "memberIds">,
+  fixedPoints: Pick<FixedPointsPlan, "ids">,
+): string[] {
+  return [
+    ...plan.bodies.keys(),
+    ...tracked.keys(),
+    ...groupPlan.groups.keys(),
+    ...bodySets.memberIds(),
+    ...fixedPoints.ids(),
+  ];
+}
+
 /** The app's plug-in contract for a scene's planners. Throws if the scene is empty or a body needs a data package not passed in `data`. */
 export function assembleScene(parts: ScenePlanners, data: readonly DataSource[]): ExperienceDefinition {
   const {
@@ -200,13 +217,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
   const sunPaths: PathLayer[] = deferredRead<PathLayer[]>(ids, window, fault, [], () =>
     plan.earlySunPaths(sunOrbitIds, startUtcMs, statesIn),
   );
-  const objectIds = [
-    ...plan.bodies.keys(),
-    ...trackedMap.keys(),
-    ...groupPlan.groups.keys(),
-    ...bodySets.memberIds(),
-    ...fixedPoints.ids(),
-  ];
+  const objectIds = sceneObjectIds(plan, trackedMap, groupPlan, bodySets, fixedPoints);
   const fixedLayers = fixedPoints.layers(ids);
   const fixedViews: NonNullable<ExperienceDefinition["fixedPoints"]>[number][] = [];
   const storyPanels = story.panels(window, trackedMap.values(), objectIds, [...skyFigures.figures.keys()]);

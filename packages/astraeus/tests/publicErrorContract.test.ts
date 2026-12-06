@@ -254,3 +254,31 @@ describe("T-345: too many lit bodies", () => {
     expect(() => litScene(30, 5).check({ data: allData })).not.toThrow();
   });
 });
+
+// O-111 T-507: a Symbol or an out-of-range number on a time input, and the moments an elements record's validity window takes, throw or read as TimeInput says.
+describe("time inputs refuse what they cannot read with a coded error", () => {
+  it.each([
+    ["a Symbol", Symbol("t") as unknown as string],
+    ["1e16 milliseconds", 1e16 as unknown as string],
+  ])("setTime(%s) -> bad-time", (_name, bad) => {
+    const thrown = catchOf(() => new Scene().addBody(earth).setTime(bad));
+    expect(thrown).toBeInstanceOf(SceneError);
+    expect((thrown as SceneError).code).toBe("bad-time");
+  });
+
+  it.each([
+    ["date-only", "2026-12-06"],
+    ["an offset", "2026-12-06T10:00:00+11:00"],
+  ])("addBodyFromElements takes %s validity moments", (_name, start) => {
+    const record = { ...MARKER, accuracy: { ...MARKER.accuracy, valid: { start, end: "2027-01-01T00:00:00Z" } } };
+    expect(() => new Scene().addBodyFromElements(record)).not.toThrow();
+  });
+
+  it("addBodyFromElements names a validity moment of 1e16 with bad-element, not a RangeError", () => {
+    const record = { ...MARKER, accuracy: { ...MARKER.accuracy, valid: { start: 1e16, end: "2027-01-01T00:00:00Z" } } };
+    const thrown = catchOf(() => new Scene().addBodyFromElements(record));
+    expect(thrown).toBeInstanceOf(SceneError);
+    expect((thrown as SceneError).code).toBe("bad-element");
+    expect((thrown as SceneError).message).toContain("valid.start");
+  });
+});

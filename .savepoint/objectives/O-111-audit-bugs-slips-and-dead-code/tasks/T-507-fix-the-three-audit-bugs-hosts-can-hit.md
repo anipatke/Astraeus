@@ -2,7 +2,8 @@
 id: T-507
 title: Fix the three audit bugs hosts can hit
 objective: O-111
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-507, reason: 'Owner said "Also fix minor bugs and remove dead code as part of 0.14.6" (2026-12-06), running O-111 like O-110: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g035-20261206}, recorded_at: '2026-12-06T02:38:19Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -55,8 +56,23 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+Done When -> evidence (focused tests run from the repo root; red-first shown by restoring HEAD's scene.ts, elementsBody.ts, timeInput.ts and SkyFiguresView.ts aside via `git show HEAD:`, then putting the new files back):
+
+| Done When | Evidence |
+|---|---|
+| 1.3 panels/views with a fixed-point id | new `packages/astraeus/tests/sceneReadsFixedPoints.test.ts` (failed at HEAD, passes); one collector `sceneObjectIds` exported from `api/assembleScene.ts`, used by `assembleScene` and `Scene.panels` |
+| 1.5b elements moments | `publicErrorContract.test.ts` new rows: date-only and offset accepted, 1e16 gives `bad-element` naming `valid.start` (3 failed at HEAD, pass); `core/elementsBody.ts` `moment()` reads through `timeInputMs` + `isUtcUnixMs`; Z text with seconds still kept as written; `packages/astraeus-demo-showers/tests/elementsBody.test.ts` message pin kept ("must be an ISO-8601 UTC time") |
+| 1.5a Symbol | `publicErrorContract.test.ts` `setTime(a Symbol) -> bad-time` (failed at HEAD, passes); `timeInputMs` returns NaN for non-string/number/Date; 1e16 row passed at HEAD already (toUtcMs range check) |
+| 1.1 SkyFiguresView dispose | `viewDisposal.test.ts`: new row test "group keeps its children after dispose" for every row except SkyView (see drift), and "SkyFiguresView draws its lines again when placed after dispose" (SkyFiguresView ones failed at HEAD, pass); `dispose()` now `disposeOwned(this.group)` |
+| CHANGELOG | `packages/astraeus/CHANGELOG.md` `## 0.14.6` above 0.14.5, with `### Breaking changes in 0.14.6` / `- None.` |
+
+Commands: `npm run typecheck` clean; eslint (TS6 shim) and prettier --check clean on the changed files; vitest (root) on sceneReadsFixedPoints, publicErrorContract, viewDisposal, elementsEpoch, skyFigureSelect, skyTrace, sceneFrame, openPausedAndEdgeStop, apiImports, lookDrift, fixedPointsViews, hostCallOrder, all of packages/astraeus-demo-showers/tests and packages/astraeus-site/tests (api-surface lock tests included, lock unchanged): 1090 passed, 1 FAILED (below), rest green.
+
+FAILING, not fixed (rule 5): existing `packages/astraeus/tests/skyFigures.test.ts` line 321 ("has nothing to draw ... and disposes cleanly") asserts `view.group.children` has length 0 after `dispose()`; that contradicts Done When 1.1 (keep children). Needs the owner/coordinator to allow changing that one assertion (to keep the child, or drop it); no setup changes needed.
+
+Files changed: src/api/assembleScene.ts, src/api/scene.ts, src/core/elementsBody.ts, src/core/timeInput.ts, src/app/SkyFiguresView.ts, tests/publicErrorContract.test.ts, tests/viewDisposal.test.ts, new tests/sceneReadsFixedPoints.test.ts, packages/astraeus/CHANGELOG.md. No public types changed. Extra reads: src/app/disposeOwned.ts and tests/skyFigureSelect.test.ts (~205-215) to reuse helper and place() usage; api/planViews.ts read() to see views only call this.panels.
+
 
 ## Drift Notes
 
-Record for reconciliation before the Full Check.
+SkyView.dispose() also empties its group by design (it rebuilds stars and picture on the next request), so the group-keeps-children test excludes it by class; non-architectural. Otherwise none: no Design.md note.

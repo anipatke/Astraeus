@@ -48,7 +48,7 @@ import type { SkyFigureInput } from "./skyFigureInput";
 import type { MoonPanelInput, PlacesInput } from "./moonPanelInput";
 import type { BodySetInput } from "./bodySetInput";
 import { FixedPointsPlan, type FixedPointsInput } from "./fixedPoints";
-import { assembleScene } from "./assembleScene";
+import { assembleScene, sceneObjectIds } from "./assembleScene";
 import { SceneCamera } from "./planCamera";
 import { definitionOf, registerDefinition, registerMissingData } from "./definitionOf";
 import { isMounted } from "./sceneFreeze";
@@ -383,12 +383,7 @@ export class Scene {
     return this.#story.panelReads(
       window,
       this.#tracked.values(),
-      [
-        ...this.#plan.bodies.keys(),
-        ...this.#tracked.keys(),
-        ...this.#groupPlan.groups.keys(),
-        ...this.#bodySets.memberIds(),
-      ],
+      sceneObjectIds(this.#plan, this.#tracked, this.#groupPlan, this.#bodySets, this.#fixedPoints),
       [...this.#skyFigures.figures.keys()],
     );
   }
