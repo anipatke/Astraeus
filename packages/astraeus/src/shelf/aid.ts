@@ -1,43 +1,14 @@
-// Shared drawing helpers of the scale aids (scale-aids note, "Drawing and cost"). Job: the plane bases an aid lies in, ring geometry in km, the aids' line material and a line batch
+// Shared drawing helpers of the scale aids (scale-aids note, "Drawing and cost"). Job: ring geometry in km, where an aid's centre stands, the aids' line material and a line batch
 // mapped through the scale policy and rebased about the floating origin in Float64. Loaded only by an aid's `load()` (never from the engine entry): a scene without aids fetches none of it.
 import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineSegments } from "three";
-import { galacticAxes } from "../assets/sky";
-import { createOrbTwoBodyAdapter } from "../core/twoBodyAdapter";
+import { onRing, type PlaneBasis, type Vec3 } from "./aidPart";
+import type { BodyId } from "../core/body";
+import type { AidFrame } from "../app/aidContract";
 import type { ScalePolicy } from "../presentation/scalePolicy";
-import type { AidPlane } from "../app/aidContract";
 import type { FloatingOrigin } from "../app/floatingOrigin";
 import { eqjToRenderVector, TRACK_LAYER, type RenderVector } from "../app/renderCoordinates";
 
-/** A vector in EQJ (x toward the J2000 equinox, z the celestial north pole). */
-export type Vec3 = readonly [number, number, number];
-
-/** A plane's EQJ unit axes: `u` and `v` span it, `n` is its north normal (u × v). */
-export interface PlaneBasis {
-  readonly u: Vec3;
-  readonly v: Vec3;
-  readonly n: Vec3;
-}
-
-/** The axes of `plane`: galactic (x toward the centre, z the north galactic pole), ecliptic (J2000, the engine's own obliquity, as `viewUp`) or equatorial (EQJ itself). */
-export function planeBasis(plane: AidPlane): PlaneBasis {
-  if (plane === "galactic") {
-    const { x, y, z } = galacticAxes();
-    return { u: x, v: y, n: z };
-  }
-  if (plane === "ecliptic") {
-    const m = createOrbTwoBodyAdapter().eclipticJ2000ToEqjMatrix();
-    const column = (j: number): Vec3 => [m[j]!, m[3 + j]!, m[6 + j]!];
-    return { u: column(0), v: column(1), n: column(2) };
-  }
-  return { u: [1, 0, 0], v: [0, 1, 0], n: [0, 0, 1] };
-}
-
-/** The point at `angle` (radians from `u` toward `v`) on the circle of `radiusKm` in `basis`, from its centre, EQJ km. */
-export function onRing(radiusKm: number, basis: PlaneBasis, angle: number): Vec3 {
-  const c = radiusKm * Math.cos(angle);
-  const s = radiusKm * Math.sin(angle);
-  return [0, 1, 2].map((k) => c * basis.u[k]! + s * basis.v[k]!) as unknown as Vec3;
-}
+export { onRing, planeBasis, type PlaneBasis, type Vec3 } from "./aidPart";
 
 /** A circle of `radiusKm` in `basis` about its centre, as `segments` line segments (pairs of ends, EQJ km, ready for `LineSegments`). */
 export function ringKm(radiusKm: number, basis: PlaneBasis, segments = 128): Float64Array {
@@ -50,8 +21,11 @@ export function ringKm(radiusKm: number, basis: PlaneBasis, segments = 128): Flo
 }
 
 /** Keeps an in-front vertex inside the clip volume, so a line nearer than the near plane or past the far plane still draws (the fixed points' clamp, `FIXED_POINTS_GLSL.clip`). */
-export const AID_CLIP_GLSL =
-  "#include <project_vertex>\nif (gl_Position.w > 0.0) gl_Position.z = clamp(gl_Position.z, -gl_Position.w, gl_Position.w);";
+export const AID_CLIP_CLAMP =
+  "if (gl_Position.w > 0.0) gl_Position.z = clamp(gl_Position.z, -gl_Position.w, gl_Position.w);";
+
+/** The clamp put after three's own projection step (for a built-in material's vertex shader). */
+export const AID_CLIP_GLSL = `#include <project_vertex>\n${AID_CLIP_CLAMP}`;
 
 /** The aids' line material: the sky figures' settings (transparent, depth-tested, writing no depth) with the clip clamp; `color` is a CSS colour, `opacity` 0 to 1. */
 export function aidLineMaterial(color: string, opacity: number): LineBasicMaterial {
@@ -122,4 +96,20 @@ export class AidLines {
     this.object.geometry.dispose();
     this.object.material.dispose();
   }
+}
+
+/** Where an aid's centre stands this frame (scaled absolute): body `center` (the scene's centre when absent), moved by `offsetKm` (EQJ) mapped through the scale policy. */
+export function centreAt(frame: AidFrame, center: BodyId | undefined, offsetKm?: Vec3): RenderVector {
+  const body = frame.absoluteOf(center ?? frame.centre);
+  if (offsetKm === undefined) return body;
+  const offset = eqjToRenderVector(frame.policy.mapPosition(offsetKm));
+  return [body[0] + offset[0], body[1] + offset[1], body[2] + offset[2]];
+}
+
+/** The middle of a set of positions (x, y, z per point, km): their mean, EQJ km from the set's centre body. */
+export function meanKm(positionsKm: Float64Array): Vec3 {
+  const sum = [0, 0, 0];
+  const count = positionsKm.length / 3;
+  for (let i = 0; i < positionsKm.length; i += 1) sum[i % 3]! += positionsKm[i]!;
+  return count === 0 ? [0, 0, 0] : [sum[0]! / count, sum[1]! / count, sum[2]! / count];
 }

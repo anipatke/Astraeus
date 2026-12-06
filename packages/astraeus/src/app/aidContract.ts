@@ -2,10 +2,10 @@
 // loader), the view each viewer makes from it, and what one frame tells that view; the frame stage `placeAids` (sceneFrame.ts) drives them. It must not draw: a factory's own
 // folder and `shelf/aid.ts` do that, loaded by `load()` only for a scene that holds the aid.
 import type { Group, PerspectiveCamera } from "three";
+import type { LabelInput } from "../api/labelInput";
 import type { BodyId } from "../core/body";
 import type { ScalePolicy } from "../presentation/scalePolicy";
-import { registered, type ScenePart } from "../shelf/part";
-import type { ExperienceLabel } from "./experienceDefinition";
+import type { FixedPointsLayer } from "./experienceDefinition";
 import type { FloatingOrigin } from "./floatingOrigin";
 import type { AidLookRead } from "./look";
 import type { RenderVector } from "./renderCoordinates";
@@ -23,8 +23,8 @@ export interface SceneAidPart {
   readonly follows?: string;
   /** The scene object ids the aid names; one the scene does not hold is `bad-part` when the scene is built. */
   readonly refs: readonly string[];
-  /** Host labels the aid places; they join the one label layer and hide with the aid. Absent: none. */
-  readonly labels?: readonly ExperienceLabel[];
+  /** Host labels the aid places (a fixed point without `center` stands about the scene's centre); they join the one label layer and hide with the aid. Absent: none. */
+  readonly labels?: readonly LabelInput[];
   /** Fetches the drawing code once per scene; the maker gives each viewer its own view. */
   readonly load: () => Promise<() => SceneAidView>;
   /** Fetches the shared aid stage (`app/aidStage.ts`); set by `scenePart`, so the core never imports it. */
@@ -39,6 +39,10 @@ export interface AidFrame {
   readonly policy: ScalePolicy;
   /** Where a scene body stands this frame (scaled absolute). */
   readonly absoluteOf: (id: BodyId) => RenderVector;
+  /** The scene's centre: the body an aid with no centre of its own stands about. */
+  readonly centre: BodyId;
+  /** The fixed-point set (`Scene.addFixedPoints`) of id `id`, or undefined when the scene has none. */
+  readonly fixedSet: (id: string) => FixedPointsLayer | undefined;
   readonly look: AidLookRead | undefined;
   readonly widthPx: number;
   readonly heightPx: number;
@@ -71,6 +75,5 @@ export interface PlacedAid {
   dispose(): void;
 }
 
-/** The public descriptor of a scene aid of kind `kind`: frozen and registered, carrying the internal part (with the stage's loader) for `addParts`. */
-export const scenePart = <K extends string>(kind: K, aid: Omit<SceneAidPart, "kind" | "stage">): ScenePart<K> =>
-  registered({ kind, id: aid.id, aid: { ...aid, kind: "sceneAid", stage: () => import("./aidStage") } });
+// The descriptor maker lives with the factories' other light helpers, so the engine entry, which re-exports the factories, never reaches this file.
+export { scenePart } from "../shelf/aidPart";

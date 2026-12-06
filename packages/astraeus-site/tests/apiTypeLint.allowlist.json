@@ -159,6 +159,15 @@
         "at": "2026-12-06",
         "reason": "Owner chose \"Yes, approve as unitless (Recommended)\" for opacity and floorGrid.spacing (O-112 T-511, session plan-g036-20261206)"
       }
+    },
+    {
+      "field": "cells",
+      "reason": "how many grid squares across a floorGrid (4 to 80): a count, no unit (O-112 T-514)",
+      "approved": {
+        "by": "owner",
+        "at": "2026-12-06",
+        "reason": "Owner chose \"Yes, approve as unitless (Recommended)\" for FloorGridInput.cells (O-112 T-514, session plan-g036-20261206)"
+      }
     }
   ],
   "exceptions": [

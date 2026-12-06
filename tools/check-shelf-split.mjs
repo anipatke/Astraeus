@@ -24,6 +24,8 @@ export const MARKERS = {
   readoutTile: "shelf-tile",
   lookSliders: "shelf-look-slider",
   switchToggles: "shelf-switch-toggles",
+  distanceShells: "aid-distance-shells",
+  floorGrid: "aid-floor-grid",
 };
 
 // Every folder of src/shelf is a part: one without a marker here would never be proven tree-shakeable, so a new part cannot be missed.
@@ -99,6 +101,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     customBlock: 'customBlock({ id: "b" })',
     lookSliders: 'lookSliders({ id: "l" })',
     switchToggles: 'switchToggles({ id: "w", switches: [{ switch: "labels" }] })',
+    distanceShells: 'distanceShells({ id: "d", shells: [{ radiusKm: 1, label: "1" }] })',
+    floorGrid: 'floorGrid({ id: "g", spacingKm: 1 })',
   };
   writeFileSync(
     join(page, "index.html"),

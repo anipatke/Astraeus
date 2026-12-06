@@ -44,7 +44,7 @@ import type { MoonPanelPlan } from "./planMoonPanel";
 import type { PickerPlan } from "./planPicker";
 import type { AboutPlan } from "./planAbout";
 import type { PartPlan } from "./planParts";
-import type { LabelPlan } from "./planLabels";
+import { resolvedLabel, type LabelPlan } from "./planLabels";
 import type { PlacesPlan } from "./planPlaces";
 import { groupLayersEntry, lateGroups, type GroupPlan } from "./planGroups";
 import { autoPaths, checkNamedReadouts, checkReadouts, pathCover, type Tracked } from "./planPaths";
@@ -263,8 +263,11 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
   });
   const aidParts = parts.parts.aids;
   const aids = sceneAids(aidParts, objectIds, labels);
-  // An aid's labels join the host's own (`checkAids` refused an id either already uses).
-  const allLabels = [...labels, ...aidParts.flatMap((aid) => aid.labels ?? [])];
+  // An aid's labels join the host's own (`loadAids` refuses an id either already uses), a fixed point without a centre standing about the scene's.
+  const allLabels = [
+    ...labels,
+    ...aidParts.flatMap((aid) => aid.labels ?? []).map((label) => resolvedLabel(label, ids[0]!)),
+  ];
   const objects: ExperienceObject[] = [
     ...[...plan.bodies.values()].map((body) => plan.bodyObject(body, ids, sunCentred, camera)),
     ...[...trackedMap.values()].map(

@@ -121,7 +121,7 @@ export class LabelPlan {
       if (scene.otherIds.has(id) || scene.panelIds.has(id))
         throw new SceneError("duplicate-id", `addLabels("${id}"): that id is already in the scene`);
       checkNames(input, scene);
-      return resolved(input, scene.bodyIds[0]!);
+      return resolvedLabel(input, scene.bodyIds[0]!);
     });
   }
 }
@@ -152,7 +152,7 @@ function checkNames({ id, anchor, selects }: LabelInput, scene: LabelScene): voi
 }
 
 /** The label as the definition holds it: the default priority, and a fixed point's centre resolved (`defaultCenter` when absent). */
-function resolved(input: LabelInput, defaultCenter: BodyId): ExperienceLabel {
+export function resolvedLabel(input: LabelInput, defaultCenter: BodyId): ExperienceLabel {
   const { anchor, selects } = input;
   const where: ExperienceLabel["anchor"] =
     "groups" in anchor

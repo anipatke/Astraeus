@@ -53,6 +53,8 @@ export function placeAids(ctx: FrameContext, t: number, placed: PlacedScene): vo
     camera,
     policy: controls.policy,
     absoluteOf: placed.absoluteOf,
+    centre: ctx.runtime.sceneCenter,
+    fixedSet: (id: string) => ctx.fixedPoints?.find(({ layer }) => layer.id === id)?.layer,
     look: controls.aidLook,
     widthPx: size.width,
     heightPx: size.height,

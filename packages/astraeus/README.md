@@ -126,6 +126,23 @@ A shown name is a tap target: a tap or click on a body's or a group's name selec
 
 A sky-only viewer (Look out and its switches, no orbit-camera buttons): `scene.camera.setFocusChoices([]).setFollowChoices([]).setOverview(false).setLookOutChoices(["earth"])`, with `scene.setScale(x, { only: true })` to drop the scale choice.
 
+### Scale aids
+
+Scene parts that help a reader judge distance, added with `scene.addParts` like the shelf parts. Each kind shows while its display switch is on (it starts on; pass `on: false` to `setSwitches` to start it off, or place it `"developer"` and toggle it from a `switchToggles` block). Its drawing code loads only for a scene that adds one. Distances are in km; `KM_PER_PC` converts parsecs.
+
+| Factory | What it draws | Switch and looks |
+|---|---|---|
+| `distanceShells({ id, shells: [{ radiusKm, label }], center?, plane?, form?, color? })` | Rings at given distances about a body (default the scene's centre), in the `"equatorial"`, `"ecliptic"` or `"galactic"` plane; `form: "globe"` draws three great circles per distance. Each ring is named at four points, each ring's names turned 22.5 degrees from the ring inside it, so every distance reads from inside. | `distanceShells`; `distanceShells.opacity` |
+| `floorGrid({ id, spacingKm, cells?, center?, plane?, color? })` | A square grid of `cells` (4 to 80, default 24) cells in a plane, about a body, a fixed-point set's middle or a point, fading toward its rim and away from the camera. | `floorGrid`; `floorGrid.opacity`, `floorGrid.spacing` (multiplies `spacingKm`) |
+
+```js
+import { distanceShells, floorGrid, KM_PER_PC } from "astraeus";
+scene.addParts([
+  distanceShells({ id: "rings", plane: "galactic", shells: [10, 20, 30].map((pc) => ({ radiusKm: pc * KM_PER_PC, label: `${pc} pc` })) }),
+  floorGrid({ id: "grid", plane: "galactic", spacingKm: 5 * KM_PER_PC }),
+]);
+```
+
 ### Numbers without a viewer
 
 | Call | What it does |

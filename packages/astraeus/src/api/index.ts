@@ -61,6 +61,8 @@ export { customBlock, type CustomBlockInput, type CustomBlockControl } from "../
 export { explainer, type ExplainerInput, type ExplainerControl } from "../shelf/explainer/factory";
 export { lookSliders, type LookSlidersInput, type LookSliderInput } from "../shelf/lookSliders/factory";
 export { switchToggles, type SwitchTogglesInput, type SwitchToggleInput } from "../shelf/switchToggles/factory";
+export { distanceShells, type DistanceShellsInput, type DistanceShellInput } from "../shelf/distanceShells/factory";
+export { floorGrid, type FloorGridInput, type FloorGridCenterInput } from "../shelf/floorGrid/factory";
 export {
   actions,
   type ActionsInput,
@@ -103,6 +105,7 @@ export type {
   ControlFor,
 } from "../shelf/part";
 export type { AidPlane } from "../app/aidContract";
+export { KM_PER_PC } from "../core/constants";
 export type { PickerInput, PickerOptionInput, PickChange } from "./pickerInput";
 export type {
   BodySetInput,
