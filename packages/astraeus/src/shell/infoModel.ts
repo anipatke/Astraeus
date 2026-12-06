@@ -28,7 +28,7 @@ export type InfoTarget =
 
 export interface InfoFact {
   readonly label: string;
-  readonly value: string;
+  readonly value: string | readonly string[];
 }
 
 export interface InfoView {

@@ -71,7 +71,7 @@ export interface ViewerControl {
     readonly listed: boolean;
     readonly provenance: Provenance;
     readonly description?: string;
-    readonly facts?: readonly { readonly label: string; readonly value: string }[];
+    readonly facts?: readonly { readonly label: string; readonly value: string | readonly string[] }[];
   }[];
   /** Starts tracing a sky figure (an id from `skyFigures`, already checked), as `SkyTraceOptions` says; a trace already running on it restarts. Takes effect at the next frame, in call order with the other host calls. */
   traceSkyFigure(id: string, seconds: number, after: SkyTraceAfter): void;

@@ -145,10 +145,10 @@ export interface AddBodyOptions {
   readonly labelPriority?: number;
 }
 
-/** One labelled fact on a body's info card (`AddBodyOptions.facts`). */
+/** A fact on an info card. */
 export interface CardFactInput {
   readonly label: string;
-  readonly value: string;
+  readonly value: string | readonly string[];
 }
 
 /**

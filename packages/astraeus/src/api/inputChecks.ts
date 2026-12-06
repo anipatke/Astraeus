@@ -11,6 +11,11 @@ export const isPositive = (value: unknown): boolean => isNumber(value) && value 
 /** Any non-null object, arrays included (not a plain-object check: see `isPlainObject`). */
 export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
-/** A list (possibly empty) of `{ label, value }` card facts with both texts non-empty. */
+/** A list (possibly empty) of `{ label, value }` card facts: a non-empty label, and a value that is a non-empty text or a non-empty list of them. */
 export const isFacts = (value: unknown): boolean =>
-  Array.isArray(value) && value.every((fact) => isText(fact?.label) && isText(fact?.value));
+  Array.isArray(value) &&
+  value.every(
+    (fact) =>
+      isText(fact?.label) &&
+      (isText(fact?.value) || (Array.isArray(fact.value) && fact.value.length > 0 && isTexts(fact.value))),
+  );

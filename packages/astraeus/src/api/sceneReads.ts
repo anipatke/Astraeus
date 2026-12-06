@@ -1,6 +1,7 @@
 import type { BodyId } from "../core/body";
 import type { Provenance } from "../core/provenance";
 import type { TextureRef } from "../assets/licence";
+import type { CardFactInput } from "./scene";
 
 /** A body the scene holds, as `Scene.bodies` lists it (in the order they were added; the first is the scene's centre). */
 export interface SceneBodyRead {
@@ -19,7 +20,7 @@ export interface SceneBodyRead {
   /** Whether the object menu offers it (`listed`); true unless `addBody` said false. */
   readonly listed: boolean;
   /** The facts on its info card, as `addBody` gave them (`facts`); absent when none were given. */
-  readonly facts?: readonly { readonly label: string; readonly value: string }[];
+  readonly facts?: readonly CardFactInput[];
   /** The picture and licence the engine ships for the body (what a credits page lists); absent for a body drawn from a picture a data package brings, or from a flat colour. */
   readonly texture?: TextureRef;
 }
@@ -212,7 +213,7 @@ export interface SceneSkyFigureRead {
   /** The words on its info card: the `description` given to `addSkyFigures`, else absent. */
   readonly description?: string;
   /** The facts on its info card, as given (`facts`); absent when none were given. */
-  readonly facts?: readonly { readonly label: string; readonly value: string }[];
+  readonly facts?: readonly CardFactInput[];
   /** Whether the object menu offers it (`listed`); true unless `addSkyFigures` said false. */
   readonly listed: boolean;
   /** The provenance its card shows: the one given (default illustrative, supplied by the caller) with `sources` added. */

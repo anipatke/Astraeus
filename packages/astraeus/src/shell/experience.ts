@@ -47,7 +47,7 @@ export interface ExperienceObject {
   /** Provenance by time: while a span covers the clock its provenance shows in place of `provenance`. */
   readonly provenanceSpans?: readonly WindowProvenanceSpan[];
   /** Labelled values for the info panel (a moon's family, size, discovery and sources). */
-  readonly facts?: readonly { readonly label: string; readonly value: string }[];
+  readonly facts?: readonly { readonly label: string; readonly value: string | readonly string[] }[];
   /** Published limitations, shown with the provenance. Figures come from the experience's own data. */
   readonly knownLimitations?: readonly string[];
 }
@@ -80,7 +80,7 @@ export interface SkyFigureCard {
   readonly id: string;
   readonly label: string;
   readonly description?: string;
-  readonly facts?: readonly { readonly label: string; readonly value: string }[];
+  readonly facts?: readonly { readonly label: string; readonly value: string | readonly string[] }[];
   readonly provenance: Provenance;
   /** False leaves it out of the object menu (the menu shows it while it is selected). */
   readonly listed: boolean;

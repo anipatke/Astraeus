@@ -50,10 +50,12 @@ export function InfoPanel({ view, metrics, onClose, id }: Props) {
       {view.description !== undefined && <p className="info-panel-description">{view.description}</p>}
       {view.facts !== undefined && (
         <dl className="info-panel-facts">
-          {view.facts.map((fact) => (
-            <div key={fact.label} className="info-panel-fact">
+          {view.facts.map((fact, index) => (
+            <div key={index} className="info-panel-fact">
               <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
+              <dd>
+                {typeof fact.value === "string" ? fact.value : fact.value.map((line, i) => <span key={i}>{line}</span>)}
+              </dd>
             </div>
           ))}
         </dl>

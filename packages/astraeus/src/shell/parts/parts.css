@@ -53,6 +53,7 @@
 .astraeus-shell .info-panel-fact { min-width: 0; padding: var(--astraeus-space-4) var(--astraeus-space-5); border: 1px solid var(--astraeus-border); border-radius: var(--astraeus-radius); background: color-mix(in srgb, var(--astraeus-scene) 20%, transparent); text-align: left; }
 .astraeus-shell .info-panel-fact dt { margin: 0; color: var(--astraeus-muted); font-size: var(--astraeus-text-xs); letter-spacing: calc(var(--astraeus-text-size) * .14); text-transform: uppercase; }
 .astraeus-shell .info-panel-fact dd { margin: var(--astraeus-space-2) 0 0; color: var(--astraeus-text); font-size: var(--astraeus-text-m); line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.astraeus-shell .info-panel-fact dd > span { display: block; }
 .astraeus-shell .info-panel-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--astraeus-size-10), 1fr)); gap: var(--astraeus-space-3); }
 
 .astraeus-shell .provenance { display: flex; flex-direction: column; align-items: flex-start; gap: var(--astraeus-space-3); }

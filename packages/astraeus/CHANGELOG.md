@@ -2,6 +2,16 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
+## 0.14.5
+
+A card fact can hold a list of lines; additions only, defaults unchanged, and the `astraeus-data*` packages' `astraeus` peer stays `>=0.14.0 <0.15.0`.
+
+- Added (O-110 T-503): `CardFactInput.value` may be a non-empty list of non-empty texts, drawn as one line per entry in one fact tile; a text value looks as before, and an empty list or a bad entry throws the same error as a bad text. Fact rows are keyed by position, so two facts may share a label.
+
+### Breaking changes in 0.14.5
+
+- None: additions only (`CardFactInput.value` also takes a list of texts).
+
 ## 0.14.4 (2026-12-06)
 
 Two follow-ups for an app that shows star clusters; additions only, defaults unchanged, and the `astraeus-data*` packages' `astraeus` peer stays `>=0.14.0 <0.15.0`.

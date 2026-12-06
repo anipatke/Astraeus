@@ -2,7 +2,8 @@
 id: T-503
 title: Let a card fact hold a list of lines
 objective: O-110
-status: planned
+status: in_progress
+stage: audit
 check_waiver: {task: T-503, reason: 'Owner brief 2026-12-06 "Please plan and release an Astraeus 0.14.5 patch" with the three item choices, running O-110 like O-109: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g034-20261206}, recorded_at: '2026-12-06T01:17:01Z'}
 depends_on: []
 owner_validation: {required: false}
@@ -54,8 +55,19 @@ Focused gates during the build: typecheck, eslint (via `node --require ./tools/l
 
 ## Technical Evidence
 
-Pending execution.
+| Done When | Evidence |
+|---|---|
+| List renders one line per entry in order; string unchanged | `tests/cardFactLists.test.ts` "draws each entry..." (span lines in the dd; string markup `<dt>Age</dt><dd>625 Myr</dd>` as before); `tests/infoCards.test.ts` still passes unchanged |
+| Same-label facts, no duplicate-key warning | `cardFactLists.test.ts` "two facts with the same label" spies console.error (rows keyed by index) |
+| Bad input refused with the same code/message | one shared `isFacts` (`src/api/inputChecks.ts`); table test over body, body set, fixed points, sky figure x 7 values (text, list, empty list, empty entry, non-text entry, number, null); `inputChecks`, `fixedPointsCards`, `skyFigureSelect`, `smallSettings`, `sceneMoonPanelPlaces` pass |
+| README, CHANGELOG 0.14.5, api:lock | README row 91 (addFixedPoints) one phrase; CHANGELOG `## 0.14.5` with Breaking `- None`; `npm run api:lock` run; `NOT_BREAKING` in `releaseBreaks.test.ts` names SceneBodyRead.facts and SceneSkyFigureRead.facts (read types widened) |
+
+Files changed: src/api/inputChecks.ts, scene.ts (CardFactInput, comment shortened), sceneReads.ts (facts typed as CardFactInput[]), src/shell/InfoPanel.tsx, infoModel.ts, experience.ts, src/app/viewerPort.ts, parts.css (one rule), tests/cardFactLists.test.ts (new), astraeus-site/tests/releaseBreaks.test.ts, CHANGELOG.md, README.md, api-surface.lock.json.
+
+Gates: `npm run typecheck` clean; eslint (ts6 shim) and prettier on changed files clean; vitest (packages/astraeus) cardFactLists, inputChecks, infoCards, fixedPointsCards, skyFigureSelect, sceneMoonPanelPlaces, apiImports, lookDrift, smallSettings, shelfInputTable: 10 files, 228 passed. astraeus-site: apiReference and releaseBreaks pass (api/index.html raw cap met by typing the reads as `CardFactInput[]` and shortening the CardFactInput comment; cap not raised). Remaining site failures (12 tests + domDemoStories/storyStoriesAllDemos files) are environmental: missing `data/stories/perseids/panels.json`, home page picture, no-webgl in loadingCoverChain; none touch this change (not compared against HEAD).
+
+Limitations: list values are stored by reference (not copied/frozen) to save gzip; no browser run; extra reads: none beyond Context Files.
 
 ## Drift Notes
 
-Record for reconciliation before the Full Check.
+Design.md "Viewer interface": card fact value may be a list of lines (rows keyed by position). Read types SceneBodyRead.facts / SceneSkyFigureRead.facts widen with it (listed NOT_BREAKING, not in Breaking changes).
