@@ -22,8 +22,8 @@ The owner looks at the review page (aid toggles in the Display panel) before pub
 ## Done When
 
 - `grep -rn "switchToggles\|switch-toggles\|ShelfRuntime.switches"` over packages, tools and docs finds only "dropped" notes (record it); API lock versus 0.14.6: additions only plus the breaking-list entries that still apply.
-- The aid switches work from the Display panel: the mounted test (`aidSwitchesMounted`) checks, for `boundarySpheres` and `distanceLines` placed `"panel"`, that the Display panel shows the row, a press sets the switch and the aid's look follows, `handle.setSwitch` moves the row, and `on: false` starts it off; `"developer"` keeps it out of the panel; `"top-bar"` draws its bar button.
-- README "Scale aids" example: the aids' switches placed `"panel"` with defaults; the sliders in a `panel({ button: { place: "menu" } })` with `lookSliders`; `readmeScaleAids` test in sync.
+- The aid switches still work through every existing place: the mounted test (`aidSwitchesMounted`) checks, for `boundarySpheres` and `distanceLines`, placed `"panel"` (Display panel row: a press sets the switch, the aid's look follows, `handle.setSwitch` moves the row, `on: false` starts it off), `"top-bar"` (bar button) and `"developer"` (not in the panel; the Developer drawer section follows in T-523).
+- README "Scale aids" example: the two aids, their switches placed with defaults, and their strengths as looks (the Developer drawer section lands in T-523); `readmeScaleAids` test in sync.
 - Docs: scale-aids.md and viewer-interface.md §11 note switchToggles dropped (owner, 2026-12-06, reason); CHANGELOG `## 0.15.0` lists only what ships, breaking list as releaseBreaks requires.
 - Sizes measured (engine, api/index.html, api/shelf.html, astraeus unpacked); limits lowered toward measured + margin where the drop allows (never below 0.14.6 values; keep ≥300 B gzip engine margin for the runner and ≥2% on doc pages); pins in sync.
 - Full `npm test` green; `npm run check:browser -- --tier quick --step catalogue` once.
