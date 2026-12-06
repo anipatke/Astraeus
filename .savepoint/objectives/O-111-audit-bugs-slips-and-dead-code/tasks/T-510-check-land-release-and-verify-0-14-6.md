@@ -2,11 +2,10 @@
 id: T-510
 title: Check, land, release and verify 0.14.6
 objective: O-111
-status: in_progress
-stage: build
+status: done
 check_waiver: {task: T-510, reason: 'Owner said "Also fix minor bugs and remove dead code as part of 0.14.6" (2026-12-06), running O-111 like O-110: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g035-20261206}, recorded_at: '2026-12-06T02:38:19Z'}
 depends_on: [{task: T-507, requires: clear}, {task: T-508, requires: clear}, {task: T-509, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-243, accepted_by: {role: owner, session: plan-g036-20261206}}
 planned_by: {role: planner, session: plan-g035-20261206}
 ---
 
@@ -67,3 +66,5 @@ None yet.
 Coordinator, 2026-12-06 (publish attempt): release v0.14.6 run 47603572854 failed twice at "Check the four packed examples in a browser" (hello-react, then also hello-scene locally): `check-hello-scene.mjs` "the scene opens at the time setTime gave". Reproduced locally in the workflow's order. Root cause (repair builder, measured): the clock (`core/clock.ts`) runs on real time from App mount; since T-505 the first draw comes later, so at rate 600 the first frame opened up to ~28 min of scene time past `setTime`. Fix: `Clock.hold()`; App holds at open, the scene holds until its first frame is drawn (`frameDrawn` in LayeredRender/sceneFrame), pacing does not step a held clock; `tests/clockHold.test.ts` (4 of 5 red before). Browser sequence passed 3/3. First open now 1,862,137 / 534,580 (cap 1,862,500 / 535,000). Nothing was published; the GitHub release/tag v0.14.6 will be recreated on the fixed commit after an independent check.
 
 Repair builder, 2026-12-06 (I-224 from C-241): under React StrictMode the replayed scene effect took no hold, because `holdForFirstDraw` held only while App's opening hold was on. It now holds whenever the scene's frame state has drawn no frame (`framesDrawn === 0`, the count the first-draw tell reads), so a first mount, a StrictMode replay, a remount or a rebuild before the first draw all hold, and nothing holds after it. New `tests/clockHoldStrictMode.test.ts` and two `clockHold` cases (3 of 8 red at 13f6c13f). One `clockHold` case's intent was restated (same setup): a scene mounted after the opening hold is gone now holds until its first draw. StrictMode probe: onFirstDraw at 00:00:00.360Z (was 00:23:01.980Z). Evidence is in I-224's history.
+
+Owner, 2026-12-06T05:22:44Z: "Yes, close 0.14.6 (Recommended)"; recorded as acceptance against C-243. Published by run 47611732527 (release and tag recreated on 66e2b9df after the clock fix; runner 1,862,332 / 534,788).
