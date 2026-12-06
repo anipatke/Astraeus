@@ -2,16 +2,22 @@
 id: I-223
 title: An elements validity moment past year 9999 (or before year 0) throws an uncoded error
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-239
   actor: {role: checker, session: check-o111-20261206}
   at: '2026-12-06T03:11:29Z'
 tasks: [T-507]
-checks: [C-239]
+checks: [C-239, C-240]
 guardrail_ids: [API-05]
 severity: low
+resolution:
+  disposition: verified
+  check: C-240
+  actor: {role: checker, session: recheck-o111-20261206}
+  at: '2026-12-06T03:19:36Z'
+  reason: 'moment() refuses moments outside years 0000-9999 UTC with bad-element naming the field; public-API probe and the new table test pass; C-240 CLEAR.'
 history:
   - at: '2026-12-06T03:11:29Z'
     actor: {role: checker, session: check-o111-20261206}
@@ -22,6 +28,11 @@ history:
     actor: {role: executor, session: repair-i223-20261206}
     kind: repair_attempted
     note: 'Fix: core/elementsBody.ts moment() now refuses a moment outside years 0000-9999 UTC (outside Date.parse("0000-01-01T00:00:00Z")..Date.parse("9999-12-31T23:59:59.999Z")) with the field-naming ElementsBodyError, which parseRecord turns into SceneError bad-element naming addBodyFromElements.accuracy.valid.*; the message now says "falling in years 0000-9999 UTC". Every moment moment() returns is four-digit-year ISO text, so the second parse in buildElementsBody reads it. Red-first: new table test in publicErrorContract.test.ts failed 5 rows at HEAD (8.64e15, -8.64e15, year-10000 number, year -1 number, offset text 9999-12-31T23:30:00-01:00 landing in year 10000), all pass after; edge rows 9999-12-31T23:59:59.999Z and 0000-01-01T00:00:00Z as number and as Z text are accepted before and after. Gates (repo root): typecheck clean; eslint (TS6 shim) and prettier clean on elementsBody.ts, publicErrorContract.test.ts, CHANGELOG.md; vitest on the 19 tests naming addBodyFromElements/elementsBody plus apiImports, packages/astraeus-site/tests and packages/astraeus-demo-showers/tests: 77 files / 1,447 passed. No browser run (not needed). CHANGELOG 0.14.6 Fixed line added.'
+  - at: '2026-12-06T03:19:36Z'
+    actor: {role: checker, session: recheck-o111-20261206}
+    kind: rechecked
+    note: 'C-240 re-check: 8.64e15, -8.64e15, 2.6e14, -1e14, year-10000 and year -1 numbers, offset text past 9999 and before 0000, Dates past 9999 and expanded-year text all throw SceneError bad-element naming addBodyFromElements.accuracy.valid.*; edges 9999-12-31T23:59:59.999Z and 0000-01-01T00:00:00Z (number, text, Date) and 9999-12-31 work. Full gate green. Verified.'
+    check: C-240
 ---
 
 # I-223: An elements validity moment past year 9999 (or before year 0) throws an uncoded error
