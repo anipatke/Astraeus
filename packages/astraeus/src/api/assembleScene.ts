@@ -452,10 +452,10 @@ function sceneAids(
   objectIds: readonly string[],
   labels: readonly { readonly id: string }[],
   setIds: readonly string[],
-): { readonly entry: Pick<ExperienceDefinition, "aids">; readonly settle: () => Promise<void> } {
+): { readonly entry: Pick<ExperienceDefinition, "aids" | "aidSwitches">; readonly settle: () => Promise<void> } {
   const aids: SceneAids = { makers: [] };
   return {
-    entry: parts.length === 0 ? {} : { aids },
+    entry: parts.length === 0 ? {} : { aids, aidSwitches: [...new Set(parts.map((part) => part.switch))] },
     settle: async () => {
       if (parts.length > 0 && aids.stage === undefined)
         await (await parts[0]!.stage()).loadAids(aids, parts, objectIds, labels, setIds);

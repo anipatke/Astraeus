@@ -1,4 +1,4 @@
-// Journey "Catalogue" (O-080 T-335; O-112 T-517 the distance readout tile and the toggles-and-sliders panel), a step of `npm run check:browser`: the component catalogue page (components.html) at 1280x720 and at 375x667 with touch. Every shelf part in data/shelf-catalogue.json has its entry with its
+// Journey "Catalogue" (O-080 T-335; O-112 T-517 the distance readout tile and the toggles-and-sliders panel; I-228 the toggles panel's Grid row presses), a step of `npm run check:browser`: the component catalogue page (components.html) at 1280x720 and at 375x667 with touch. Every shelf part in data/shelf-catalogue.json has its entry with its
 // Run button big enough to press; the page fits its window with the words and the example of an entry clear of each other; starting an example draws one viewer that holds the part's own words, starting another
 // stops the first (one viewer at a time), and stopping leaves none. The entries, their names, closed folds and import, add and shown lines are checked in tests/catalogueEntries.test.ts (O-086 T-392). Everything goes through driver.mjs and the page's own data- readouts; no screenshot is taken.
 // Alone: ASTRAEUS_URL=<app.html url> ASTRAEUS_EVIDENCE_DIR=<new dir> node tools/validate/journey-catalogue.mjs
@@ -69,6 +69,25 @@ async function checkDistanceReadout(page, name) {
   assertLongWordFits(name, far, await ui.catalogueLongWordFit(page, far));
   await ui.pressCatalogueRun(page, far);
   await ui.waitForCatalogueState(page, far, "idle");
+}
+
+/** The toggles example (O-112 I-228): its panel draws the scale aid's Grid row, and a press turns the grid's switch off and back on. */
+async function checkSwitchToggles(page, name) {
+  const part = "switchToggles";
+  await ui.pressCatalogueRun(page, part);
+  await ui.waitForCatalogueState(page, part, "running");
+  await ui.pressCataloguePanelButton(page, part, BAR_BUTTONS[part]);
+  const grid = await ui.waitForCatalogueSwitchToggle(page, part, "floorGrid", true);
+  assert.ok(grid !== null && grid.shown, `${name}: the toggles panel draws its Grid row (${JSON.stringify(grid)})`);
+  assert.equal(grid.text.trim(), "Grid", `${name}: the Grid row carries its own label`);
+  await ui.pressCatalogueSwitchToggle(page, part, "floorGrid");
+  const off = await ui.waitForCatalogueSwitchToggle(page, part, "floorGrid", false);
+  assert.equal(off?.pressed, false, `${name}: pressing the Grid row turns the grid's switch off`);
+  await ui.pressCatalogueSwitchToggle(page, part, "floorGrid");
+  const on = await ui.waitForCatalogueSwitchToggle(page, part, "floorGrid", true);
+  assert.equal(on?.pressed, true, `${name}: pressing it again turns the grid back on`);
+  await ui.pressCatalogueRun(page, part);
+  await ui.waitForCatalogueState(page, part, "idle");
 }
 
 await checkScript({ name: "journey-catalogue", viewports: SIZES }, async (page, { name }) => {
@@ -192,6 +211,7 @@ await checkScript({ name: "journey-catalogue", viewports: SIZES }, async (page, 
   await ui.waitForCatalogueState(page, tile, "idle");
   assert.equal(await ui.catalogueViewerCount(page), 0, "stopping the tile example leaves no viewer");
   await checkDistanceReadout(page, name);
+  await checkSwitchToggles(page, name);
   // A panel button that turns the camera (O-095 T-442): a phone's sheet closes so the move is seen; a button with no camera, and a wide screen, keep it open.
   const actions = "actions";
   await ui.pressCatalogueRun(page, actions);

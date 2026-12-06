@@ -67,6 +67,8 @@ export interface SceneRuntime {
   /** Playback stops on the edge of `loopWindow` when it runs past it (a scene with a timeline bar that does not loop); absent: the clock runs on. */
   readonly stopAtWindow?: boolean;
   readonly clock: SimulationClock;
+  /** Takes the viewer's opening hold on the clock over, for the first drawn frame to let go (`openHeldClock`); absent: the scene holds only its own. */
+  readonly takeOpeningHold?: () => () => void;
   /** Paced playback (see `pacedRate`); absent: the clock keeps the rate it was given. */
   readonly pacing?: Pacing;
   /** The one resolver every position in the scene comes from. */
@@ -238,8 +240,12 @@ export function AstraeusScene(props: Props) {
   );
   // One frame state for the whole canvas: the scene contents decide whether a frame is drawn and the layered render obeys.
   const frameState = useRef<FrameState>(createFrameState(props.controls.policy.id, props.onFirstDraw));
-  // Holds the clock from the commit that mounts the canvas until this frame state's first drawn frame, so no time passes before it (the viewer's opening hold ends after this commit).
-  useLayoutEffect(() => holdForFirstDraw(runtime.clock, frameState.current), [runtime.clock]);
+  // Holds the clock from the commit that mounts the canvas until this frame state's first drawn frame, so no time passes before it; the viewer's opening hold is taken over
+  // and let go by that frame too, so a replayed effect (StrictMode) never leaves the clock unheld.
+  useLayoutEffect(
+    () => holdForFirstDraw(runtime.clock, frameState.current, runtime.takeOpeningHold),
+    [runtime.clock, runtime.takeOpeningHold],
+  );
   return (
     <Canvas
       camera={{ fov: 45, near: 0.05, far: runtime.cameraReach.far ?? DEFAULT_CAMERA_FAR }}

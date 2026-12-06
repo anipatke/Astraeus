@@ -25,15 +25,26 @@ export function openClock(definition: ClockDefinition, linkedTimeUtcMs?: number,
 
 /**
  * `openClock`, held at the opening time from before it starts playing, so no real time leaks into the opening moment however loaded the page is.
- * `release` lets the opening hold go (`SimulationClock.hold`).
+ * `release` lets the opening hold go (`SimulationClock.hold`) unless a scene has taken it over; `takeOver` hands the hold to the scene that will draw the first frame,
+ * whose first drawn frame lets it go (`holdForFirstDraw`), so a scene effect cleaned up and run again (React StrictMode) never leaves the clock unheld in between.
  */
 export function openHeldClock(
   definition: ClockDefinition,
   linkedTimeUtcMs?: number,
   shown?: ShownEvents,
-): { readonly clock: SimulationClock; readonly release: () => void } {
+): { readonly clock: SimulationClock; readonly release: () => void; readonly takeOver: () => () => void } {
   const clock = settledClock(definition, linkedTimeUtcMs, shown);
-  const release = clock.hold();
+  const letGo = clock.hold();
+  let taken = false;
   if (definition.clock.playing !== false) clock.play();
-  return { clock, release };
+  return {
+    clock,
+    release: () => {
+      if (!taken) letGo();
+    },
+    takeOver: () => {
+      taken = true;
+      return letGo;
+    },
+  };
 }

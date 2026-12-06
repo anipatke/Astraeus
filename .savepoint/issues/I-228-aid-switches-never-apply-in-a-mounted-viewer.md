@@ -18,6 +18,10 @@ history:
     kind: observed
     note: 'Found by the O-112 Full Objective Check real-browser probe (1280x720 and 375x667).'
     check: C-244
+  - at: '2026-12-06T08:07:33Z'
+    actor: {role: executor, session: repair-i228-20261206}
+    kind: repair_attempted
+    note: 'Fix at the rule: assembly records definition.aidSwitches (each SceneAidPart.switch, the readout tile aid included) and App binds aids.present from it, the one list (App.tsx, assembleScene.ts, experienceDefinition.ts). Proof Needed rerun: new tests/aidSwitchesMounted.test.ts, one table over the four kinds in a mounted viewer (switches lists it, switchToggles row shows and a press sets it with look on following, setSwitch moves the row, distanceReadout tile hides while off; top-bar placement draws its bar button): red-first 8/8 failed before the fix, 8/8 pass after. Catalogue step now asserts the switchToggles Grid row is drawn and toggles off and on: npm run check:browser -- --tier quick --step catalogue pass at 1280x720 and 375x667 (docs/evidence/browser-quick-20261206T080438Z). Neighbours: switchToggles, displaySwitches, sceneAids, distanceReadout tests green; full npm test twice 407 files, 6328 passed, 2 skipped; hello-scene and hello-react pass (docs/evidence/browser-steps-20261206T080651Z); measure:example 1,865,619 / 535,777 within caps. Same pass: the StrictMode opening clock hold is handed to the scene and let go only by the first drawn frame (leak 191-204 ms before, 0 ms after under CPU load). Unverified: no person looked at the aids hiding on screen; panel placement ("panel") covered only through the shared item path, not its own mounted case.'
 ---
 
 # I-228: The four aid switches never apply in a mounted viewer, so toggles, setSwitch and the readout's switch do nothing

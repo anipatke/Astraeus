@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Scene, earth, moon } from "astraeus";
 import { definitionOf } from "../src/api/definitionOf";
-import { openClock } from "../src/app/openClock";
+import { openClock, openHeldClock } from "../src/app/openClock";
 import { createFrameState, frameDrawn, holdForFirstDraw, runFrame } from "../src/app/sceneFrame";
 import { stepPacing } from "../src/presentation/pacing";
 import { makeContext } from "./helpers/frameContext";
@@ -149,6 +149,33 @@ describe("the clock before the first drawn frame", () => {
     frameDrawn(state);
     monotonic += 1000;
     expect(clock.now()).toBe(START + 600_000);
+  });
+
+  // I-228 pass (C-244 observation): the replay above dropped every hold for an instant between the effect's cleanup and its rerun, a few hundred ms of scene time under load.
+  it("a scene that takes the opening hold over keeps the clock held through a replayed effect, and its first drawn frame lets both go", () => {
+    vi.spyOn(performance, "now").mockImplementation(() => monotonic);
+    const { clock, release, takeOver } = openHeldClock(definition());
+    const state = createFrameState("true-scale");
+    const cleanup = holdForFirstDraw(clock, state, takeOver); // the scene's layout effect takes the opening hold over
+    release(); // the viewer's mount effect: the opening hold is the scene's now
+    expect(clock.held).toBe(true);
+    cleanup(); // StrictMode cleans the effects up: no instant with nothing held
+    expect(clock.held, "the opening hold outlives the cleaned-up effect").toBe(true);
+    monotonic += 1000;
+    holdForFirstDraw(clock, state, takeOver); // ...and runs them again
+    release();
+    expect(clock.now(), "no time passes across the replay").toBe(START);
+    frameDrawn(state);
+    expect(clock.held, "the first drawn frame lets every hold go").toBe(false);
+    monotonic += 1000;
+    expect(clock.now()).toBe(START + 600_000);
+  });
+
+  it("a viewer whose scene took no hold lets the opening hold go once mounted", () => {
+    const { clock, release } = openHeldClock(definition());
+    expect(clock.held).toBe(true);
+    release();
+    expect(clock.held).toBe(false);
   });
 
   it("once its frame state has drawn, a remounted or rebuilt scene does not hold the clock", () => {

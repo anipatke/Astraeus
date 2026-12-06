@@ -202,11 +202,24 @@ export function viewUpOf(ctx: Pick<FrameContext, "runtime" | "controls">): Rende
  * Time does not move before this viewer's first drawn frame: while its frame state has drawn none (`framesDrawn`, the count the first-draw tell reads), the scene holds the clock,
  * and its first drawn frame lets go (`frameDrawn`), however long the scene and its opening pictures take. One rule for a first mount, an effect replayed after its cleanup
  * (React StrictMode), a remount or a rebuild before that frame; once a frame is drawn, nothing holds. Returns the release, for an unmount before that frame.
+ * `takeOpening`: takes the viewer's opening hold over (`openHeldClock`), so the first drawn frame lets that go too; the scene's own hold is taken first, and the opening hold
+ * is never let go by an effect cleanup, so the clock stays held across a replayed effect.
  */
-export function holdForFirstDraw(clock: SimulationClock, state: FrameState): () => void {
+export function holdForFirstDraw(
+  clock: SimulationClock,
+  state: FrameState,
+  takeOpening?: () => () => void,
+): () => void {
   if (state.framesDrawn > 0) return () => {};
   const release = clock.hold();
-  state.releaseClock = release;
+  const opening = takeOpening?.();
+  state.releaseClock =
+    opening === undefined
+      ? release
+      : () => {
+          release();
+          opening();
+        };
   return release;
 }
 

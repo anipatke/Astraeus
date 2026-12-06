@@ -82,7 +82,7 @@ import { experienceInView, hiddenByView, hiddenWithShownSpans, viewById } from "
 import { cameraIdsOf } from "../presentation/storyPanels";
 import type { RingLook } from "../assets/rings";
 import { baseGlowOf, glowLookOf, markerSettingsOf } from "./bodyDraw";
-import { aidLookOf, pointBrightnessOf, pointPxOf, resolveLook } from "./look";
+import { AID_IDS, aidLookOf, pointBrightnessOf, pointPxOf, resolveLook } from "./look";
 import {
   applyLook,
   desktopPicturesOf,
@@ -210,17 +210,18 @@ function buildRuntime(definition: ExperienceDefinition, search: string) {
   // The looks in force: the scene's, with the address over them; the one source every look reader below uses.
   const look = resolveLook(definition.look, search);
   // A copied view link carries the time it was copied at.
-  // Held at the opening time, from before it plays, until the scene takes its own hold for its first frame (`holdForFirstDraw`); the viewer lets this one go once mounted.
-  const { clock, release: releaseOpening } = openHeldClock(
-    definition,
-    timeFromSearch(search),
-    shownEventsOf(definition, startViewId(definition, search)),
-  );
+  // Held at the opening time, from before it plays, until the scene's first drawn frame (the scene takes this hold over, `holdForFirstDraw`); a viewer whose scene did not take it lets it go once mounted.
+  const {
+    clock,
+    release: releaseOpening,
+    takeOver: takeOpeningHold,
+  } = openHeldClock(definition, timeFromSearch(search), shownEventsOf(definition, startViewId(definition, search)));
   // One resolver per mount: every position in the scene comes from it, whatever the scene centre.
   const resolver = createSceneResolver(adapter, catalogueOf(definition));
   return {
     clock,
     releaseOpening,
+    takeOpeningHold,
     adapter,
     resolver,
     catalogue: catalogueOf(definition),
@@ -396,7 +397,7 @@ export function App({
   // The address text every reader below uses: the page's when the host turned the option on, else empty. Read once per scene, as before.
   const search = useMemo(() => addressSearch(address), [definition, address]); // eslint-disable-line react-hooks/exhaustive-deps -- definition and address are the scene's reset key: read once per scene, as before
   const runtime = useMemo(() => buildRuntime(definition, search), [definition, search]);
-  // A scene that draws holds the clock until its first frame (in its own commit, before this runs); without one the clock plays from here.
+  // A scene that draws has taken the opening hold over until its first frame (in its own commit, before this runs); without one the clock plays from here.
   useEffect(() => runtime.releaseOpening(), [runtime]);
   // The host link hears the scene's first drawn frame (`onFirstDraw`).
   const told = useCallback(() => host?.firstDraw(), [host]);
@@ -996,7 +997,7 @@ export function App({
       },
     },
     aids: {
-      present: new Set(), // no aid parts exist yet in this step
+      present: new Set(AID_IDS.filter((id) => definition.aidSwitches?.includes(id) === true)),
       look: controls.current.aidLook!,
       set: (id, on) => {
         const look = controls.current.aidLook!;
