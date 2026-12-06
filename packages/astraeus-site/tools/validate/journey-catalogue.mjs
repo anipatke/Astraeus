@@ -1,4 +1,4 @@
-// Journey "Catalogue" (O-080 T-335; O-112 T-517 the toggles panel; I-228 the toggles panel's row presses; T-519 the distance readout and floor grid dropped), a step of `npm run check:browser`: the component catalogue page (components.html) at 1280x720 and at 375x667 with touch. Every shelf part in data/shelf-catalogue.json has its entry with its
+// Journey "Catalogue" (O-080 T-335), a step of `npm run check:browser`: the component catalogue page (components.html) at 1280x720 and at 375x667 with touch. Every shelf part in data/shelf-catalogue.json has its entry with its
 // Run button big enough to press; the page fits its window with the words and the example of an entry clear of each other; starting an example draws one viewer that holds the part's own words, starting another
 // stops the first (one viewer at a time), and stopping leaves none. The entries, their names, closed folds and import, add and shown lines are checked in tests/catalogueEntries.test.ts (O-086 T-392). Everything goes through driver.mjs and the page's own data- readouts; no screenshot is taken.
 // Alone: ASTRAEUS_URL=<app.html url> ASTRAEUS_EVIDENCE_DIR=<new dir> node tools/validate/journey-catalogue.mjs
@@ -21,7 +21,6 @@ const ITS_WORDS = {
   actions: "fly",
   filterChips: "kinds",
   lookSliders: "sizes",
-  switchToggles: "layers",
   colourKey: "key",
   chart: "chart",
   readoutTile: "distance",
@@ -35,7 +34,6 @@ const BAR_BUTTONS = {
   actions: ["Fly to", "Fly"],
   filterChips: ["Kinds", "Kinds"],
   lookSliders: ["Sizes", "Sizes"],
-  switchToggles: ["Layers", "Layers"],
   colourKey: ["Colour key", "Key"],
 };
 const fitNote = (name, part, fit) =>
@@ -44,25 +42,6 @@ const assertLongWordFits = (name, part, fit) => {
   assert.ok(fit !== null, `${name}: ${part} draws a panel`);
   assert.ok(fit.scrollWidth <= fit.clientWidth + 1 && fit.past.length === 0, fitNote(name, part, fit));
 };
-
-/** The toggles example (O-112 I-228): its panel draws the labels' row under its own label, and a press turns the labels' switch off and back on. */
-async function checkSwitchToggles(page, name) {
-  const part = "switchToggles";
-  await ui.pressCatalogueRun(page, part);
-  await ui.waitForCatalogueState(page, part, "running");
-  await ui.pressCataloguePanelButton(page, part, BAR_BUTTONS[part]);
-  const names = await ui.waitForCatalogueSwitchToggle(page, part, "labels", true);
-  assert.ok(names !== null && names.shown, `${name}: the toggles panel draws its Names row (${JSON.stringify(names)})`);
-  assert.equal(names.text.trim(), "Names", `${name}: the Names row carries its own label`);
-  await ui.pressCatalogueSwitchToggle(page, part, "labels");
-  const off = await ui.waitForCatalogueSwitchToggle(page, part, "labels", false);
-  assert.equal(off?.pressed, false, `${name}: pressing the Names row turns the labels' switch off`);
-  await ui.pressCatalogueSwitchToggle(page, part, "labels");
-  const on = await ui.waitForCatalogueSwitchToggle(page, part, "labels", true);
-  assert.equal(on?.pressed, true, `${name}: pressing it again turns the labels back on`);
-  await ui.pressCatalogueRun(page, part);
-  await ui.waitForCatalogueState(page, part, "idle");
-}
 
 await checkScript({ name: "journey-catalogue", viewports: SIZES }, async (page, { name }) => {
   await page.goto(new URL("components.html", appUrl()).href);
@@ -184,7 +163,6 @@ await checkScript({ name: "journey-catalogue", viewports: SIZES }, async (page, 
   await ui.pressCatalogueRun(page, tile);
   await ui.waitForCatalogueState(page, tile, "idle");
   assert.equal(await ui.catalogueViewerCount(page), 0, "stopping the tile example leaves no viewer");
-  await checkSwitchToggles(page, name);
   // A panel button that turns the camera (O-095 T-442): a phone's sheet closes so the move is seen; a button with no camera, and a wide screen, keep it open.
   const actions = "actions";
   await ui.pressCatalogueRun(page, actions);

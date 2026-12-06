@@ -18,7 +18,7 @@ export const DISPLAY_SWITCH_IDS = [
 /** The name of one display switch: "orbitLines", "labels", "milkyWay", "skyFigures", "skyBoundaries", "ecliptic", "celestialEquator", "boundarySpheres" or "distanceLines" (a key of `SwitchesInput`). */
 export type DisplaySwitchId = (typeof DISPLAY_SWITCH_IDS)[number];
 
-/** Where a switch shows: a button in the top bar, a row in the story switch panel opened from the bar, or only in the Developer drawer (where every switch stays). `"developer"` gives a switch no viewer control of its own; the host reaches it with `switchToggles` and `setSwitch`. */
+/** Where a switch shows: a button in the top bar, a row in the story switch panel opened from the bar, or only in the Developer drawer (where every switch stays). */
 export const DISPLAY_SWITCH_PLACES = ["top-bar", "panel", "developer"] as const;
 /** Where a switch shows: "top-bar", "panel" or "developer". */
 export type DisplaySwitchPlace = (typeof DISPLAY_SWITCH_PLACES)[number];

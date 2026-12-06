@@ -141,18 +141,6 @@
       ]
     },
     {
-      "export": "switchToggles",
-      "name": "Switch toggles",
-      "purpose": "Buttons that turn the scene's display switches on and off from a panel of your own, such as its labels or its boundary spheres.",
-      "example": "a \"Layers\" button that opens a button for the labels, which hides and shows them and follows your page when it does the same.",
-      "uses": [
-        {
-          "job": "switch",
-          "text": "Put a display switch where your story wants it, even when the scene keeps it out of the bar."
-        }
-      ]
-    },
-    {
       "export": "colourKey",
       "name": "Colour key",
       "purpose": "A key that says what each colour means and how many things wear it.",

@@ -1843,40 +1843,6 @@ export async function catalogueActionsShown(page, part) {
     return r.width > 0 && r.height > 0;
   }, part);
 }
-/** A `switchToggles` row (by its switch id) inside an entry's open panel: its words and whether it is pressed, or null when no such row is drawn. */
-export async function catalogueSwitchToggle(page, part, switchId) {
-  return page.evaluate(
-    ({ name, id }) => {
-      const row = document.querySelector(
-        `[data-part="${name}"] [data-part-stage] .shelf-switch-toggles [data-display-switch="${id}"]`,
-      );
-      if (row === null) return null;
-      const r = row.getBoundingClientRect();
-      return {
-        text: row.textContent ?? "",
-        pressed: row.getAttribute("aria-pressed") === "true",
-        shown: r.width > 0 && r.height > 0,
-      };
-    },
-    { name: part, id: switchId },
-  );
-}
-/** Presses one `switchToggles` row (by its switch id) inside an entry's open panel. */
-export async function pressCatalogueSwitchToggle(page, part, switchId) {
-  await page
-    .locator(`[data-part="${part}"] [data-part-stage] .shelf-switch-toggles [data-display-switch="${switchId}"]`)
-    .click();
-}
-/** Waits until a `switchToggles` row reads pressed (or not), up to `ms`; the last read. */
-export async function waitForCatalogueSwitchToggle(page, part, switchId, pressed, ms = 5000) {
-  const end = Date.now() + ms;
-  let now = await catalogueSwitchToggle(page, part, switchId);
-  while (now?.pressed !== pressed && Date.now() < end) {
-    await page.waitForTimeout(100);
-    now = await catalogueSwitchToggle(page, part, switchId);
-  }
-  return now;
-}
 /** Waits until an entry's action buttons are shown (or not), up to `ms`; the last answer. */
 export async function waitForCatalogueActions(page, part, shown, ms = 5000) {
   const end = Date.now() + ms;

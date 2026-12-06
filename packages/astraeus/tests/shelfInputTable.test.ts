@@ -12,7 +12,6 @@ import {
   filterChips,
   lookSliders,
   panel,
-  switchToggles,
   readoutTile,
 } from "astraeus";
 import { blockOf } from "../src/shelf/part";
@@ -345,31 +344,6 @@ const rows: Row[] = [
     run: () => lookSliders({ id: "l", sliders: [] }),
     expect: "sliders must be a non-empty list",
   },
-  // switchToggles
-  {
-    part: "switchToggles",
-    kind: "blank text",
-    field: "switches[0].label",
-    run: () => switchToggles({ id: "s", switches: [{ switch: "labels", label: " " }] }),
-    expect: "switches[0].label must be a non-empty string",
-  },
-  { part: "switchToggles", kind: "fraction", field: "-", run: () => undefined, expect: none(NO_FIELD) },
-  { part: "switchToggles", kind: "backwards range", field: "-", run: () => undefined, expect: none(NO_FIELD) },
-  { part: "switchToggles", kind: "overlapping range", field: "-", run: () => undefined, expect: none(NO_FIELD) },
-  {
-    part: "switchToggles",
-    kind: "out-of-range value",
-    field: "switches[0].switch",
-    run: () => switchToggles({ id: "s", switches: [{ switch: "nope" as never }] }),
-    expect: "switches[0].switch must be one of",
-  },
-  {
-    part: "switchToggles",
-    kind: "empty list",
-    field: "switches",
-    run: () => switchToggles({ id: "s", switches: [] }),
-    expect: "switches must be a non-empty list",
-  },
   // readoutTile
   {
     part: "readoutTile",
@@ -440,7 +414,7 @@ describe("shelf input table (O-096 T-448)", () => {
 
   it("states every kind for every part", () => {
     const parts = [...new Set(rows.map((row) => row.part))];
-    expect(parts.length).toBe(10);
+    expect(parts.length).toBe(9);
     for (const part of parts)
       for (const kind of KINDS)
         expect(

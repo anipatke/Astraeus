@@ -34,7 +34,6 @@ describe("the catalogue holds every shelf export and nothing else", () => {
       "lookSliders",
       "panel",
       "readoutTile",
-      "switchToggles",
     ]);
   });
   it("has an entry for each @shelf export", () => {

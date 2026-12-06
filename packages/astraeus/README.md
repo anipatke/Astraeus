@@ -128,43 +128,26 @@ A sky-only viewer (Look out and its switches, no orbit-camera buttons): `scene.c
 
 ### Scale aids
 
-A scale aid is a scene part that helps a reader judge distance, added with `scene.addParts` like the shelf parts. It shows while its display switch is on (it starts on; pass `on: false` to `setSwitches` to start it off, or place it `"developer"` and toggle it from a `switchToggles` block). Its drawing code loads only for a scene that adds one. Distances are in km; `KM_PER_PC` converts parsecs.
+A scale aid is a scene part that helps a reader judge distance, added with `scene.addParts` like the shelf parts. It shows while its display switch is on (it starts on; pass `on: false` to `setSwitches` to start it off). Place its switch like any other: `"panel"` puts a row in the Display panel with the other switches, `"top-bar"` a bar button, `"developer"` keeps it in the Developer drawer only. Its drawing code loads only for a scene that adds one. Distances are in km; `KM_PER_PC` converts parsecs.
 
 `boundarySphere({ id, set, radiusKm, label?, units?, centerKm?, plane?, color? })` draws an edge-lit sphere round a fixed-point set (`addFixedPoints`), centred on the middle of its points (or `centerKm` from the set's centre body), with an equator ring in the `"equatorial"` (default), `"ecliptic"` or `"galactic"` plane and a name on the equator that shows the radius: "Tidal radius · 33 light-years" with a `label`, "33 light-years" without (`units: "pc"` for parsecs). It hides in a view that hides the set; a `set` that is not a fixed-point set in the scene is `bad-part` when the scene is built. Its switch is `boundarySpheres`, its look `boundarySpheres.opacity`.
 
 `distanceLine({ id, to, from?, label?, units?, color? })` draws a faint straight line between two places with their distance at its middle, in light-years (`units: "pc"` for parsecs; a `label` replaces the text). An end is a body id or `{ set, centerKm? }` (a fixed-point set, at the middle of its points or `centerKm` from its centre body); `from` is the scene's centre body when absent. Both ends must stand about the same body (else `bad-part` when the scene is built), and the line hides in a view that hides either end's set. Its switch is `distanceLines`, its look `distanceLines.opacity` (address `lines`, `linesopacity`).
 
-`switchToggles({ id, switches: [{ switch, label? }] })` is a panel block with a button for each named display switch, bound both ways to the viewer's switches (the same path as `handle.setSwitch`); a switch the scene did not place with `setSwitches` is `bad-part` when the scene is built. The example keeps both switches out of the bar and gives the reader a panel with their toggles and opacity sliders, its button in the bar's Menu:
+The example puts both switches in the Display panel, the line starting off, and sets their strengths as looks:
 
 ```js
-import { boundarySphere, distanceLine, KM_PER_PC, lookSliders, panel, switchToggles } from "astraeus";
+import { boundarySphere, distanceLine, KM_PER_PC } from "astraeus";
 
-scene.setSwitches({ boundarySpheres: { place: "developer" }, distanceLines: { place: "developer" } });
+scene.setSwitches({
+  boundarySpheres: { place: "panel", label: "Sphere" },
+  distanceLines: { place: "panel", on: false, label: "Line" },
+});
 scene.addParts([
   boundarySphere({ id: "edge", set: "cluster", radiusKm: 10 * KM_PER_PC, label: "10 pc" }),
   distanceLine({ id: "span", to: { set: "cluster" } }),
-  panel({
-    id: "scale",
-    button: { label: "Scale aids", shortLabel: "Scale", place: "menu" },
-    title: "Scale aids",
-    blocks: [
-      switchToggles({
-        id: "aid-toggles",
-        switches: [
-          { switch: "boundarySpheres", label: "Sphere" },
-          { switch: "distanceLines", label: "Line" },
-        ],
-      }),
-      lookSliders({
-        id: "aid-sliders",
-        sliders: [
-          { look: "boundarySpheres.opacity", label: "Sphere opacity" },
-          { look: "distanceLines.opacity", label: "Line opacity" },
-        ],
-      }),
-    ],
-  }),
 ]);
+scene.setLook({ boundarySpheres: { opacity: 0.4 }, distanceLines: { opacity: 0.8 } });
 ```
 
 ### Numbers without a viewer
@@ -425,7 +408,7 @@ Every call that refuses its input throws a `SceneError`, a `RangeError` with a s
 | `bad-selection` | `setSelected` was given something other than an id of an object the showing view shows, a sky figure, or `undefined`. |
 | `bad-look` | A look (`setLook`) is unknown or out of its range. |
 | `bad-about` | The About (`setAbout`) is malformed; the message names the field. |
-| `bad-part` | A shelf part is malformed: a shelf factory (`panel`, `customBlock`, `explainer`, `actions`, `filterChips`, `colourKey`, `chart`, `lookSliders`, `switchToggles`, `readoutTile`) or a part control's setter given a bad value, `addParts` given a value no factory made, an action's camera naming what the scene lacks, or a toggle naming a switch the scene did not place (at build), or `handle.part` given a part this viewer's scene does not hold. The message names the field. |
+| `bad-part` | A shelf part is malformed: a shelf factory (`panel`, `customBlock`, `explainer`, `actions`, `filterChips`, `colourKey`, `chart`, `lookSliders`, `readoutTile`) or a part control's setter given a bad value, `addParts` given a value no factory made, an action's camera naming what the scene lacks (at build), or `handle.part` given a part this viewer's scene does not hold. The message names the field. |
 | `bad-label` | A label (`addLabels`) is malformed, or names a group, panel or centre the scene does not hold. |
 | `no-webgl` | The browser or device offers no WebGL 2, so the viewer cannot draw; the viewer shows a short message in its place. |
 | `renamed` | An input field was given under a name it no longer has; the message names the old field and its replacement. |

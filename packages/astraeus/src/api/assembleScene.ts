@@ -224,7 +224,6 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
   const storyPanels = story.panels(window, trackedMap.values(), objectIds, [...skyFigures.figures.keys()]);
   parts.parts.checkAgainst(storyPanels);
   parts.parts.checkCameras(objectIds, [...skyFigures.figures.keys()]);
-  parts.parts.checkSwitches(viewPlan.placedSwitches());
   // The views are resolved where the definition is built (the order of the scene's errors is pinned); the tiles are checked against them there.
   const viewsEntry = () => {
     const entry = viewPlan.viewsEntry(

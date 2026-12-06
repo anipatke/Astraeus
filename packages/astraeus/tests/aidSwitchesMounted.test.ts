@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-// O-112 I-228 (TEST-01, TEST-03): the scale aids' display switches in a mounted viewer, one table over the kinds (the boundary spheres' only since T-519). With the aid added and
-// its switch placed, the handle lists the switch, a `switchToggles` row shows and a press sets the switch (the aid's look `on` follows), `setSwitch` moves the row, and a
-// switch placed "top-bar" draws its bar button. Unit tests fed `present` directly; this mounts the scene so the App binding itself is under test.
+// O-112 I-228 (TEST-01, TEST-03): the scale aids' display switches in a mounted viewer, one table over the kinds. With the aid added and its switch placed "panel", the
+// handle lists the switch, the Display panel draws its row and a press sets the switch (the aid's look `on` follows), `setSwitch` moves the row, and `on: false` starts it off;
+// placed "top-bar" it draws its bar button; placed "developer" it is listed but has no row in the panel. T-522 (owner, 2026-12-06: "just in a settings panel is fine with
+// everything else"): the rows are the Display panel's, not a `switchToggles` block's. Unit tests fed `present` directly; this mounts the scene so the App binding is under test.
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -13,16 +14,7 @@ vi.mock("../src/assets/sky", async (importOriginal) => ({
   loadStarCatalogue: vi.fn().mockResolvedValue(null),
 }));
 
-import {
-  KM_PER_PC,
-  Scene,
-  boundarySphere,
-  distanceLine,
-  panel,
-  sun,
-  switchToggles,
-  type FixedPointsInput,
-} from "astraeus";
+import { KM_PER_PC, Scene, boundarySphere, distanceLine, sun, type FixedPointsInput } from "astraeus";
 import { mount } from "../src/api/mount";
 import { pretendScreen } from "./domSetup";
 
@@ -58,35 +50,52 @@ describe("an aid's display switch in a mounted viewer", () => {
     host.remove();
   });
 
-  const sceneWith = (kind: AidKind, aid: () => unknown, place: "developer" | "top-bar", toggles?: unknown) =>
+  const sceneWith = (kind: AidKind, aid: () => unknown, place: "developer" | "top-bar" | "panel", on?: boolean) =>
     new Scene()
       .addBody(sun)
       .addFixedPoints(cluster)
-      .setSwitches({ [kind]: { place, label: `Aid ${kind}` } })
-      .addParts([aid(), ...(toggles === undefined ? [] : [toggles])] as never);
+      .setSwitches({ [kind]: { place, label: `Aid ${kind}`, ...(on === undefined ? {} : { on }) } })
+      .addParts([aid()] as never);
+  const panelRow = (kind: AidKind) =>
+    host.querySelector<HTMLButtonElement>(`.switch-panel .switch-panel-row[data-display-switch="${kind}"]`);
 
-  it.each(aids)("%s placed developer: listed, a toggle row sets it, setSwitch moves the row", async (kind, aid) => {
-    const shelf = panel({
-      id: "p",
-      button: { label: "P" },
-      title: "P",
-      blocks: [switchToggles({ id: "t", switches: [{ switch: kind }] })],
-    });
-    const mounted = mount(host, sceneWith(kind, aid, "developer", shelf));
+  it.each(aids)("%s placed panel: listed, its Display row sets it, setSwitch moves the row", async (kind, aid) => {
+    const mounted = mount(host, sceneWith(kind, aid, "panel"));
     stop = () => mounted.unmount();
     await mounted.ready;
     expect(mounted.switches).toMatchObject({ [kind]: true });
-    mounted.part(shelf).setOpen(true);
-    const row = () => host.querySelector<HTMLButtonElement>(`.shelf-switch-toggles [data-display-switch="${kind}"]`);
-    await vi.waitFor(() => expect(row()).not.toBeNull());
-    expect(row()!.getAttribute("aria-pressed")).toBe("true");
-    row()!.click();
+    await vi.waitFor(() => expect(panelRow(kind)).not.toBeNull());
+    host.querySelector<HTMLButtonElement>(".switch-panel-toggle")!.click();
+    expect(panelRow(kind)!.textContent).toBe(`Aid ${kind}`);
+    expect(panelRow(kind)!.getAttribute("aria-pressed")).toBe("true");
+    panelRow(kind)!.click();
     expect(mounted.switches![kind]).toBe(false);
     expect(mounted.look![kind].on).toBe(false);
-    await vi.waitFor(() => expect(row()!.getAttribute("aria-pressed")).toBe("false"));
+    await vi.waitFor(() => expect(panelRow(kind)!.getAttribute("aria-pressed")).toBe("false"));
     mounted.setSwitch(kind, true);
-    await vi.waitFor(() => expect(row()!.getAttribute("aria-pressed")).toBe("true"));
+    await vi.waitFor(() => expect(panelRow(kind)!.getAttribute("aria-pressed")).toBe("true"));
     expect(mounted.look![kind].on).toBe(true);
+  });
+
+  it.each(aids)("%s placed panel with on: false starts off", async (kind, aid) => {
+    const mounted = mount(host, sceneWith(kind, aid, "panel", false));
+    stop = () => mounted.unmount();
+    await mounted.ready;
+    expect(mounted.switches).toMatchObject({ [kind]: false });
+    expect(mounted.look![kind].on).toBe(false);
+    await vi.waitFor(() => expect(panelRow(kind)).not.toBeNull());
+    expect(panelRow(kind)!.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it.each(aids)("%s placed developer: listed, no Display row of its own", async (kind, aid) => {
+    const mounted = mount(host, sceneWith(kind, aid, "developer"));
+    stop = () => mounted.unmount();
+    await mounted.ready;
+    expect(mounted.switches).toMatchObject({ [kind]: true });
+    expect(panelRow(kind)).toBeNull();
+    expect(host.querySelector(`.top-bar-button[data-display-switch="${kind}"]`)).toBeNull();
+    mounted.setSwitch(kind, false);
+    expect(mounted.look![kind].on).toBe(false);
   });
 
   it.each(aids)("%s placed top-bar draws its bar button", async (kind, aid) => {

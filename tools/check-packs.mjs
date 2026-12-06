@@ -17,7 +17,7 @@ const MB = 1_000_000;
 
 /** Limits in bytes (packed, unpacked) and file counts. `astraeus` has no file count: `strayFiles` names a packed file that is not a real source module (O-051 T-218, owner choice). The planet packages were raised in O-047 T-200. */
 export const LIMITS = {
-  astraeus: { packed: 8 * MB, unpacked: 9.6 * MB }, // unpacked 10 -> 9.6 MB: owner 2026-12-06 ("lower the size limits back where possible"), O-112 T-519 (measured 9,502,550 B after dropping three aids; +1%, the 0.14.6 value 9.5 MB is not reachable). Before: unpacked 9.5 -> 10 MB: owner 2026-12-06 ("Raise to 10.0 MB (Recommended)"), O-112 T-518 (measured 9.53 MB with the scale aids)
+  astraeus: { packed: 8 * MB, unpacked: 9.6 * MB }, // O-112 T-522 (switchToggles dropped): measured 9,507,375 B; 9.6 MB kept (+1%; not lowered, the 0.14.6 value 9.5 MB is not reachable). unpacked 10 -> 9.6 MB: owner 2026-12-06 ("lower the size limits back where possible"), O-112 T-519 (measured 9,502,550 B after dropping three aids; +1%, the 0.14.6 value 9.5 MB is not reachable). Before: unpacked 9.5 -> 10 MB: owner 2026-12-06 ("Raise to 10.0 MB (Recommended)"), O-112 T-518 (measured 9.53 MB with the scale aids)
   // Files raised from 40 to 130 for the place lists (owner, 2026-11-06, O-059 T-268); sizes unchanged.
   "astraeus-data": { packed: 39 * MB, unpacked: 39 * MB, files: 130 },
   "astraeus-data-jupiter": { packed: 34 * MB, unpacked: 37 * MB, files: 2_900 },
