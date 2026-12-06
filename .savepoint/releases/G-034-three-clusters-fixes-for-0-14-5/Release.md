@@ -1,7 +1,7 @@
 ---
 id: G-034
 title: "Three clusters fixes, for 0.14.5"
-status: planned
+status: done
 ---
 
 ## Outcome

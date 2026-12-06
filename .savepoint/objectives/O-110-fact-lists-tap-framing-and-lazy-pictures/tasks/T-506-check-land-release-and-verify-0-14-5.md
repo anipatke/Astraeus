@@ -2,11 +2,10 @@
 id: T-506
 title: Check, land, release and verify 0.14.5
 objective: O-110
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-506, reason: 'Owner brief 2026-12-06 "Please plan and release an Astraeus 0.14.5 patch" with the three item choices, running O-110 like O-109: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g034-20261206}, recorded_at: '2026-12-06T01:17:01Z'}
 depends_on: [{task: T-503, requires: clear}, {task: T-504, requires: clear}, {task: T-505, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-238, accepted_by: {role: owner, session: plan-g035-20261206}}
 planned_by: {role: planner, session: plan-g034-20261206}
 ---
 
@@ -66,3 +65,5 @@ Coordinator, 2026-12-06:
 ## Drift Notes
 
 None yet.
+
+Owner, 2026-12-06T02:37:54Z: "Yes, close 0.14.5 (Recommended)"; recorded as acceptance against C-238.

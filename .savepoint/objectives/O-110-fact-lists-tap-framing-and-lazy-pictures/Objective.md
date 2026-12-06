@@ -1,7 +1,7 @@
 ---
 id: O-110
 title: Fact lists, tap framing and lazy pictures
-status: in_progress
+status: done
 depends_on: []
 release: G-034
 priority: critical
