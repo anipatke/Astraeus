@@ -2,7 +2,7 @@
 id: T-388
 title: Quick and full browser checks, with the journey split out
 objective: O-086
-status: planned
+status: done
 depends_on: []
 check_waiver: {task: T-388, reason: 'Owner said "work through this list of objectives one by one. Orchestrate each objective to completion" (G-024 decision 7) and "carry on" (2026-11-22): standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: orchestrate-g024-20261121}, recorded_at: '2026-11-21T20:47:35Z'}
 owner_validation: {required: false}
