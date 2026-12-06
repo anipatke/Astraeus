@@ -1,7 +1,7 @@
 ---
 id: O-112
 title: Scale aids and switch toggles
-status: planned
+status: in_progress
 depends_on: [O-111]
 release: G-036
 priority: high
