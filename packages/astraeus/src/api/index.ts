@@ -62,6 +62,7 @@ export { explainer, type ExplainerInput, type ExplainerControl } from "../shelf/
 export { lookSliders, type LookSlidersInput, type LookSliderInput } from "../shelf/lookSliders/factory";
 export { switchToggles, type SwitchTogglesInput, type SwitchToggleInput } from "../shelf/switchToggles/factory";
 export { distanceShells, type DistanceShellsInput, type DistanceShellInput } from "../shelf/distanceShells/factory";
+export { boundarySphere, type BoundarySphereInput } from "../shelf/boundarySphere/factory";
 export { floorGrid, type FloorGridInput, type FloorGridCenterInput } from "../shelf/floorGrid/factory";
 export {
   actions,

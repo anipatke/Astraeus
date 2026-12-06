@@ -25,6 +25,8 @@ export interface SceneAidPart {
   readonly refs: readonly string[];
   /** Host labels the aid places (a fixed point without `center` stands about the scene's centre); they join the one label layer and hide with the aid. Absent: none. */
   readonly labels?: readonly LabelInput[];
+  /** The same labels placed once the scene holds its fixed-point set `follows` (its layer); assembly prefers it to `labels` (which gives the ids). */
+  readonly labelsAt?: (set: FixedPointsLayer | undefined) => readonly LabelInput[];
   /** Fetches the drawing code once per scene; the maker gives each viewer its own view. */
   readonly load: () => Promise<() => SceneAidView>;
   /** Fetches the shared aid stage (`app/aidStage.ts`); set by `scenePart`, so the core never imports it. */

@@ -8,7 +8,7 @@ import type { ScalePolicy } from "../presentation/scalePolicy";
 import type { FloatingOrigin } from "../app/floatingOrigin";
 import { eqjToRenderVector, TRACK_LAYER, type RenderVector } from "../app/renderCoordinates";
 
-export { onRing, planeBasis, type PlaneBasis, type Vec3 } from "./aidPart";
+export { meanKm, onRing, planeBasis, type PlaneBasis, type Vec3 } from "./aidPart";
 
 /** A circle of `radiusKm` in `basis` about its centre, as `segments` line segments (pairs of ends, EQJ km, ready for `LineSegments`). */
 export function ringKm(radiusKm: number, basis: PlaneBasis, segments = 128): Float64Array {
@@ -104,12 +104,4 @@ export function centreAt(frame: AidFrame, center: BodyId | undefined, offsetKm?:
   if (offsetKm === undefined) return body;
   const offset = eqjToRenderVector(frame.policy.mapPosition(offsetKm));
   return [body[0] + offset[0], body[1] + offset[1], body[2] + offset[2]];
-}
-
-/** The middle of a set of positions (x, y, z per point, km): their mean, EQJ km from the set's centre body. */
-export function meanKm(positionsKm: Float64Array): Vec3 {
-  const sum = [0, 0, 0];
-  const count = positionsKm.length / 3;
-  for (let i = 0; i < positionsKm.length; i += 1) sum[i % 3]! += positionsKm[i]!;
-  return count === 0 ? [0, 0, 0] : [sum[0]! / count, sum[1]! / count, sum[2]! / count];
 }

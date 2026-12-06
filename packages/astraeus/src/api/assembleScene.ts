@@ -266,7 +266,9 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
   // An aid's labels join the host's own (`loadAids` refuses an id either already uses), a fixed point without a centre standing about the scene's.
   const allLabels = [
     ...labels,
-    ...aidParts.flatMap((aid) => aid.labels ?? []).map((label) => resolvedLabel(label, ids[0]!)),
+    ...aidParts
+      .flatMap((aid) => aid.labelsAt?.(fixedLayers.find(({ id }) => id === aid.follows)) ?? aid.labels ?? [])
+      .map((label) => resolvedLabel(label, ids[0]!)),
   ];
   const objects: ExperienceObject[] = [
     ...[...plan.bodies.values()].map((body) => plan.bodyObject(body, ids, sunCentred, camera)),

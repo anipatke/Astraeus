@@ -66,3 +66,11 @@ export function checkedPositive(value: unknown, who: string, field: string): num
     throw badPart(who, `${field} must be a finite number above 0 (got ${JSON.stringify(value)})`);
   return value;
 }
+
+/** The middle of a set of positions (x, y, z per point, km): their mean, EQJ km from the set's centre body. */
+export function meanKm(positionsKm: Float64Array): Vec3 {
+  const sum = [0, 0, 0];
+  const count = positionsKm.length / 3;
+  for (let i = 0; i < positionsKm.length; i += 1) sum[i % 3]! += positionsKm[i]!;
+  return count === 0 ? [0, 0, 0] : [sum[0]! / count, sum[1]! / count, sum[2]! / count];
+}

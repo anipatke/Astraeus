@@ -2309,6 +2309,54 @@
         }
       ]
     },
+    "boundarySphere": {
+      "kind": "function",
+      "signature": "boundarySphere(input: BoundarySphereInput): ScenePart<\"boundarySpheres\">",
+      "constructors": [],
+      "members": []
+    },
+    "BoundarySphereInput": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "id",
+          "optional": false,
+          "signature": "string"
+        },
+        {
+          "name": "set",
+          "optional": false,
+          "signature": "string"
+        },
+        {
+          "name": "radiusKm",
+          "optional": false,
+          "signature": "number"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "signature": "string | undefined"
+        },
+        {
+          "name": "centerKm",
+          "optional": true,
+          "signature": "readonly [number, number, number] | undefined"
+        },
+        {
+          "name": "plane",
+          "optional": true,
+          "signature": "AidPlane | undefined"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "signature": "string | undefined"
+        }
+      ]
+    },
     "floorGrid": {
       "kind": "function",
       "signature": "floorGrid(input: FloorGridInput): ScenePart<\"floorGrid\">",
