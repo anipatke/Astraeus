@@ -1,7 +1,7 @@
 ---
 id: O-109
 title: Sun glow address parameters and tap wording
-status: in_progress
+status: done
 depends_on: []
 release: G-033
 priority: critical

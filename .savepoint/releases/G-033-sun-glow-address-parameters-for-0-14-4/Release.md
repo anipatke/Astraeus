@@ -1,7 +1,7 @@
 ---
 id: G-033
 title: "Sun glow address parameters, for 0.14.4"
-status: planned
+status: done
 ---
 
 ## Outcome

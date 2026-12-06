@@ -2,11 +2,10 @@
 id: T-502
 title: Check, land, release and verify 0.14.4
 objective: O-109
-status: in_progress
-stage: audit
+status: done
 check_waiver: {task: T-502, reason: 'Owner said "Yes: sunglowmin / sunglowfalloff, 0.14.4 (Recommended)" (2026-12-06), running O-109 like O-108: standing orchestration rules waive the optional step checks; the mandatory Full Objective Check covers the whole diff.', actor: {role: owner, session: plan-g033-20261206}, recorded_at: '2026-12-05T23:29:03Z'}
 depends_on: [{task: T-501, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-237, accepted_by: {role: owner, session: plan-g033-20261206}}
 planned_by: {role: planner, session: plan-g033-20261206}
 ---
 
@@ -66,3 +65,5 @@ Coordinator, 2026-12-06:
 ## Drift Notes
 
 None yet.
+
+Owner, 2026-12-06T00:42:11Z: "You do it" (asked to close 0.14.4: mark T-502 done, then close O-109); recorded as acceptance against C-237.
