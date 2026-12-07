@@ -160,6 +160,14 @@ export interface CameraReach {
 /** The scene's far plane when an experience declares none. */
 export const DEFAULT_CAMERA_FAR = 5_000;
 
+/** A ring a label slides along (an aid's circle): its centre and the two unit axes of its plane, EQJ, about the label's anchor centre. The anchor's point is the ring's point at angle 0. */
+export interface LabelRing {
+  readonly centreKm: readonly [number, number, number];
+  readonly radiusKm: number;
+  readonly u: readonly [number, number, number];
+  readonly v: readonly [number, number, number];
+}
+
 /** A label the host placed (`Scene.addLabels`), checked, with its centre resolved. Nothing reads it yet. */
 export interface ExperienceLabel {
   readonly id: string;
@@ -173,6 +181,8 @@ export interface ExperienceLabel {
         readonly center: BodyId;
       }
     | { readonly groups: readonly string[] };
+  /** Internal (an aid label on a ring): the label stands at the anchor while that keeps it on screen, else at the on-screen ring point nearest the screen centre. */
+  readonly ring?: LabelRing;
   readonly selects?: { readonly groups: readonly string[] } | { readonly panel: string };
   readonly description?: string;
   readonly provenance?: import("../core/provenance").Provenance;

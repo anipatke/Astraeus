@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
+## 0.15.1 (unreleased)
+
+- Fixed (O-113 T-525): a scale aid's ring label ("Tidal radius · 33 light-years") stays on screen. It stands at its usual ring point while its whole box fits the view; otherwise it slides to the on-screen point of the ring nearest the view's centre, and it hides only when the whole ring is off screen. Always on, no new option.
+
+### Breaking changes in 0.15.1
+
+- None
+
 ## 0.15.0 (2026-12-07)
 
 Scale aids (O-112): opt-in parts drawn in the scene to show size and distance. Every `astraeus-data*` package's `astraeus` peer moves to `>=0.15.0 <0.16.0`.

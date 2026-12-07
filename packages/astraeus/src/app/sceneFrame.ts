@@ -615,6 +615,7 @@ export function updateOverlays(ctx: FrameContext, t: number, step: CameraStep, h
       distance: 0.5 * (camera.near + camera.far),
     },
     state.canvasBox,
+    (id) => step.targets.hostLabels?.ringOf(step.targets, id) ?? null,
   );
   state.pickables = pickCandidatesOf({
     objects: shown.objects,

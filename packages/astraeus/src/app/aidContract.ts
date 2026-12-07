@@ -5,13 +5,16 @@ import type { Group, PerspectiveCamera } from "three";
 import type { LabelInput } from "../api/labelInput";
 import type { BodyId } from "../core/body";
 import type { ScalePolicy } from "../presentation/scalePolicy";
-import type { FixedPointsLayer } from "./experienceDefinition";
+import type { FixedPointsLayer, LabelRing } from "./experienceDefinition";
 import type { FloatingOrigin } from "./floatingOrigin";
 import type { AidLookRead } from "./look";
 import type { RenderVector } from "./renderCoordinates";
 
 /** The plane an aid lies in: "galactic" (the galactic plane), "ecliptic" (the ecliptic, J2000) or "equatorial" (the celestial equator, J2000). */
 export type AidPlane = "galactic" | "ecliptic" | "equatorial";
+
+/** A host label an aid places; `ring` (internal) lets the label layer slide it along the aid's ring to keep it on screen. */
+export type AidLabel = LabelInput & { readonly ring?: LabelRing };
 
 /** A scene aid as the scene plans it: checked when the scene is built, its drawing code fetched by `load()` in `prepare`. */
 export interface SceneAidPart {
@@ -24,9 +27,9 @@ export interface SceneAidPart {
   /** The ids the aid names as fixed-point sets (`Scene.addFixedPoints`); one that is not such a set is `bad-part` when the scene is built. Absent: none. */
   readonly sets?: readonly string[];
   /** Host labels the aid places (a fixed point without `center` stands about the scene's centre); they join the one label layer and hide with the aid. Absent: none. */
-  readonly labels?: readonly LabelInput[];
+  readonly labels?: readonly AidLabel[];
   /** The same labels placed once the scene holds its fixed-point sets (`setOf`) and its centre body; assembly prefers it to `labels` (which gives the ids). */
-  readonly labelsAt?: (setOf: (id: string) => FixedPointsLayer | undefined, centre: BodyId) => readonly LabelInput[];
+  readonly labelsAt?: (setOf: (id: string) => FixedPointsLayer | undefined, centre: BodyId) => readonly AidLabel[];
   /** Fetches the drawing code once per scene; the maker gives each viewer its own view. */
   readonly load: () => Promise<() => SceneAidView>;
   /** Fetches the shared aid stage (`app/aidStage.ts`); set by `scenePart`, so the core never imports it. */

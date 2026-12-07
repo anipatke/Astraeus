@@ -4,7 +4,8 @@
 import { KM_PER_LY, KM_PER_PC } from "../core/constants";
 import { galacticAxes } from "../assets/sky";
 import { createOrbTwoBodyAdapter } from "../core/twoBodyAdapter";
-import type { AidPlane, SceneAidPart } from "../app/aidContract";
+import type { BodyId } from "../core/body";
+import type { AidLabel, AidPlane, SceneAidPart } from "../app/aidContract";
 import { badPart, registered, type ScenePart } from "./part";
 
 /** The public descriptor of a scene aid of kind `kind`: frozen and registered, carrying the internal part (with the stage's lazy loader) for `addParts`. */
@@ -40,6 +41,24 @@ export function onRing(radiusKm: number, basis: PlaneBasis, angle: number): Vec3
   const c = radiusKm * Math.cos(angle);
   const s = radiusKm * Math.sin(angle);
   return [0, 1, 2].map((k) => c * basis.u[k]! + s * basis.v[k]!) as unknown as Vec3;
+}
+
+/** An aid label standing on a ring: its anchor at the ring's point at angle 0 (about `from`, EQJ km, in `center`'s frame) and the ring itself, so the label layer can slide it along the ring to stay on screen. */
+export function ringLabelAnchor(
+  from: Vec3,
+  radiusKm: number,
+  basis: PlaneBasis,
+  center?: BodyId,
+): Pick<AidLabel, "anchor" | "ring"> {
+  const at = onRing(radiusKm, basis, 0);
+  return {
+    anchor: {
+      positionKm: [from[0] + at[0], from[1] + at[1], from[2] + at[2]],
+      plane: "EQJ",
+      ...(center === undefined ? {} : { center }),
+    },
+    ring: { centreKm: from, radiusKm, u: basis.u, v: basis.v },
+  };
 }
 
 const PLANES: readonly AidPlane[] = ["galactic", "ecliptic", "equatorial"];

@@ -1,6 +1,7 @@
 // The labels a host placed (`Scene.addLabels`): where each stands this frame, and what a tap on it does.
 // A label joins the one label layer as an object-like entry (SceneLabels.ts); this file only answers its place, its cover rule and its tap.
 import type { ExperienceObject } from "../shell/experience";
+import type { CenterId } from "../core/body";
 import { createOrbTwoBodyAdapter } from "../core/twoBodyAdapter";
 import type { ExperienceLabel } from "./experienceDefinition";
 import { GroupSetTarget } from "./GroupSetTarget";
@@ -151,8 +152,33 @@ export class HostLabelPlacer {
     if (label === undefined) return null;
     const { anchor } = label;
     if ("groups" in anchor) return this.#onGroups(targets, label.id, anchor.groups);
-    // A fixed point: its plane's vector turned into EQJ, from its centre, then offset to the scene centre and scaled as a member is.
-    let km: readonly number[] = anchor.positionKm;
+    return this.#fixedAt(targets, anchor, anchor.positionKm);
+  }
+
+  /** For a label on a ring: where its ring's point at `angle` is (the point at angle 0 is the label's own place); null for any other label. */
+  ringOf(targets: SceneTargets, id: string): ((angle: number) => RenderVector) | null {
+    const label = this.#byId.get(id);
+    if (label?.ring === undefined || !("positionKm" in label.anchor)) return null;
+    const { centreKm, radiusKm, u, v } = label.ring;
+    const { anchor } = label;
+    return (angle) => {
+      const c = radiusKm * Math.cos(angle);
+      const s = radiusKm * Math.sin(angle);
+      return this.#fixedAt(
+        targets,
+        anchor,
+        [0, 1, 2].map((k) => centreKm[k]! + c * u[k]! + s * v[k]!),
+      );
+    };
+  }
+
+  /** A fixed point: its plane's vector turned into EQJ, from its centre, then offset to the scene centre and scaled as a member is. */
+  #fixedAt(
+    targets: SceneTargets,
+    anchor: { readonly plane: "ecliptic-j2000" | "EQJ"; readonly center: CenterId },
+    positionKm: readonly number[],
+  ): RenderVector {
+    let km: readonly number[] = positionKm;
     if (anchor.plane === "ecliptic-j2000") {
       const m = eclipticMatrix();
       km = [0, 3, 6].map((row) => m[row]! * km[0]! + m[row + 1]! * km[1]! + m[row + 2]! * km[2]!);

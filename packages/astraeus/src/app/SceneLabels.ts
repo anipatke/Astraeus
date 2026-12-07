@@ -5,6 +5,7 @@ import { projectToScreen } from "./AnchorLabels";
 import type { FloatingOrigin } from "./floatingOrigin";
 import { NO_HOST_LABELS, type HostLabelSet } from "./hostLabels";
 import type { RenderVector } from "./renderCoordinates";
+import { nearestFittingAngle } from "./ringAnchor";
 import type { SkyLabelSpec } from "./SkyFiguresView";
 import type { SkyLineSwitches } from "./skyFigures";
 
@@ -149,6 +150,7 @@ export class SceneLabelLayer {
     hiddenIds?: ReadonlySet<string>,
     sky?: SkyLabelFrame,
     page: { readonly left: number; readonly top: number } = { left: 0, top: 0 },
+    ringFor?: (objectId: string) => ((angle: number) => RenderVector) | null,
   ): void {
     camera.updateMatrixWorld(true);
     if (sky !== undefined) {
@@ -190,7 +192,9 @@ export class SceneLabelLayer {
         if (spec !== undefined)
           this.#local.copy(camera.position).addScaledVector(this.#direction.fromArray(spec.direction), sky!.distance);
         else this.#local.fromArray(origin.toLocal(absolute!));
-        const screen = projectToScreen(this.#local, camera, widthPx, heightPx);
+        const own = projectToScreen(this.#local, camera, widthPx, heightPx);
+        const ring = ringFor?.(entry.object.id);
+        const screen = ring ? this.#onRing(entry.element, ring, own, camera, origin, widthPx, heightPx) : own;
         const distance = this.#local.distanceTo(camera.position);
         const maxDistance = entry.object.labelMaxDistance ?? Number.POSITIVE_INFINITY;
         if (screen === null || distance > maxDistance) {
@@ -201,7 +205,14 @@ export class SceneLabelLayer {
         const selected =
           entry.object.id === selectedObjectId || this.#selectedFor.get(entry.object.id) === selectedObjectId;
         const selectedPriority = selected ? SELECTED_PRIORITY : 0;
-        return [{ ...entry, screen, priority: (entry.object.labelPriority ?? 0) + selectedPriority }];
+        return [
+          {
+            ...entry,
+            screen,
+            bounded: !!ring,
+            priority: (entry.object.labelPriority ?? 0) + selectedPriority,
+          },
+        ];
       })
       .sort((a, b) => b.priority - a.priority || a.object.id.localeCompare(b.object.id));
 
@@ -211,19 +222,18 @@ export class SceneLabelLayer {
       let placed: Rect | null = null;
       let at = "";
       const padding = LABEL_PADDING_PX + (previous.get(candidate.object.id) === false ? LABEL_REAPPEAR_MARGIN_PX : 0);
-      let size = this.#sizes.get(candidate.element);
-      if (size === undefined) this.#sizes.set(candidate.element, (size = candidate.element.getBoundingClientRect()));
-      for (const [dx, dy] of [
-        [8, 0],
-        [-8, 0],
-        [0, -20],
-      ] as const) {
+      const size = this.#sizeOf(candidate.element);
+      for (const [dx, dy] of PLACEMENTS) {
         const x = candidate.screen.x + dx;
         const y = candidate.screen.y + dy;
         const back = dx < 0;
-        const left = page.left + x - (back ? size.width : 0);
-        const top = page.top + y - size.height / 2;
-        const rect = { left, top, right: left + size.width, bottom: top + size.height };
+        const rect = placedRect(x, y, back, size);
+        // A label on a ring keeps its whole box in the view (the view's own coordinates, before the page offset).
+        if (candidate.bounded && !insideView(rect, widthPx, heightPx)) continue;
+        rect.left += page.left;
+        rect.right += page.left;
+        rect.top += page.top;
+        rect.bottom += page.top;
         if (occupied.every((other) => !overlapsWithPadding(rect, other, padding))) {
           placed = rect;
           at = `translate(${x}px, ${y}px) translate(${back ? "-100%" : "0"}, -50%)`;
@@ -241,11 +251,68 @@ export class SceneLabelLayer {
     }
   }
 
+  /**
+   * A label on a ring keeps its own point while its box fits the view; else it slides to the on-screen ring point nearest the view's centre (left in `#local` for the distance test), or hides (null) when the whole ring is off screen.
+   */
+  #onRing(
+    element: HTMLElement,
+    ring: (angle: number) => RenderVector,
+    own: { x: number; y: number } | null,
+    camera: Camera,
+    origin: FloatingOrigin,
+    widthPx: number,
+    heightPx: number,
+  ): { x: number; y: number } | null {
+    if (own !== null && this.#fits(element, own, widthPx, heightPx)) return own;
+    const screenAt = (angle: number): { x: number; y: number } | null =>
+      projectToScreen(this.#local.fromArray(origin.toLocal(ring(angle))), camera, widthPx, heightPx);
+    const angle = nearestFittingAngle(screenAt, (at) => this.#fits(element, at, widthPx, heightPx), {
+      x: widthPx / 2,
+      y: heightPx / 2,
+    });
+    return angle === null ? null : screenAt(angle);
+  }
+
+  /** The label's border-box size: observed, else measured once. */
+  #sizeOf(element: HTMLElement): { readonly width: number; readonly height: number } {
+    let size = this.#sizes.get(element);
+    if (size === undefined) this.#sizes.set(element, (size = element.getBoundingClientRect()));
+    return size;
+  }
+
+  /** Whether the label, set beside `at` (right of it, else left of it, as the layout does), lies inside the view. */
+  #fits(element: HTMLElement, at: { x: number; y: number }, widthPx: number, heightPx: number): boolean {
+    const size = this.#sizeOf(element);
+    return PLACEMENTS.some(([dx, dy]) => insideView(placedRect(at.x + dx, at.y + dy, dx < 0, size), widthPx, heightPx));
+  }
+
   dispose(): void {
     this.#observer?.disconnect();
     this.#root.remove();
   }
 }
+
+/** Where a label sits beside its point, in order tried: right of it, left of it, above it (px from the point). */
+const PLACEMENTS = [
+  [8, 0],
+  [-8, 0],
+  [0, -20],
+] as const;
+
+/** The box of a label of `size` whose point is (x, y), set to the left of it when `back`. */
+function placedRect(
+  x: number,
+  y: number,
+  back: boolean,
+  size: { readonly width: number; readonly height: number },
+): Rect & { left: number; top: number; right: number; bottom: number } {
+  const left = x - (back ? size.width : 0);
+  const top = y - size.height / 2;
+  return { left, top, right: left + size.width, bottom: top + size.height };
+}
+
+const insideView = (rect: Rect, widthPx: number, heightPx: number): boolean =>
+  rect.left >= 0 && rect.top >= 0 && rect.right <= widthPx && rect.bottom <= heightPx;
 
 function overlapsWithPadding(a: Rect, b: Rect, padding: number): boolean {
   return (

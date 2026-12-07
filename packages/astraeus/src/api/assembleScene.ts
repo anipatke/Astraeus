@@ -267,7 +267,10 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
     ...labels,
     ...aidParts
       .flatMap((aid) => aid.labelsAt?.((set) => fixedLayers.find(({ id }) => id === set), ids[0]!) ?? aid.labels ?? [])
-      .map((label) => resolvedLabel(label, ids[0]!)),
+      .map((label) => ({
+        ...resolvedLabel(label, ids[0]!),
+        ...(label.ring === undefined ? {} : { ring: label.ring }),
+      })),
   ];
   const objects: ExperienceObject[] = [
     ...[...plan.bodies.values()].map((body) => plan.bodyObject(body, ids, sunCentred, camera)),

@@ -1,15 +1,14 @@
 // The boundary sphere aid: an edge-lit sphere round a fixed-point set. Job: check the input at the call and build the scene part, with its name placed as a host label. It must not
 // draw: the view (`./View`) loads through `load()` only for a scene that adds the sphere.
-import type { LabelInput } from "../../api/labelInput";
-import type { AidPlane } from "../../app/aidContract";
+import type { AidLabel, AidPlane } from "../../app/aidContract";
 import type { FixedPointsLayer } from "../../app/experienceDefinition";
 import {
   checkedPlane,
   checkedPositive,
   formatDistance,
   meanKm,
-  onRing,
   planeBasis,
+  ringLabelAnchor,
   scenePart,
   type Vec3,
 } from "../aidPart";
@@ -73,21 +72,16 @@ export function boundarySphere(input: BoundarySphereInput): ScenePart<"boundaryS
   });
   const basis = planeBasis(plane);
   /** The name stands on the equator at the plane's `u`, about the set's centre body and the middle of its points unless `centerKm` is given. */
-  const labelsAt = (setOf: (id: string) => FixedPointsLayer | undefined = () => undefined): readonly LabelInput[] => {
+  const labelsAt = (setOf: (id: string) => FixedPointsLayer | undefined = () => undefined): readonly AidLabel[] => {
     const layer = setOf(set);
     const from = centerKm ?? (layer === undefined ? [0, 0, 0] : meanKm(layer.positionsKm));
-    const at = onRing(radiusKm, basis, 0);
     return [
       {
         id: `${id}-label`,
         label: text,
         color,
         labelPriority: 30,
-        anchor: {
-          positionKm: [from[0] + at[0], from[1] + at[1], from[2] + at[2]],
-          plane: "EQJ",
-          ...(layer === undefined ? {} : { center: layer.center }),
-        },
+        ...ringLabelAnchor(from, radiusKm, basis, layer?.center),
       },
     ];
   };
