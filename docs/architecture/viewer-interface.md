@@ -209,6 +209,8 @@ Total = sum of row widths + `g` × (row items − 1).
 
 **Wide overflow:** ⋯ opens the `menu` area as a drop-down under the bar's right end. It holds the same `BarMenu` content the phone drawer shows: "This story" buttons first, then engine items with their names. The bar's left group (title, switch, story) and right group (engine, menu) are split by flexible space.
 
+**O-113 (0.15.1).** `bar: { hide: ["info", "picker"] }` leaves the Info button and the object list out of the bar and Menu (no ghost is measured for them). The `barButton` shelf part is a story-row item that opens nothing: its press reports to the host and its label is set at run time (`setLabel`), so the fit rule remeasures it. On a phone, every pop-up opened inside the Menu list (Display, scale menu, scale explanation) is a full-width row in the list's flow, and the list scrolls inside the drawer's 60cqh cap, so the drawer handle below is never covered.
+
 ## 5. Panels
 
 **Place model** (`shell/panels/panelRule.ts`, pure reducer `(state, action, layout) → state`):
