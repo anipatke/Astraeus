@@ -12,7 +12,11 @@ import { buildExample } from "./build-example.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The class each part's view and stylesheet draw with: present in a build only when that part's module tree was bundled. */
+/**
+ * A string present in a build only when that part's module tree was bundled: the class the part's view and stylesheet draw with. A part with no view of its own (it draws through a shared
+ * view the core always carries) has no class of its own, so its marker is a string literal only its factory holds, which a minifier keeps: barButton draws through the shell's StoryButton
+ * (`view: () => null`), so its marker is the call name its `setLabel` checks with. Either way the part's own code is proven to load only for an app that imports it.
+ */
 export const MARKERS = {
   panel: "shelf-panel",
   customBlock: "shelf-custom-block",
@@ -25,6 +29,7 @@ export const MARKERS = {
   lookSliders: "shelf-look-slider",
   boundarySphere: "aid-boundary-sphere",
   distanceLine: "aid-distance-line",
+  barButton: "BarButtonControl.setLabel",
 };
 
 // Every folder of src/shelf is a part: one without a marker here would never be proven tree-shakeable, so a new part cannot be missed.
@@ -101,6 +106,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     lookSliders: 'lookSliders({ id: "l" })',
     boundarySphere: 'boundarySphere({ id: "b", set: "s", radiusKm: 1 })',
     distanceLine: 'distanceLine({ id: "d", to: { set: "s" } })',
+    barButton: 'barButton({ id: "g", label: "Go" })',
   };
   writeFileSync(
     join(page, "index.html"),

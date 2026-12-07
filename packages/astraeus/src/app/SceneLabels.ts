@@ -5,7 +5,7 @@ import { projectToScreen } from "./AnchorLabels";
 import type { FloatingOrigin } from "./floatingOrigin";
 import { NO_HOST_LABELS, type HostLabelSet } from "./hostLabels";
 import type { RenderVector } from "./renderCoordinates";
-import { nearestFittingAngle } from "./ringAnchor";
+import { fittingAngles, type ScreenPoint } from "./ringAnchor";
 import type { SkyLabelSpec } from "./SkyFiguresView";
 import type { SkyLineSwitches } from "./skyFigures";
 
@@ -194,7 +194,8 @@ export class SceneLabelLayer {
         else this.#local.fromArray(origin.toLocal(absolute!));
         const own = projectToScreen(this.#local, camera, widthPx, heightPx);
         const ring = ringFor?.(entry.object.id);
-        const screen = ring ? this.#onRing(entry.element, ring, own, camera, origin, widthPx, heightPx) : own;
+        const place = ring ? this.#onRing(entry.element, ring, own, camera, origin, widthPx, heightPx) : { first: own };
+        const screen = place.first;
         const distance = this.#local.distanceTo(camera.position);
         const maxDistance = entry.object.labelMaxDistance ?? Number.POSITIVE_INFINITY;
         if (screen === null || distance > maxDistance) {
@@ -210,6 +211,8 @@ export class SceneLabelLayer {
             ...entry,
             screen,
             bounded: !!ring,
+            // A ring label's further ring points, tried in order when every place beside `screen` is taken (I-230).
+            more: place.more,
             priority: (entry.object.labelPriority ?? 0) + selectedPriority,
           },
         ];
@@ -223,23 +226,30 @@ export class SceneLabelLayer {
       let at = "";
       const padding = LABEL_PADDING_PX + (previous.get(candidate.object.id) === false ? LABEL_REAPPEAR_MARGIN_PX : 0);
       const size = this.#sizeOf(candidate.element);
-      for (const [dx, dy] of PLACEMENTS) {
-        const x = candidate.screen.x + dx;
-        const y = candidate.screen.y + dy;
-        const back = dx < 0;
-        const rect = placedRect(x, y, back, size);
-        // A label on a ring keeps its whole box in the view (the view's own coordinates, before the page offset).
-        if (candidate.bounded && !insideView(rect, widthPx, heightPx)) continue;
-        rect.left += page.left;
-        rect.right += page.left;
-        rect.top += page.top;
-        rect.bottom += page.top;
-        if (occupied.every((other) => !overlapsWithPadding(rect, other, padding))) {
-          placed = rect;
-          at = `translate(${x}px, ${y}px) translate(${back ? "-100%" : "0"}, -50%)`;
-          break;
+      // A label tries the places beside its point; a ring label whose point is taken then tries its ring's other fitting points, nearest the view's centre first,
+      // with the same padding (the reappear margin included), so it hides only when no ring point that fits the view is clear (I-230).
+      const points = function* (): Generator<ScreenPoint> {
+        yield candidate.screen;
+        if (candidate.more !== undefined) yield* candidate.more();
+      };
+      search: for (const point of points())
+        for (const [dx, dy] of PLACEMENTS) {
+          const x = point.x + dx;
+          const y = point.y + dy;
+          const back = dx < 0;
+          const rect = placedRect(x, y, back, size);
+          // A label on a ring keeps its whole box in the view (the view's own coordinates, before the page offset).
+          if (candidate.bounded && !insideView(rect, widthPx, heightPx)) continue;
+          rect.left += page.left;
+          rect.right += page.left;
+          rect.top += page.top;
+          rect.bottom += page.top;
+          if (occupied.every((other) => !overlapsWithPadding(rect, other, padding))) {
+            placed = rect;
+            at = `translate(${x}px, ${y}px) translate(${back ? "-100%" : "0"}, -50%)`;
+            break search;
+          }
         }
-      }
       this.#lastShown.set(candidate.object.id, placed !== null);
       if (placed === null) {
         candidate.element.hidden = true;
@@ -252,7 +262,8 @@ export class SceneLabelLayer {
   }
 
   /**
-   * A label on a ring keeps its own point while its box fits the view; else it slides to the on-screen ring point nearest the view's centre (left in `#local` for the distance test), or hides (null) when the whole ring is off screen.
+   * A label on a ring keeps its own point while its box fits the view; else it slides to the on-screen ring point nearest the view's centre (left in `#local` for the distance test), or hides (`first` null) when no ring point fits the view.
+   * `more` gives the ring's other fitting points, nearest the centre first, for the layout to try when `first` is taken by a label placed before it; it projects only when called.
    */
   #onRing(
     element: HTMLElement,
@@ -262,15 +273,20 @@ export class SceneLabelLayer {
     origin: FloatingOrigin,
     widthPx: number,
     heightPx: number,
-  ): { x: number; y: number } | null {
-    if (own !== null && this.#fits(element, own, widthPx, heightPx)) return own;
-    const screenAt = (angle: number): { x: number; y: number } | null =>
+  ): { readonly first: ScreenPoint | null; readonly more?: () => readonly ScreenPoint[] } {
+    const screenAt = (angle: number): ScreenPoint | null =>
       projectToScreen(this.#local.fromArray(origin.toLocal(ring(angle))), camera, widthPx, heightPx);
-    const angle = nearestFittingAngle(screenAt, (at) => this.#fits(element, at, widthPx, heightPx), {
-      x: widthPx / 2,
-      y: heightPx / 2,
-    });
-    return angle === null ? null : screenAt(angle);
+    const fitting = (): readonly number[] =>
+      fittingAngles(screenAt, (at) => this.#fits(element, at, widthPx, heightPx), { x: widthPx / 2, y: heightPx / 2 });
+    const pointsAt = (angles: readonly number[]): readonly ScreenPoint[] =>
+      angles.flatMap((angle) => screenAt(angle) ?? []);
+    if (own !== null && this.#fits(element, own, widthPx, heightPx))
+      return { first: own, more: () => pointsAt(fitting()) };
+    const angles = fitting();
+    if (angles.length === 0) return { first: null };
+    const rest = angles.slice(1);
+    const first = screenAt(angles[0]!)!;
+    return { first, more: () => pointsAt(rest) };
   }
 
   /** The label's border-box size: observed, else measured once. */
