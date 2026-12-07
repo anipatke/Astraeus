@@ -1199,6 +1199,7 @@ export const switchPanelFit = (page) =>
           info: ".info-panel",
           story: ".story-panel",
           menu: "button.bar-menu-button",
+          drawerHandle: "button.drawer-handle-bottom", // the phone menu's "Hide controls" handle (T-526)
         };
         const overlaps = Object.entries(others)
           .filter(([, selector]) => {

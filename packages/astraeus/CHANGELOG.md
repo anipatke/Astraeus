@@ -5,6 +5,7 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 ## 0.15.1 (unreleased)
 
 - Fixed (O-113 T-525): a scale aid's ring label ("Tidal radius · 33 light-years") stays on screen. It stands at its usual ring point while its whole box fits the view; otherwise it slides to the on-screen point of the ring nearest the view's centre, and it hides only when the whole ring is off screen. Always on, no new option.
+- Fixed (O-113 T-526): on a phone, opening Display inside the Menu no longer covers the drawer's "Hide controls" handle. The panel opens as a full row in the menu list, so the drawer grows to hold it and the handle stays below, tappable.
 
 ### Breaking changes in 0.15.1
 

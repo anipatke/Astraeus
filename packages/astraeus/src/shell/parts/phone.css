@@ -39,6 +39,8 @@
 .astraeus-shell:not([data-phone="true"]) .controls-drawer { width: min(var(--astraeus-size-14), calc(100cqw - var(--astraeus-size-2))); }
 .astraeus-shell .controls-drawer[data-open="true"] { visibility: visible; transition: visibility 0s; }
 .astraeus-shell[data-phone="true"] .controls-drawer {
+  display: flex;
+  flex-direction: column;
   left: 0;
   padding-bottom: var(--astraeus-size-3);
   border-width: 0 0 1px;
@@ -70,9 +72,11 @@
 .astraeus-shell .bar-menu-list .top-bar-button-text { display: block; max-width: 100%; overflow: hidden; font-size: var(--astraeus-text-xs); text-overflow: ellipsis; white-space: nowrap; }
 .astraeus-shell .bar-menu-list .scale-toggle { padding: 0 var(--astraeus-space-2); }
 .astraeus-shell .bar-menu-list .scale-toggle > span { font-size: var(--astraeus-text-xs); }
-.astraeus-shell .bar-menu-list .scale-menu,
-.astraeus-shell .bar-menu-list .scale-explanation-panel { top: calc(100% + var(--astraeus-space-3)); right: auto; left: 0; width: min(var(--astraeus-size-14), calc(100cqw - var(--astraeus-size-2))); }
-.astraeus-shell .bar-menu-list .switch-panel { top: calc(100% + var(--astraeus-space-3)); right: auto; left: 0; width: min(var(--astraeus-size-14), calc(100cqw - var(--astraeus-size-2))); min-width: 0; }
+/* A pop-up opened inside the menu list (the Display panel, the scale menu, the scale explanation) sits in the list's own flow, a full row under the buttons, never out of flow:
+   an out-of-flow one reaches past the drawer's bottom edge and covers its handle (T-526). One rule for all of them; menuPanelsInFlow.test.ts lists every pop-up. */
+.astraeus-shell .bar-menu-list :is(.switch-panel, .scale-menu, .scale-explanation-panel) { position: static; grid-column: 1 / -1; width: auto; min-width: 0; }
+/* On a phone the drawer holds the list inside its cap and the list scrolls, so a tall menu with a pop-up open cannot spill over the handle hung from the drawer's bottom edge. */
+.astraeus-shell[data-phone="true"] .controls-drawer .bar-menu-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 
 /* ---- Bottom: the two-line timeline and its drawer ---- */
 .astraeus-shell[data-phone="true"] .timeline-bar {
