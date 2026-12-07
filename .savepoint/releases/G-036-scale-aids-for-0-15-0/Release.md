@@ -1,7 +1,7 @@
 ---
 id: G-036
 title: "Scale aids, for 0.15.0"
-status: planned
+status: done
 ---
 
 ## Outcome
