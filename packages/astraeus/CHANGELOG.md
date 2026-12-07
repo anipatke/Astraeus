@@ -2,7 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
-## 0.15.0
+## 0.15.0 (2026-12-07)
+
+Scale aids (O-112): opt-in parts drawn in the scene to show size and distance. Every `astraeus-data*` package's `astraeus` peer moves to `>=0.15.0 <0.16.0`.
+
+First download of the packed example (`npm run measure:example`): 1,864,959 bytes raw, 535,690 bytes gzip, against 1,862,145 raw and 534,580 gzip at 0.14.6 (+2,814 raw, +1,110 gzip, from the shared aid machinery; the aids' own code loads only when a scene adds one). The engine limit is 1,865,500 raw and 536,300 gzip.
 
 - Added (O-112 T-511): the display switch `boundarySpheres` ("Boundary spheres"), with its look (`on`, `opacity`) in `LookInput` and `LookRead` (`AidLookInput`, `BoundarySpheresLook`) and page address parameters `boundary` and `boundaryopacity`. The switch shows only when the scene has a boundary sphere, so nothing changes for existing scenes.
 - Added (O-112 T-513): the shared stage that draws scale aids. `scene.addParts` also takes a `ScenePart` (a part drawn in the scene itself, made by an aid factory such as `boundarySphere`), shown while its display switch is on and hidden with the object it follows or when the showing view hides its id; its drawing code loads only for a scene that adds one. `AidPlane` (`"galactic"`, `"ecliptic"`, `"equatorial"`) names the plane an aid lies in, and `KM_PER_PC` (km in one parsec) is exported.

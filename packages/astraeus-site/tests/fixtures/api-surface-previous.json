@@ -1,5 +1,5 @@
 {
-  "version": "0.14.6",
+  "version": "0.15.0",
   "root": {
     "Scene": {
       "kind": "class",
@@ -146,7 +146,7 @@
         {
           "name": "addParts",
           "optional": false,
-          "signature": "(parts: readonly (PanelPart | TilePart)[]): Scene"
+          "signature": "(parts: readonly (PanelPart | TilePart | ScenePart)[]): Scene"
         },
         {
           "name": "setPicker",
@@ -2032,7 +2032,7 @@
         {
           "name": "button",
           "optional": false,
-          "signature": "{ readonly label: string; readonly shortLabel?: string; }"
+          "signature": "{ readonly label: string; readonly shortLabel?: string; readonly place?: \"bar\" | \"menu\"; }"
         },
         {
           "name": "title",
@@ -2207,6 +2207,108 @@
           "name": "high",
           "optional": true,
           "signature": "number | undefined"
+        }
+      ]
+    },
+    "boundarySphere": {
+      "kind": "function",
+      "signature": "boundarySphere(input: BoundarySphereInput): ScenePart<\"boundarySpheres\">",
+      "constructors": [],
+      "members": []
+    },
+    "BoundarySphereInput": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "id",
+          "optional": false,
+          "signature": "string"
+        },
+        {
+          "name": "set",
+          "optional": false,
+          "signature": "string"
+        },
+        {
+          "name": "radiusKm",
+          "optional": false,
+          "signature": "number"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "signature": "string | undefined"
+        },
+        {
+          "name": "units",
+          "optional": true,
+          "signature": "\"ly\" | \"pc\" | undefined"
+        },
+        {
+          "name": "centerKm",
+          "optional": true,
+          "signature": "readonly [number, number, number] | undefined"
+        },
+        {
+          "name": "plane",
+          "optional": true,
+          "signature": "AidPlane | undefined"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "signature": "string | undefined"
+        }
+      ]
+    },
+    "distanceLine": {
+      "kind": "function",
+      "signature": "distanceLine(input: DistanceLineInput): ScenePart<\"distanceLines\">",
+      "constructors": [],
+      "members": []
+    },
+    "AidEnd": {
+      "kind": "type",
+      "signature": "BodyId | { readonly set: string; readonly centerKm?: readonly [number, number, number] }",
+      "constructors": [],
+      "members": []
+    },
+    "DistanceLineInput": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "id",
+          "optional": false,
+          "signature": "string"
+        },
+        {
+          "name": "from",
+          "optional": true,
+          "signature": "AidEnd | undefined"
+        },
+        {
+          "name": "to",
+          "optional": false,
+          "signature": "AidEnd"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "signature": "string | undefined"
+        },
+        {
+          "name": "units",
+          "optional": true,
+          "signature": "\"ly\" | \"pc\" | undefined"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "signature": "string | undefined"
         }
       ]
     },
@@ -2785,6 +2887,23 @@
         }
       ]
     },
+    "ScenePart": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "kind",
+          "optional": false,
+          "signature": "K"
+        },
+        {
+          "name": "id",
+          "optional": false,
+          "signature": "string"
+        }
+      ]
+    },
     "AnyPart": {
       "kind": "type",
       "signature": "PanelPart | PanelBlock | TilePart",
@@ -2794,6 +2913,18 @@
     "ControlFor": {
       "kind": "type",
       "signature": "{ panel: PanelControl; customBlock: CustomBlockControl; explainer: ExplainerControl; actions: ActionsControl; filterChips: FilterChipsControl; colourKey: ColourKeyControl; chart: ChartControl; lookSliders: Record<string, never>; readoutTile: ReadoutTileControl }[P[\"kind\"]]",
+      "constructors": [],
+      "members": []
+    },
+    "AidPlane": {
+      "kind": "type",
+      "signature": "\"galactic\" | \"ecliptic\" | \"equatorial\"",
+      "constructors": [],
+      "members": []
+    },
+    "KM_PER_PC": {
+      "kind": "const",
+      "signature": "number",
       "constructors": [],
       "members": []
     },
@@ -3470,6 +3601,16 @@
           "name": "pointBrightness",
           "optional": true,
           "signature": "number | undefined"
+        },
+        {
+          "name": "boundarySpheres",
+          "optional": true,
+          "signature": "BoundarySpheresLook | undefined"
+        },
+        {
+          "name": "distanceLines",
+          "optional": true,
+          "signature": "DistanceLinesLook | undefined"
         }
       ]
     },
@@ -3567,6 +3708,16 @@
           "name": "pointBrightness",
           "optional": false,
           "signature": "number"
+        },
+        {
+          "name": "boundarySpheres",
+          "optional": false,
+          "signature": "{ readonly on: boolean; readonly opacity: number; }"
+        },
+        {
+          "name": "distanceLines",
+          "optional": false,
+          "signature": "{ readonly on: boolean; readonly opacity: number; }"
         }
       ]
     },
@@ -3599,6 +3750,52 @@
           "name": "minPx",
           "optional": true,
           "signature": "number | undefined"
+        }
+      ]
+    },
+    "AidLookInput": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "on",
+          "optional": true,
+          "signature": "boolean | undefined"
+        }
+      ]
+    },
+    "BoundarySpheresLook": {
+      "kind": "interface",
+      "signature": "AidLookInput",
+      "constructors": [],
+      "members": [
+        {
+          "name": "opacity",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "on",
+          "optional": true,
+          "signature": "boolean | undefined"
+        }
+      ]
+    },
+    "DistanceLinesLook": {
+      "kind": "interface",
+      "signature": "AidLookInput",
+      "constructors": [],
+      "members": [
+        {
+          "name": "opacity",
+          "optional": true,
+          "signature": "number | undefined"
+        },
+        {
+          "name": "on",
+          "optional": true,
+          "signature": "boolean | undefined"
         }
       ]
     },
@@ -3834,7 +4031,7 @@
         {
           "name": "developerTools",
           "optional": true,
-          "signature": "boolean | undefined"
+          "signature": "boolean | DeveloperToolsOptions | undefined"
         },
         {
           "name": "openCardOnTap",
@@ -4054,6 +4251,30 @@
           "signature": "(listener: (change: ViewerChange) => void): () => void"
         }
       ]
+    },
+    "DeveloperToolsOptions": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "hide",
+          "optional": true,
+          "signature": "readonly string[] | undefined"
+        }
+      ]
+    },
+    "DEVELOPER_SECTIONS": {
+      "kind": "const",
+      "signature": "readonly [\"camera\", \"copyViewLink\", \"points\", \"scaleAids\", \"boundarySpheres\", \"distanceLines\", \"timeline\", \"timelineGlow\", \"storyPanels\", \"orbitLines\", \"orbitFineTune\", \"moonsAndRings\", \"smallMoons\", \"moonOrbits\", \"rings\", \"skyAndSun\", \"lighting\", \"sky\", \"sunGlow\", \"labels\", \"skyLineColours\", \"phoneLayout\", \"underTheHood\"]",
+      "constructors": [],
+      "members": []
+    },
+    "DeveloperSection": {
+      "kind": "type",
+      "signature": "(typeof DEVELOPER_SECTIONS)[number]",
+      "constructors": [],
+      "members": []
     },
     "ViewerHandle": {
       "kind": "interface",
@@ -4373,7 +4594,7 @@
         {
           "name": "developerTools",
           "optional": true,
-          "signature": "boolean | undefined"
+          "signature": "boolean | DeveloperToolsOptions | undefined"
         },
         {
           "name": "openCardOnTap",
