@@ -2,22 +2,33 @@
 id: I-230
 title: A ring label hides when its nearest-centre ring point collides with the focused set's own label, though the ring is on screen
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-246
   actor: {role: checker, session: check-o113-20261207}
   at: '2026-12-07T10:35:24Z'
 tasks: [T-525]
-checks: [C-246]
+checks: [C-246, C-247]
 guardrail_ids: [TEST-01]
 severity: medium
+resolution:
+  disposition: verified
+  check: C-247
+  actor: {role: checker, session: check-o113-r2-20261207}
+  at: '2026-12-07T10:59:00Z'
+  reason: 'C-247 CLEAR: placement loop tries the ring''s further fitting points nearest the centre first and hides only when none is clear; ringLabelCompeting.test.ts covers both sizes, the hidden case and the reappear frame; real browser at 375x667 shows the label inside the view and 7-133 px clear of the focused set label at all 12 poses where 0.15.0 ran off screen (the 5 previously hidden included); 1280x720 24/24 identical to 0.15.0.'
 history:
   - at: '2026-12-07T10:35:24Z'
     actor: {role: checker, session: check-o113-20261207}
     kind: observed
     note: 'Found by the O-113 Full Objective Check real-browser label probe at 375x667 (checker probe page, head against a 0.15.0 baseline).'
     check: C-246
+  - at: '2026-12-07T10:59:00Z'
+    actor: {role: checker, session: check-o113-r2-20261207}
+    kind: rechecked
+    note: 'Proof Needed met under C-247 (probe recheck-o113/probe2.mjs, 2026-12-07T10:52-10:57Z; fresh suite green); closed verified.'
+    check: C-247
 ---
 
 # I-230: A ring label hides when its nearest-centre ring point collides with the focused set's own label, though the ring is on screen

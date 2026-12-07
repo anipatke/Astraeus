@@ -2,22 +2,33 @@
 id: I-229
 title: check:shelf-split fails at start because the new barButton shelf folder has no marker
 type: verification
-status: open
+status: resolved
 source:
   kind: check
   check: C-246
   actor: {role: checker, session: check-o113-20261207}
   at: '2026-12-07T10:35:24Z'
 tasks: [T-528]
-checks: [C-246]
+checks: [C-246, C-247]
 guardrail_ids: [TEST-01]
 severity: medium
+resolution:
+  disposition: verified
+  check: C-247
+  actor: {role: checker, session: check-o113-r2-20261207}
+  at: '2026-12-07T10:59:00Z'
+  reason: 'C-247 CLEAR: MARKERS rule extended to parts with no view (factory-only string); barButton marker live (--import filterChips,barButton --allow filterChips exits 1); check:shelf-split exits 0; self-proof exits 1; unmarked-folder guard unchanged.'
 history:
   - at: '2026-12-07T10:35:24Z'
     actor: {role: checker, session: check-o113-20261207}
     kind: observed
     note: 'Found by the O-113 Full Objective Check gate run (npm run check:shelf-split, 2026-12-07T10:15:50Z, exit 1).'
     check: C-246
+  - at: '2026-12-07T10:59:00Z'
+    actor: {role: checker, session: check-o113-r2-20261207}
+    kind: rechecked
+    note: 'Proof Needed met under C-247: default run exit 0, explainer self-proof exit 1, barButton marker proof exit 1, guard code unchanged so a new folder still fails; closed verified.'
+    check: C-247
 ---
 
 # I-229: check:shelf-split fails at start because the new barButton shelf folder has no marker

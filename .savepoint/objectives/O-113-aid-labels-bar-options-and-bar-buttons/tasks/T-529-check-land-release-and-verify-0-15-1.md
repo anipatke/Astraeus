@@ -107,3 +107,5 @@ Rule change (owner chose "Fix it (Recommended)"): `SceneLabelLayer.#onRing` now 
 - No browser runs (owner: checks lean); the real-browser 375x667 probe of C-246 was not rerun.
 
 Drift Notes (repair): Design.md and scale-aids.md updated in this repair (ring rule I-230); docs/agents/build.md shelf-split line updated (I-229). Nothing deferred.
+
+Coordinator, 2026-12-07: C-247 Full Objective re-check CLEAR (supersedes C-246; I-229, I-230 verified). Owner: "we stop for the night after the check, push and merge tomorrow". Remaining, in order: merge ff to main and push; release prep (nine packages 0.15.1, data peers unchanged >=0.15.0 <0.16.0, changelogs, release notes — Breaking list names the type widenings with "Migration: none" as releaseBreaks requires; confirm wording with the owner), gates, full browser tier, publish dry run; publish only on the owner's go; verify from npm. Engine runner headroom thin (~188 raw / ~122 gzip after the usual runner difference).
