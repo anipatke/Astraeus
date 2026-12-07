@@ -20,10 +20,10 @@ export class PartPlan {
     const aids: SceneAidPart[] = [];
     parts.forEach((part, index) => {
       const { kind, aid } = (isMade(part) ? part : {}) as { kind?: unknown; aid?: SceneAidPart };
-      if (!isMade(part) || (aid === undefined && kind !== "panel" && kind !== "readoutTile"))
+      if (!isMade(part) || (aid === undefined && kind !== "panel" && kind !== "readoutTile" && kind !== "barButton"))
         throw badPart(
           "addParts",
-          `parts[${index}] is not a part made by a shelf factory (a panel or a readoutTile); blocks go in a panel's blocks`,
+          `parts[${index}] is not a part made by a shelf factory (a panel, a readoutTile or a barButton); blocks go in a panel's blocks`,
         );
       // An aid's own id is a part id like a tile's (its label ids are checked where the aids load, `app/aidStage.ts`).
       const internal = aid ?? partOf(part as PanelPart | TilePart);

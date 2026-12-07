@@ -56,6 +56,7 @@ export type { LabelInput, LabelAnchorInput, LabelSelectsInput } from "./labelInp
 export type { SkyClearOptions, SkyTraceOptions } from "./skyTraceInput";
 export type { GroupLookInput, GroupLookRead } from "./groupLookInput";
 export type { AboutInput } from "./aboutInput";
+export { barButton, type BarButtonInput, type BarButtonControl } from "../shelf/barButton/factory";
 export { panel, type PanelInput, type PanelControl, type PanelOpenChange } from "../shelf/panel/factory";
 export { customBlock, type CustomBlockInput, type CustomBlockControl } from "../shelf/customBlock/factory";
 export { explainer, type ExplainerInput, type ExplainerControl } from "../shelf/explainer/factory";

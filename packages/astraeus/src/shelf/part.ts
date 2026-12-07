@@ -10,6 +10,7 @@ import type { FilterChipsControl } from "./filterChips/factory";
 import type { ColourKeyControl } from "./colourKey/factory";
 import type { ChartControl } from "./chart/factory";
 import type { ReadoutTileControl } from "./readoutTile/factory";
+import type { BarButtonControl } from "./barButton/factory";
 import { isCssColour } from "../presentation/lookValues";
 import type { ShelfBlock, ShelfPanel, ShelfTile } from "../app/shelfContract";
 
@@ -49,7 +50,7 @@ export interface ScenePart<K extends string = string> {
 }
 
 /** Any part a factory makes. */
-export type AnyPart = PanelPart | PanelBlock | TilePart;
+export type AnyPart = PanelPart | PanelBlock | TilePart | BlockPart<"barButton">;
 
 /** The control `handle.part` gives for the part `P`. */
 export type ControlFor<P extends AnyPart> = {
@@ -62,6 +63,7 @@ export type ControlFor<P extends AnyPart> = {
   chart: ChartControl;
   lookSliders: Record<string, never>;
   readoutTile: ReadoutTileControl;
+  barButton: BarButtonControl;
 }[P["kind"]];
 
 /** The descriptors the factories made, so a value that only looks like one is refused. A descriptor is frozen and names no viewer, so one may be shared between scenes. */

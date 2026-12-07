@@ -2,14 +2,14 @@
 // Must not: set a position, layer, raw colour or raw size, or open or close another part; a press reports `onPress` and the panel rule decides.
 import type { BarForm } from "./bar/barItems";
 
-/** One story button: the panel it opens, its labels and whether that panel is open. */
+/** One story button: the panel it opens, its labels and whether that panel is open. A bar button (`barButton`) leaves `open` and `controls` out: it opens nothing, so it is no disclosure button. */
 export interface StoryButtonSpec {
   readonly id: string;
   readonly label: string;
   readonly shortLabel?: string | undefined;
   /** `"menu"`: the button is a menu item at every width (O-112 T-521); absent: the bar. */
   readonly place?: "bar" | "menu" | undefined;
-  readonly open: boolean;
+  readonly open?: boolean | undefined;
   /** The id of the panel this button opens while it is drawn, so no reference dangles. */
   readonly controls?: string | undefined;
   readonly onPress: () => void;

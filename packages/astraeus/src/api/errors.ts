@@ -76,7 +76,7 @@ export type SceneErrorCode =
   | "bad-look"
   /** The About (`setAbout`) is malformed; the message names the field. */
   | "bad-about"
-  /** A shelf part is malformed: a shelf factory (`panel`, `customBlock`, `explainer`, `actions`, `filterChips`, `colourKey`, `chart`, `lookSliders`, `readoutTile`) or a part control's setter given a bad value, `addParts` given a value no factory made, an action's camera naming what the scene lacks (at build), or `handle.part` given a part this viewer's scene does not hold. The message names the field. */
+  /** A shelf part is malformed: a shelf factory (`panel`, `customBlock`, `explainer`, `actions`, `filterChips`, `colourKey`, `chart`, `lookSliders`, `readoutTile`, `barButton`) or a part control's setter given a bad value, `addParts` given a value no factory made, an action's camera naming what the scene lacks (at build), or `handle.part` given a part this viewer's scene does not hold. The message names the field. */
   | "bad-part"
   /** A label (`addLabels`) is malformed, or names a group, panel or centre the scene does not hold. */
   | "bad-label"

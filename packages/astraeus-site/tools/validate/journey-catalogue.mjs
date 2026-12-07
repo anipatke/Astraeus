@@ -24,6 +24,7 @@ const ITS_WORDS = {
   colourKey: "key",
   chart: "chart",
   readoutTile: "distance",
+  barButton: "zoom",
 };
 
 /** The bar button that opens each example's own panel, as the bar shows it: full label, then short label (the chart and the tile open themselves). */

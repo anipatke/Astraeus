@@ -122,7 +122,7 @@ A shown name is a tap target: a tap or click on a body's or a group's name selec
 | `scene.setMoonPanel(panel)` | The sliding panel of a planet's moons by family. | [`MoonPanelInput`](https://astraeus.anipatke.com/api/#moonpanelinput) |
 | `scene.setPicker(picker)` | A choice in the bar that only tells the host (`handle.onPick`). `display` fixes the form: `"select"` is always a drop-down, `"buttons"` never one, `"auto"` (default) collapses as the bar narrows. | [`PickerInput`](https://astraeus.anipatke.com/api/#pickerinput) |
 | `scene.setAbout(about)` | The viewer's title and About panel. | [`AboutInput`](https://astraeus.anipatke.com/api/#aboutinput) |
-| `scene.addParts(parts)` | Story parts from the shelf: panels with their blocks (including `lookSliders`, live sliders for numeric looks such as the point sizes and brightness), and the readout tile. A panel's button is on the bar, or with `button.place: "menu"` an item in the bar's Menu at every width. | [Shelf parts](https://astraeus.anipatke.com/api/shelf.html) |
+| `scene.addParts(parts)` | Story parts from the shelf: panels with their blocks (including `lookSliders`, live sliders for numeric looks such as the point sizes and brightness), the readout tile, and `barButton({ id, label, shortLabel?, place? })`, a bar button that opens nothing: `handle.part(button).onPress(listener)` hears each press and `setLabel(label, shortLabel?)` words it, so a host that calls `setCamera` on press and relabels it makes a "Go to core" / "Back to Sun" button. A panel's button is on the bar, or with `button.place: "menu"` an item in the bar's Menu at every width. | [Shelf parts](https://astraeus.anipatke.com/api/shelf.html) |
 
 A sky-only viewer (Look out and its switches, no orbit-camera buttons): `scene.camera.setFocusChoices([]).setFollowChoices([]).setOverview(false).setLookOutChoices(["earth"])`, with `scene.setScale(x, { only: true })` to drop the scale choice.
 
@@ -410,7 +410,7 @@ Every call that refuses its input throws a `SceneError`, a `RangeError` with a s
 | `bad-selection` | `setSelected` was given something other than an id of an object the showing view shows, a sky figure, or `undefined`. |
 | `bad-look` | A look (`setLook`) is unknown or out of its range. |
 | `bad-about` | The About (`setAbout`) is malformed; the message names the field. |
-| `bad-part` | A shelf part is malformed: a shelf factory (`panel`, `customBlock`, `explainer`, `actions`, `filterChips`, `colourKey`, `chart`, `lookSliders`, `readoutTile`) or a part control's setter given a bad value, `addParts` given a value no factory made, an action's camera naming what the scene lacks (at build), or `handle.part` given a part this viewer's scene does not hold. The message names the field. |
+| `bad-part` | A shelf part is malformed: a shelf factory (`panel`, `customBlock`, `explainer`, `actions`, `filterChips`, `colourKey`, `chart`, `lookSliders`, `readoutTile`, `barButton`) or a part control's setter given a bad value, `addParts` given a value no factory made, an action's camera naming what the scene lacks (at build), or `handle.part` given a part this viewer's scene does not hold. The message names the field. |
 | `bad-label` | A label (`addLabels`) is malformed, or names a group, panel or centre the scene does not hold. |
 | `no-webgl` | The browser or device offers no WebGL 2, so the viewer cannot draw; the viewer shows a short message in its place. |
 | `renamed` | An input field was given under a name it no longer has; the message names the old field and its replacement. |

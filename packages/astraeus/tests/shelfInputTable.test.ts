@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   SceneError,
   actions,
+  barButton,
   chart,
   colourKey,
   customBlock,
@@ -396,6 +397,32 @@ const rows: Row[] = [
     run: tileWith({ facts: [] }),
     expect: none("an empty facts list is lawful"),
   },
+  // barButton
+  {
+    part: "barButton",
+    kind: "blank text",
+    field: "label",
+    run: () => barButton({ id: "b", label: " " }),
+    expect: "label must be a non-empty string",
+  },
+  {
+    part: "barButton",
+    kind: "blank text",
+    field: "shortLabel",
+    run: () => barButton({ id: "b", label: "B", shortLabel: " " }),
+    expect: "shortLabel must be a non-empty string",
+  },
+  { part: "barButton", kind: "fraction", field: "-", run: () => undefined, expect: none(NO_FIELD) },
+  { part: "barButton", kind: "backwards range", field: "-", run: () => undefined, expect: none(NO_FIELD) },
+  { part: "barButton", kind: "overlapping range", field: "-", run: () => undefined, expect: none(NO_FIELD) },
+  {
+    part: "barButton",
+    kind: "out-of-range value",
+    field: "place",
+    run: () => barButton({ id: "b", label: "B", place: "side" as never }),
+    expect: "place",
+  },
+  { part: "barButton", kind: "empty list", field: "-", run: () => undefined, expect: none(NO_FIELD) },
 ];
 
 describe("shelf input table (O-096 T-448)", () => {
@@ -414,7 +441,7 @@ describe("shelf input table (O-096 T-448)", () => {
 
   it("states every kind for every part", () => {
     const parts = [...new Set(rows.map((row) => row.part))];
-    expect(parts.length).toBe(9);
+    expect(parts.length).toBe(10);
     for (const part of parts)
       for (const kind of KINDS)
         expect(
@@ -458,6 +485,7 @@ describe("shelf setters refuse the same input", () => {
   const sizes = () => controlOf(chart({ id: "c", axisLabel: "S", bins }));
   const text = () => controlOf(explainer({ id: "e", paragraphs: ["x"] }));
   const tile = () => controlOf(readoutTile({ id: "t", label: "L", value: "V" }));
+  const button = () => controlOf(barButton({ id: "b", label: "B" }));
   const cases: readonly (readonly [string, () => unknown, string])[] = [
     ["ExplainerControl.setParagraphs blank", () => text().setParagraphs(["  "] as never), "paragraphs"],
     [
@@ -486,6 +514,12 @@ describe("shelf setters refuse the same input", () => {
       "bins[1].low must be at or above bins[0].high",
     ],
     ["ReadoutTileControl.setValue blank", () => tile().setValue(" " as never), "value must be a non-empty string"],
+    ["BarButtonControl.setLabel blank", () => button().setLabel(" " as never), "label must be a non-empty string"],
+    [
+      "BarButtonControl.setLabel blank short",
+      () => button().setLabel("L" as never, " " as never),
+      "shortLabel must be a non-empty string",
+    ],
     ["ReadoutTileControl.setFacts blank", () => tile().setFacts([{ label: " ", value: "v" }] as never), "label"],
   ];
   it.each(cases)("%s", (_name, run, fragment) => {

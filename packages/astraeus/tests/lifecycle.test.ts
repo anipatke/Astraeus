@@ -46,6 +46,7 @@ import { filterChips } from "../src/shelf/filterChips/factory";
 import { colourKey } from "../src/shelf/colourKey/factory";
 import { chart } from "../src/shelf/chart/factory";
 import { readoutTile } from "../src/shelf/readoutTile/factory";
+import { barButton } from "../src/shelf/barButton/factory";
 import { SceneCamera } from "../src/api/planCamera";
 import { earth, mars, moon } from "../src/api/bodies";
 import { viewerHandleOf, type ViewerHandle } from "../src/api/viewerHandle";
@@ -1256,6 +1257,42 @@ describe.each([mountDriver, reactDriver(false)])("lifecycle: $name", (driver) =>
     await until(() => expect(buttons()).toEqual(["gaps", "every"]));
     expect(heard).toEqual([]);
     opened.unmount();
+  });
+
+  it("bar buttons (O-113 T-528): a press is heard once per press, setLabel relabels the shown and spoken words, a stopped listener hears nothing, two buttons are independent, and a call after unmount is not-mounted", async () => {
+    prepared.real = true;
+    openNow();
+    const core = barButton({ id: "core", label: "Go to core", shortLabel: "Core" });
+    const tour = barButton({ id: "tour", label: "Tour" });
+    const opened = await driver.open(new Scene().addBody(earth).addParts([core, tour]));
+    await opened.ready();
+    const handle = opened.handle!;
+    const button = (id: string) => document.querySelector<HTMLElement>(`[data-story-button="${id}"]`)!;
+    const words = (id: string) => [
+      button(id).querySelector("[aria-hidden]")!.textContent,
+      button(id).querySelector(".bar-sr")!.textContent,
+    ];
+    const heard: string[] = [];
+    const stop = handle.part(core).onPress(() => heard.push("core"));
+    handle.part(tour).onPress(() => heard.push("tour"));
+    flushSync(() => button("core").click());
+    flushSync(() => button("core").click());
+    flushSync(() => button("tour").click());
+    expect(heard).toEqual(["core", "core", "tour"]);
+    expect(document.querySelector("[data-shelf-panel]")).toBeNull();
+    flushSync(() => handle.part(core).setLabel("Back to Sun", "Sun"));
+    expect([words("core"), words("tour")]).toEqual([
+      ["Back to Sun", "Back to Sun"],
+      ["Tour", "Tour"],
+    ]);
+    expect(heard).toEqual(["core", "core", "tour"]); // setLabel is silent
+    stop();
+    flushSync(() => button("core").click());
+    expect(heard).toEqual(["core", "core", "tour"]);
+    expect(codeOf(() => handle.part(core).setLabel(""))).toBe("bad-part");
+    expect(codeOf(() => handle.part(barButton({ id: "stranger", label: "x" })))).toBe("bad-part");
+    opened.unmount();
+    expect(codeOf(() => handle.part(core).setLabel("x"))).toBe("not-mounted");
   });
 
   it("a host keeps the clock across a choice with public calls: it reads time in onPick and sets it on the next scene, whichever path opened it", async () => {

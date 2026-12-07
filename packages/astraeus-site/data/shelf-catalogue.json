@@ -183,6 +183,18 @@
           "text": "Keep one live number in view without opening a panel: on a phone it is a one-line strip that opens the full tile when tapped."
         }
       ]
+    },
+    {
+      "export": "barButton",
+      "name": "Bar button",
+      "purpose": "A plain button in the top bar that opens nothing: your page decides what a press does and what the button says.",
+      "example": "a \"Zoom to Lantern\" button that your page answers by moving the camera, then relabels \"Back to the Sun\", and back.",
+      "uses": [
+        {
+          "job": "switch",
+          "text": "Give the visitor one button that does what your page says, such as fly to a place and fly back, with a label that follows the state."
+        }
+      ]
     }
   ],
   "jobLabels": {

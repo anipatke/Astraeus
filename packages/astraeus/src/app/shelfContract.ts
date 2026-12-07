@@ -107,8 +107,14 @@ export interface ShelfTile extends ShelfBlock {
   readonly live?: ComponentType<{ readonly block: ShelfBlock; readonly runtime: ShelfRuntime }>;
 }
 
-/** A part a scene adds with `addParts`: a panel (a button and a panel in the left place) or a tile (its own place). */
-export type ShelfPart = ShelfPanel | ShelfTile;
+/** A bar button (`barButton`): a block whose cell holds its label; the shell draws it as a story button that opens nothing and reports each press. */
+export interface ShelfBarButton extends ShelfBlock {
+  readonly kind: "barButton";
+  readonly place?: "bar" | "menu" | undefined;
+}
+
+/** A part a scene adds with `addParts`: a panel (a button and a panel in the left place), a tile (its own place) or a bar button. */
+export type ShelfPart = ShelfPanel | ShelfTile | ShelfBarButton;
 
 /** The ids of a part and everything inside it (a panel and its blocks; a tile is its own block). */
 export const idsOfPart = (part: ShelfPart): readonly string[] =>

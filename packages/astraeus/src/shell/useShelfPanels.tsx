@@ -1,7 +1,8 @@
 // The shelf panels of one viewer (viewer-interface note, section 11): the story buttons for the bar and the open panel's view for the left place. Job: turn the scene's parts, the panel rule
 // and the host's open/close calls into those two things. It must not decide a place or what an open closes (the panel rule does) and never imports a shelf module: a part draws itself through `part.view`.
-import { useEffect, useId, useState, type ReactNode } from "react";
-import type { ShelfPanel, ShelfPart, ShelfRuntime } from "../app/shelfContract";
+import { useEffect, useId, useReducer, useState, type ReactNode } from "react";
+import type { BarButtonState } from "../shelf/barButton/factory";
+import type { ShelfBarButton, ShelfPanel, ShelfPart, ShelfRuntime } from "../app/shelfContract";
 import { PartBoundary } from "./PartBoundary";
 import type { StoryButtonSpec } from "./StoryButton";
 import type { Occupant } from "./panels/panelRule";
@@ -10,6 +11,8 @@ import type { Panels } from "./panels/usePanels";
 const NO_PARTS: readonly ShelfPart[] = [];
 const panelsOf = (parts: readonly ShelfPart[]): readonly ShelfPanel[] =>
   parts.filter((part): part is ShelfPanel => part.kind === "panel");
+const barButtonsOf = (parts: readonly ShelfPart[]): readonly ShelfBarButton[] =>
+  parts.filter((part): part is ShelfBarButton => part.kind === "barButton");
 const NO_RUNTIME: ShelfRuntime = { element: () => undefined };
 
 const occupantOf = (id: string): Occupant => `shelf:${id}`;
@@ -57,16 +60,31 @@ export function useShelfPanels({
   useEffect(() => {
     onOpenChange?.(shown ? openId : null, applied);
   }, [onOpenChange, openId, shown, applied]);
+  // A bar button's label lives in its cell (the host's `setLabel` writes it); a change draws the bar again, and the fit rule measures the new words.
+  const [, redraw] = useReducer((count: number) => count + 1, 0);
+  useEffect(() => {
+    const stops = barButtonsOf(showing).map((button) => runtime.cell?.(button).subscribe(redraw));
+    return () => stops.forEach((stop) => stop?.());
+  }, [showing, runtime]);
   const domId = (id: string) => `${base}-shelf-${id}`;
-  const storyButtons = parts.map((part): StoryButtonSpec => ({
-    id: part.id,
-    label: part.button.label,
-    shortLabel: part.button.shortLabel,
-    place: part.button.place,
-    open: openId === part.id,
-    controls: openId === part.id ? domId(part.id) : undefined,
-    onPress: () => panels.toggle(occupantOf(part.id)),
-  }));
+  const specOf = (part: ShelfPanel | ShelfBarButton): StoryButtonSpec => {
+    if (part.kind === "barButton") {
+      const { label, shortLabel } = (runtime.cell?.(part).get() ?? part.initial) as BarButtonState;
+      return { id: part.id, label, shortLabel, place: part.place, onPress: () => runtime.report?.(part.id, {}) };
+    }
+    return {
+      id: part.id,
+      label: part.button.label,
+      shortLabel: part.button.shortLabel,
+      place: part.button.place,
+      open: openId === part.id,
+      controls: openId === part.id ? domId(part.id) : undefined,
+      onPress: () => panels.toggle(occupantOf(part.id)),
+    };
+  };
+  const storyButtons = showing
+    .filter((part): part is ShelfPanel | ShelfBarButton => part.kind === "panel" || part.kind === "barButton")
+    .map(specOf);
   const current = parts.find((part) => part.id === openId);
   const shelfPanel =
     current === undefined ? null : (

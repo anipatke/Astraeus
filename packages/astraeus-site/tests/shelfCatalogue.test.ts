@@ -26,6 +26,7 @@ describe("the catalogue holds every shelf export and nothing else", () => {
   it("finds every shelf part as an @shelf export", () => {
     expect(shelfNames).toEqual([
       "actions",
+      "barButton",
       "chart",
       "colourKey",
       "customBlock",
