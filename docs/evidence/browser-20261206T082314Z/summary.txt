@@ -1,0 +1,6 @@
+tier: full
+logs: /tmp/astraeus-check-logs-EWG9cd
+smoke | scene=every public page and demo view except the made-up journey and the made-up belt, desktop and phone | exit=0 | 08:23:40-08:24:22 | 41s | limit 65s | error-lines=0
+orbit-lines | scene=synthetic-belt (made-up, true scale) with the camera on Earth and time playing, desktop and phone: Earth's centre stays within 2 px of its orbit line at close zoom (O-099) | exit=0 | 08:24:22-08:25:21 | 60s | limit 60s | error-lines=0
+synthetic-journey | scene=the made-up 1977-to-170-AU journey, desktop and phone side by side: moons, Saturn's orbit line, the phone near-Saturn sequence | exit=0 | 08:25:21-08:26:32 | 71s | limit 115s | error-lines=0
+smoke-public-showers | scene=showers views on the scratch public build, desktop size: stream dots drawn for each shipped stream file | exit=0 | 08:26:32-08:26:36 | 4s | limit 15s | error-lines=0

@@ -1,0 +1,4 @@
+tier: steps
+logs: /tmp/astraeus-check-logs-rSMrAl
+hello-react | scene=examples/hello-react (AstraeusScene) from the packed tarballs: Earth, Moon and the followed path drawn, time set, desktop and phone | exit=0 | 03:42:06-03:42:09 | 2s | limit 10s | error-lines=0
+total 21s (servers and public build included) | no limit

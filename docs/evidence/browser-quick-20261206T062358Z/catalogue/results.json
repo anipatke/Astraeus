@@ -1,0 +1,33 @@
+{
+  "name": "journey-catalogue",
+  "at": "2026-12-06T06:25:15.612Z",
+  "ok": false,
+  "results": [
+    {
+      "viewport": "desktop",
+      "result": {
+        "parts": 11,
+        "fit": {
+          "sidewaysScrollPx": 0,
+          "overlaps": [],
+          "outside": []
+        }
+      }
+    },
+    {
+      "viewport": "phone",
+      "result": {
+        "parts": 11,
+        "fit": {
+          "sidewaysScrollPx": 0,
+          "overlaps": [],
+          "outside": []
+        }
+      }
+    }
+  ],
+  "errors": [
+    "desktop console: THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Vertex shader is not compiled.\n\u0000\nVERTEX\n\nERROR: 0:86: 'isPerspectiveMatrix' : no matching overloaded function found\n\u0000\n\n  81:   vec4 world = modelMatrix * vec4(uOffset + (position.x * uU + position.y * uV) * uScale, 1.0);\n  82:   vWorld = world.xyz;\n  83:   gl_Position = projectionMatrix * viewMatrix * world;\n  84: #ifdef USE_LOGDEPTHBUF\n  85: \tvFragDepth = 1.0 + gl_Position.w;\n> 86: \tvIsPerspective = float( isPerspectiveMatrix( projectionMatrix ) );\n  87: #endif\n  88:   if (gl_Position.w > 0.0) gl_Position.z = clamp(gl_Position.z, -gl_Position.w, gl_Position.w);\n  89: }\n",
+    "phone console: THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Vertex shader is not compiled.\n\u0000\nVERTEX\n\nERROR: 0:86: 'isPerspectiveMatrix' : no matching overloaded function found\n\u0000\n\n  81:   vec4 world = modelMatrix * vec4(uOffset + (position.x * uU + position.y * uV) * uScale, 1.0);\n  82:   vWorld = world.xyz;\n  83:   gl_Position = projectionMatrix * viewMatrix * world;\n  84: #ifdef USE_LOGDEPTHBUF\n  85: \tvFragDepth = 1.0 + gl_Position.w;\n> 86: \tvIsPerspective = float( isPerspectiveMatrix( projectionMatrix ) );\n  87: #endif\n  88:   if (gl_Position.w > 0.0) gl_Position.z = clamp(gl_Position.z, -gl_Position.w, gl_Position.w);\n  89: }\n"
+  ]
+}

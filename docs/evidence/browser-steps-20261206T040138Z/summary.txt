@@ -1,0 +1,5 @@
+tier: steps
+logs: /tmp/astraeus-check-logs-r1NELz
+hello-scene | scene=examples/hello-scene from the packed tarballs: the made-up story (anchors, events, one panel, looking at the probe), Earth and Moon drawn, time set, desktop and phone | exit=0 | 04:01:59-04:02:16 | 17s | limit 25s | error-lines=0
+hello-react | scene=examples/hello-react (AstraeusScene) from the packed tarballs: Earth, Moon and the followed path drawn, time set, desktop and phone | exit=0 | 04:02:16-04:02:19 | 3s | limit 10s | error-lines=0
+total 41s (servers and public build included) | no limit

@@ -1,0 +1,251 @@
+{
+  "distDir": "/tmp/astraeus-public-build-cNJUb9/public",
+  "packageCredits": [
+    {
+      "package": "astraeus",
+      "licenceFiles": [
+        "licenses/ERFA.txt",
+        "licenses/orbjs-MIT.txt",
+        "licenses/python-sgp4.txt"
+      ],
+      "dataLicenceFiles": 0
+    },
+    {
+      "package": "astraeus-demo-apollo11",
+      "licenceFiles": [
+        "credits/APOLLO11_SOURCES.md",
+        "credits/CREDITS.md"
+      ],
+      "dataLicenceFiles": 0
+    },
+    {
+      "package": "astraeus-demo-hyades",
+      "licenceFiles": [
+        "credits/CREDITS.md",
+        "credits/hyades.md"
+      ],
+      "dataLicenceFiles": 0
+    },
+    {
+      "package": "astraeus-demo-planets",
+      "licenceFiles": [
+        "credits/CREDITS.md"
+      ],
+      "dataLicenceFiles": 0
+    },
+    {
+      "package": "astraeus-demo-showers",
+      "licenceFiles": [
+        "credits/CREDITS.md"
+      ],
+      "dataLicenceFiles": 4
+    }
+  ],
+  "engineLicences": {
+    "ok": true,
+    "missing": []
+  },
+  "loadBudget": {
+    "ok": true,
+    "pages": [
+      {
+        "id": "index.html",
+        "files": 14,
+        "raw": 428592,
+        "gzip": 373224,
+        "engineRaw": 0,
+        "engineGzip": 0,
+        "ownRaw": 428592,
+        "ownGzip": 373224,
+        "rawLimit": 600000,
+        "gzipLimit": 530000,
+        "problems": []
+      },
+      {
+        "id": "assets.html",
+        "files": 22,
+        "raw": 620091,
+        "gzip": 498692,
+        "engineRaw": 0,
+        "engineGzip": 0,
+        "ownRaw": 620091,
+        "ownGzip": 498692,
+        "rawLimit": 670000,
+        "gzipLimit": 520000,
+        "problems": []
+      },
+      {
+        "id": "components.html",
+        "files": 16,
+        "raw": 1926673,
+        "gzip": 553633,
+        "engineRaw": 595334,
+        "engineGzip": 187439,
+        "ownRaw": 1331339,
+        "ownGzip": 366194,
+        "rawLimit": 1380000,
+        "gzipLimit": 390000,
+        "problems": []
+      },
+      {
+        "id": "api/index.html",
+        "files": 1,
+        "raw": 221195,
+        "gzip": 48797,
+        "engineRaw": 0,
+        "engineGzip": 0,
+        "ownRaw": 221195,
+        "ownGzip": 48797,
+        "rawLimit": 230000,
+        "gzipLimit": 48800,
+        "problems": []
+      },
+      {
+        "id": "api/shelf.html",
+        "files": 1,
+        "raw": 34821,
+        "gzip": 7252,
+        "engineRaw": 0,
+        "engineGzip": 0,
+        "ownRaw": 34821,
+        "ownGzip": 7252,
+        "rawLimit": 35000,
+        "gzipLimit": 8000,
+        "problems": []
+      },
+      {
+        "id": "app.html (Apollo 11)",
+        "files": 13,
+        "raw": 4744161,
+        "gzip": 2931504,
+        "engineRaw": 595334,
+        "engineGzip": 187439,
+        "ownRaw": 4148827,
+        "ownGzip": 2744065,
+        "rawLimit": 4240000,
+        "gzipLimit": 2850000,
+        "problems": []
+      },
+      {
+        "id": "app.html?experience=planets&planet=jupiter",
+        "files": 47,
+        "raw": 7445702,
+        "gzip": 4849973,
+        "engineRaw": 945411,
+        "engineGzip": 412845,
+        "ownRaw": 6500291,
+        "ownGzip": 4437128,
+        "rawLimit": 6570000,
+        "gzipLimit": 4560000,
+        "problems": []
+      },
+      {
+        "id": "app.html?experience=hyades",
+        "files": 18,
+        "raw": 2377716,
+        "gzip": 749493,
+        "engineRaw": 599659,
+        "engineGzip": 189482,
+        "ownRaw": 1778057,
+        "ownGzip": 560011,
+        "rawLimit": 1873000,
+        "gzipLimit": 592000,
+        "problems": []
+      },
+      {
+        "id": "app.html?experience=showers",
+        "files": 21,
+        "raw": 9598685,
+        "gzip": 6882054,
+        "engineRaw": 945411,
+        "engineGzip": 412845,
+        "ownRaw": 8653274,
+        "ownGzip": 6469209,
+        "rawLimit": 8970000,
+        "gzipLimit": 6760000,
+        "problems": []
+      },
+      {
+        "id": "app.html?experience=showers&shower=geminids",
+        "files": 21,
+        "raw": 11176405,
+        "gzip": 7437699,
+        "engineRaw": 945411,
+        "engineGzip": 412845,
+        "ownRaw": 10230994,
+        "ownGzip": 7024854,
+        "rawLimit": 10630000,
+        "gzipLimit": 7340000,
+        "problems": []
+      },
+      {
+        "id": "whole build",
+        "files": 127,
+        "raw": 21075494,
+        "gzip": 14618374,
+        "rawLimit": 54610000,
+        "gzipLimit": 44130000,
+        "problems": []
+      }
+    ]
+  },
+  "budgetSelfProof": true,
+  "engineSplitProof": true,
+  "localDataFilesChecked": 0,
+  "requiredPages": [
+    "index.html",
+    "assets.html",
+    "components.html",
+    "app.html",
+    "api/index.html",
+    "api/shelf.html"
+  ],
+  "missingPages": [],
+  "starAsset": {
+    "ok": true,
+    "problems": [],
+    "file": "src/assets/stars/hyg-v42-naked-eye.json",
+    "sha256": "b01a08c8dc16fb8f8685afa38772b1569817cf42e6e47a861f4d82864f549236",
+    "bytes": 338278
+  },
+  "synthetic": {
+    "ok": true,
+    "modules": [
+      "madeUpOrbits",
+      "syntheticBeltScene",
+      "syntheticEccentricScene",
+      "syntheticGroupLabelsScene",
+      "syntheticJourneyScene",
+      "syntheticListedScene",
+      "syntheticLookOutScene",
+      "syntheticProbeScene",
+      "syntheticRingScene",
+      "syntheticScene",
+      "syntheticTwoViewers",
+      "syntheticViewsScene"
+    ],
+    "matches": []
+  },
+  "syntheticSelfProof": true,
+  "planets": {
+    "ok": true,
+    "others": [
+      "ceres",
+      "earth",
+      "mars",
+      "mercury",
+      "neptune",
+      "pluto",
+      "saturn",
+      "uranus",
+      "venus"
+    ],
+    "matches": []
+  },
+  "planetSelfProof": true,
+  "selfProof": true,
+  "ok": true,
+  "checked": 128,
+  "sources": [],
+  "matches": []
+}

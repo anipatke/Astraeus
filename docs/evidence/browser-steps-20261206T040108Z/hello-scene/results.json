@@ -1,0 +1,8 @@
+{
+  "name": "check-hello-scene",
+  "at": "2026-12-06T04:01:33.921Z",
+  "ok": false,
+  "results": [],
+  "errors": [],
+  "failure": "AssertionError [ERR_ASSERTION]: the scene opens at the time setTime gave (it plays on from there until paused); opened at 2026-01-01T00:10:47.880Z\n    at file:///home/user/code/Astraeus/packages/astraeus-site/tools/validate/check-hello-scene.mjs:52:10\n    at async checkScript (file:///home/user/code/Astraeus/packages/astraeus-site/tools/validate/harness.mjs:72:19)\n    at async file:///home/user/code/Astraeus/packages/astraeus-site/tools/validate/check-hello-scene.mjs:13:1"
+}
