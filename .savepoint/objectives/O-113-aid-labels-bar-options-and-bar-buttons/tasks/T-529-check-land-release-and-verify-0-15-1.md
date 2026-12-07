@@ -59,3 +59,5 @@ Pending execution.
 ## Drift Notes
 
 None yet.
+
+Coordinator, 2026-12-07: T-525..T-528 done (full npm test 412 files green; check:pack pass at the raised limits). Review page: /tmp/claude-1000/-home-user-code-Astraeus/719058b8-9aba-49df-a8d4-e11db049765b/scratchpad/review-0151 (start from the repo root: `npx vite --config <that dir>/vite.config.mjs`, port 5643; `?hidebar=0` shows Info and picker). Coordinator probe (scratchpad probe.mjs, launchBrowser): 1280x720 and 375x667 open with no console errors; fly button "Go to core" -> "Back to Sun" on press; picker absent; Tidal label box 1080-1262 at 1280 and 186-368 at 375 (inside the view); formatDistance(47 pc) = "153 light-years". Awaiting the owner's look.
