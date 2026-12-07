@@ -25,6 +25,8 @@ interface Props {
   readonly onToggleInfo: () => void;
   /** The id of the information panel the Info button opens, made once per viewer by the shell. */
   readonly infoPanelId: string;
+  /** Parts the host hid; absent: none. */
+  readonly hidden?: readonly ("picker" | "info")[] | undefined;
 }
 
 /** One control of the object group, with what the bar's fit rule needs: its id, priority, and the ghost that measures it. */
@@ -47,6 +49,7 @@ export function objectControlParts({
   infoOpen,
   onToggleInfo,
   infoPanelId,
+  hidden,
 }: Props): readonly ObjectPart[] {
   const selected = experience.objects.find((object) => object.id === selectedObjectId);
   const selectedFigure = skyFigureById(experience, selectedObjectId);
@@ -199,7 +202,7 @@ export function objectControlParts({
       ),
     });
   }
-  return parts;
+  return parts.filter((part) => hidden?.includes(part.id as "picker" | "info") !== true);
 }
 
 /** The object and camera controls drawn together in one section (the grouping the bar and menu no longer use; kept for a part drawn alone). */

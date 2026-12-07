@@ -11,6 +11,7 @@ import "../app/style.css";
 import { App } from "../app/App";
 import type { ExperienceDefinition } from "../app/experienceDefinition";
 import { makeContainingBlock } from "./containingBlock";
+import { checkBarOptions, type BarOptions } from "./barOptions";
 import { checkDeveloperTools, type DeveloperToolsOptions } from "./developerTools";
 import { prepareScene } from "./prepared";
 import { hasWebgl2, noWebglError, noWebglMessage } from "./webglCheck";
@@ -57,6 +58,8 @@ export interface AstraeusSceneProps {
   readonly developerTools?: boolean | DeveloperToolsOptions;
   /** On the phone layout, whether a tap on a body or point opens its card at once (default false: the tap only selects). */
   readonly openCardOnTap?: boolean;
+  /** Items to hide from the bar: `{ hide: ["info", "picker"] }`. See `BarOptions`. */
+  readonly bar?: BarOptions;
   /** Class for the wrapper element, which fills its parent's width and height unless `style` says otherwise. */
   readonly className?: string;
   /** Style for the wrapper element. */
@@ -110,6 +113,7 @@ export function AstraeusScene({
   address,
   developerTools,
   openCardOnTap,
+  bar,
   className,
   style,
 }: AstraeusSceneProps): ReactElement {
@@ -119,6 +123,7 @@ export function AstraeusScene({
   const latest = useRef({
     data,
     developerTools,
+    bar,
     onReady,
     onError,
     onChange,
@@ -127,7 +132,18 @@ export function AstraeusScene({
     onFirstDraw,
     onFrameStats,
   });
-  latest.current = { data, developerTools, onReady, onError, onChange, onEventZone, onPick, onFirstDraw, onFrameStats };
+  latest.current = {
+    data,
+    developerTools,
+    bar,
+    onReady,
+    onError,
+    onChange,
+    onEventZone,
+    onPick,
+    onFirstDraw,
+    onFrameStats,
+  };
   const [link] = useState(() => new ViewerLink());
   const [handle] = useState(() => viewerHandleOf(link));
   useImperativeHandle(ref, () => handle, [handle]);
@@ -186,7 +202,13 @@ export function AstraeusScene({
     link.detach(); // a rebuild: the old viewer is going, so `onReady` below waits for the new one's attach
     try {
       const prepared = prepareScene(scene, latest.current.data);
-      Promise.all([prepared.ready, checkDeveloperTools(latest.current.developerTools, "AstraeusScene")]).then(
+      Promise.all([
+        prepared.ready,
+        Promise.resolve().then(() => {
+          checkBarOptions(latest.current.bar, "AstraeusScene");
+          return checkDeveloperTools(latest.current.developerTools, "AstraeusScene");
+        }),
+      ]).then(
         () => {
           if (!open) return;
           if (!hasWebgl2()) {
@@ -235,6 +257,7 @@ export function AstraeusScene({
           address={address === true}
           developerTools={developerTools}
           openCardOnTap={openCardOnTap === true}
+          bar={bar}
           host={link}
         />
       ) : noWebgl ? (

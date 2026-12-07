@@ -104,7 +104,9 @@ export type {
   ControlFor,
 } from "../shelf/part";
 export type { AidPlane } from "../app/aidContract";
-export { KM_PER_PC } from "../core/constants";
+export { KM_PER_LY, KM_PER_PC } from "../core/constants";
+export { formatDistance } from "../shelf/aidPart";
+export { BAR_HIDEABLE, type BarItemName, type BarOptions } from "./barOptions";
 export type { PickerInput, PickerOptionInput, PickChange } from "./pickerInput";
 export type {
   BodySetInput,

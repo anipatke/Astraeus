@@ -4,6 +4,7 @@ import "../app/style.css";
 import { App } from "../app/App";
 import { makeContainingBlock } from "./containingBlock";
 import { SceneError } from "./errors";
+import { checkBarOptions, type BarOptions } from "./barOptions";
 import { checkDeveloperTools, type DeveloperToolsOptions } from "./developerTools";
 import { prepareScene } from "./prepared";
 import { hasWebgl2, noWebglError, noWebglMessage } from "./webglCheck";
@@ -23,6 +24,8 @@ export interface MountOptions {
   readonly developerTools?: boolean | DeveloperToolsOptions;
   /** On the phone layout, whether a tap on a body or point opens its card at once (default false: the tap only selects). */
   readonly openCardOnTap?: boolean;
+  /** Items to hide from the bar: `{ hide: ["info", "picker"] }`. See `BarOptions`. */
+  readonly bar?: BarOptions;
 }
 
 /** What `mount` returns: the viewer handle plus `ready` and `unmount`. */
@@ -58,7 +61,10 @@ export function mount(element: HTMLElement, scene: Scene, options: MountOptions 
   const link = new ViewerLink();
   if (options.onChange !== undefined) link.onChange(options.onChange);
   // `developerTools: { hide }` is checked first, with the drawer's code, fetched only for it.
-  const checked = loaded.then(() => checkDeveloperTools(options.developerTools, "mount"));
+  const checked = loaded.then(() => {
+    checkBarOptions(options.bar, "mount");
+    return checkDeveloperTools(options.developerTools, "mount");
+  });
   // Resolves once the viewer has attached its clock (its effect runs after the render), so every handle call works straight after `await ready`.
   const attached = checked.then(() => {
     if (!open) throw new SceneError("not-mounted", "mount: unmounted before the viewer was drawn");
@@ -73,6 +79,7 @@ export function mount(element: HTMLElement, scene: Scene, options: MountOptions 
         address: options.address === true,
         developerTools: options.developerTools,
         openCardOnTap: options.openCardOnTap === true,
+        bar: options.bar,
         host: link,
       }),
     );

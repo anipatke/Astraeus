@@ -6,10 +6,11 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 
 - Fixed (O-113 T-525): a scale aid's ring label ("Tidal radius · 33 light-years") stays on screen. It stands at its usual ring point while its whole box fits the view; otherwise it slides to the on-screen point of the ring nearest the view's centre, and it hides only when the whole ring is off screen. Always on, no new option.
 - Fixed (O-113 T-526): on a phone, opening Display inside the Menu no longer covers the drawer's "Hide controls" handle. The panel opens as a full row in the menu list, so the drawer grows to hold it and the handle stays below, tappable.
+- Added (O-113 T-527): `bar: { hide: ["info", "picker"] }` (`mount` and `<AstraeusScene>`; new `BarOptions`, `BarItemName`, `BAR_HIDEABLE`) leaves the Info button and the "Select object" list out of the bar and the phone Menu; the bar's fit rule reserves nothing for them. An unknown name is refused with `SceneError` `bad-look` naming it and the known names. Also exports `KM_PER_LY` (beside `KM_PER_PC`) and `formatDistance(km, "ly" | "pc")`, the text a `boundarySphere` shows for its radius ("153 light-years").
 
 ### Breaking changes in 0.15.1
 
-- None
+- `MountOptions` and `AstraeusSceneProps` gain the optional `bar?: BarOptions`, so the `AstraeusScene` component's destructured props list gains `bar` (wider). Migration: none for callers; code that re-declares the options or copies them field by field passes on `bar`.
 
 ## 0.15.0 (2026-12-07)
 

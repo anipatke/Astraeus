@@ -2921,11 +2921,47 @@
       "constructors": [],
       "members": []
     },
+    "KM_PER_LY": {
+      "kind": "const",
+      "signature": "number",
+      "constructors": [],
+      "members": []
+    },
     "KM_PER_PC": {
       "kind": "const",
       "signature": "number",
       "constructors": [],
       "members": []
+    },
+    "formatDistance": {
+      "kind": "function",
+      "signature": "formatDistance(km: number, units: \"ly\" | \"pc\"): string",
+      "constructors": [],
+      "members": []
+    },
+    "BAR_HIDEABLE": {
+      "kind": "const",
+      "signature": "readonly [\"info\", \"picker\"]",
+      "constructors": [],
+      "members": []
+    },
+    "BarItemName": {
+      "kind": "type",
+      "signature": "(typeof BAR_HIDEABLE)[number]",
+      "constructors": [],
+      "members": []
+    },
+    "BarOptions": {
+      "kind": "interface",
+      "signature": "",
+      "constructors": [],
+      "members": [
+        {
+          "name": "hide",
+          "optional": true,
+          "signature": "readonly (\"info\" | \"picker\")[] | undefined"
+        }
+      ]
     },
     "PickerInput": {
       "kind": "interface",
@@ -4036,6 +4072,11 @@
           "name": "openCardOnTap",
           "optional": true,
           "signature": "boolean | undefined"
+        },
+        {
+          "name": "bar",
+          "optional": true,
+          "signature": "BarOptions | undefined"
         }
       ]
     },
@@ -4506,7 +4547,7 @@
     },
     "AstraeusScene": {
       "kind": "function",
-      "signature": "AstraeusScene({ ref, scene, data, onReady, onError, time, rate, view, camera, onChange, onEventZone, onPick, onFirstDraw, onFrameStats, address, developerTools, openCardOnTap, className, style }: AstraeusSceneProps): ReactElement",
+      "signature": "AstraeusScene({ ref, scene, data, onReady, onError, time, rate, view, camera, onChange, onEventZone, onPick, onFirstDraw, onFrameStats, address, developerTools, openCardOnTap, bar, className, style }: AstraeusSceneProps): ReactElement",
       "constructors": [],
       "members": []
     },
@@ -4599,6 +4640,11 @@
           "name": "openCardOnTap",
           "optional": true,
           "signature": "boolean | undefined"
+        },
+        {
+          "name": "bar",
+          "optional": true,
+          "signature": "BarOptions | undefined"
         },
         {
           "name": "className",

@@ -273,6 +273,8 @@ interface Props {
   readonly developerTools?: ReactNode;
   /** Whether a tap on a body, point or sky figure opens its card on the phone layout too (default false: the phone tap only selects). A story panel's quiet ask never opens it. */
   readonly openCardOnTap?: boolean;
+  /** Bar items the host hid (`"info"`, `"picker"`): not drawn in the bar or the phone Menu, and the fit rule reserves nothing for them. Absent: none hidden. */
+  readonly hiddenBarItems?: readonly ("info" | "picker")[] | undefined;
   /** The live story-panel settings (auto-open, pause length); absent: the experience's own defaults. */
   readonly storyPanelSettings?: StoryPanelSettings;
   /** The live look of the timeline's activity glow; absent: the defaults. */
@@ -453,6 +455,7 @@ export function AstraeusShell({
   metricsFor,
   developerTools,
   openCardOnTap,
+  hiddenBarItems,
   storyPanelSettings,
   timelineGlow,
   phoneLayout = DEFAULT_PHONE_LAYOUT,
@@ -812,6 +815,7 @@ export function AstraeusShell({
     infoOpen: shownInfo?.kind === "object",
     onToggleInfo: () => (shownInfo?.kind === "object" ? panels.close("card") : showInfo({ kind: "object" })),
     infoPanelId,
+    hidden: hiddenBarItems,
     phone,
     selectedLabel: objectLabelOr(experience, selectedObjectId, "Controls"),
     about,
