@@ -2,7 +2,8 @@
 id: T-529
 title: Check, land, release and verify 0.15.1
 objective: O-113
-status: planned
+status: in_progress
+stage: audit
 depends_on: [{task: T-525, requires: clear}, {task: T-526, requires: clear}, {task: T-527, requires: clear}, {task: T-528, requires: clear}]
 owner_validation: {required: true}
 planned_by: {role: planner, session: plan-g037-20261207}

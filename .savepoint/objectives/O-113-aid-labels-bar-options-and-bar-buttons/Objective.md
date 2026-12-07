@@ -1,7 +1,7 @@
 ---
 id: O-113
 title: Aid labels on screen, bar options and bar buttons
-status: planned
+status: in_progress
 depends_on: []
 release: G-037
 priority: critical
