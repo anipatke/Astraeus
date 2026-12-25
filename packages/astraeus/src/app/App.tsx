@@ -155,12 +155,17 @@ function startViewId(definition: ExperienceDefinition, search: string): string {
   return known ? asked : (definition.views?.start ?? "");
 }
 
-/** The ids the Labels switch turns off and on: every object's name and every host label (`Scene.addLabels`). */
+/** The ids the Labels switch turns off: every object's name and every host label (`Scene.addLabels`). It turns on all but `unnamedPointIds`. */
 export function labelIdsOf(
   experience: Pick<ExperienceConfig, "objects">,
   definition: Pick<ExperienceDefinition, "labels">,
 ): string[] {
   return [...experience.objects.map(({ id }) => id), ...(definition.labels ?? []).map(({ id }) => id)];
+}
+
+/** The selectable points of a fixed-point set that asked for no name (`FixedPointInput.showLabel`): the Labels switch never names them, so a set of thousands does not flood the view. */
+export function unnamedPointIds(objects: ExperienceConfig["objects"]): string[] {
+  return objects.flatMap((o) => (o.memberOf !== undefined && o.showLabel === false ? [o.id] : []));
 }
 
 /** The labels switch's starting state, if the story gave one. */
@@ -338,7 +343,9 @@ function initialSceneControls(
       search,
       labelStart(definition) === undefined
         ? experience.objects
-        : labelIdsOf(experience, definition).map((id) => ({ id, showLabel: labelStart(definition) })),
+        : (labelStart(definition) ? unnamedPointIds(experience.objects) : labelIdsOf(experience, definition)).map(
+            (id) => ({ id, showLabel: false }),
+          ),
     ),
     ...startOrbitControls(definition),
     labelObjects: experience.objects,
@@ -557,6 +564,11 @@ export function App({
   const labelToggles = useMemo(
     () => experience.objects.filter((object) => object.showLabel !== undefined),
     [experience],
+  );
+  // Listed once per scene: the switches are read several times a render, and a scene can hold thousands of objects.
+  const labelIds = useMemo(
+    () => ({ objectIds: labelIdsOf(experience, definition), unnamed: unnamedPointIds(experience.objects) }),
+    [experience, definition],
   );
   const [hiddenLabels, setHiddenLabels] = useState<ReadonlySet<string>>(() => new Set(controls.current.hiddenLabels));
   const [loopOn, setLoopOn] = useState(controls.current.loop === true);
@@ -1012,7 +1024,7 @@ export function App({
       set: (id, on) => setAid(id, { on }),
     },
     labels: {
-      objectIds: labelIdsOf(experience, definition),
+      ...labelIds,
       hidden: controls.current.hiddenLabels ?? hiddenLabels,
       setHidden: (hidden) => {
         controls.current.hiddenLabels = new Set(hidden);

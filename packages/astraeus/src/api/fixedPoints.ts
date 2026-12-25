@@ -18,7 +18,7 @@ export interface FixedPointInput extends Pick<
   readonly index: number;
   readonly id: string;
   readonly label: string;
-  /** Puts the point's name in the label layer (default false: the name shows only on its card). */
+  /** Puts the point's name in the label layer (default false: the name shows only on its card, and the viewer's Labels switch does not turn it on). */
   readonly showLabel?: boolean;
 }
 

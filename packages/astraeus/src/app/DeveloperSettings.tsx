@@ -533,11 +533,11 @@ export function LabelSettings({
               key={object.id}
               aria-pressed={!hiddenLabels.has(object.id)}
               onClick={() => {
-                const hidden = controls.current.hiddenLabels ?? new Set<string>();
+                const hidden = new Set(controls.current.hiddenLabels);
                 if (hidden.has(object.id)) hidden.delete(object.id);
                 else hidden.add(object.id);
                 controls.current.hiddenLabels = hidden;
-                setHiddenLabels(new Set(hidden));
+                setHiddenLabels(hidden);
               }}
             >{`${object.label} label`}</button>
           ))}

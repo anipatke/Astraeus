@@ -1,0 +1,17 @@
+import { createServer } from "node:http"; import { readFileSync, existsSync, statSync } from "node:fs"; import { extname } from "node:path";
+import { chromium } from "/home/user/code/Astraeus/node_modules/playwright-core/index.mjs";
+const S = process.argv[2]; const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".jpg":"image/jpeg", ".png":"image/png" };
+const srv = createServer((q, r) => { let p = S + "/out" + decodeURIComponent(new URL(q.url, "http://x").pathname); if (p.endsWith("/")) p += "index.html"; if (!existsSync(p) || !statSync(p).isFile()) return r.writeHead(404).end(); r.writeHead(200, { "content-type": T[extname(p)] ?? "application/octet-stream" }).end(readFileSync(p)); }).listen(0);
+const port = srv.address().port; const b = await chromium.launch({ channel: undefined, executablePath: process.argv[3] });
+const run = async (name, slow, labels) => {
+  const pg = await b.newPage({ viewport: { width: 800, height: 500 } }); const errs = []; pg.on("pageerror", (e) => errs.push(e.message));
+  // relative-root assets: rewrite /assets to the variant
+  await pg.route("**/*", (rt) => { const u = new URL(rt.request().url()); if (u.port == port && !u.pathname.startsWith("/" + name)) { u.pathname = "/" + name + u.pathname; return rt.fulfill({ status: 200, path: S + "/out" + decodeURIComponent(u.pathname) }).catch(() => rt.abort()); } return rt.continue(); });
+  await pg.goto(`http://localhost:${port}/${name}/`); await pg.waitForFunction(() => window.starViewer, null, { timeout: 60000 }); await pg.waitForTimeout(1500);
+  if (labels) await pg.evaluate(() => window.starViewer.setSwitch("labels", true));
+  const c = await pg.context().newCDPSession(pg); if (slow > 1) await c.send("Emulation.setCPUThrottlingRate", { rate: slow });
+  const r = await pg.evaluate(async () => { const el = document.getElementById("distance"); const f = () => new Promise((d) => requestAnimationFrame(d)); const t0 = await f(); let t = t0, n = 0, worst = 0; while (t - t0 < 5000) { el.value = String(((t - t0) / 5000) * 0.9); el.dispatchEvent(new Event("input", { bubbles: true })); const u = await f(); worst = Math.max(worst, u - t); t = u; n++; } return { fps: Math.round((1000 * n) / (t - t0)), worst: Math.round(worst), labels: document.querySelectorAll(".scene-object-label").length, shown: document.querySelectorAll(".scene-object-label:not([hidden])").length }; });
+  console.log(name, `slow x${slow}`, labels ? "labels ON" : "", JSON.stringify(r), errs.join("|").slice(0, 200)); await pg.close();
+};
+await run("newall",1); await run("newall",4); await run("newall",4,true); await run("newall",4);
+await b.close(); srv.close();

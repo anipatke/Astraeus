@@ -169,8 +169,8 @@ export interface SceneControls {
   pace?: PaceView;
   /** The render-frame up vector now in force (live; Developer > Display settings). Absent: the runtime's own. Switching it re-poses the camera in place. */
   up?: RenderVector;
-  /** Ids of objects whose label is switched off (live). Their objects stay listed and selectable. */
-  hiddenLabels?: Set<string>;
+  /** Ids of objects whose label is switched off (live). Their objects stay listed and selectable. Replaced, never edited: the frame keeps what it works out from a hidden set until the set itself changes. */
+  hiddenLabels?: ReadonlySet<string>;
   /** Presentation only (views): the ids the current view hides, read by the frame stages (groups, labels, picking, story markers). Absent or empty: everything shows. Replaced, never edited, on a switch. */
   viewHidden?: ViewHidden;
   readonly labelObjects: readonly ExperienceObject[];

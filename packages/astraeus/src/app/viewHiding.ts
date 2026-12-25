@@ -1,5 +1,6 @@
 // What the current view hides: one derivation of the ids a view does not show, and the one filtered experience the shell lists read (T-219, I-124).
 import type { ExperienceConfig, ExperienceObject } from "../shell/experience";
+import { keepLast } from "./keepLast";
 import type { ResolvedView, ViewSettings } from "./views";
 
 /** The ids the current view hides: objects (bodies, paths, groups) and story panels. Empty sets: everything shows. */
@@ -66,10 +67,16 @@ export function experienceInView(
   };
 }
 
-/** `hidden` with the body the camera stands inside added while it looks out. The same object when nothing is added, so a normal frame allocates nothing. */
+const NOTHING: ViewHidden = { objects: new Set(), panels: new Set() };
+const lookOuts = keepLast<ViewHidden>();
+const outOfSpan = keepLast<ViewHidden>();
+const spanned = keepLast<readonly ExperienceObject[]>();
+
+/** `hidden` with the body the camera stands inside added while it looks out. The same object when nothing is added, and the same one again while both stay, so a steady frame allocates no set. */
 export function hiddenWithLookOut(hidden: ViewHidden | undefined, body: string | null): ViewHidden | undefined {
   if (body === null) return hidden;
-  return { objects: new Set([...(hidden?.objects ?? []), body]), panels: hidden?.panels ?? new Set() };
+  const from = hidden ?? NOTHING;
+  return lookOuts(from, [body], () => ({ objects: new Set([...from.objects, body]), panels: from.panels }));
 }
 
 /** Whether `object` is shown at `timeUtcMs`: `startUtcMs <= t < endUtcMs`, an absent end unbounded, no span always shown (`shownDuring`). The one rule, so an object that ends at T and one that starts at T never both show or both hide. */
@@ -84,7 +91,7 @@ export function shownAt(object: Pick<ExperienceObject, "shownDuring">, timeUtcMs
 
 /**
  * `hidden` with every object not shown at `timeUtcMs` added, and what belongs to one (`partOf`: a body's orbit line) with it. The same object when no object has a span or
- * every span shows, so a frame without `shownDuring` allocates nothing. The one place the time-aware hidden set is built; the frame's `hiddenOf` calls it.
+ * every span shows, and the same one again until an object enters or leaves its span, so a steady frame allocates no set. The one place the time-aware hidden set is built; the frame's `hiddenOf` calls it.
  */
 export function hiddenWithShownSpans(
   hidden: ViewHidden | undefined,
@@ -92,9 +99,15 @@ export function hiddenWithShownSpans(
   timeUtcMs: number | undefined,
 ): ViewHidden | undefined {
   if (objects === undefined || timeUtcMs === undefined) return hidden;
-  let ids: Set<string> | undefined;
-  for (const object of objects) if (!shownAt(object, timeUtcMs)) (ids ??= new Set(hidden?.objects)).add(object.id);
-  if (ids === undefined) return hidden;
-  for (const object of objects) if (object.partOf !== undefined && ids.has(object.partOf)) ids.add(object.id);
-  return { objects: ids, panels: hidden?.panels ?? new Set() };
+  const out = spanned(objects, [], () => objects.filter(({ shownDuring }) => shownDuring !== undefined)).filter(
+    (object) => !shownAt(object, timeUtcMs),
+  );
+  if (out.length === 0) return hidden;
+  const from = hidden ?? NOTHING;
+  return outOfSpan(from, [objects, JSON.stringify(out.map(({ id }) => id))], () => {
+    const ids = new Set(from.objects);
+    for (const { id } of out) ids.add(id);
+    for (const object of objects) if (object.partOf !== undefined && ids.has(object.partOf)) ids.add(object.id);
+    return { objects: ids, panels: from.panels };
+  });
 }

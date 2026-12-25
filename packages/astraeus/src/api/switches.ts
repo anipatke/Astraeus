@@ -9,7 +9,7 @@ import { SceneError } from "./errors";
 
 /**
  * Where each display switch shows, and whether it starts on. `orbitLines` is the orbit ring, the trailing arc and the moon orbits as one switch; `labels` is body labels and
- * anchor labels; `milkyWay` is the sky picture. `place` is `"top-bar"` (a button in the bar), `"panel"` (a row in one switch panel opened from the bar) or `"developer"`
+ * anchor labels (it never turns on the name of a fixed-point set's selectable point without `showLabel: true`); `milkyWay` is the sky picture. `place` is `"top-bar"` (a button in the bar), `"panel"` (a row in one switch panel opened from the bar) or `"developer"`
  * (only in the Developer drawer, where every switch stays). `on` is the starting state (default on).
  */
 export type SwitchesInput = {

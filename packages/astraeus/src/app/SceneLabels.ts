@@ -11,7 +11,15 @@ import type { SkyLineSwitches } from "./skyFigures";
 
 interface ProjectedEntry {
   readonly object: ExperienceObject;
-  readonly element: HTMLSpanElement;
+  /** Absent until the label may show, for a name that starts off (`showLabel: false`): thousands of selectable points then cost no elements. */
+  element?: HTMLSpanElement;
+  /** A colour given before the element exists (`setColor`). */
+  colour?: string;
+}
+
+/** Shows or hides a label only on a change: writing `hidden` again makes the browser restyle the element, on every frame for every hidden label. */
+function setHidden(element: HTMLElement | undefined, hidden: boolean): void {
+  if (element !== undefined && element.hidden !== hidden) element.hidden = hidden;
 }
 
 interface Rect {
@@ -104,27 +112,37 @@ export class SceneLabelLayer {
       : undefined;
     this.#sky = new Map(skyLabels.map((spec) => [spec.id, spec]));
     this.#entries = asObjects.map((object) => {
-      const element = createLabelElement(object.label, object.color, "scene-object-label");
-      element.dataset.labelId = object.id;
-      // A figure's own font and size go on its label through the same variables the viewer root sets for every label.
-      const own = this.#sky.get(object.id);
-      if (own?.font !== undefined) element.style.setProperty("--label-font", own.font);
-      if (own?.sizePx !== undefined) element.style.setProperty("--label-size", `${own.sizePx}px`);
-      element.hidden = true; // not shown until the first layout places it (I-108: unplaced labels all showed for a moment, so a reader could see a label the settled layout then hides)
-      this.#root.appendChild(element);
-      this.#observer?.observe(element, { box: "border-box" });
-      return { object, element };
+      const entry: ProjectedEntry = { object };
+      if (object.showLabel !== false) this.#elementOf(entry);
+      return entry;
     });
     this.#byId = new Map(this.#entries.map((entry) => [entry.object.id, entry]));
     host.appendChild(this.#root);
   }
 
+  /** The label's element, made on first use. */
+  #elementOf(entry: ProjectedEntry): HTMLSpanElement {
+    if (entry.element !== undefined) return entry.element;
+    const { object } = entry;
+    const element = createLabelElement(object.label, entry.colour ?? object.color, "scene-object-label");
+    element.dataset.labelId = object.id;
+    // A figure's own font and size go on its label through the same variables the viewer root sets for every label.
+    const own = this.#sky.get(object.id);
+    if (own?.font !== undefined) element.style.setProperty("--label-font", own.font);
+    if (own?.sizePx !== undefined) element.style.setProperty("--label-size", `${own.sizePx}px`);
+    element.hidden = true; // not shown until the first layout places it (I-108: unplaced labels all showed for a moment, so a reader could see a label the settled layout then hides)
+    this.#root.appendChild(element);
+    this.#observer?.observe(element, { box: "border-box" });
+    return (entry.element = element);
+  }
+
   /** Gives the object label `id` the colour `colour` (a group's live colour, `setGroupLook`); an id with no object label, or the colour it already has, changes nothing. */
   setColor(id: string, colour: string): void {
     const entry = this.#byId.get(id);
-    if (entry === undefined || this.#sky.has(id) || entry.element.style.getPropertyValue("--label-color") === colour)
-      return;
-    entry.element.style.setProperty("--label-color", colour);
+    if (entry === undefined || this.#sky.has(id)) return;
+    entry.colour = colour;
+    if (entry.element?.style.getPropertyValue("--label-color") !== colour)
+      entry.element?.style.setProperty("--label-color", colour);
   }
 
   /** The page rectangles of the labels shown after the latest update, by object id: the targets a tap on a name can hit. */
@@ -136,7 +154,7 @@ export class SceneLabelLayer {
   setHover(id: string | null, gain: number): void {
     for (const { element, object } of this.#entries) {
       const filter = object.id === id && gain !== 1 ? `brightness(${gain})` : "";
-      if (element.style.filter !== filter) element.style.filter = filter;
+      if (element !== undefined && element.style.filter !== filter) element.style.filter = filter;
     }
   }
 
@@ -162,7 +180,7 @@ export class SceneLabelLayer {
           entry.object.id === selectedObjectId ? (sky.selectedColor ?? sky.labelColor) : (spec.color ?? sky.labelColor);
         if (this.#skyColours.get(spec.id) !== colour) {
           this.#skyColours.set(spec.id, colour);
-          entry.element.style.setProperty("--label-color", colour);
+          this.#elementOf(entry).style.setProperty("--label-color", colour);
         }
       }
     }
@@ -172,7 +190,7 @@ export class SceneLabelLayer {
     const candidates = this.#entries
       .flatMap((entry) => {
         if (hiddenIds?.has(entry.object.id) === true) {
-          entry.element.hidden = true;
+          setHidden(entry.element, true);
           return [];
         }
         const spec = this.#sky.get(entry.object.id);
@@ -184,22 +202,23 @@ export class SceneLabelLayer {
           opacity > 0 &&
           sky.on[spec.kind === "figure" ? "figures" : "boundaries"];
         if (spec === undefined ? absolute === null : !skyShown) {
-          entry.element.hidden = true;
+          setHidden(entry.element, true);
           return [];
         }
-        if (spec !== undefined) entry.element.style.opacity = String(opacity);
+        const element = this.#elementOf(entry);
+        if (spec !== undefined) element.style.opacity = String(opacity);
         // A sky label is projected from the camera's own place, at a fixed distance along its direction: it never moves with the scene, only with the camera's turn.
         if (spec !== undefined)
           this.#local.copy(camera.position).addScaledVector(this.#direction.fromArray(spec.direction), sky!.distance);
         else this.#local.fromArray(origin.toLocal(absolute!));
         const own = projectToScreen(this.#local, camera, widthPx, heightPx);
         const ring = ringFor?.(entry.object.id);
-        const place = ring ? this.#onRing(entry.element, ring, own, camera, origin, widthPx, heightPx) : { first: own };
+        const place = ring ? this.#onRing(element, ring, own, camera, origin, widthPx, heightPx) : { first: own };
         const screen = place.first;
         const distance = this.#local.distanceTo(camera.position);
         const maxDistance = entry.object.labelMaxDistance ?? Number.POSITIVE_INFINITY;
         if (screen === null || distance > maxDistance) {
-          entry.element.hidden = true;
+          setHidden(element, true);
           return [];
         }
         // The selected (and so followed) object's label wins every collision: the bonus outranks any labelPriority (I-108).
@@ -208,7 +227,8 @@ export class SceneLabelLayer {
         const selectedPriority = selected ? SELECTED_PRIORITY : 0;
         return [
           {
-            ...entry,
+            object: entry.object,
+            element,
             screen,
             bounded: !!ring,
             // A ring label's further ring points, tried in order when every place beside `screen` is taken (I-230).
@@ -221,7 +241,6 @@ export class SceneLabelLayer {
 
     const occupied: Rect[] = [];
     for (const candidate of candidates) {
-      candidate.element.hidden = false;
       let placed: Rect | null = null;
       let at = "";
       const padding = LABEL_PADDING_PX + (previous.get(candidate.object.id) === false ? LABEL_REAPPEAR_MARGIN_PX : 0);
@@ -251,9 +270,8 @@ export class SceneLabelLayer {
           }
         }
       this.#lastShown.set(candidate.object.id, placed !== null);
-      if (placed === null) {
-        candidate.element.hidden = true;
-      } else {
+      setHidden(candidate.element, placed === null);
+      if (placed !== null) {
         candidate.element.style.transform = at;
         occupied.push(placed);
         this.#shown.set(candidate.object.id, placed);
@@ -289,10 +307,13 @@ export class SceneLabelLayer {
     return { first, more: () => pointsAt(rest) };
   }
 
-  /** The label's border-box size: observed, else measured once. */
+  /** The label's border-box size: observed, else measured once, shown for the measure (a hidden label has no size; the layout then shows or hides it). */
   #sizeOf(element: HTMLElement): { readonly width: number; readonly height: number } {
     let size = this.#sizes.get(element);
-    if (size === undefined) this.#sizes.set(element, (size = element.getBoundingClientRect()));
+    if (size === undefined) {
+      setHidden(element, false);
+      this.#sizes.set(element, (size = element.getBoundingClientRect()));
+    }
     return size;
   }
 

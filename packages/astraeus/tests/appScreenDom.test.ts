@@ -25,6 +25,9 @@ vi.mock("../src/assets/sky", async (importOriginal) => ({
   loadStarCatalogue: stars.load,
 }));
 
+import { Scene } from "../src/api";
+import { earth } from "../src/api/bodies";
+import { definitionOf } from "../src/api/definitionOf";
 import { App, hiddenLabelsFrom, loopFromSearch } from "../src/app/App";
 import { syntheticBareDefinition, syntheticDefinition } from "./synthetic/syntheticDefinition";
 import { viewUpVector } from "../src/app/viewUp";
@@ -130,6 +133,34 @@ describe("opening the screen", () => {
     expect(controls().up).toEqual(viewUpVector("ecliptic"));
     expect(controls().up).not.toEqual(viewUpVector("equatorial"));
   });
+
+  it.each([
+    [undefined, "", ["star"]],
+    [true, "", ["star"]],
+    [true, "?labels=star:on", []],
+    [false, "", ["earth", "named", "set", "star"]],
+  ] as const)(
+    "with the Labels switch starting %s and the address %j, hides %j: an unnamed selectable point only the address names (O-114)",
+    async (on, address, hidden) => {
+      visit(address);
+      const scene = new Scene().addBody(earth).addFixedPoints({
+        id: "set",
+        label: "Set",
+        plane: "EQJ",
+        positionsKm: [1e6, 0, 0, 0, 1e6, 0],
+        colors: [1, 1, 1, 1, 1, 1],
+        sizesPx: [2, 2],
+        selectable: [
+          { index: 0, id: "star", label: "Star" },
+          { index: 1, id: "named", label: "Named", showLabel: true },
+        ],
+        provenance: { sourceType: "illustrative", sources: ["Made up"], accuracy: "None.", notes: "Fixture." },
+      });
+      if (on !== undefined) scene.setSwitches({ labels: { place: "panel", on } });
+      await open(definitionOf(scene));
+      expect([...controls().hiddenLabels!].sort()).toEqual(hidden);
+    },
+  );
 
   it("starts at the scale and camera view the address names", async () => {
     visit("?view=moon,30,10,5");

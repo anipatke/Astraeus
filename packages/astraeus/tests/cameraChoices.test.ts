@@ -186,6 +186,7 @@ describe("a switch's own label shows in the bar and the panel", () => {
     skyLines: noSkyLines,
     labels: {
       objectIds: [],
+      unnamed: [],
       hidden: new Set(),
       setHidden: () => undefined,
       anchorsPresent: false,

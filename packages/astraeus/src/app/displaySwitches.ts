@@ -1,6 +1,7 @@
 import type { DisplaySwitchItem } from "../shell/DisplaySwitches";
 import type { OrbitLook } from "../assets/orbitLook";
 import type { BodySetLook } from "./bodySet";
+import { keepLast } from "./keepLast";
 import { AID_IDS, type AidId } from "./look";
 import type { SkyLineSwitches } from "./skyFigures";
 
@@ -49,13 +50,15 @@ export function orbitLinesOn(orbit: Pick<OrbitLook, "baseOn" | "arcOn"> | null, 
   return (orbit !== null && (orbit.baseOn || orbit.arcOn)) || moonOrbitsOn === true;
 }
 
-/** Labels are on while anchor labels or any object's name shows. */
+const anyShown = keepLast<boolean>();
+
+/** Labels are on while anchor labels or any object's name shows. The sets are never edited in place, so the answer is kept for each. */
 export function labelsOn(
   objectIds: readonly string[],
   hidden: ReadonlySet<string>,
   anchorLabels: boolean | null,
 ): boolean {
-  return anchorLabels === true || objectIds.some((id) => !hidden.has(id));
+  return anchorLabels === true || anyShown(hidden, [objectIds], () => objectIds.some((id) => !hidden.has(id)));
 }
 
 /** The orbit-line state a start of `on` leaves; undefined: the scene's own start (on). */
@@ -94,6 +97,8 @@ export interface SwitchBindings {
   };
   readonly labels: {
     readonly objectIds: readonly string[];
+    /** The ids the switch leaves off when it turns on (`unnamedPointIds`). */
+    readonly unnamed: readonly string[];
     readonly hidden: ReadonlySet<string>;
     readonly setHidden: (hidden: ReadonlySet<string>) => void;
     readonly anchorsPresent: boolean;
@@ -109,7 +114,7 @@ function setOrbitLines(bindings: SwitchBindings, on: boolean): void {
 
 function setLabels(bindings: SwitchBindings, on: boolean): void {
   const { labels } = bindings;
-  labels.setHidden(on ? new Set() : new Set(labels.objectIds));
+  labels.setHidden(on ? new Set(labels.unnamed) : new Set(labels.objectIds));
   if (labels.anchorsPresent) labels.setAnchors(on);
 }
 
@@ -164,7 +169,7 @@ export function displaySwitchItems(bindings: SwitchBindings): readonly DisplaySw
       toggle: () => setOrbitLines(bindings, !orbitOn),
     },
     labels: {
-      applies: bindings.labels.objectIds.length > 0 || bindings.labels.anchorsPresent,
+      applies: bindings.labels.objectIds.length > bindings.labels.unnamed.length || bindings.labels.anchorsPresent,
       on: labelsNow,
       toggle: () => setLabels(bindings, !labelsNow),
     },

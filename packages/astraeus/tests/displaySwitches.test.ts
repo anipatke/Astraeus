@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Display switches a story places (O-041 T-170), proved on made-up scenes and a made-up shell (ARCH-03): the Scene call and its refusals, each place, each starting state, the
 // switch and the Developer drawer's own buttons staying in step, and the top bar and phone drawer showing them.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Scene, SceneError, earth, moon } from "astraeus";
 import {
   displaySwitchItems,
@@ -13,7 +13,7 @@ import {
 } from "../src/app/displaySwitches";
 import { aidLookOf } from "../src/app/look";
 import { DEFAULT_SKY_LINES, type SkyLineSwitches } from "../src/app/skyFigures";
-import { hiddenLabelsFrom } from "../src/app/App";
+import { hiddenLabelsFrom, unnamedPointIds } from "../src/app/App";
 import type { DisplaySwitchItem } from "../src/shell/DisplaySwitches";
 import { $, byLabel, mountShell, press, pressKey, type Mounted } from "./domSetup";
 import { definitionOf } from "../src/api/definitionOf";
@@ -84,6 +84,7 @@ describe("switches and the Developer drawer share one state", () => {
       moons?: boolean;
       sky?: boolean;
       hidden?: string[];
+      unnamed?: string[];
       anchors?: boolean;
     } = {},
   ) => {
@@ -119,7 +120,8 @@ describe("switches and the Developer drawer share one state", () => {
         },
       },
       labels: {
-        objectIds: ["earth", "moon"],
+        objectIds: ["earth", "moon", ...(over.unnamed ?? [])],
+        unnamed: over.unnamed ?? [],
         hidden: state.hidden,
         setHidden: (hidden) => {
           state.hidden = new Set(hidden);
@@ -172,6 +174,34 @@ describe("switches and the Developer drawer share one state", () => {
     expect(labelsOn(["earth", "moon"], new Set(["earth", "moon"]), true)).toBe(true);
     expect(item(make({ hidden: ["earth"] }).items(), "labels").on).toBe(true);
   });
+  it("names no selectable point that asked for no name, and still turns one named by hand off (O-114)", () => {
+    const { state, items } = make({ hidden: ["earth", "moon", "star"], unnamed: ["star"] });
+    expect(item(items(), "labels").on).toBe(false);
+    item(items(), "labels").onToggle();
+    expect([...state.hidden]).toEqual(["star"]);
+    expect(item(items(), "labels").on).toBe(true);
+    state.hidden = new Set(); // the star named by `?labels=star:on` or the Developer drawer
+    item(items(), "labels").onToggle();
+    expect([...state.hidden].sort()).toEqual(["earth", "moon", "star"]);
+  });
+  it("looks through the names once for each hidden set, however often it is asked (O-114)", () => {
+    const ids = ["a", "b"];
+    const hidden = new Set(ids);
+    const asked = vi.spyOn(hidden, "has");
+    for (let i = 0; i < 5; i++) expect(labelsOn(ids, hidden, null)).toBe(false);
+    expect(asked).toHaveBeenCalledTimes(2);
+    expect(labelsOn(["a", "b", "c"], hidden, null)).toBe(true);
+    expect(labelsOn(ids, new Set(["a"]), null)).toBe(true);
+  });
+  it("counts as unnamed only a fixed-point set's member with showLabel false: a body or group that starts off still switches on (O-114)", () => {
+    const objects = [
+      { id: "body", showLabel: false },
+      { id: "set", showLabel: false },
+      { id: "star", memberOf: "set", showLabel: false },
+      { id: "named-star", memberOf: "set", showLabel: true },
+    ] as unknown as Parameters<typeof unnamedPointIds>[0];
+    expect(unnamedPointIds(objects)).toEqual(["star"]);
+  });
   it("leaves out a switch the scene has nothing for", () => {
     const bindings = make().items;
     const none = displaySwitchItems({
@@ -182,6 +212,7 @@ describe("switches and the Developer drawer share one state", () => {
       skyLines: noSkyLines,
       labels: {
         objectIds: [],
+        unnamed: [],
         hidden: new Set(),
         setHidden: () => undefined,
         anchorsPresent: false,
@@ -318,6 +349,7 @@ describe("the four sky-line switches (O-065 T-295)", () => {
       },
       labels: {
         objectIds: [],
+        unnamed: [],
         hidden: new Set(),
         setHidden: () => undefined,
         anchorsPresent: false,
@@ -398,6 +430,7 @@ describe("aid switches", () => {
       },
       labels: {
         objectIds: [],
+        unnamed: [],
         hidden: new Set(),
         setHidden: () => undefined,
         anchorsPresent: false,

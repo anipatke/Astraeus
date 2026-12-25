@@ -52,6 +52,7 @@ import { HostLabelPlacer } from "./hostLabels";
 import { labelPositionOf, type SceneTargets } from "./sceneTargets";
 import type { StoryMarkerLayer } from "./StoryMarkers";
 import { skyViewOf } from "./lookOut";
+import { keepLast } from "./keepLast";
 import { hiddenWithLookOut, hiddenWithShownSpans, type ViewHidden } from "./viewHiding";
 import { viewFromAngles } from "./viewLink";
 import { EQUATORIAL_UP } from "./viewUp";
@@ -553,7 +554,12 @@ export function featureHostOf(
     : { sphere, radius: drawnRadii(asset.definition, policy).equatorial };
 }
 
-/** What the labels and taps see under the current view: the objects and body sets it shows, and the label-hidden ids with the view's own and the hidden aids' labels added. Allocates only when a view hides something or an aid's shown state changed. */
+const underView = keepLast<{
+  readonly objects: SceneControls["labelObjects"];
+  readonly hiddenLabels: ReadonlySet<string>;
+}>();
+
+/** What the labels and taps see under the current view: the objects and body sets it shows, and the label-hidden ids with the view's own and the hidden aids' labels added. The object list and the merged set are made again only when what they come from changes. */
 export function shownUnderView(ctx: FrameContext, t?: number) {
   const { controls, views } = ctx;
   const hidden = hiddenOf(ctx, t)?.objects;
@@ -563,10 +569,15 @@ export function shownUnderView(ctx: FrameContext, t?: number) {
       bodySetViews: views.bodySetViews,
       hiddenLabels: withAidLabels(ctx, controls.hiddenLabels),
     };
+  const { labelObjects, hiddenLabels } = controls;
+  const kept = underView(hidden, [labelObjects, hiddenLabels], () => ({
+    objects: labelObjects.filter((object) => !hidden.has(object.id)),
+    hiddenLabels: new Set([...(hiddenLabels ?? []), ...hidden]),
+  }));
   return {
-    objects: controls.labelObjects.filter((object) => !hidden.has(object.id)),
+    objects: kept.objects,
     bodySetViews: views.bodySetViews.filter((view) => !hidden.has(view.id)),
-    hiddenLabels: withAidLabels(ctx, new Set([...(controls.hiddenLabels ?? []), ...hidden])),
+    hiddenLabels: withAidLabels(ctx, kept.hiddenLabels),
   };
 }
 
