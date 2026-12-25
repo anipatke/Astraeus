@@ -6,13 +6,14 @@ import { createRoot, type Root } from "react-dom/client";
 import { Texture } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const loader = vi.hoisted(() => ({ cache: new Map<string, unknown>(), clear: vi.fn() }));
+const loader = vi.hoisted(() => ({ cache: new Map<string, unknown>(), clear: vi.fn(), upload: vi.fn() }));
 vi.mock("@react-three/fiber", () => {
   const useLoader = (_loader: unknown, url: string) => loader.cache.get(url);
   useLoader.clear = loader.clear;
+  const gl = { capabilities: { getMaxAnisotropy: () => 4 }, initTexture: loader.upload };
   return {
     useLoader,
-    useThree: (select: (state: unknown) => unknown) => select({ gl: { capabilities: { getMaxAnisotropy: () => 4 } } }),
+    useThree: (select: (state: unknown) => unknown) => select({ gl }),
   };
 });
 
@@ -28,6 +29,7 @@ beforeEach(() => {
   root = createRoot(container);
   loader.cache.clear();
   loader.clear.mockClear();
+  loader.upload.mockReset();
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -46,6 +48,24 @@ const heard = (texture: Texture) => {
 };
 
 describe("body pictures", () => {
+  it("puts a picture on the graphics card when it lands, once, with its colour settings, and never a failed one (O-115)", () => {
+    const seen: unknown[] = [];
+    loader.upload.mockImplementation((t: Texture) => seen.push([t.colorSpace, t.anisotropy, t.version > 0]));
+    let got: Texture | null = null;
+    const Use = ({ url }: { url: string }) => {
+      got = useBodyTexture(url);
+      return null;
+    };
+    loader.cache.set("a.jpg", loaded());
+    act(() => root.render(createElement(Use, { url: "a.jpg" })));
+    act(() => root.render(createElement(Use, { url: "a.jpg" })));
+    expect(loader.upload.mock.calls).toEqual([[got]]);
+    expect(seen).toEqual([["srgb", 4, true]]);
+    loader.cache.set("missing.jpg", new Texture());
+    act(() => root.render(createElement(Use, { url: "missing.jpg" })));
+    expect(got).toBeNull();
+    expect(loader.upload).toHaveBeenCalledTimes(1);
+  });
   it("gives each use its own uploadable clone and disposes only that clone at unmount", () => {
     const original = loaded();
     loader.cache.set("a.jpg", original);

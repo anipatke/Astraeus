@@ -106,6 +106,22 @@ describe("address helpers", () => {
   });
 });
 
+/** Earth, and a set of one unnamed and one named selectable point. */
+const pointScene = (earthLabel?: boolean) =>
+  new Scene().addBody(earth, earthLabel === undefined ? {} : { showLabel: earthLabel }).addFixedPoints({
+    id: "set",
+    label: "Set",
+    plane: "EQJ",
+    positionsKm: [1e6, 0, 0, 0, 1e6, 0],
+    colors: [1, 1, 1, 1, 1, 1],
+    sizesPx: [2, 2],
+    selectable: [
+      { index: 0, id: "star", label: "Star" },
+      { index: 1, id: "named", label: "Named", showLabel: true },
+    ],
+    provenance: { sourceType: "illustrative", sources: ["Made up"], accuracy: "None.", notes: "Fixture." },
+  });
+
 describe("opening the screen", () => {
   it("names the page after the experience, mounts the shell around the scene and hands the scene its starting controls", async () => {
     await open({ ...syntheticDefinition, label: "Made-up survey" });
@@ -143,19 +159,7 @@ describe("opening the screen", () => {
     "with the Labels switch starting %s and the address %j, hides %j: an unnamed selectable point only the address names (O-114)",
     async (on, address, hidden) => {
       visit(address);
-      const scene = new Scene().addBody(earth).addFixedPoints({
-        id: "set",
-        label: "Set",
-        plane: "EQJ",
-        positionsKm: [1e6, 0, 0, 0, 1e6, 0],
-        colors: [1, 1, 1, 1, 1, 1],
-        sizesPx: [2, 2],
-        selectable: [
-          { index: 0, id: "star", label: "Star" },
-          { index: 1, id: "named", label: "Named", showLabel: true },
-        ],
-        provenance: { sourceType: "illustrative", sources: ["Made up"], accuracy: "None.", notes: "Fixture." },
-      });
+      const scene = pointScene();
       if (on !== undefined) scene.setSwitches({ labels: { place: "panel", on } });
       await open(definitionOf(scene));
       expect([...controls().hiddenLabels!].sort()).toEqual(hidden);
@@ -218,6 +222,16 @@ describe("what the shell's controls do to the scene and the clock", () => {
     expect(controls().selectedObjectId).toBe("moon");
     expect(() => controls().onFeatureMarker!("moon:none")).not.toThrow();
   });
+});
+
+it("the drawer's Labels section lists the names a scene offers or opts out of, not an unnamed selectable point (O-115)", async () => {
+  await open(definitionOf(pointScene(false)));
+  await openDeveloper();
+  const names = () =>
+    [...container.querySelectorAll("button")].map((b) => b.textContent ?? "").filter((text) => / label$/.test(text));
+  for (const fold of ["Sky and Sun", "Labels"]) if (names().length === 0) press(button(fold));
+  await settle();
+  expect(names().sort()).toEqual(["Earth label", "Named label"]);
 });
 
 describe("the star file and the sky's card (O-107 T-494)", () => {

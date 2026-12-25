@@ -165,8 +165,9 @@ export function labelIdsOf(
 
 /** The selectable points of a fixed-point set that asked for no name (`FixedPointInput.showLabel`): the Labels switch never names them, so a set of thousands does not flood the view. */
 export function unnamedPointIds(objects: ExperienceConfig["objects"]): string[] {
-  return objects.flatMap((o) => (o.memberOf !== undefined && o.showLabel === false ? [o.id] : []));
+  return objects.filter(isUnnamedPoint).map(({ id }) => id);
 }
+const isUnnamedPoint = (o: ExperienceConfig["objects"][number]) => o.memberOf !== undefined && o.showLabel === false;
 
 /** The labels switch's starting state, if the story gave one. */
 function labelStart(definition: ExperienceDefinition): boolean | undefined {
@@ -562,7 +563,7 @@ export function App({
     setRingLook(next);
   };
   const labelToggles = useMemo(
-    () => experience.objects.filter((object) => object.showLabel !== undefined),
+    () => experience.objects.filter((object) => object.showLabel !== undefined && !isUnnamedPoint(object)),
     [experience],
   );
   // Listed once per scene: the switches are read several times a render, and a scene can hold thousands of objects.

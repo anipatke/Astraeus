@@ -4,12 +4,14 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 
 ## 0.15.2 (proposed)
 
-Fast tappable points, from the visible app (O-114).
+Fast tappable points and a smooth first move, from the visible app (O-114, O-115).
 
-First download of the packed example: 1,868,324 bytes raw, 537,252 bytes gzip (+942 raw, +380 gzip on the same machine; 96 and 31 of it from building with Vite 8.3.7). The engine limit is 1,868,600 raw and 537,700 gzip.
+First download of the packed example: 1,868,410 bytes raw, 537,273 bytes gzip (+1,028 raw, +401 gzip on the same machine; 96 and 31 of it from building with Vite 8.3.7). The engine limit is 1,868,900 raw and 537,700 gzip.
 
 - Fixed (O-114 T-530): thousands of `selectable` fixed points no longer slow every frame. A name that stays hidden (switched off, out of reach or behind another name) is no longer hidden again on each frame, a name that starts off (`showLabel: false`) gets its page element only when it is first shown, and the lists of what a view, a `shownDuring` span or a look-out hides are made again only when they change.
 - Changed (O-114 T-531): the Labels switch, and `labels: { on: true }` in `setSwitches`, no longer name a fixed-point set's `selectable` points that did not ask for a name. Bodies and groups with `showLabel: false` still switch on as before. Give a point `showLabel: true` to have the switch name it; `?labels=<id>:on` still names one point.
+- Fixed (O-115 T-532): the first move away from a body the camera stands inside (`lookOut`) no longer freezes while that body's picture goes to the graphics card; every body's picture goes there when it lands.
+- Changed (O-115 T-533): the Developer drawer's Labels section has no button for a `selectable` point without `showLabel: true`, so a scene with thousands opens it at once.
 
 ### Breaking changes in 0.15.2
 

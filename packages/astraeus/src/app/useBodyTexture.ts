@@ -1,5 +1,5 @@
 // Adapted from planetary-explorer src/features/moon/usePlanetTexture.ts (owner's donor checkout).
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import { useLoader, useThree } from "@react-three/fiber";
 import { SRGBColorSpace, Texture, TextureLoader } from "three";
 
@@ -37,6 +37,10 @@ export function useBodyTexture(url: string): Texture | null {
     },
     [texture, failed, url],
   );
+  // On the graphics card as soon as it lands, not in the frame that first shows the body: that frame (the first move away from a body the camera stands inside) would freeze for it.
+  useLayoutEffect(() => {
+    if (texture !== null) gl.initTexture(texture);
+  }, [gl, texture]);
   if (texture === null) return null;
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = gl.capabilities.getMaxAnisotropy();
