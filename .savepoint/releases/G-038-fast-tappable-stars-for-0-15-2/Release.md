@@ -1,7 +1,7 @@
 ---
 id: G-038
 title: "Fast tappable stars, for 0.15.2"
-status: planned
+status: done
 ---
 
 ## Outcome
@@ -22,3 +22,7 @@ The visible app (`/home/user/code/visible`) wants all 8,714 stars tappable; 0.15
 **In scope:** the engine change, its tests and docs.
 
 **Out of scope:** changes in the visible repo; finding tapped points only on a tap or hover; publishing without the owner's go.
+
+## Closure
+
+Owner, 2026-12-25: "Publish now (Recommended)", then "Yes" to marking this Goal done. O-114 (C-249) and O-115 (C-250) CLEAR. Publish run 51751059377 (release v0.15.2, commit 04742c21) and both CI runs passed; all nine packages show 0.15.2 on npm (`astraeus` appeared at 08:27Z, about 18 minutes after npm accepted it). No scratch-consumer install: the owner is updating the visible app instead. Not tried on a real phone.
