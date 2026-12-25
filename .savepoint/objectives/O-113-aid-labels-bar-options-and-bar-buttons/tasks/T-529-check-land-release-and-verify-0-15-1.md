@@ -2,8 +2,8 @@
 id: T-529
 title: Check, land, release and verify 0.15.1
 objective: O-113
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-529, reason: 'Owner closed the published 0.15.1 work with "Approve, and close 0.15.1 (Recommended)" (2026-12-25) without requesting a Task Check; C-247 Full Objective re-check is CLEAR.', actor: {role: owner, session: plan-g038-20261225}, recorded_at: '2026-12-25T05:45:00Z'}
 depends_on: [{task: T-525, requires: clear}, {task: T-526, requires: clear}, {task: T-527, requires: clear}, {task: T-528, requires: clear}]
 owner_validation: {required: true}
 planned_by: {role: planner, session: plan-g037-20261207}
@@ -113,3 +113,5 @@ Coordinator, 2026-12-07: C-247 Full Objective re-check CLEAR (supersedes C-246; 
 Coordinator, 2026-12-07 11:13Z: owner "keep going, publish if clean" then "i need to turn this PC off". Local release gates all pass (lint, typecheck, build, npm test, check:engine-alone, check:pack, check:public-build; full browser tier 355 s, evidence docs/evidence/browser-20261207T110345Z). Release prep 9c4f9675 pushed to main. Dry run 47807316726 started; release v0.15.1 created (publish run 47807881624, which re-runs every gate before sending anything to npm). Morning: confirm the run passed and all nine packages show 0.15.1 on npm (`npm view astraeus version`), else re-run failed jobs / fix the cause; then scratch-consumer verify, owner closes T-525..T-529, O-113, G-037.
 
 Coordinator, 2026-12-08: publish run 47807881624 (release v0.15.1) passed, 10m37s; dry run 47807316726 passed. All nine packages at 0.15.1 on npm. Scratch consumer (astraeus@0.15.1 from npm, strict tsc + vite build): `barButton` + `handle.part(...).onPress/setLabel`, `mount(..., { bar: { hide: ["info","picker"] } })`, `formatDistance`, `KM_PER_LY`, `BAR_HIDEABLE` type-check and build. Remaining: owner look (optional) and owner closure of T-525..T-529, O-113, G-037.
+
+Owner, 2026-12-25: "Approve, and close 0.15.1 (Recommended)", told that the optional look at the screens had not been taken. T-529, O-113 and G-037 closed on that instruction (recorded by session plan-g038-20261225).

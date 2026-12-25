@@ -1,7 +1,7 @@
 ---
 id: G-037
 title: "Clusters asks, for 0.15.1"
-status: planned
+status: done
 ---
 
 ## Outcome
