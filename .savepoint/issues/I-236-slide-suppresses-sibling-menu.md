@@ -18,6 +18,10 @@ history:
     kind: observed
     check: C-251
     note: 'Independently reproduced while checking O-116 at 0436475c.'
+  - at: '2026-12-27T22:25:38Z'
+    actor: {role: executor, session: plan-g039-20261228}
+    kind: repair_attempted
+    note: 'Owner 2026-12-28: "Fix all nine (Recommended)". A drag''s claim on a menu ends at any new press on the page and reaches only its own viewer; a menu over the host''s page is left alone. Middle-button habits are now also stopped on the scene''s own markers. slideGestures.test.ts I-236 covers a sibling viewer, the host''s page, the viewer''s own panel, and a new press inside the 500 ms. Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
 ---
 
 # I-236 — One viewer cancels a second viewer’s context menu

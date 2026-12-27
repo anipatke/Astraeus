@@ -49,8 +49,9 @@ import {
 import type { SceneLabelLayer } from "./SceneLabels";
 import { updateSky } from "./sceneSky";
 import { HostLabelPlacer } from "./hostLabels";
-import { focusAbsoluteOf, labelPositionOf, type SceneTargets } from "./sceneTargets";
+import { labelPositionOf, type SceneTargets } from "./sceneTargets";
 import type { SolidBall } from "./slideClearance";
+import { slideLength } from "./cameraSlide";
 import type { StoryMarkerLayer } from "./StoryMarkers";
 import { skyViewOf } from "./lookOut";
 import { keepLast } from "./keepLast";
@@ -315,22 +316,15 @@ export function placeFixedPoints(ctx: FrameContext): void {
       state.steps += 1;
 }
 
-/** The drawn balls a slid camera keeps clear of: the scene's shown spheres, and the focused body-set member. */
-function solidBalls(
-  ctx: FrameContext,
-  t: number,
-  placed: PlacedScene,
-  memberRadius: (id: string) => number | null,
-  targets: SceneTargets,
-): SolidBall[] {
+/** The drawn balls a slid camera keeps clear of: the scene's shown spheres and every ball of its shown body sets. */
+function solidBalls(ctx: FrameContext, t: number, placed: PlacedScene): SolidBall[] {
   const hidden = hiddenOf(ctx, t)?.objects;
   const balls: SolidBall[] = [];
   for (const [id, at] of placed.composed.absolutes) {
     const radius = focusRadius(id, ctx.controls.policy, ctx.catalogue);
     if (radius > 0 && ctx.runtime.bodies.includes(id) && hidden?.has(id) !== true) balls.push({ at, radius });
   }
-  const member = memberRadius(ctx.orbit.focus);
-  if (member !== null) balls.push({ at: focusAbsoluteOf(targets, ctx.orbit.focus), radius: member });
+  for (const view of ctx.views.bodySetViews) if (hidden?.has(view.id) !== true) balls.push(...view.solidBalls());
   return balls;
 }
 
@@ -378,7 +372,7 @@ export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedSc
     previousUp: state.lastUp,
   });
   state.lastUp = viewUp;
-  const balls = orbit.offCentre ? solidBalls(ctx, t, placed, memberRadius, targets) : [];
+  const balls = orbit.offCentre ? solidBalls(ctx, t, placed) : [];
   resolveCamera(
     orbit,
     cameraTargetAbsolute(orbit, targets),
@@ -404,7 +398,7 @@ export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedSc
     orbit.lookOut === null
       ? viewFromAngles(orbit.focus, orbit.azimuth, orbit.elevation, orbit.distance, slideFromFocus(orbit, targets))
       : skyViewOf(orbit.focus, orbit.azimuth, orbit.elevation, viewUp, orbit.lookOut.fovDeg);
-  const slid = "focus" in controls.viewReadout && controls.viewReadout.offsetEarthRadii !== undefined;
+  const slid = slideLength(orbit) > 0; // not the reading, which carries the glide back too: the way back needs no button
   if (slid !== state.slid) {
     state.slid = slid;
     controls.onSlid?.(slid);

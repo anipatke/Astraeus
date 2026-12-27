@@ -18,6 +18,10 @@ history:
     kind: observed
     check: C-251
     note: 'Independently reproduced while checking O-116 at 0436475c.'
+  - at: '2026-12-27T22:25:38Z'
+    actor: {role: executor, session: plan-g039-20261228}
+    kind: repair_attempted
+    note: 'Owner 2026-12-28: "Fix all nine (Recommended)". journey-slide.mjs waits for the far star''s name to show (15 s, then fails by name) before it waits for it to stand still. The phone''s far drag, tap and return ran in both runs on the repaired tree. The delayed case was not forced in a browser. Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
 ---
 
 # I-240 — The phone slide check can finish waiting before the far label appears

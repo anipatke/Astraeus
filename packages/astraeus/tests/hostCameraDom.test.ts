@@ -273,6 +273,34 @@ describe("a slid pose through both embedding paths (O-116 T-537)", () => {
     handle.unmount();
   });
 
+  it("I-238: a camera prop or handle call with a BigInt or a loop in its slide is told as bad-camera, and a good one works after", async () => {
+    root = createRoot(host);
+    const scene = makeScene();
+    const errors: Error[] = [];
+    const loop: unknown[] = [0, 0];
+    loop.push(loop);
+    const draw = (offset: unknown) =>
+      act(async () => {
+        const camera = { ...slid(1), offsetEarthRadii: offset } as unknown as CameraTarget;
+        root!.render(createElement(AstraeusScene, { scene, camera, onError: (error) => errors.push(error) }));
+        for (let i = 0; i < 5; i++) await Promise.resolve();
+      });
+    await draw([0, 0, 1n]);
+    await draw([1, 0, 2]);
+    await draw(loop);
+    expect(errors.map((error) => (error as SceneError).code)).toEqual(["bad-camera", "bad-camera"]);
+    for (const error of errors) expect(error.message).toContain("offsetEarthRadii");
+    expect(controls().cameraRequest).toEqual({ kind: "pose", view: slid(1) });
+    act(() => root!.unmount());
+    root = undefined;
+    const handle = mount(host, makeScene());
+    await drawn(handle);
+    const bad = { ...slid(1), offsetEarthRadii: [0, 0, 1n] } as unknown as CameraTarget;
+    expect(codeOf(() => handle.setCamera(bad))).toBe("bad-camera");
+    expect(messageOf(() => handle.setCamera(bad))).toContain("offsetEarthRadii");
+    handle.unmount();
+  });
+
   it("the camera prop applies a slide, and applies again only when it changes", async () => {
     root = createRoot(host);
     const scene = makeScene();

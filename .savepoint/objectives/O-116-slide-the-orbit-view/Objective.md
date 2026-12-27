@@ -54,6 +54,7 @@ Owner, 2026-12-28 (session plan-g039-20261228):
 4. "Arrow keys on the scene", with Home to return.
 5. Tap on the current object: "Ease back, keep the zoom".
 6. "middle mouse should pan on pc", then "Approve, both buttons slide": middle and right drag both slide. This was also the design approval.
+7. After C-251 (I-233): "Open exactly as saved (Recommended)". A saved view or link past the slide limit is not pulled back; the limit is the visitor's, and an absurd length is refused. This replaces "Beyond the limit: clamped" and the pan clamp under Architectural Considerations.
 
 ## Boundaries
 

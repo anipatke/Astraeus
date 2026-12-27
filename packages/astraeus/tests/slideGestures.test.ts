@@ -216,30 +216,62 @@ describe("on the canvas", () => {
     expect(picked).toHaveBeenCalledExactlyOnceWith("it");
   });
 
-  it("keeps the browser's menu and middle-button habits off the scene, and nowhere else", () => {
-    attach(createOrbitCameraState(12, "it"));
+  it("keeps the browser's menu and middle-button habits off its own scene, and nowhere else (I-236)", () => {
+    const viewer = document.createElement("main");
+    viewer.className = "astraeus-shell";
     const marker = document.createElement("button");
-    area.append(marker);
+    const panel = document.createElement("aside");
     const outside = document.createElement("p");
-    document.body.append(outside);
+    area.append(marker);
+    viewer.append(area, panel);
+    document.body.append(viewer, outside);
+    attach(createOrbitCameraState(12, "it"));
     const stopped = (type: string, target: Node, button = 2) =>
       send(type, { x: 1, y: 1, button }, target).defaultPrevented;
-    expect(stopped("contextmenu", canvas)).toBe(true);
-    expect(stopped("contextmenu", marker)).toBe(true);
-    expect(stopped("contextmenu", outside)).toBe(false);
-    expect([stopped("mousedown", canvas, 1), stopped("auxclick", canvas, 1)]).toEqual([true, true]);
-    expect([stopped("mousedown", canvas, 0), stopped("mousedown", outside, 1)]).toEqual([false, false]);
-    // A right drag let go over a panel: the menu that release opens is the drag's, a later one is the visitor's.
-    send("pointerdown", { x: 1, y: 1, button: 2 });
-    const up = send("pointerup", { x: 1, y: 1, button: 2 });
-    expect(stopped("contextmenu", outside)).toBe(true);
+    expect(["canvas", "marker"].map((_, i) => stopped("contextmenu", [canvas, marker][i]))).toEqual([true, true]);
+    expect([stopped("contextmenu", panel), stopped("contextmenu", outside)]).toEqual([false, false]);
+    for (const target of [canvas, marker])
+      expect([stopped("mousedown", target, 1), stopped("auxclick", target, 1)]).toEqual([true, true]);
+    expect([stopped("mousedown", canvas, 0), stopped("mousedown", outside, 1), stopped("mousedown", panel, 1)]).toEqual(
+      [false, false, false],
+    );
+    const rightDrag = () => {
+      send("pointerdown", { x: 1, y: 1, button: 2 });
+      return send("pointerup", { x: 1, y: 1, button: 2 });
+    };
+    // Let go over the viewer's own panel: the menu that release opens is the drag's. Over the host's page it is the host's.
+    rightDrag();
+    expect([stopped("contextmenu", panel), stopped("contextmenu", outside)]).toEqual([true, false]);
+    // A new right press on the panel, straight after: its menu is the visitor's.
+    rightDrag();
+    send("pointerdown", { x: 1, y: 1, button: 2 }, panel);
+    expect(stopped("contextmenu", panel)).toBe(false);
+    // And so is one that comes much later.
+    const up = rightDrag();
     const later = new Event("contextmenu", { bubbles: true, cancelable: true });
     Object.defineProperty(later, "timeStamp", { value: up.timeStamp + 5_000 });
-    outside.dispatchEvent(later);
+    panel.dispatchEvent(later);
     expect(later.defaultPrevented).toBe(false);
     detach();
     expect(stopped("contextmenu", canvas)).toBe(false);
+    viewer.remove();
     outside.remove();
+  });
+
+  it("I-236: a right click in one viewer never closes another viewer's menu, however soon", () => {
+    attach(createOrbitCameraState(12, "it"));
+    const sibling = document.createElement("main");
+    sibling.className = "astraeus-shell";
+    const other = document.createElement("canvas");
+    sibling.append(other);
+    document.body.append(sibling);
+    send("pointerdown", { x: 1, y: 1, button: 2 });
+    send("pointerup", { x: 1, y: 1, button: 2 });
+    expect(send("contextmenu", { x: 1, y: 1, button: 2 }, other).defaultPrevented).toBe(false);
+    send("pointerdown", { x: 1, y: 1, button: 2 }, other);
+    expect(send("contextmenu", { x: 1, y: 1, button: 2 }, other).defaultPrevented).toBe(false);
+    expect(send("contextmenu", { x: 1, y: 1, button: 2 }).defaultPrevented).toBe(true);
+    sibling.remove();
   });
 
   it("does not slide while looking out: one pointer pans the sky with any button, two only zoom", () => {

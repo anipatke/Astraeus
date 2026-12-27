@@ -28,6 +28,7 @@ import type { BodySetLayer, BodySetLook } from "./bodySet";
 import type { FloatingOrigin } from "./floatingOrigin";
 import { bodyLightDirections } from "./lighting";
 import { eqjToRenderVector, type RenderVector } from "./renderCoordinates";
+import type { SolidBall } from "./slideClearance";
 import { sceneOffsetKm, type ScenePlacement } from "./sceneLayout";
 import { TRACK_LAYER } from "./TrackedBodyView";
 
@@ -116,6 +117,16 @@ export class BodySetView {
 
   indexOf(id: BodyId): number | undefined {
     return this.#index.get(id);
+  }
+
+  /** The members' balls at the last sync, for a camera that must stay outside them; none while the set is not drawn. */
+  solidBalls(): SolidBall[] {
+    if (!this.#drawn) return [];
+    return this.#radiiUnits.reduce<SolidBall[]>((balls, radius, i) => {
+      const at: RenderVector = [this.absolutes[3 * i], this.absolutes[3 * i + 1], this.absolutes[3 * i + 2]];
+      if (radius > 0) balls.push({ at, radius });
+      return balls;
+    }, []);
   }
 
   /** A member's scaled absolute position at the last sync, or null for an id the set does not hold. */

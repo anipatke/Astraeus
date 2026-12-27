@@ -22,13 +22,6 @@ export function easeSlideTo(state: OrbitCameraState, pan: RenderVector): void {
   state.offCentre = true;
 }
 
-/** Eases a slide that is longer than `limit` back to it (the limit shrank: a new focus, scale or canvas shape). */
-export function limitSlide(state: OrbitCameraState, limit: number): void {
-  const length = slideLength(state);
-  // The margin is for rounding: a slide stopped at the limit must not count as past it and glide for ever.
-  if (length > limit * (1 + 1e-9)) easeSlideTo(state, scaled(state.pan, limit / length));
-}
-
 /**
  * Slides the view by a pointer's movement in CSS px (right and down positive), so a point at the depth of the view's centre stays under the pointer.
  * `heightPx` is the canvas's own height. It starts from the picture as shown, so a glide still running is taken over, not jumped; the slide stops at
@@ -44,7 +37,7 @@ export function slideView(
 ): void {
   if (state.lookOut !== null || !(heightPx > 0)) return;
   const from: RenderVector = [0, 1, 2].map((i) => state.pan[i] + state.transition[i]) as unknown as RenderVector;
-  // A slide already past the limit (taken over from a glide) may come back in but not go further out.
+  // A slide already past the limit (a glide taken over, or a saved view) may come back in but not go further out.
   const pan = movedView(state, from, -dxPx / heightPx, -dyPx / heightPx, up, Math.max(limit, Math.hypot(...from)));
   for (let i = 0; i < 3; i += 1) state.pan[i] = pan[i];
   state.transition.fill(0);
@@ -54,7 +47,7 @@ export function slideView(
 /** Moves the view by shares of its height (right and down positive) in a glide, stopping at `limit` from the focus: a key press. Presses made during the glide add up. */
 export function nudgeView(state: OrbitCameraState, right: number, down: number, up: RenderVector, limit: number): void {
   if (state.lookOut !== null) return;
-  easeSlideTo(state, movedView(state, state.pan, right, down, up, limit));
+  easeSlideTo(state, movedView(state, state.pan, right, down, up, Math.max(limit, slideLength(state))));
 }
 
 /** `from` moved by shares of the view's height at the depth of its centre, along the camera's own right and down, and kept within `limit` of the focus. */

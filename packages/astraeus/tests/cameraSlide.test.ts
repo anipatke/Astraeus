@@ -2,9 +2,14 @@
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { catalogue } from "../src/assets/catalogue";
-import { readableScale } from "../src/presentation/scalePolicy";
+import { readableScale, trueScale } from "../src/presentation/scalePolicy";
+import { BodySetView } from "../src/app/BodySetView";
+import { familiesWithPalette, validateBodySet } from "../src/app/bodySet";
+import type { ChebyshevEphemeris } from "../src/core/chebyshevEphemeris";
+import { createEphemerisGroup } from "../src/core/ephemerisGroup";
+import { createProvenance } from "../src/core/provenance";
 import { createOrbitCameraState, poseCamera, resolveCamera, type OrbitCameraState } from "../src/app/CameraController";
-import { easeSlideTo, slideLength, slideView } from "../src/app/cameraSlide";
+import { easeSlideTo, nudgeView, slideLength, slideView } from "../src/app/cameraSlide";
 import { clearDistance, slidNear, type SolidBall } from "../src/app/slideClearance";
 import {
   cameraTargetAbsolute,
@@ -244,14 +249,17 @@ describe("a slid camera and requests", () => {
     expect(step.camState.cameraAbsolute).toEqual([0, 0, 0]);
   });
 
-  it("is limited to the focus's farthest zoom-out, easing back when that shrinks, then rests", () => {
+  it("a slide longer than the zoom-out reach (a saved view) stays as it is, and a visitor can only bring it in", () => {
     const step = slid({ maxFocusDistance: 20 });
     step.camState.pan = [0, 50, 0];
-    run(step, 0);
-    expect(slideLength(step.camState)).toBeCloseTo(20, 9);
-    expect(step.camState.targetAbsolute[1]).toBeCloseTo(50, 9);
-    for (let i = 0; i < 40; i += 1) run(step, 0.5);
+    run(step);
+    expect(step.camState.targetAbsolute).toEqual([60, 50, 0]);
     expect(step.camState.transition).toEqual([0, 0, 0]);
+    for (const down of [-1, 1]) {
+      nudgeView(step.camState, 0, down, EQUATORIAL_UP, 20);
+      expect(slideLength(step.camState)).toBeLessThanOrEqual(50 * (1 + 1e-12));
+    }
+    expect(slideLength(step.camState)).toBeLessThan(50);
   });
 
   it("changes with the scale exactly when the distance does", () => {
@@ -281,6 +289,66 @@ describe("clearance of a slid camera", () => {
     const far = 4000 * LY;
     const beside: SolidBall = { at: [0.6 * far - 800, 0.8 * far + 600, 0], radius: 100 }; // 1,000 units off the line
     expect(clearDistance([0, 0, 0], back, far, [beside])).toBe(far);
+  });
+
+  it("I-234: stands outside a drawn ball of a body set that is not the focus, a 1 km one included, with the near plane short of it", () => {
+    const R = 6371;
+    const radiiKm = { boulder: R, pebble: 1 };
+    const at = { boulder: [15 * R, 0, 0], pebble: [0, 15 * R, 0] };
+    const group = createEphemerisGroup({
+      id: "swarm",
+      center: "earth",
+      ephemeris: () =>
+        ({
+          positionsKmInto: (_t: number, ids: readonly (keyof typeof at)[], out: Float64Array) =>
+            ids.forEach((id, i) => out.set(at[id], 3 * i)),
+          loadedFromUtcMs: () => T0,
+        }) as unknown as ChebyshevEphemeris,
+      members: ["boulder", "pebble"],
+      bounds: { startUtcMs: T0, endUtcMs: T0 + 1000 },
+      provenance: createProvenance({
+        sourceType: "illustrative",
+        sources: ["made up"],
+        accuracy: "none",
+        notes: "",
+      }),
+    });
+    const view = new BodySetView(
+      validateBodySet({
+        id: "swarm",
+        group,
+        members: Object.entries(radiiKm).map(([id, radiusKm]) => ({ id, label: id, radiusKm, family: "all" })),
+        families: familiesWithPalette([{ id: "all", label: "All" }]),
+        bodyFamilies: {},
+        centreGmKm3S2: 1e5,
+      }),
+    );
+    const { ctx } = makeContext({ controls: { policy: trueScale } });
+    const drawn = { ...ctx, views: { ...ctx.views, bodySetViews: [view] } };
+    view.sync(T0, ctx.placement, trueScale, ctx.runtime.resolver);
+    const frame = () => stepAndPoseCamera(drawn, T0, placeScene(drawn, T0));
+    frame();
+    for (const id of ["boulder", "pebble"] as const) {
+      const ball = view.memberAbsolute(id)!;
+      const radius = view.memberRadiusUnits(id)!;
+      for (const beside of [0, 0.9, 1.04, 1.5]) {
+        // The view's centre 12 units short of the ball, so an unguarded camera stands `beside` radii from its centre.
+        ctx.orbit.pan = [ball[0] - 12, ball[1], ball[2] + beside * radius];
+        ctx.orbit.offCentre = true;
+        const angle = { azimuth: Math.PI / 2, elevation: 0 };
+        Object.assign(ctx.orbit, angle, { targetAzimuth: angle.azimuth, targetElevation: 0 });
+        Object.assign(ctx.orbit, { distance: 12, targetDistance: 12 });
+        frame();
+        const gap = Math.hypot(...ball.map((v, i) => v - ctx.orbit.cameraAbsolute[i])) - radius;
+        expect(gap, `${id} ${beside}`).toBeGreaterThan(0);
+        expect((ctx.camera as PerspectiveCamera).near, `${id} ${beside}`).toBeLessThan(gap);
+      }
+    }
+    // A hidden set is not in the way.
+    ctx.controls.viewHidden = { objects: new Set(["swarm"]) } as never;
+    ctx.orbit.pan = [3, 0, 0];
+    frame();
+    expect(ctx.orbit.shownDistance).toBe(12);
   });
 
   it("puts the near plane in front of the closest surface, never past a tenth of the distance", () => {

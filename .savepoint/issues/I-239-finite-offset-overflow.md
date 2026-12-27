@@ -18,6 +18,10 @@ history:
     kind: observed
     check: C-251
     note: 'Independently reproduced while checking O-116 at 0436475c.'
+  - at: '2026-12-27T22:25:38Z'
+    actor: {role: executor, session: plan-g039-20261228}
+    kind: repair_attempted
+    note: 'Owner 2026-12-28: "Fix all nine (Recommended)". With the clamp gone (I-233) there is no direction to keep: an offset longer than 1e21 Earth radii, or one whose length overflows, is refused as bad-camera naming the field, and such a link is ignored. This differs from the Issue''s expected clamp and follows owner Decision 7. slidPose.test.ts I-239 also opens one at the bound with finite camera planes. Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
 ---
 
 # I-239 — A very large finite slide reopens at the centre

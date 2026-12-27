@@ -2036,6 +2036,8 @@ export async function tabToScene(page, most = 40) {
 }
 export const pressKey = (page, key) => page.keyboard.press(key);
 export const sceneHasKeyboard = (page) => page.evaluate(() => document.activeElement?.tagName === "CANVAS");
+/** Opens a story panel (or closes it, with undefined) through the page's own handle. */
+export const hostSetPanel = (page, id) => page.evaluate((panel) => window.astraeusHost.setPanel(panel), id);
 export const recentreShown = (page) => page.locator(RECENTRE).isVisible();
 export const pressRecentre = (page) => page.locator(RECENTRE).click();
 /** The button against the rest of the screen: inside the window, topmost at its centre, its height, and what else of the interface it crosses. */
@@ -2049,7 +2051,14 @@ export const recentreFit = (page) =>
       own.left < other.right - 0.5 &&
       other.top < own.bottom - 0.5 &&
       own.top < other.bottom - 0.5;
-    const others = [".top-bar", ".developer-mode-toggle", ".timeline-bar", ".info-panel", "button.bar-menu-button"];
+    const others = [
+      ".top-bar",
+      ".developer-mode-toggle",
+      ".timeline-bar",
+      ".info-panel",
+      ".story-panel",
+      "button.bar-menu-button",
+    ];
     return {
       insideWindow: own.left >= 0 && own.top >= 0 && own.right <= innerWidth && own.bottom <= innerHeight,
       topmost: button.contains(document.elementFromPoint((own.left + own.right) / 2, (own.top + own.bottom) / 2)),

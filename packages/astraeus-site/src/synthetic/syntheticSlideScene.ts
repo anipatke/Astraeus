@@ -42,6 +42,21 @@ export function buildSyntheticSlideScene(): Scene {
         notes: "Exists so the view can be slid at thousands of light-years as well as beside Earth.",
       },
     })
+    // Opened by the browser step through the handle, so both side columns are in use at once; its moment is far from the opening time, so playback never opens it.
+    .addStoryPanels([
+      {
+        id: "slide-note",
+        at: { time: SLIDE_START_UTC_MS + 30 * DAY_MS },
+        title: "A made-up note",
+        body: "Fills the right-hand column, so the Back to centre button can be checked between two open panels.",
+        provenance: {
+          sourceType: "illustrative",
+          sources: ["Made up for the sliding check"],
+          accuracy: "None claimed.",
+          notes: "Not a story.",
+        },
+      },
+    ])
     .setScale(trueScale, { only: true })
     .setTimeline({
       start: SLIDE_START_UTC_MS,

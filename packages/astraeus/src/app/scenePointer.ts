@@ -5,6 +5,7 @@ import {
   type OrbitCameraState,
   type SlideGestures,
 } from "./CameraController";
+import { VIEWER_ROOT_CLASS } from "../shell/viewerKeys";
 import { pickSkyFigure, pickTarget, type PickCandidate, type SkyPickFigure } from "./scenePicking";
 
 /** `keepSky`: the tap came from a look-out camera, so the shell selects a body without flying away from the sky. */
@@ -20,7 +21,7 @@ export interface PointerState {
   skyFigures?: () => readonly SkyPickFigure[];
 }
 
-/** After a right drag ends, a browser menu arriving within this many ms belongs to it (some systems open the menu on release, over whatever lies there). */
+/** After a right drag ends, a browser menu arriving within this many ms belongs to it (some systems open the menu on release, over whatever part of the viewer lies there). */
 const MENU_AFTER_DRAG_MS = 500;
 
 /**
@@ -29,35 +30,40 @@ const MENU_AFTER_DRAG_MS = 500;
  */
 function quietBrowserButtons(canvas: HTMLCanvasElement, slide: SlideGestures): () => void {
   const page = canvas.ownerDocument;
+  const scene = canvas.parentElement ?? canvas;
   let rightDown = false;
   let rightUpAt = -Infinity;
+  /** Any new press, here or anywhere on the page, ends the last drag's claim on a menu: the next one is that press's own (I-236). */
   const onDown = (event: PointerEvent) => {
-    if (event.button === 2) rightDown = true;
+    rightUpAt = -Infinity;
+    rightDown = event.button === 2 && event.target === canvas;
   };
   const onEnd = (event: PointerEvent) => {
     if (rightDown) rightUpAt = event.timeStamp;
     rightDown = false;
   };
   const onMenu = (event: MouseEvent) => {
-    const overScene = event.target instanceof Node && (canvas.parentElement ?? canvas).contains(event.target);
-    const ours = overScene || rightDown || event.timeStamp - rightUpAt < MENU_AFTER_DRAG_MS;
-    if (ours && slide() !== null) event.preventDefault();
+    if (!(event.target instanceof Node) || slide() === null) return;
+    const ofDrag = rightDown || event.timeStamp - rightUpAt < MENU_AFTER_DRAG_MS;
+    const viewer = canvas.closest(`.${VIEWER_ROOT_CLASS}`) ?? scene;
+    if (scene.contains(event.target) || (ofDrag && viewer.contains(event.target))) event.preventDefault();
   };
   const onMiddle = (event: MouseEvent) => {
     if (event.button === 1 && slide() !== null) event.preventDefault();
   };
-  canvas.addEventListener("pointerdown", onDown);
+  // Capturing, so a marker or another viewer that stops the press from spreading does not hide it.
+  page.addEventListener("pointerdown", onDown, true);
   canvas.addEventListener("pointerup", onEnd);
   canvas.addEventListener("pointercancel", onEnd);
-  canvas.addEventListener("mousedown", onMiddle);
-  canvas.addEventListener("auxclick", onMiddle);
+  scene.addEventListener("mousedown", onMiddle);
+  scene.addEventListener("auxclick", onMiddle);
   page.addEventListener("contextmenu", onMenu);
   return () => {
-    canvas.removeEventListener("pointerdown", onDown);
+    page.removeEventListener("pointerdown", onDown, true);
     canvas.removeEventListener("pointerup", onEnd);
     canvas.removeEventListener("pointercancel", onEnd);
-    canvas.removeEventListener("mousedown", onMiddle);
-    canvas.removeEventListener("auxclick", onMiddle);
+    scene.removeEventListener("mousedown", onMiddle);
+    scene.removeEventListener("auxclick", onMiddle);
     page.removeEventListener("contextmenu", onMenu);
   };
 }

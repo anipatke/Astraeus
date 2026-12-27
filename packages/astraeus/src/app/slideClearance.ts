@@ -1,5 +1,6 @@
 // Keeps a slid camera's picture whole: out of solid bodies, and with a near plane in front of the closest one. Pure geometry.
 import type { RenderVector } from "./renderCoordinates";
+import { MEMBER_MIN_DISTANCE } from "./sceneFraming";
 
 /** A drawn ball the camera must stay outside, in scaled absolute render axes. */
 export interface SolidBall {
@@ -7,11 +8,16 @@ export interface SolidBall {
   readonly radius: number;
 }
 
-/** The camera keeps this many radii from a ball's centre; under every focus's own closest approach, so a slide of zero moves nothing. */
-const KEEP_OUT = 1.05;
 /** The near plane as a share of the open space ahead, and its floor in scaled units: the centred camera's own rule (`poseCamera`). */
 const NEAR_SHARE = 0.1;
 const MIN_NEAR = 1e-3;
+
+/**
+ * How near a ball's centre the camera may stand: just outside it, and far enough that the nearest near plane cuts nothing off a small one (a 1 km moon),
+ * but never farther than a body-set member's own closest zoom, so a slide that starts there moves nothing.
+ */
+const keepOut = (radius: number): number =>
+  Math.min(Math.max(1.05 * radius, radius + 1.2 * MIN_NEAR), Math.max(MEMBER_MIN_DISTANCE, 1.6 * radius));
 
 /**
  * The distance from `target` along the unit vector `back` at which the camera stands clear of every ball: `distance` itself when it already does,
@@ -30,7 +36,7 @@ export function clearDistance(
     for (const { at, radius } of balls) {
       const to = [at[0] - target[0], at[1] - target[1], at[2] - target[2]];
       const along = to[0] * back[0] + to[1] * back[1] + to[2] * back[2];
-      const keep = KEEP_OUT * radius;
+      const keep = keepOut(radius);
       // The miss distance from its own parts, not as a difference of squares: that would drown a radius at light-year distances.
       const miss = Math.hypot(to[0] - along * back[0], to[1] - along * back[1], to[2] - along * back[2]);
       if (miss >= keep) continue;

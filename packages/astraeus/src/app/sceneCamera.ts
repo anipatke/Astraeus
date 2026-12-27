@@ -8,7 +8,7 @@ import {
   type LookOutRequest,
   type OrbitCameraState,
 } from "./CameraController";
-import { easeSlideTo, limitSlide, NO_SLIDE, slideLength } from "./cameraSlide";
+import { easeSlideTo, NO_SLIDE, slideLength } from "./cameraSlide";
 import type { CameraReach } from "./experienceDefinition";
 import { PathView, pathReachKm } from "./PathView";
 import type { RenderVector } from "./renderCoordinates";
@@ -74,13 +74,16 @@ export function cameraTargetAbsolute(camState: OrbitCameraState, targets: SceneT
 const slideOf = (view: StartView): RenderVector =>
   view.offsetEarthRadii === undefined ? NO_SLIDE : eqjToRenderVector(view.offsetEarthRadii);
 
-/** How far the view's centre is from the focus, for the camera reading: none while centred. A slid view that is held counts how far its object has moved on too. */
+/**
+ * How far the view's centre is from the focus as this frame shows it, for the camera reading: a glide still running counts, so a pose read during one gives the same picture (I-232).
+ * None while centred. A slid view that is held counts how far its object has moved on too.
+ */
 export function slideFromFocus(camState: OrbitCameraState, targets: SceneTargets): RenderVector | undefined {
-  if (slideLength(camState) === 0) return undefined;
-  const { pan, fixedPoint } = camState;
-  if (fixedPoint === null) return pan;
-  const focus = focusAbsoluteOf(targets, camState.focus);
-  return [0, 1, 2].map((i) => pan[i] + fixedPoint[i] - focus[i]) as unknown as RenderVector;
+  if (!camState.offCentre) return undefined;
+  const { pan, transition, fixedPoint } = camState;
+  const base = fixedPoint ?? NO_SLIDE;
+  const focus = fixedPoint === null ? NO_SLIDE : focusAbsoluteOf(targets, camState.focus);
+  return [0, 1, 2].map((i) => pan[i] + transition[i] + (base[i] - focus[i])) as unknown as RenderVector;
 }
 
 /** An explicit start view wins over the overview rule: the camera opens exactly there (the zoom limits still apply). */
@@ -302,7 +305,5 @@ export function stepCameraTarget(input: CameraStepInput): string {
   const limits = focusLimits(focusBody, frame, targets.policy, reach);
   camState.distance = clampDistance(camState.distance, limits);
   camState.targetDistance = clampDistance(camState.targetDistance, limits);
-  limitSlide(camState, limits.max);
-  if (input.firstFrame && !openedAtOverview) camState.transition.fill(0); // an opening view stands where it opens
   return focusBody;
 }

@@ -49,7 +49,13 @@ await checkScript({ name: "journey-slide", viewports: SIZES }, async (page, { na
     await ui.pressRecentre(page);
     close(await settled(earthAt), home, NEAR_PX, "Back to centre returns Earth to where it was");
     assert.equal(await ui.recentreShown(page), false, `${name}: the button goes once the view is centred`);
-    assert.equal((await ui.hostCamera(page)).offsetEarthRadii, undefined, `${name}: a centred pose has no offset`);
+    // The pose tells the glide's last thousandths too, so it is centred a moment after the picture stands still.
+    await ui.waitUntil(
+      page,
+      () => ui.hostCamera(page),
+      (pose) => pose.offsetEarthRadii === undefined,
+      { timeout: 8000, what: `${name}: a centred pose without an offset` },
+    );
   };
 
   // Centred: no button, no offset.
@@ -122,6 +128,31 @@ await checkScript({ name: "journey-slide", viewports: SIZES }, async (page, { na
       assert.ok(Math.abs(v - saved.offsetEarthRadii[i]) < 1e-3, `${name}: turning and zooming keep the slide`),
     );
 
+    // I-237: between two open side panels, and with one, just above the phone width, the button is on top, whole and clear of both.
+    for (const width of [701, 760, 900, 961, 1280]) {
+      await ui.resizeViewport(page, { width, height: 800 });
+      for (const [info, note] of [
+        [true, true],
+        [true, false],
+        [false, false],
+      ]) {
+        if ((await ui.infoOpen(page)) !== info) await ui.toggleInfo(page);
+        await ui.hostSetPanel(page, note ? "slide-note" : undefined);
+        const open = await ui.waitUntil(
+          page,
+          async () => [await ui.infoOpen(page), (await ui.openStoryPanelIds(page)).length === 1],
+          ([left, right]) => left === info && right === note,
+          { timeout: 4000, what: `${name}: the side panels at ${width} px (${info}, ${note})` },
+        );
+        const fit = await ui.recentreFit(page);
+        assert.ok(
+          fit.insideWindow && fit.topmost && fit.overlaps.length === 0,
+          `${name}: at ${width} px with panels ${open} Back to centre is whole and uncovered (${JSON.stringify(fit)})`,
+        );
+      }
+    }
+    await ui.resizeViewport(page, { width: 1280, height: 800 });
+
     // A copied link opens on the same picture.
     const before = await settled(earthAt);
     const link = await ui.copyViewLink(page);
@@ -153,14 +184,28 @@ await checkScript({ name: "journey-slide", viewports: SIZES }, async (page, { na
     distance: 2500 * EARTH_RADII_PER_LY,
   });
   const star = () => ui.labelCentre(page, "slide-far");
-  const starHome = await settled(star);
-  assert.ok(starHome !== null, `${name}: the far star's name shows`);
+  /** The star's name once it shows and then stands still: a glide hides it on the way, and a hidden name is no place (I-240). */
+  const starAt = async (what) => {
+    await ui.waitUntil(page, star, (at) => at !== null, {
+      timeout: 15000,
+      what: `${name}: the far star's name ${what}`,
+    });
+    const at = await settled(star);
+    assert.ok(at !== null, `${name}: the far star's name still shows ${what}`);
+    return at;
+  };
+  const starHome = await starAt("at the opening of the far view");
   const [fx, fy] = touch ? [40, 90] : [-180, 110];
   await slide({ x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height / 2 }, fx, fy, "middle");
-  close(await settled(star), by(starHome, fx, fy), LABEL_PX, "a star thousands of light-years away follows the drag");
+  close(
+    await starAt("after the drag"),
+    by(starHome, fx, fy),
+    LABEL_PX,
+    "a star thousands of light-years away follows the drag",
+  );
   await ui.tapLabel(page, "slide-far");
   await ui.waitForPicked(page, "slide-far");
-  close(await settled(star), starHome, LABEL_PX, "tapping the slid star's name brings it back to centre");
+  close(await starAt("after the tap"), starHome, LABEL_PX, "tapping the slid star's name brings it back to centre");
   assert.equal(await ui.openedMenus(page), 0, `${name}: no browser menu opened`);
   return seen;
 });

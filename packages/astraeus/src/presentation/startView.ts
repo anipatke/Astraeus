@@ -53,14 +53,27 @@ export function validateStartView(raw: unknown, where = "startView"): StartView 
   };
 }
 
-/** Checks a view's slide: exactly three finite numbers. All zero is a centred view, the same as leaving it out. */
+/** The longest slide a view may carry, Earth radii: several times the width of the observable universe, far past any scene and well inside what the camera can work with. */
+const MAX_OFFSET_EARTH_RADII = 1e21;
+
+/** An offset's entries as short text for an error; never throws, whatever was given (a BigInt, a loop, an object). */
+const offsetText = (raw: unknown): string =>
+  Array.isArray(raw)
+    ? `[${Array.from(raw as unknown[], (item) => (typeof item === "number" ? String(item) : typeof item)).join(", ")}]`
+    : raw === null
+      ? "null"
+      : typeof raw;
+
+/** Checks a view's slide: exactly three finite numbers, no longer than any scene needs. All zero is a centred view, the same as leaving it out. */
 function validateOffset(raw: unknown, where: string): readonly [number, number, number] | undefined {
   if (raw === undefined) return undefined;
   if (!Array.isArray(raw) || raw.length !== 3 || ![0, 1, 2].every((i) => Number.isFinite(raw[i])))
-    throw new RangeError(
-      `${where}.offsetEarthRadii must be three finite numbers [x, y, z], got ${JSON.stringify(raw) ?? String(raw)}`,
-    );
+    throw new RangeError(`${where}.offsetEarthRadii must be three finite numbers [x, y, z], got ${offsetText(raw)}`);
   const [x, y, z] = raw as [number, number, number];
+  if (!(Math.hypot(x, y, z) <= MAX_OFFSET_EARTH_RADII))
+    throw new RangeError(
+      `${where}.offsetEarthRadii must be at most ${MAX_OFFSET_EARTH_RADII} long, got ${offsetText(raw)}`,
+    );
   return x === 0 && y === 0 && z === 0 ? undefined : [x, y, z];
 }
 

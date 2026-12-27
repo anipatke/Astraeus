@@ -213,7 +213,7 @@ Before `ready` and after `unmount` every read is `undefined` and every call thro
 | `handle.timeUtcMs`, `handle.rate`, `handle.playing` | The clock now. |
 | `handle.setTime(time)`, `handle.setRate(rate)`, `handle.setPlaying(playing)` | Move, speed (one of the timeline's `rates`, or `"auto"` with pacing) and play or pause the clock. |
 | `handle.onChange(fn)` | Hears every change of time, speed, play state, view, scale, look or switches, with its `cause`: `playback`, `visitor` or `host`. |
-| `handle.camera`, `handle.setCamera(target)`, `handle.onCameraChange(fn)` | The camera as a plain pose you can store and hand back; follow, focus or look out from an object. An orbit pose has an `offsetEarthRadii` only while the view is slid away from its object (at most as far as the view can zoom out; a longer one is pulled back). Check `"lookOut" in pose` before reading `distance`. |
+| `handle.camera`, `handle.setCamera(target)`, `handle.onCameraChange(fn)` | The camera as a plain pose you can store and hand back; follow, focus or look out from an object. An orbit pose has an `offsetEarthRadii` only while the view is slid away from its object. Check `"lookOut" in pose` before reading `distance`. |
 | `handle.selected`, `handle.setSelected(id)`, `handle.onSelect(fn)` | The object whose card is open. `setSelected` also takes the id of a label that selects several groups (`addLabels`): the camera frames their dots together and the card is the label's. |
 | `handle.panel`, `handle.setPanel(id)`, `handle.onPanel(fn)` | The open story panel or step. |
 | `handle.view`, `handle.setView(id)` | The view showing (`setViews`). |
@@ -340,9 +340,9 @@ By default every drag turns the camera round its object. `mount(element, scene, 
 | Zoom | wheel | pinch, also while sliding |
 | Back to centre | the "Back to centre" button, shown while the view is slid, or Home | the button |
 
-What lies at the depth of the view's centre stays under the pointer. Turning and zooming then work round the new centre, and the view keeps its distance from the object as the object moves. A focus, follow, overview, look-out or a tap on an object, the one in view included, goes back to an object. The slide stops at the farthest zoom-out, and looking out is unchanged. The browser's right-click menu stays closed over the scene.
+What lies at the depth of the view's centre stays under the pointer. Turning and zooming then work round the new centre, and the view keeps its distance from the object as the object moves. A focus, follow, overview, look-out or a tap on an object, the one in view included, goes back to an object. A visitor's slide stops at the farthest zoom-out, and looking out is unchanged. The browser's right-click menu stays closed over the scene.
 
-`handle.camera` then carries `offsetEarthRadii`, which `setCamera`, `setStartView` and the page address take back, whether or not `panning` is on. To centre the view yourself, hand the pose back without it:
+`handle.camera` then carries `offsetEarthRadii`, which `setCamera`, `setStartView` and the page address take back exactly, whether or not `panning` is on and also past that limit (an offset longer than 1e21 is refused). Read during a glide, it is the view of that moment. To centre the view yourself, hand the pose back without it:
 
 ```js
 const { offsetEarthRadii, ...centred } = mounted.camera;

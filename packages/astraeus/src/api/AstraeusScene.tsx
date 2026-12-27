@@ -76,7 +76,7 @@ const report = (onError: ((error: Error) => void) | undefined, error: Error): vo
 };
 const asError = (cause: unknown): Error => (cause instanceof Error ? cause : new Error(String(cause)));
 
-/** A camera target as text by value: keys in sorted order, so the same pose with its keys in another order is the same key. */
+/** A camera target as text by value: keys in sorted order, so the same pose with its keys in another order is the same key. One that has no such text (a BigInt, a loop) gets a fixed key, so `setCamera` refuses it by name instead of the render failing. */
 const cameraValueKey = (camera: CameraTarget): string => {
   const sorted = (value: unknown): unknown =>
     typeof value !== "object" || value === null
@@ -86,7 +86,11 @@ const cameraValueKey = (camera: CameraTarget): string => {
             .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
             .map(([key, inner]) => [key, sorted(inner)]),
         );
-  return JSON.stringify(Object.entries(sorted(camera) as object));
+  try {
+    return JSON.stringify(Object.entries(sorted(camera) as object));
+  } catch {
+    return "malformed";
+  }
 };
 
 /**
