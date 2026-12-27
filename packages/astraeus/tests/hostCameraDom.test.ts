@@ -250,6 +250,47 @@ describe("onCameraChange on the mount handle (O-054 T-248)", () => {
   });
 });
 
+describe("a slid pose through both embedding paths (O-116 T-537)", () => {
+  const slid = (x: number) => ({
+    focus: "moon",
+    azimuthDeg: 10,
+    elevationDeg: 5,
+    distance: 12,
+    offsetEarthRadii: [x, 0, 2] as const,
+  });
+  it("onCameraChange hears a slide alone, and the handle reads and restores it", async () => {
+    const handle = mount(host, makeScene());
+    await drawn(handle);
+    const heard: unknown[] = [];
+    standAt("moon", 10, 5, 12);
+    act(() => void vi.advanceTimersByTime(100));
+    handle.onCameraChange((pose) => heard.push(pose));
+    controls().viewReadout = slid(1);
+    act(() => void vi.advanceTimersByTime(100));
+    expect(heard).toEqual([slid(1)]);
+    handle.setCamera(handle.camera!);
+    expect(controls().cameraRequest).toEqual({ kind: "pose", view: slid(1) });
+    handle.unmount();
+  });
+
+  it("the camera prop applies a slide, and applies again only when it changes", async () => {
+    root = createRoot(host);
+    const scene = makeScene();
+    const draw = (camera: CameraTarget) =>
+      act(async () => {
+        root!.render(createElement(AstraeusScene, { scene, camera }));
+        for (let i = 0; i < 5; i++) await Promise.resolve();
+      });
+    await draw(slid(1));
+    expect(controls().cameraRequest).toEqual({ kind: "pose", view: slid(1) });
+    controls().cameraRequest = null;
+    await draw(slid(1));
+    expect(controls().cameraRequest).toBeNull();
+    await draw(slid(3));
+    expect(controls().cameraRequest).toEqual({ kind: "pose", view: slid(3) });
+  });
+});
+
 describe("the camera at ready (as T-222: ready means usable)", () => {
   it("is the opening pose as soon as a bare await ready resolves, before the scene's first frame, and setCamera accepts it straight away", async () => {
     const handle = mount(host, makeScene());

@@ -1,7 +1,7 @@
 /**
  * A camera view as a short text: `?view=<focus>,<azimuthDeg>,<elevationDeg>,<distance>`, with the scale (`scale=`), up direction (`up=`)
  * and time (`t=`, ISO UTC) beside it. Azimuth and elevation are the scene camera's own angles about the up direction in force;
- * distance is the scene camera's own (scaled units, camera to focus). Pure text handling: no body is named here.
+ * distance is the scene camera's own (scaled units, camera to focus, or to the view's centre once slid). A slid view adds `,<x>,<y>,<z>`, its `offsetEarthRadii`. Pure text handling: no body is named here.
  */
 export interface StartView {
   /** The focus target's id (a body, group or path the scene knows). */
@@ -12,6 +12,8 @@ export interface StartView {
   readonly elevationDeg: number;
   /** Camera-to-focus distance in scaled units; positive. */
   readonly distance: number;
+  /** How far the view's centre is slid from the focus: scaled units, J2000 equatorial axes. Absent when the view is centred. */
+  readonly offsetEarthRadii?: readonly [number, number, number];
 }
 
 export const MAX_ELEVATION_DEG = 89;
@@ -24,7 +26,7 @@ export function validateStartView(raw: unknown, where = "startView"): StartView 
     throw new RangeError(`${where} must be an object with focus, azimuthDeg, elevationDeg and distance`);
   const record = raw as Record<string, unknown>;
   for (const key of Object.keys(record)) {
-    if (!["focus", "azimuthDeg", "elevationDeg", "distance"].includes(key))
+    if (!["focus", "azimuthDeg", "elevationDeg", "distance", "offsetEarthRadii"].includes(key))
       throw new RangeError(`${where}.${key} is not a view field`);
   }
   if (typeof record.focus !== "string" || record.focus === "")
@@ -41,7 +43,25 @@ export function validateStartView(raw: unknown, where = "startView"): StartView 
   if (Math.abs(elevationDeg) > MAX_ELEVATION_DEG)
     throw new RangeError(`${where}.elevationDeg must be within ±${MAX_ELEVATION_DEG}, got ${elevationDeg}`);
   if (!(distance > 0)) throw new RangeError(`${where}.distance must be positive, got ${distance}`);
-  return { focus: record.focus, azimuthDeg: wrapAzimuth(azimuthDeg), elevationDeg, distance };
+  const offset = validateOffset(record.offsetEarthRadii, where);
+  return {
+    focus: record.focus,
+    azimuthDeg: wrapAzimuth(azimuthDeg),
+    elevationDeg,
+    distance,
+    ...(offset === undefined ? {} : { offsetEarthRadii: offset }),
+  };
+}
+
+/** Checks a view's slide: exactly three finite numbers. All zero is a centred view, the same as leaving it out. */
+function validateOffset(raw: unknown, where: string): readonly [number, number, number] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw) || raw.length !== 3 || ![0, 1, 2].every((i) => Number.isFinite(raw[i])))
+    throw new RangeError(
+      `${where}.offsetEarthRadii must be three finite numbers [x, y, z], got ${JSON.stringify(raw) ?? String(raw)}`,
+    );
+  const [x, y, z] = raw as [number, number, number];
+  return x === 0 && y === 0 && z === 0 ? undefined : [x, y, z];
 }
 
 /** The field of view a sky reading may carry, in degrees (a look-out camera's zoom). */

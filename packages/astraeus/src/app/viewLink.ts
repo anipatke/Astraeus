@@ -9,37 +9,63 @@ import {
   type StartView,
 } from "../presentation/startView";
 import { timeInputMs } from "../core/timeInput";
+import { renderVectorToEqj, type RenderVector } from "./renderCoordinates";
 
 export { validateStartView, type CameraView, type SkyView, type StartView };
 
 const round = (value: number, places: number): number => Number(value.toFixed(places));
 
-/** The view as the camera reports it (radians), as a StartView rounded the way a link rounds it. */
-export function viewFromAngles(focus: string, azimuthRad: number, elevationRad: number, distance: number): StartView {
+/** A length rounded to about a hundred-thousandth of `distance`: a slide's own figures would lose what a close view still shows. */
+function roundBeside(value: number, distance: number): number {
+  const places = 5 - Math.floor(Math.log10(distance));
+  const steps = Math.round(value * 10 ** places);
+  // Past 2^53 steps the number itself is the coarser of the two.
+  return Number.isSafeInteger(steps) ? Number(`${steps}e${-places}`) + 0 : value;
+}
+
+/** The view as the camera reports it (radians), as a StartView rounded the way a link rounds it. `slide`: how far the view's centre is from the focus, render axes. */
+export function viewFromAngles(
+  focus: string,
+  azimuthRad: number,
+  elevationRad: number,
+  distance: number,
+  slide?: RenderVector,
+): StartView {
   const deg = 180 / Math.PI;
+  const offset =
+    slide === undefined
+      ? undefined
+      : (renderVectorToEqj(slide).map((v) => roundBeside(v, distance)) as [number, number, number]);
   return {
     focus,
     azimuthDeg: round(wrapAzimuth(azimuthRad * deg), 2) % 360,
     elevationDeg: round(Math.max(-MAX_ELEVATION_DEG, Math.min(MAX_ELEVATION_DEG, elevationRad * deg)), 2),
     distance: Number(distance.toPrecision(5)),
+    ...(offset === undefined || offset.every((v) => v === 0) ? {} : { offsetEarthRadii: offset }),
   };
 }
 
-/** `focus,az,el,distance` for an orbit view; `body,raDeg,decDeg,fovDeg,sky` for a sky view (the fifth part tells them apart). */
+/** `focus,az,el,distance` for an orbit view, with `,x,y,z` after it once slid; `body,raDeg,decDeg,fovDeg,sky` for a sky view (the number of parts tells them apart). */
 export function formatView(view: CameraView): string {
   if (isSkyView(view)) return [encodeURIComponent(view.lookOut), view.raDeg, view.decDeg, view.fovDeg, "sky"].join(",");
-  return [encodeURIComponent(view.focus), view.azimuthDeg, view.elevationDeg, view.distance].join(",");
+  return [
+    encodeURIComponent(view.focus),
+    view.azimuthDeg,
+    view.elevationDeg,
+    view.distance,
+    ...(view.offsetEarthRadii ?? []),
+  ].join(",");
 }
 
-/** Parses either form of `formatView`; throws a RangeError naming the field. */
+/** Parses any form of `formatView`; throws a RangeError naming the field. */
 export function parseView(text: string): CameraView {
   const parts = text.split(",");
   if (parts.length === 5 && parts[4] === "sky") return parseSkyView(parts);
-  if (parts.length !== 4)
+  if (parts.length !== 4 && parts.length !== 7)
     throw new RangeError(
-      `view must be focus,azimuthDeg,elevationDeg,distance (4 parts) or body,raDeg,decDeg,fovDeg,sky (5 parts), got ${parts.length}`,
+      `view must be focus,azimuthDeg,elevationDeg,distance (4 parts, or 7 with a slide's x,y,z) or body,raDeg,decDeg,fovDeg,sky (5 parts), got ${parts.length}`,
     );
-  const [focus, az, el, distance] = parts;
+  const [focus, az, el, distance, ...offset] = parts;
   const numeric = (name: string, value: string): number => {
     if (value.trim() === "") throw new RangeError(`view ${name} is empty`);
     return Number(value);
@@ -56,6 +82,7 @@ export function parseView(text: string): CameraView {
       azimuthDeg: numeric("azimuth", az),
       elevationDeg: numeric("elevation", el),
       distance: numeric("distance", distance),
+      ...(offset.length === 0 ? {} : { offsetEarthRadii: offset.map((part) => numeric("slide", part)) }),
     },
     "view",
   );

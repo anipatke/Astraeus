@@ -32,7 +32,7 @@ export function cameraRequestOf(
   if ("lookOut" in record) return lookOutOf(record, now, keepDirection, bad);
   // A pose names its object with `focus` too; its angle and distance fields tell it from `{ focus: id }`.
   const isPose =
-    ["azimuthDeg", "elevationDeg", "distance"].some((key) => key in record) ||
+    ["azimuthDeg", "elevationDeg", "distance", "offsetEarthRadii"].some((key) => key in record) ||
     !("follow" in record || "focus" in record);
   const named = (["follow", "focus"] as const).filter((key) => key in record);
   if (isPose) {

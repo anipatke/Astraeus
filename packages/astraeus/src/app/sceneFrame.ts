@@ -19,7 +19,7 @@ import type { FixedPointsView } from "./FixedPointsView";
 import type { PlacedAid } from "./aidContract";
 import type { PathView } from "./PathView";
 import type { RenderVector } from "./renderCoordinates";
-import { cameraTargetAbsolute, rescaleCameraForPolicy, stepCameraTarget } from "./sceneCamera";
+import { cameraTargetAbsolute, rescaleCameraForPolicy, slideFromFocus, stepCameraTarget } from "./sceneCamera";
 import type { SceneControls, SceneReadout, SceneRuntime } from "./AstraeusScene";
 import {
   buildFrameReadout,
@@ -49,7 +49,8 @@ import {
 import type { SceneLabelLayer } from "./SceneLabels";
 import { updateSky } from "./sceneSky";
 import { HostLabelPlacer } from "./hostLabels";
-import { labelPositionOf, type SceneTargets } from "./sceneTargets";
+import { focusAbsoluteOf, labelPositionOf, type SceneTargets } from "./sceneTargets";
+import type { SolidBall } from "./slideClearance";
 import type { StoryMarkerLayer } from "./StoryMarkers";
 import { skyViewOf } from "./lookOut";
 import { keepLast } from "./keepLast";
@@ -311,6 +312,25 @@ export function placeFixedPoints(ctx: FrameContext): void {
       state.steps += 1;
 }
 
+/** The drawn balls a slid camera keeps clear of: the scene's shown spheres, and the focused body-set member. */
+function solidBalls(
+  ctx: FrameContext,
+  t: number,
+  placed: PlacedScene,
+  memberRadius: (id: string) => number | null,
+  targets: SceneTargets,
+): SolidBall[] {
+  const hidden = hiddenOf(ctx, t)?.objects;
+  const balls: SolidBall[] = [];
+  for (const [id, at] of placed.composed.absolutes) {
+    const radius = focusRadius(id, ctx.controls.policy, ctx.catalogue);
+    if (radius > 0 && ctx.runtime.bodies.includes(id) && hidden?.has(id) !== true) balls.push({ at, radius });
+  }
+  const member = memberRadius(ctx.orbit.focus);
+  if (member !== null) balls.push({ at: focusAbsoluteOf(targets, ctx.orbit.focus), radius: member });
+  return balls;
+}
+
 /** Stage 3: steps the camera's target, moves the origin, places the bodies and poses the camera. The first frame uses the start view and hides the boot loader. */
 export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedScene): CameraStep {
   const { runtime, controls, camera, orbit, state, catalogue, views } = ctx;
@@ -355,6 +375,7 @@ export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedSc
     previousUp: state.lastUp,
   });
   state.lastUp = viewUp;
+  const balls = orbit.offCentre ? solidBalls(ctx, t, placed, memberRadius, targets) : [];
   resolveCamera(
     orbit,
     cameraTargetAbsolute(orbit, targets),
@@ -363,12 +384,13 @@ export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedSc
     REBASE_THRESHOLD,
     viewUp,
     prefersReducedMotion(),
+    balls,
   );
   placeBodies(ctx.assets, placed.composed.states, ctx.bodyRefs, policy, ctx.origin);
   const baseFar = reach.far ?? DEFAULT_CAMERA_FAR;
   // Looking out, the camera stands at a body, so a far plane sized for orbit framing could cut off the Sun or any body beyond it: reach everything placed.
   const far = orbit.lookOut === null ? baseFar : lookOutFar(baseFar, orbit.cameraAbsolute, placed.composed.absolutes);
-  poseCamera(camera, orbit, focusRadius(focusBody, policy, catalogue), ctx.origin, far, viewUp);
+  poseCamera(camera, orbit, focusRadius(focusBody, policy, catalogue), ctx.origin, far, viewUp, balls);
   if (firstFrame && state.onFirstDraw !== undefined) {
     const told = state.onFirstDraw;
     const whenPictured = () => (state.picturesLoading > 0 ? requestAnimationFrame(whenPictured) : told());
@@ -377,7 +399,7 @@ export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedSc
   // Looking out, the angles are the way the camera looks, not an offset from a target: a sky reading, never orbit values.
   controls.viewReadout =
     orbit.lookOut === null
-      ? viewFromAngles(orbit.focus, orbit.azimuth, orbit.elevation, orbit.distance)
+      ? viewFromAngles(orbit.focus, orbit.azimuth, orbit.elevation, orbit.distance, slideFromFocus(orbit, targets))
       : skyViewOf(orbit.focus, orbit.azimuth, orbit.elevation, viewUp, orbit.lookOut.fovDeg);
   return { targets };
 }

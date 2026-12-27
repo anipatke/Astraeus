@@ -8,6 +8,7 @@ import {
   type LookOutRequest,
   type OrbitCameraState,
 } from "./CameraController";
+import { limitSlide, NO_SLIDE, slideLength } from "./cameraSlide";
 import type { CameraReach } from "./experienceDefinition";
 import { PathView, pathReachKm } from "./PathView";
 import type { RenderVector } from "./renderCoordinates";
@@ -56,7 +57,10 @@ export interface CameraStepInput {
 
 /** Keeps the same relative framing when the visual scale changes (physical state is untouched). */
 export function rescaleCameraForPolicy(camState: OrbitCameraState, sceneCenter: BodyId, factor: number): void {
-  if (camState.focus === sceneCenter) camState.distance *= factor;
+  if (camState.focus === sceneCenter) {
+    camState.distance *= factor;
+    for (let i = 0; i < 3; i += 1) camState.pan[i] *= factor; // the slide keeps its share of the picture
+  }
   for (let i = 0; i < 3; i += 1) camState.transition[i] *= factor;
   if (camState.fixedPoint !== null) for (let i = 0; i < 3; i += 1) camState.fixedPoint[i] *= factor;
 }
@@ -66,9 +70,25 @@ export function cameraTargetAbsolute(camState: OrbitCameraState, targets: SceneT
   return camState.fixedPoint ?? focusAbsoluteOf(targets, camState.focus);
 }
 
+/** The slide a view carries, in render axes; none for a centred view. */
+const slideOf = (view: StartView): RenderVector =>
+  view.offsetEarthRadii === undefined ? NO_SLIDE : eqjToRenderVector(view.offsetEarthRadii);
+
+/** How far the view's centre is from the focus, for the camera reading: none while centred. A slid view that is held counts how far its object has moved on too. */
+export function slideFromFocus(camState: OrbitCameraState, targets: SceneTargets): RenderVector | undefined {
+  if (slideLength(camState) === 0) return undefined;
+  const { pan, fixedPoint } = camState;
+  if (fixedPoint === null) return pan;
+  const focus = focusAbsoluteOf(targets, camState.focus);
+  return [0, 1, 2].map((i) => pan[i] + fixedPoint[i] - focus[i]) as unknown as RenderVector;
+}
+
 /** An explicit start view wins over the overview rule: the camera opens exactly there (the zoom limits still apply). */
 function applyStartView(camState: OrbitCameraState, view: StartView): void {
   camState.focus = view.focus;
+  const [x, y, z] = slideOf(view);
+  camState.pan = [x, y, z];
+  camState.offCentre = slideLength(camState) > 0;
   camState.transition.fill(0);
   camState.azimuth = camState.targetAzimuth = (view.azimuthDeg * Math.PI) / 180;
   camState.elevation = camState.targetElevation = (view.elevationDeg * Math.PI) / 180;
@@ -179,6 +199,7 @@ function applyLookOut(input: CameraStepInput, request: LookOutRequest): void {
   if (angles === null && !keep) return;
   camState.focus = request.body;
   camState.fixedPoint = null;
+  camState.pan.fill(0);
   camState.transition.fill(0);
   const fovDeg = clampFov(
     request.fovDeg ?? camState.targetFovDeg ?? camState.lookOut?.fovDeg ?? LOOK_OUT_OPENING_FOV_DEG,
@@ -215,7 +236,7 @@ function applyCameraRequest(input: CameraStepInput, request: CameraRequest): voi
   if (request.kind === "hold" && camState.lookOut !== null) return;
   leaveLookOut(camState);
   if (request.kind === "hold") {
-    // The target stops where it is (including any tween still running); angles and distance are untouched. Scene-frame state only: nothing in State changes.
+    // The target stops where it is (including any tween still running; a slide stays on top of it); angles and distance are untouched. Scene-frame state only: nothing in State changes.
     const now = cameraTargetAbsolute(camState, targets);
     camState.fixedPoint = [
       now[0] + camState.transition[0],
@@ -228,7 +249,7 @@ function applyCameraRequest(input: CameraStepInput, request: CameraRequest): voi
   if (request.kind === "pose") {
     // The pose's offset is relative to its object, so the camera follows that object (also while it moves) and eases to the read angles and distance.
     const { view } = request;
-    switchFocus(camState, view.focus, focusAbsoluteOf(targets, view.focus));
+    switchFocus(camState, view.focus, focusAbsoluteOf(targets, view.focus), slideOf(view));
     camState.targetAzimuth = (view.azimuthDeg * Math.PI) / 180;
     camState.targetElevation = (view.elevationDeg * Math.PI) / 180;
     camState.targetDistance = view.distance;
@@ -280,5 +301,7 @@ export function stepCameraTarget(input: CameraStepInput): string {
   const limits = focusLimits(focusBody, frame, targets.policy, reach);
   camState.distance = clampDistance(camState.distance, limits);
   camState.targetDistance = clampDistance(camState.targetDistance, limits);
+  limitSlide(camState, limits.max);
+  if (input.firstFrame && !openedAtOverview) camState.transition.fill(0); // an opening view stands where it opens
   return focusBody;
 }

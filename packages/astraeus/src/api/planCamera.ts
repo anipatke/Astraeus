@@ -120,7 +120,7 @@ export class SceneCamera {
   }
   /**
    * Opens at a pose with no camera button pressed (neither Focus nor Follow shows as pressed, and choosing another body moves the camera as it does without a start). The pose is what `ViewerHandle.camera` reads, either kind:
-   * an orbit pose `{ focus, azimuthDeg, elevationDeg, distance }` (distance in Earth radii), or a sky pose `{ lookOut, raDeg, decDeg, fovDeg }` (standing inside a body, looking out).
+   * an orbit pose `{ focus, azimuthDeg, elevationDeg, distance, offsetEarthRadii? }` (distance in Earth radii), or a sky pose `{ lookOut, raDeg, decDeg, fovDeg }` (standing inside a body, looking out).
    * `focus` or `lookOut` must be a body or trajectory already added (else `unknown-body`); a bad angle, distance or field of view throws `bad-camera`.
    * The last of `follow`, `focus`, `lookOut` and `setStartView` wins. Default: none.
    * @example

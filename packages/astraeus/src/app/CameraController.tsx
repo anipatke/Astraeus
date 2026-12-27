@@ -9,6 +9,8 @@ import { EQUATORIAL_UP, orbitBasis } from "./viewUp";
 import { CAMERA_FOV_DEG } from "./sceneFraming";
 import { directionAt, LOOK_OUT_NEAR, panLookOut, zoomLookOut, type LookOutState } from "./lookOut";
 import type { StartView } from "./viewLink";
+import { easeSlideTo, NO_SLIDE, slideLength } from "./cameraSlide";
+import { clearDistance, slidNear, type SolidBall } from "./slideClearance";
 
 /** The id of a catalogued body, or of any tracked trajectory body, group or path. */
 export type FocusId = string;
@@ -46,6 +48,12 @@ export interface OrbitCameraState {
   focus: FocusId;
   /** Set by a `hold` request: the target stays at this scaled point (scene frame, render axes) whatever `focus` does, until a new focus request clears it. */
   fixedPoint: [number, number, number] | null;
+  /** The visitor's slide: a lasting offset of the view's centre from the focus (or `fixedPoint`), scaled units, render axes. It follows a moving focus and stays put when the camera turns. */
+  pan: [number, number, number];
+  /** True from the first slide until the camera is back on its focus with no glide left: the clearance rules of a slid camera apply. */
+  offCentre: boolean;
+  /** Camera-to-target distance of the latest frame: `distance`, or more where a slid camera is kept out of a body. */
+  shownDistance: number;
   /** Decaying offset that tweens the displayed target from the previous focus to the new one. */
   transition: [number, number, number];
   /** Set while the camera stands inside `focus` looking out: the field of view, with azimuth and elevation as the look direction. Null is the orbit camera. */
@@ -67,6 +75,9 @@ export function createOrbitCameraState(distance: number, focus: FocusId): OrbitC
     targetDistance: distance,
     focus,
     fixedPoint: null,
+    pan: [0, 0, 0],
+    offCentre: false,
+    shownDistance: distance,
     transition: [0, 0, 0],
     lookOut: null,
     targetFovDeg: null,
@@ -204,10 +215,20 @@ function pointerSpread(pointers: Map<number, { x: number; y: number }>): number 
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-/** Starts a tween from the currently displayed target to a new focus without moving the camera. */
-export function switchFocus(state: OrbitCameraState, focus: FocusId, newTargetAbsolute: RenderVector): void {
-  if (focus === state.focus && state.fixedPoint === null) return;
-  for (let i = 0; i < 3; i += 1) state.transition[i] = state.targetAbsolute[i] - newTargetAbsolute[i];
+/** Starts a tween from the currently displayed target to a new focus, slid by `pan` from it (centred when omitted), without moving the camera. The same focus again only eases the slide. */
+export function switchFocus(
+  state: OrbitCameraState,
+  focus: FocusId,
+  newTargetAbsolute: RenderVector,
+  pan: RenderVector = NO_SLIDE,
+): void {
+  if (focus === state.focus && state.fixedPoint === null) return easeSlideTo(state, pan);
+  // The displayed target already holds the old slide.
+  for (let i = 0; i < 3; i += 1) {
+    state.transition[i] = state.targetAbsolute[i] - newTargetAbsolute[i] - pan[i];
+    state.pan[i] = pan[i];
+  }
+  if (slideLength(state) > 0) state.offCentre = true;
   state.focus = focus;
   state.fixedPoint = null;
 }
@@ -216,6 +237,7 @@ export function switchFocus(state: OrbitCameraState, focus: FocusId, newTargetAb
  * Step 1 (before bodies are placed): computes the absolute target/camera in Float64 render axes
  * and rebases the floating origin when the target drifts away from it, so bodies and camera
  * always use the same origin within a frame. Scientific state is never read or written here.
+ * A camera that is off its focus stays clear of `balls`.
  * With `reducedMotion` the distance, angles and focus tween land on their targets in one frame.
  */
 export function resolveCamera(
@@ -226,6 +248,7 @@ export function resolveCamera(
   rebaseThreshold: number,
   up: RenderVector = EQUATORIAL_UP,
   reducedMotion = false,
+  balls: readonly SolidBall[] = [],
 ): void {
   // Reduced motion: every eased move arrives within this frame (decay 0, blend 1).
   const decay = reducedMotion ? 0 : Math.exp(-TRANSITION_RATE_PER_S * deltaSeconds);
@@ -244,8 +267,9 @@ export function resolveCamera(
   for (let i = 0; i < 3; i += 1) {
     state.transition[i] *= decay;
     if (Math.abs(state.transition[i]) < 1e-9) state.transition[i] = 0;
-    state.targetAbsolute[i] = focusAbsolute[i] + state.transition[i];
+    state.targetAbsolute[i] = focusAbsolute[i] + state.pan[i] + state.transition[i];
   }
+  if (state.offCentre && [...state.pan, ...state.transition].every((v) => v === 0)) state.offCentre = false;
   const { east, south } = orbitBasis(up);
   const direction = directionAt(state.azimuth, state.elevation, east, south, up);
   if (state.lookOut !== null) {
@@ -253,7 +277,10 @@ export function resolveCamera(
     origin.rebaseIfFar(state.cameraAbsolute, rebaseThreshold);
     return;
   }
-  for (let i = 0; i < 3; i += 1) state.cameraAbsolute[i] = state.targetAbsolute[i] + state.distance * direction[i];
+  state.shownDistance = state.offCentre
+    ? clearDistance(state.targetAbsolute, direction, state.distance, balls)
+    : state.distance;
+  for (let i = 0; i < 3; i += 1) state.cameraAbsolute[i] = state.targetAbsolute[i] + state.shownDistance * direction[i];
   origin.rebaseIfFar(state.targetAbsolute, rebaseThreshold);
 }
 
@@ -269,7 +296,7 @@ function shortestAngleDelta(from: number, to: number): number {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
 }
 
-/** Step 2: writes the origin-relative camera pose and clipping planes. */
+/** Step 2: writes the origin-relative camera pose and clipping planes. Off its focus, the near plane goes by the closest of `balls` and the far plane reaches as much further as the view has slid. */
 export function poseCamera(
   camera: PerspectiveCamera,
   state: OrbitCameraState,
@@ -277,14 +304,18 @@ export function poseCamera(
   origin: FloatingOrigin,
   far = 5_000,
   up: RenderVector = EQUATORIAL_UP,
+  balls: readonly SolidBall[] = [],
 ): void {
   const [cx, cy, cz] = origin.toLocal(state.cameraAbsolute);
   const [tx, ty, tz] = origin.toLocal(state.targetAbsolute);
   camera.position.set(cx, cy, cz);
   camera.up.set(up[0], up[1], up[2]);
   camera.lookAt(tx, ty, tz);
-  camera.near = state.lookOut === null ? Math.max(1e-3, 0.1 * (state.distance - focusRadius)) : LOOK_OUT_NEAR;
+  const slid = state.lookOut === null && state.offCentre;
+  if (state.lookOut !== null) camera.near = LOOK_OUT_NEAR;
+  else if (slid) camera.near = slidNear(state.cameraAbsolute, state.shownDistance, balls);
+  else camera.near = Math.max(1e-3, 0.1 * (state.distance - focusRadius));
   camera.fov = state.lookOut?.fovDeg ?? CAMERA_FOV_DEG;
-  camera.far = far;
+  camera.far = slid ? far + Math.hypot(...state.pan.map((v, i) => v + state.transition[i])) : far;
   camera.updateProjectionMatrix();
 }

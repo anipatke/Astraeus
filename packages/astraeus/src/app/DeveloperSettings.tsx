@@ -564,7 +564,7 @@ export function ViewLinkReadout({
         <p
           className="view-link-values"
           data-testid="view-values"
-        >{`View: ${formatView(viewNow).replace(/%2C/g, ",")} ${isSkyView(viewNow) ? "(body, right ascension °, declination °, field of view °, sky)" : "(focus, azimuth °, elevation °, distance)"} · scale ${scale} · up ${upChoice}`}</p>
+        >{`View: ${formatView(viewNow).replace(/%2C/g, ",")} ${isSkyView(viewNow) ? "(body, right ascension °, declination °, field of view °, sky)" : viewNow.offsetEarthRadii === undefined ? "(focus, azimuth °, elevation °, distance)" : "(focus, azimuth °, elevation °, distance, slide x, y, z)"} · scale ${scale} · up ${upChoice}`}</p>
       )}
       {viewLink !== null && (
         <p className="view-link-field">

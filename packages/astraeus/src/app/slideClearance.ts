@@ -1,0 +1,51 @@
+// Keeps a slid camera's picture whole: out of solid bodies, and with a near plane in front of the closest one. Pure geometry.
+import type { RenderVector } from "./renderCoordinates";
+
+/** A drawn ball the camera must stay outside, in scaled absolute render axes. */
+export interface SolidBall {
+  readonly at: RenderVector;
+  readonly radius: number;
+}
+
+/** The camera keeps this many radii from a ball's centre; under every focus's own closest approach, so a slide of zero moves nothing. */
+const KEEP_OUT = 1.05;
+/** The near plane as a share of the open space ahead, and its floor in scaled units: the centred camera's own rule (`poseCamera`). */
+const NEAR_SHARE = 0.1;
+const MIN_NEAR = 1e-3;
+
+/**
+ * The distance from `target` along the unit vector `back` at which the camera stands clear of every ball: `distance` itself when it already does,
+ * else just past the ball it would be inside (and past the next, when that one overlaps).
+ */
+export function clearDistance(
+  target: RenderVector,
+  back: RenderVector,
+  distance: number,
+  balls: readonly SolidBall[],
+): number {
+  let clear = distance;
+  // Each pass can only move out past one more ball, so as many passes as balls is enough.
+  for (let pass = 0; pass < balls.length; pass += 1) {
+    const before = clear;
+    for (const { at, radius } of balls) {
+      const to = [at[0] - target[0], at[1] - target[1], at[2] - target[2]];
+      const along = to[0] * back[0] + to[1] * back[1] + to[2] * back[2];
+      const keep = KEEP_OUT * radius;
+      // The miss distance from its own parts, not as a difference of squares: that would drown a radius at light-year distances.
+      const miss = Math.hypot(to[0] - along * back[0], to[1] - along * back[1], to[2] - along * back[2]);
+      if (miss >= keep) continue;
+      const half = Math.sqrt(keep * keep - miss * miss);
+      if (clear > along - half && clear < along + half) clear = along + half;
+    }
+    if (clear === before) break;
+  }
+  return clear;
+}
+
+/** The near plane of a slid camera: a tenth of the way to the view's centre or to the closest ball's surface, whichever is nearer. */
+export function slidNear(camera: RenderVector, distance: number, balls: readonly SolidBall[]): number {
+  let open = distance;
+  for (const { at, radius } of balls)
+    open = Math.min(open, Math.hypot(at[0] - camera[0], at[1] - camera[1], at[2] - camera[2]) - radius);
+  return Math.max(MIN_NEAR, NEAR_SHARE * open);
+}

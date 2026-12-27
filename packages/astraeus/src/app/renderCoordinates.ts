@@ -16,6 +16,11 @@ export function eqjToRenderVector(vector: EqjVectorInput): RenderVector {
   return [vector[0], vector[2], -vector[1]] as RenderVector;
 }
 
+/** The way back: Three.js (x, y, z) -> EQJ (x, -z, y). */
+export function renderVectorToEqj(vector: RenderVector): [number, number, number] {
+  return [vector[0], -vector[2], vector[1]];
+}
+
 /**
  * Conjugates a scientific EQJ quaternion [x,y,z,w] by the render-axis rotation.
  * The vector part transforms like a vector; the scalar part is unchanged.

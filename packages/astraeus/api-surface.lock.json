@@ -4871,6 +4871,11 @@
           "name": "distance",
           "optional": false,
           "signature": "number"
+        },
+        {
+          "name": "offsetEarthRadii",
+          "optional": true,
+          "signature": "readonly [number, number, number] | undefined"
         }
       ]
     },

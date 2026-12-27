@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
+## 0.15.3 (unreleased)
+
+- Added (O-116 T-537): an orbit pose (`handle.camera`, `onCameraChange`, `setCamera`, `camera.setStartView`, the React `camera` prop) may carry `offsetEarthRadii: [x, y, z]`, how far the view's centre is slid from its object; it is absent while the view is centred. With `address: true` a slid view's `view` parameter has seven parts, `focus,azimuthDeg,elevationDeg,distance,x,y,z`; links with four or five parts read as before.
+
+### Breaking changes in 0.15.3
+
+- No public name is removed and no existing pose or link changes meaning. `OrbitPose` gains one optional field.
+
 ## 0.15.2 (2026-12-25)
 
 Fast tappable points and a smooth first move, from the visible app (O-114, O-115). Every `astraeus-data*` package keeps its `astraeus` peer `>=0.15.0 <0.16.0`.

@@ -213,7 +213,7 @@ Before `ready` and after `unmount` every read is `undefined` and every call thro
 | `handle.timeUtcMs`, `handle.rate`, `handle.playing` | The clock now. |
 | `handle.setTime(time)`, `handle.setRate(rate)`, `handle.setPlaying(playing)` | Move, speed (one of the timeline's `rates`, or `"auto"` with pacing) and play or pause the clock. |
 | `handle.onChange(fn)` | Hears every change of time, speed, play state, view, scale, look or switches, with its `cause`: `playback`, `visitor` or `host`. |
-| `handle.camera`, `handle.setCamera(target)`, `handle.onCameraChange(fn)` | The camera as a plain pose you can store and hand back; follow, focus or look out from an object. Check `"lookOut" in pose` before reading `distance`. |
+| `handle.camera`, `handle.setCamera(target)`, `handle.onCameraChange(fn)` | The camera as a plain pose you can store and hand back; follow, focus or look out from an object. An orbit pose has an `offsetEarthRadii` only while the view is slid away from its object. Check `"lookOut" in pose` before reading `distance`. |
 | `handle.selected`, `handle.setSelected(id)`, `handle.onSelect(fn)` | The object whose card is open. `setSelected` also takes the id of a label that selects several groups (`addLabels`): the camera frames their dots together and the card is the label's. |
 | `handle.panel`, `handle.setPanel(id)`, `handle.onPanel(fn)` | The open story panel or step. |
 | `handle.view`, `handle.setView(id)` | The view showing (`setViews`). |
@@ -337,7 +337,7 @@ Behaviour change from 0.7.0: 0.7.0 read these parameters and wrote the address w
 
 | Parameter | Meaning | Format | Read | Written |
 |-----------|---------|--------|------|---------|
-| `view` | Camera view at the start | `focus,azimuthDeg,elevationDeg,distance` (focus is an id in the scene; a bad value is ignored), or `body,raDeg,decDeg,fovDeg,sky` for a look-out | yes | yes |
+| `view` | Camera view at the start | `focus,azimuthDeg,elevationDeg,distance` (focus is an id in the scene; a bad value is ignored), with `,x,y,z` after it when the view is slid from its focus (the pose's `offsetEarthRadii`), or `body,raDeg,decDeg,fovDeg,sky` for a look-out | yes | yes |
 | `t` | Time at the start | ISO text that carries a zone, such as `2026-08-12T21:00:00Z` (a `t` with no zone is ignored) | yes | yes, to the second |
 | `scale` | Distance scale at the start | an id the scene's scale menu offers (others ignored) | yes | yes |
 | `up` | Which direction is up for the camera | `ecliptic` or `equatorial` | yes | yes |
