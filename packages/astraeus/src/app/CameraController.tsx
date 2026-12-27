@@ -21,6 +21,8 @@ export type CameraRequest =
   | { readonly kind: "overview" }
   /** Holds the camera where it is: its target becomes the point it looks at now, fixed in the scene frame; the pose is kept. A later focus, follow or overview request replaces it. */
   | { readonly kind: "hold" }
+  /** Eases a slid view back to its object (or to the point a hold keeps), at the same angles and distance. */
+  | { readonly kind: "recentre" }
   /**
    * Stands the camera at the centre of `body` looking out: the direction is a unit vector in EQJ or an object id to turn toward (absent: the direction already looked along, else right ascension 0, declination 0), and `fovDeg` (default: the current one, else 60) is the zoom.
    * Camera-only. A focus, follow, overview or pose request puts the orbit camera back; a hold is ignored while looking out.

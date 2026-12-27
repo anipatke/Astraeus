@@ -512,6 +512,8 @@ export function App({
     ),
   );
   const readout = useRef<DebugReadout | null>(null);
+  /** Whether the view is slid off its object, as the scene last told it. */
+  const [slid, setSlid] = useState(false);
   const [clockSnapshot, setClockSnapshot] = useState(() => runtime.clock.snapshot());
   const [scale, setScale] = useState<ScaleId>(startScale);
   const [developerMode, setDeveloperMode] = useState(false);
@@ -628,6 +630,9 @@ export function App({
     cameraNamed.current = [];
     controls.current.cameraRequest = { kind: "hold" };
   }, []);
+  const recentre = useCallback(() => {
+    controls.current.cameraRequest = { kind: "recentre" };
+  }, []);
   /** O-071 (I-175): whatever named the camera's target, once that object is not shown at `timeUtcMs` the camera keeps its pose and stops following (`shownAt`, via `hiddenWithShownSpans`). */
   const holdCameraOffShown = useCallback(
     (timeUtcMs: number) => {
@@ -669,6 +674,7 @@ export function App({
   controls.current.onFeatureMarker = requestFeature;
   controls.current.onPickObject = requestPick;
   controls.current.panning = panning === true;
+  controls.current.onSlid = setSlid;
   // A tap on a host label that selects a panel: a shelf part opens as the host's `setOpen` does, any other id is a story panel (as a story marker's press).
   controls.current.onLabelPanel = (id) => {
     if (definition.parts?.some((part) => part.id === id) === true) shelf.control?.setOpen(id, true);
@@ -1225,6 +1231,7 @@ export function App({
       hostCameraSet={hostCameraSet}
       cameraTarget={cameraTarget}
       cameraSlid={cameraSlid}
+      onRecentre={panning === true && slid ? recentre : undefined}
       storySeekNote={storySeekNote}
       selection={selection}
       scaleId={scale}

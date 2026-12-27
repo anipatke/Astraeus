@@ -8,7 +8,7 @@ import {
   type LookOutRequest,
   type OrbitCameraState,
 } from "./CameraController";
-import { limitSlide, NO_SLIDE, slideLength } from "./cameraSlide";
+import { easeSlideTo, limitSlide, NO_SLIDE, slideLength } from "./cameraSlide";
 import type { CameraReach } from "./experienceDefinition";
 import { PathView, pathReachKm } from "./PathView";
 import type { RenderVector } from "./renderCoordinates";
@@ -232,6 +232,7 @@ function leaveLookOut(camState: OrbitCameraState): void {
 function applyCameraRequest(input: CameraStepInput, request: CameraRequest): void {
   const { camState, targets, frame, catalogue, viewUp } = input;
   if (request.kind === "lookOut") return applyLookOut(input, request);
+  if (request.kind === "recentre") return easeSlideTo(camState, NO_SLIDE);
   // A hold would keep the aiming point as a place; looking out already holds the camera where it stands.
   if (request.kind === "hold" && camState.lookOut !== null) return;
   leaveLookOut(camState);

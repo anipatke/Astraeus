@@ -23,6 +23,7 @@ import { useHostLayer, type useSceneViews } from "./sceneHooks";
 import { readoutPairOf, type ScenePlacement } from "./sceneLayout";
 import { SceneLabelLayer } from "./SceneLabels";
 import type { SkyLabelSpec } from "./SkyFiguresView";
+import { attachSceneKeys } from "./sceneKeys";
 import { attachScenePointer } from "./scenePointer";
 import { StoryMarkerLayer } from "./StoryMarkers";
 import type { BodySetView } from "./BodySetView";
@@ -176,7 +177,7 @@ export function useOverlayLayers(
   return { bodySetLabels, anchorLabels, sceneLabels, storyMarkers, featureMarkers };
 }
 
-/** Wires the canvas's orbit gestures, hover and tap picking to the camera and frame state. */
+/** Wires the canvas's orbit gestures, hover, tap picking and, while the visitor may slide the view, its keys to the camera and frame state. */
 export function useScenePointer(
   canvas: HTMLCanvasElement,
   runtime: SceneRuntime,
@@ -197,16 +198,22 @@ export function useScenePointer(
           canvas.clientHeight > 0 ? canvas.clientWidth / canvas.clientHeight : 1,
         ),
       );
-    return attachScenePointer(
+    const slide = () => (controls.panning === true ? viewUpOf({ runtime, controls }) : null);
+    const detachPointer = attachScenePointer(
       canvas,
       orbit.current,
       state.current,
       limits,
       (id, options) => routeLabelPick(controls, id, options),
-      () => (controls.panning === true ? viewUpOf({ runtime, controls }) : null),
+      slide,
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the pointer handlers attach once per canvas or controls; runtime, catalogue, orbit and state are read through refs/current at call time
-  }, [canvas, controls]);
+    const detachKeys = controls.panning === true ? attachSceneKeys(canvas, orbit.current, limits, slide) : undefined;
+    return () => {
+      detachPointer();
+      detachKeys?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the pointer handlers attach once per canvas, controls or `panning`; runtime, catalogue, orbit and state are read through refs/current at call time
+  }, [canvas, controls, controls.panning]);
 }
 
 /** What the per-frame callback reads besides the three renderer handles. */

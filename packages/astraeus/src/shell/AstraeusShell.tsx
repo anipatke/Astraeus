@@ -11,11 +11,13 @@ import {
   useSyncExternalStore,
   type ComponentProps,
   type ReactNode,
+  type RefObject,
 } from "react";
 import type { ClockSnapshot } from "../core/clock";
 import type { TimelineEvent } from "../core/events";
 import type { TimelineWindow } from "../core/timeWindow";
 import type { Selection, SelectionAsk } from "./selection/selection";
+import { RecentreButton } from "./RecentreButton";
 import { StoryPanelView, type StepNav } from "./StoryPanelView";
 import { useMirroredPanels, usePanels } from "./panels/usePanels";
 import { PopupPlaceContext } from "./panels/PopupContext";
@@ -104,6 +106,19 @@ function MenuArea({
           <BarMenu entries={entries} fit={fit} />
         </ControlsDrawer>
       )}
+    </Area>
+  );
+}
+
+/** The place of the "Back to centre" button; nothing while the view is centred (`onRecentre` absent). */
+function RecentreArea({
+  onRecentre,
+  viewer,
+}: Pick<Props, "onRecentre"> & { readonly viewer: RefObject<HTMLElement | null> }) {
+  if (onRecentre === undefined) return null;
+  return (
+    <Area name="recentre">
+      <RecentreButton viewer={viewer} onPress={onRecentre} />
     </Area>
   );
 }
@@ -244,6 +259,8 @@ interface Props {
   readonly cameraTarget?: () => string | undefined;
   /** True while the view rests off its object: a tap on that object then eases back to it at the same distance and angles. */
   readonly cameraSlid?: () => boolean;
+  /** Given only while the visitor has slid the view: the "Back to centre" button is drawn and calls it. */
+  readonly onRecentre?: (() => void) | undefined;
   /** Filled with the shell's story seek note, so a host's time jump re-bases the panel crossing check exactly as a visitor's seek does. */
   readonly storySeekNote?: { current: ((timeUtcMs: number) => void) | null };
   /** The viewer's one selected object. A new selection path calls `choose` and must say who chose: "visitor" (a menu choice, pick, preset or marker) or "move" (time or the view moved and the selection followed). */
@@ -441,6 +458,7 @@ export function AstraeusShell({
   hostCameraSet,
   cameraTarget,
   cameraSlid,
+  onRecentre,
   storySeekNote,
   selection,
   scaleId,
@@ -886,6 +904,7 @@ export function AstraeusShell({
             onItemChosen={() => panels.chooseInDrawer("menu")}
             swipeThresholdPx={phoneLayout.swipeThresholdPx}
           />
+          <RecentreArea viewer={root} onRecentre={onRecentre} />
           {tileArea}
           <LeftArea
             tileSheet={tileSheet}

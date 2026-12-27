@@ -15,6 +15,7 @@ export type PanelCameraRequest =
   | { readonly kind: "focus" | "follow"; readonly target: string }
   | { readonly kind: "overview" }
   | { readonly kind: "hold" }
+  | { readonly kind: "recentre" }
   | {
       readonly kind: "lookOut";
       readonly body: string;

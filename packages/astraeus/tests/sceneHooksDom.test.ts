@@ -357,6 +357,23 @@ describe("useScenePointer", () => {
     expect(onPickObject).toHaveBeenCalledTimes(1);
   });
 
+  it("makes the canvas a tab stop with sliding keys only while panning is on", () => {
+    const orbit = { current: createOrbitCameraState(16, "earth") };
+    const state = { current: createFrameState("solar-system") };
+    const controls = { policy } as unknown as SceneControls;
+    const runtime = baseRuntime({ cameraReach: {} } as Partial<SceneRuntime>);
+    const { rerender } = renderHook(() => useScenePointer(canvas, runtime, controls, catalogue, orbit, state));
+    expect(canvas.hasAttribute("tabindex")).toBe(false);
+    controls.panning = true;
+    rerender();
+    expect(canvas.tabIndex).toBe(0);
+    canvas.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    expect(orbit.current.pan).not.toEqual([0, 0, 0]);
+    controls.panning = false;
+    rerender();
+    expect(canvas.hasAttribute("tabindex")).toBe(false);
+  });
+
   it("limits a wheel zoom to the focused body's range read from the live frame state", () => {
     const orbit = { current: createOrbitCameraState(16, "earth") };
     const state = { current: createFrameState("solar-system") };

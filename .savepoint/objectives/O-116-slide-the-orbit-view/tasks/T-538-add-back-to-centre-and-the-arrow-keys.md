@@ -2,7 +2,8 @@
 id: T-538
 title: Add Back to centre and the arrow keys
 objective: O-116
-status: planned
+status: done
+check_waiver: {task: T-538, reason: 'Owner said "Done, commit, start task 5 (Recommended)" (2026-12-28), told that no separate review is run and the Full Objective Check still covers this work.', actor: {role: owner, session: plan-g039-20261228}, recorded_at: '2026-12-27T21:28:43Z'}
 depends_on: [{task: T-535, requires: clear}]
 owner_validation: {required: false}
 planned_by: {role: planner, session: plan-g039-20261228}
@@ -53,8 +54,25 @@ Focused tests while iterating; `quality_gates` at hand-off.
 
 ## Technical Evidence
 
-Pending execution.
+Executor session plan-g039-20261228, 2026-12-28, branch o116-slide-the-view, uncommitted on 91d24080.
+
+Per criterion (`packages/astraeus/tests/slideButtonAndKeys.test.ts` unless named):
+
+- Button only with the option on, while slid and orbiting: "Back to centre" on both paths, "never shows with the option off". Keeps angle and zoom: "says slid once, and centred once as soon as the way back starts". From a held view: "returns to the held point and keeps the hold". Placement is a new area, `recentre` (top centre of the row under the bar, under every panel, drawer and pop-up); that it fits and covers nothing is by the grid's rules only, not seen.
+- Keys: "%s moves the view a tenth of its height, in a glide", "presses made during the glide add up, stop at the limit, and Home brings the view back", "leaves other keys, modified keys, keys pressed elsewhere, and every key while looking out or switched off".
+- Named tab stop: "is a named tab stop, and nothing once detached"; ring in `parts.css`. Focus goes to the scene when the button is pressed: "hands the keyboard to the scene".
+- Off: `sceneHooksDom.test.ts` "makes the canvas a tab stop with sliding keys only while panning is on". Reduced motion: "lands at once under reduced motion". Two scenes: "do not hear each other's keys".
+
+Broken on purpose, then restored: button with the option off (2 failed), focus lost (2), no way back (2), told every frame (1), page scrolling too (5), option change not followed (at first no test failed; the test was rewritten to redraw the same component and now fails).
+
+Commands: `npm run lint`, `npm run typecheck`, `npm run build`: exit 0 (lint first failed CODE-01 on `AstraeusShell`, complexity 21; the place moved to `RecentreArea`). `npm test -- --reporter=default --reporter=junit --outputFile.junit=junit.xml`: 418 files, 6503 passed, 2 skipped.
+
+Changed: new `src/app/sceneKeys.ts`, `src/shell/RecentreButton.tsx`, `tests/slideButtonAndKeys.test.ts`; `src/app/cameraSlide.ts` (`nudgeView`), `CameraController.tsx`, `sceneCamera.ts`, `sceneFrame.ts`, `sceneContentsHooks.ts`, `AstraeusScene.tsx`, `App.tsx`, `src/presentation/storyPanels.ts`, `src/shell/AstraeusShell.tsx`, `src/shell/areas/Area.tsx`, `areas.css`, `src/shell/parts/parts.css`, README, CHANGELOG, `tests/sceneHooksDom.test.ts`.
+
+Extra reads: `src/shell/parts/controls.css` (button look), `src/shell/StoryButton.tsx` (part pattern), `src/presentation/storyPanels.ts` (the request type).
+
+Limits: no browser, phone or screen reader. When both side panels are open on a viewer just over 700 px wide the middle column can be narrower than the button, which then runs under a panel's edge.
 
 ## Drift Notes
 
-None yet. Architecture changes are reconciled in the Objective's last Task.
+For T-536 to reconcile: the `recentre` area; the `recentre` camera request; `SceneControls.onSlid` (told on change only); `sceneKeys.ts`, the canvas as a tab stop while `panning` is on.

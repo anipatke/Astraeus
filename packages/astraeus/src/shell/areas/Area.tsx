@@ -10,6 +10,7 @@ export const AREA_NAMES = [
   "right",
   "developer",
   "tile",
+  "recentre",
   "sheet",
   "timeline",
   "popover",

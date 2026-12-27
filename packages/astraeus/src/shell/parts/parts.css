@@ -13,6 +13,8 @@
 }
 
 .astraeus-shell .shell-canvas { position: absolute; inset: 0; }
+/* The scene fills the viewer, so its focus ring is drawn inside its edge. */
+.astraeus-shell .shell-canvas canvas:focus-visible { outline: var(--astraeus-space-1) solid var(--astraeus-accent); outline-offset: calc(var(--astraeus-space-1) * -1); }
 
 .astraeus-shell .provenance-detail[hidden] { display: none !important; }
 

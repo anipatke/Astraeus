@@ -43,20 +43,37 @@ export function slideView(
   limit: number,
 ): void {
   if (state.lookOut !== null || !(heightPx > 0)) return;
-  const { east, south } = orbitBasis(up);
-  const back = directionAt(state.azimuth, state.elevation, east, south, up);
-  const right = unit(cross(up, back));
-  const above = cross(back, right);
-  const unitsPerPx = (2 * state.shownDistance * Math.tan((CAMERA_FOV_DEG * Math.PI) / 360)) / heightPx;
   const from: RenderVector = [0, 1, 2].map((i) => state.pan[i] + state.transition[i]) as unknown as RenderVector;
-  const to = from.map((v, i) => v + unitsPerPx * (dyPx * above[i] - dxPx * right[i])) as unknown as RenderVector;
-  const length = Math.hypot(...to);
   // A slide already past the limit (taken over from a glide) may come back in but not go further out.
-  const farthest = Math.max(limit, Math.hypot(...from));
-  const pan = length > farthest ? scaled(to, farthest / length) : to;
+  const pan = movedView(state, from, -dxPx / heightPx, -dyPx / heightPx, up, Math.max(limit, Math.hypot(...from)));
   for (let i = 0; i < 3; i += 1) state.pan[i] = pan[i];
   state.transition.fill(0);
   state.offCentre = true;
+}
+
+/** Moves the view by shares of its height (right and down positive) in a glide, stopping at `limit` from the focus: a key press. Presses made during the glide add up. */
+export function nudgeView(state: OrbitCameraState, right: number, down: number, up: RenderVector, limit: number): void {
+  if (state.lookOut !== null) return;
+  easeSlideTo(state, movedView(state, state.pan, right, down, up, limit));
+}
+
+/** `from` moved by shares of the view's height at the depth of its centre, along the camera's own right and down, and kept within `limit` of the focus. */
+function movedView(
+  state: OrbitCameraState,
+  from: RenderVector,
+  right: number,
+  down: number,
+  up: RenderVector,
+  limit: number,
+): RenderVector {
+  const { east, south } = orbitBasis(up);
+  const back = directionAt(state.azimuth, state.elevation, east, south, up);
+  const rightward = unit(cross(up, back));
+  const upward = cross(back, rightward);
+  const height = 2 * state.shownDistance * Math.tan((CAMERA_FOV_DEG * Math.PI) / 360);
+  const to = from.map((v, i) => v + height * (right * rightward[i] - down * upward[i])) as unknown as RenderVector;
+  const length = Math.hypot(...to);
+  return length > limit ? scaled(to, limit / length) : to;
 }
 
 const scaled = (v: RenderVector, factor: number): RenderVector => [v[0] * factor, v[1] * factor, v[2] * factor];

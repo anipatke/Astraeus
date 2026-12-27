@@ -171,6 +171,8 @@ export interface SceneControls {
   up?: RenderVector;
   /** Whether the visitor may slide the view (the viewer's `panning` option; live). Absent: no. */
   panning?: boolean;
+  /** Told when the view is slid off its object and when it is back, never per frame. */
+  onSlid?: (slid: boolean) => void;
   /** Ids of objects whose label is switched off (live). Their objects stay listed and selectable. Replaced, never edited: the frame keeps what it works out from a hidden set until the set itself changes. */
   hiddenLabels?: ReadonlySet<string>;
   /** Presentation only (views): the ids the current view hides, read by the frame stages (groups, labels, picking, story markers). Absent or empty: everything shows. Replaced, never edited, on a switch. */

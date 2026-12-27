@@ -46,6 +46,10 @@
   grid-template-areas: "bar bar bar" "tile . right" "left . right" "timeline timeline timeline";
 }
 
+/* The "Back to centre" button: the middle of the row under the bar, clear of the side panels (wide) and of the sheet, which grows from the bottom (phone). Under every panel, drawer and pop-up. */
+.astraeus-shell [data-area="recentre"] { grid-row: 2; grid-column: 2; align-self: start; justify-self: center; z-index: var(--astraeus-layer-areas); white-space: nowrap; }
+.astraeus-shell[data-phone="true"] [data-area="recentre"] { grid-column: 1; }
+
 /* Phone: one column; left, right and developer map onto the sheet above the timeline, detail over story. */
 .astraeus-shell[data-phone="true"] .astraeus-areas {
   grid-template-columns: minmax(0, 1fr);

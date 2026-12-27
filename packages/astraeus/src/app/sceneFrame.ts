@@ -71,6 +71,8 @@ export interface FrameState {
   spanScaled: number;
   lastPolicyId: ScalePolicy["id"];
   lastUp: RenderVector | null;
+  /** Whether the last frame's view was slid off its object, as last told to `controls.onSlid`. */
+  slid: boolean;
   /** What a tap can select this frame (see `scenePicking.ts`). */
   pickables: readonly PickCandidate[];
   /** The mouse's place over the canvas in CSS px while it hovers with no button down; null for touch, a drag or outside. */
@@ -122,6 +124,7 @@ export function createFrameState(policyId: ScalePolicy["id"], onFirstDraw?: () =
     spanScaled: 6,
     lastPolicyId: policyId,
     lastUp: null,
+    slid: false,
     pickables: [],
     hoverPoint: null,
     skyFigures: () => [],
@@ -401,6 +404,11 @@ export function stepAndPoseCamera(ctx: FrameContext, t: number, placed: PlacedSc
     orbit.lookOut === null
       ? viewFromAngles(orbit.focus, orbit.azimuth, orbit.elevation, orbit.distance, slideFromFocus(orbit, targets))
       : skyViewOf(orbit.focus, orbit.azimuth, orbit.elevation, viewUp, orbit.lookOut.fovDeg);
+  const slid = "focus" in controls.viewReadout && controls.viewReadout.offsetEarthRadii !== undefined;
+  if (slid !== state.slid) {
+    state.slid = slid;
+    controls.onSlid?.(slid);
+  }
   return { targets };
 }
 
