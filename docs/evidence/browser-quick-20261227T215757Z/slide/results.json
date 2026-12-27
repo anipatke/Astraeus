@@ -1,0 +1,21 @@
+{
+  "name": "journey-slide",
+  "at": "2026-12-27T22:05:07.576Z",
+  "ok": false,
+  "results": [
+    {
+      "viewport": "desktop",
+      "result": {
+        "button": {
+          "insideWindow": true,
+          "topmost": true,
+          "heightPx": 36,
+          "overlaps": []
+        },
+        "link": "earth,346,25.8,8.3721,-1.7509,-1.973,-1.4404"
+      }
+    }
+  ],
+  "errors": [],
+  "failure": "AssertionError [ERR_ASSERTION]: phone: the far star's name shows\n    at file:///home/user/code/Astraeus/packages/astraeus-site/tools/validate/journey-slide.mjs:157:10\n    at async checkScript (file:///home/user/code/Astraeus/packages/astraeus-site/tools/validate/harness.mjs:72:19)\n    at async file:///home/user/code/Astraeus/packages/astraeus-site/tools/validate/journey-slide.mjs:20:1"
+}
