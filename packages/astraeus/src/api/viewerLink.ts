@@ -69,10 +69,7 @@ export interface OrbitPose {
   readonly elevationDeg: number;
   /** Camera-to-object distance in the scene's scaled units (Earth radii), to five significant figures. */
   readonly distance: number;
-  /**
-   * How far the view's centre is slid from the object, `[x, y, z]` in the scene's scaled units along J2000 equatorial axes; the camera then stands `distance` from that centre.
-   * Absent when the view is centred on the object. The view keeps this offset as the object moves; one past the farthest zoom-out is pulled back to it.
-   */
+  /** How far the view's centre is slid from the object, `[x, y, z]` in scaled units, J2000 equatorial axes; absent when centred. It is kept as the object moves; `distance` is from that centre. */
   readonly offsetEarthRadii?: readonly [number, number, number];
 }
 

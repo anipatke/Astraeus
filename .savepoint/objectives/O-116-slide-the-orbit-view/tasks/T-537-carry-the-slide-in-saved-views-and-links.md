@@ -2,8 +2,8 @@
 id: T-537
 title: Carry the slide in saved views and links
 objective: O-116
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-537, reason: 'Owner said "Mark done, start task 3 (Recommended)" (2026-12-28), told that no separate review is run and the Full Objective Check still covers this work.', actor: {role: owner, session: plan-g039-20261228}, recorded_at: '2026-12-27T21:00:15Z'}
 depends_on: [{task: T-534, requires: clear}]
 owner_validation: {required: false}
 planned_by: {role: planner, session: plan-g039-20261228}

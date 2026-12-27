@@ -2,7 +2,8 @@
 id: T-535
 title: Slide with the mouse and with two fingers
 objective: O-116
-status: planned
+status: done
+check_waiver: {task: T-535, reason: 'Owner said "Done, commit, start task 4 (Recommended)" (2026-12-28), told that no separate review is run and the Full Objective Check still covers this work.', actor: {role: owner, session: plan-g039-20261228}, recorded_at: '2026-12-27T21:18:48Z'}
 depends_on: [{task: T-537, requires: clear}]
 owner_validation: {required: false}
 planned_by: {role: planner, session: plan-g039-20261228}
@@ -56,8 +57,28 @@ Focused tests while iterating; `quality_gates` at hand-off.
 
 ## Technical Evidence
 
-Pending execution.
+Executor session plan-g039-20261228, 2026-12-28, branch o116-slide-the-view, uncommitted on 6162c407.
+
+Per criterion (`packages/astraeus/tests/slideGestures.test.ts`, 24 tests, with made-up pointer events on a pretend canvas):
+
+- Option off: "off: every button turns the view alike, two fingers only pinch, and the browser keeps its menu"; the 0.15.2 gesture tests (`cameraAndNamesDom`, `pointerAndFeatureLayerDom`) pass unedited.
+- Pointer tracking: "a slide, small" and "a slide, thousands of light-years", middle and right button, canvases 600 and 250 px high, under 0.05 px; other distances and heights in `cameraSlide.test.ts`.
+- Two fingers: "two fingers moving together slide", "two fingers slide and pinch in one gesture, and lifting one causes no jump".
+- Clicks: "a middle or right click and a still two-finger touch select nothing; a tap does, where the slid object now is".
+- Browser menu, scrolling and paste: "keeps the browser's menu and middle-button habits off the scene, and nowhere else".
+- Tap on the object in view eases back; both paths; two viewers: "the option, on both embedding paths".
+- Look-out unchanged: "does not slide while looking out".
+
+Broken on purpose, each red, then restored: middle button (3 failed), two fingers (3), window height for the scene's (9), menu blocked with the option off (1), tap not easing back (2), React path ignoring the option (1).
+
+Commands: `npm run lint`, `npm run typecheck`, `npm run build`: exit 0. `npm test -- --reporter=default --reporter=junit --outputFile.junit=junit.xml`: 417 files, 6486 passed, 2 skipped. Earlier runs failed on the API page's size limits (raw by 90 bytes, then gzip by 66 and 4) and a missing changelog line; the doc comments were shortened (limits unchanged) and the line added.
+
+Changed: `src/app/CameraController.tsx`, `scenePointer.ts`, `sceneContentsHooks.ts`, `AstraeusScene.tsx`, `App.tsx`, `src/shell/AstraeusShell.tsx`, `src/api/mount.ts`, `src/api/AstraeusScene.tsx`, `src/api/viewerLink.ts` (doc comment), README, CHANGELOG, `api-surface.lock.json`; new `tests/slideGestures.test.ts`.
+
+Extra reads: `src/app/sceneContentsHooks.ts` (where the pointer code attaches), `tests/selectionOwner.test.ts` (test pattern), `packages/astraeus-site/tests/releaseBreaks.test.ts`, `apiReference.test.ts` and `load-budget.mjs` (the failed rules).
+
+Limits: no real browser, mouse or phone. Whether each browser honours the stopped menu, scrolling and paste, and that shown names line up on screen after a slide, is for T-536. A pinch zooms about the view's centre, as before, so a point under two fingers that also pinch does not stay exactly under them. The API page is within a few bytes of its gzip limit (50,500).
 
 ## Drift Notes
 
-None yet. Architecture changes are reconciled in the Objective's last Task.
+For T-536 to reconcile: `panning` option to `SceneControls.panning` (live); `SlideGestures` read at event time; browser defaults stopped in `scenePointer.ts`; `cameraSlid` beside `cameraTarget` in the shell.

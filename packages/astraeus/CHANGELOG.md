@@ -4,11 +4,13 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 
 ## 0.15.3 (unreleased)
 
+- Added (O-116 T-535): `panning: true` (`mount` and `<AstraeusScene>`) lets a visitor slide the view: a middle or right drag on a mouse, a two-finger drag on a touch screen (pinching at the same time still zooms). Left and one-finger drags still turn it, the browser's right-click menu stays closed over the scene, and choosing an object, or tapping the one already in view, eases back to it. Off by default: gestures are then as before.
 - Added (O-116 T-537): an orbit pose (`handle.camera`, `onCameraChange`, `setCamera`, `camera.setStartView`, the React `camera` prop) may carry `offsetEarthRadii: [x, y, z]`, how far the view's centre is slid from its object; it is absent while the view is centred. With `address: true` a slid view's `view` parameter has seven parts, `focus,azimuthDeg,elevationDeg,distance,x,y,z`; links with four or five parts read as before.
 
 ### Breaking changes in 0.15.3
 
-- No public name is removed and no existing pose or link changes meaning. `OrbitPose` gains one optional field.
+- No public name is removed and no existing pose or link changes meaning. `OrbitPose` gains the optional `offsetEarthRadii`.
+- `MountOptions` and `AstraeusSceneProps` gain the optional `panning?: boolean`, so the `AstraeusScene` component's destructured props list gains `panning` (wider). Migration: none for callers; code that copies the options field by field passes on `panning`.
 
 ## 0.15.2 (2026-12-25)
 

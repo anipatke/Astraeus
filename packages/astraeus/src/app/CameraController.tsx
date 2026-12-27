@@ -9,7 +9,7 @@ import { EQUATORIAL_UP, orbitBasis } from "./viewUp";
 import { CAMERA_FOV_DEG } from "./sceneFraming";
 import { directionAt, LOOK_OUT_NEAR, panLookOut, zoomLookOut, type LookOutState } from "./lookOut";
 import type { StartView } from "./viewLink";
-import { easeSlideTo, NO_SLIDE, slideLength } from "./cameraSlide";
+import { easeSlideTo, NO_SLIDE, slideLength, slideView } from "./cameraSlide";
 import { clearDistance, slidNear, type SolidBall } from "./slideClearance";
 
 /** The id of a catalogued body, or of any tracked trajectory body, group or path. */
@@ -102,17 +102,25 @@ export function clampDistance(distance: number, limits: DistanceLimits): number 
   return Math.min(limits.max, Math.max(limits.min, distance));
 }
 
+/** Read at event time: the up direction in force while the visitor may slide the view, null while they may not (`panning`). */
+export type SlideGestures = () => RenderVector | null;
+
+/** A press of the middle or right mouse button slides the view; any other turns it. */
+const slidesView = (button: number): boolean => button === 1 || button === 2;
+
 /**
  * Pointer, wheel and pinch handlers: camera-only. `limits` is read at event time. `onTap` hears a press that was a tap and not a drag or pinch
  * (the shared `TapTracker` rule), with its position in CSS px from the element's top left.
+ * With `slide` giving an up direction, a middle or right drag and the movement of two fingers slide the view; else every drag turns it and two fingers only pinch.
  */
 export function attachOrbitGestures(
   element: HTMLElement,
   state: OrbitCameraState,
   getLimits: () => DistanceLimits,
   onTap?: (x: number, y: number, pointer: PickPointer) => void,
+  slide: SlideGestures = () => null,
 ): () => void {
-  const pointers = new Map<number, { x: number; y: number }>();
+  const pointers = new Map<number, { x: number; y: number; readonly button: number }>();
   const taps = new TapTracker();
   let pinchDistance: number | null = null;
   const pointerKind = (event: PointerEvent): PickPointer => (event.pointerType === "mouse" ? "mouse" : "touch");
@@ -121,13 +129,22 @@ export function attachOrbitGestures(
     return { x: event.clientX - box.left, y: event.clientY - box.top };
   };
 
+  /** Slides by a movement in CSS px; false when sliding is off or the camera looks out. */
+  const slideBy = (dx: number, dy: number): boolean => {
+    const up = slide();
+    if (up === null || state.lookOut !== null) return false;
+    slideView(state, dx, dy, element.getBoundingClientRect().height, up, getLimits().max);
+    cancelCameraTransition(state);
+    return true;
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     element.setPointerCapture(event.pointerId);
     // Only the main mouse button can tap: a secondary press starts at NaN, which no release is ever within the slop of.
     const { x, y } = at(event);
     const primary = event.pointerType !== "mouse" || event.button === 0;
     taps.down(event.pointerId, primary ? x : Number.NaN, primary ? y : Number.NaN, pointerKind(event));
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, button: event.button });
     if (pointers.size === 2) pinchDistance = pointerSpread(pointers);
   };
 
@@ -135,9 +152,13 @@ export function attachOrbitGestures(
     taps.move(event.pointerId, at(event).x, at(event).y);
     const previous = pointers.get(event.pointerId);
     if (!previous) return;
-    const next = { x: event.clientX, y: event.clientY };
+    // The first button of a press fixes what its drag does.
+    const next = { x: event.clientX, y: event.clientY, button: previous.button };
+    const middle = pointers.size >= 2 ? pointerMiddle(pointers) : null;
     pointers.set(event.pointerId, next);
-    if (pointers.size >= 2) {
+    if (middle !== null) {
+      const now = pointerMiddle(pointers);
+      slideBy(now.x - middle.x, now.y - middle.y);
       const spread = pointerSpread(pointers);
       if (pinchDistance !== null) {
         zoomBy(state, Math.exp(-(spread - pinchDistance) * PINCH_SENSITIVITY), getLimits());
@@ -150,6 +171,7 @@ export function attachOrbitGestures(
       cancelCameraTransition(state);
       return;
     }
+    if (slidesView(next.button) && slideBy(next.x - previous.x, next.y - previous.y)) return;
     const sensitivity = event.pointerType === "touch" ? TOUCH_DRAG_SENSITIVITY : DRAG_SENSITIVITY;
     state.azimuth -= ((next.x - previous.x) / window.innerWidth) * Math.PI * 2 * sensitivity;
     state.elevation = Math.max(
@@ -213,6 +235,12 @@ export function cancelCameraTransition(state: OrbitCameraState): void {
 function pointerSpread(pointers: Map<number, { x: number; y: number }>): number {
   const [a, b] = [...pointers.values()];
   return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+/** The point midway between the first two pointers (the two the pinch measures). */
+function pointerMiddle(pointers: Map<number, { x: number; y: number }>): { x: number; y: number } {
+  const [a, b] = [...pointers.values()];
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
 /** Starts a tween from the currently displayed target to a new focus, slid by `pan` from it (centred when omitted), without moving the camera. The same focus again only eases the slide. */

@@ -7,7 +7,7 @@ This file records state and selection only. `savepoint resume` computes the read
 ```yaml
 state: task
 objective: O-116
-task: T-537
+task: T-538
 issue: none
 release: G-039
 ```

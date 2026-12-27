@@ -58,6 +58,8 @@ export interface AstraeusSceneProps {
   readonly developerTools?: boolean | DeveloperToolsOptions;
   /** On the phone layout, whether a tap on a body or point opens its card at once (default false: the tap only selects). */
   readonly openCardOnTap?: boolean;
+  /** See `MountOptions.panning`. */
+  readonly panning?: boolean;
   /** Items to hide from the bar: `{ hide: ["info", "picker"] }`. See `BarOptions`. */
   readonly bar?: BarOptions;
   /** Class for the wrapper element, which fills its parent's width and height unless `style` says otherwise. */
@@ -113,6 +115,7 @@ export function AstraeusScene({
   address,
   developerTools,
   openCardOnTap,
+  panning,
   bar,
   className,
   style,
@@ -257,6 +260,7 @@ export function AstraeusScene({
           address={address === true}
           developerTools={developerTools}
           openCardOnTap={openCardOnTap === true}
+          panning={panning === true}
           bar={bar}
           host={link}
         />

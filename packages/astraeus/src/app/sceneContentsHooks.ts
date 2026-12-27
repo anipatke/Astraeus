@@ -15,7 +15,7 @@ import { FeatureMarkerLayer } from "./FeatureMarkers";
 import { hostLabelSet, routeLabelPick } from "./hostLabels";
 import type { FloatingOrigin } from "./floatingOrigin";
 import type { BodyRefs } from "./sceneBodies";
-import { bodiesMounted, runFrame, type FrameLayers, type FrameState } from "./sceneFrame";
+import { bodiesMounted, runFrame, viewUpOf, type FrameLayers, type FrameState } from "./sceneFrame";
 import type { FixedPointsView } from "./FixedPointsView";
 import type { PlacedAid } from "./aidContract";
 import { focusLimits, liveReach } from "./sceneFraming";
@@ -197,8 +197,13 @@ export function useScenePointer(
           canvas.clientHeight > 0 ? canvas.clientWidth / canvas.clientHeight : 1,
         ),
       );
-    return attachScenePointer(canvas, orbit.current, state.current, limits, (id, options) =>
-      routeLabelPick(controls, id, options),
+    return attachScenePointer(
+      canvas,
+      orbit.current,
+      state.current,
+      limits,
+      (id, options) => routeLabelPick(controls, id, options),
+      () => (controls.panning === true ? viewUpOf({ runtime, controls }) : null),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the pointer handlers attach once per canvas or controls; runtime, catalogue, orbit and state are read through refs/current at call time
   }, [canvas, controls]);

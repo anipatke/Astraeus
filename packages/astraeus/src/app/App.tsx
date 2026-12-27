@@ -383,6 +383,7 @@ function useAbout(definition: ExperienceDefinition, host: ViewerPort | undefined
  * `writeTitle`: whether the page heading is set to the experience's name (default true); `mount` and `AstraeusScene` pass false so a host page keeps its own title.
  * `developerTools`: whether the viewer shows the Developer toggle and drawer (default false; the drawer's code is fetched only when a visitor opens it, so off never fetches it; the demo site passes true); `{ hide }` shows it without the named sections and controls (checked by `mount` and `AstraeusScene`).
  * `openCardOnTap`: whether, on the phone layout, a tap on a body, selectable point or sky figure opens its card at once (default false; wide screens always do).
+ * `panning`: whether the visitor can slide the view away from its object (default false: every drag turns it).
  * `bar`: items of the bar the host hid (`{ hide: ["info", "picker"] }`; checked by `mount` and `AstraeusScene`).
  * `address`: whether the viewer reads the page address (`view`, `t`, `scale`, `up`, `show`, `stars`, `milkyway`, `labels` and the other parameters in the README) and offers a copy-link button that writes it (default false: a host page's address is its own; the demo site passes true).
  * `host`: the link a host page reads and sets the one clock through (time, speed) and hears its changes from; every change goes through the same handlers as the timeline's own controls.
@@ -393,6 +394,7 @@ export function App({
   address,
   developerTools,
   openCardOnTap,
+  panning,
   bar,
   host,
 }: {
@@ -401,6 +403,7 @@ export function App({
   readonly address?: boolean;
   readonly developerTools?: boolean | DeveloperToolsOptions;
   readonly openCardOnTap?: boolean;
+  readonly panning?: boolean;
   readonly bar?: BarOptions;
   readonly host?: ViewerPort;
 }) {
@@ -665,6 +668,7 @@ export function App({
   controls.current.onStoryMarker = requestPanel;
   controls.current.onFeatureMarker = requestFeature;
   controls.current.onPickObject = requestPick;
+  controls.current.panning = panning === true;
   // A tap on a host label that selects a panel: a shelf part opens as the host's `setOpen` does, any other id is a story panel (as a story marker's press).
   controls.current.onLabelPanel = (id) => {
     if (definition.parts?.some((part) => part.id === id) === true) shelf.control?.setOpen(id, true);
@@ -816,6 +820,11 @@ export function App({
     [runtime],
   );
   const hostCameraSet = useCallback(() => controls.current.hostCameraRequest != null, []);
+  /** Whether the view now rests off its object (the camera readout carries a slide). */
+  const cameraSlid = useCallback((): boolean => {
+    const view = controls.current.viewReadout ?? opening;
+    return view !== undefined && "focus" in view && view.offsetEarthRadii !== undefined;
+  }, [opening]);
   /** The one source of the framed id: the camera readout's focus (a body, follow target, group or fixed point); a look-out reading has none. */
   const cameraTarget = useCallback((): string | undefined => {
     const view = controls.current.viewReadout ?? opening;
@@ -1215,6 +1224,7 @@ export function App({
       onTimeShown={holdCameraOffShown}
       hostCameraSet={hostCameraSet}
       cameraTarget={cameraTarget}
+      cameraSlid={cameraSlid}
       storySeekNote={storySeekNote}
       selection={selection}
       scaleId={scale}

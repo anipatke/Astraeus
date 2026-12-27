@@ -24,6 +24,8 @@ export interface MountOptions {
   readonly developerTools?: boolean | DeveloperToolsOptions;
   /** On the phone layout, whether a tap on a body or point opens its card at once (default false: the tap only selects). */
   readonly openCardOnTap?: boolean;
+  /** Whether a visitor can slide the view off its object by a middle or right drag or two fingers (default false); the right-click menu then stays closed over the scene. */
+  readonly panning?: boolean;
   /** Items to hide from the bar: `{ hide: ["info", "picker"] }`. See `BarOptions`. */
   readonly bar?: BarOptions;
 }
@@ -79,6 +81,7 @@ export function mount(element: HTMLElement, scene: Scene, options: MountOptions 
         address: options.address === true,
         developerTools: options.developerTools,
         openCardOnTap: options.openCardOnTap === true,
+        panning: options.panning === true,
         bar: options.bar,
         host: link,
       }),
