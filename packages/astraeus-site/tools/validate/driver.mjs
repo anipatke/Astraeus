@@ -1999,3 +1999,79 @@ export const noWebglState = (page) =>
       rejected: window.astraeusRejected,
     };
   });
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Sliding the view (O-116 T-536): the drags, the keys, the "Back to centre" button and the pose the viewer reports.
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+const RECENTRE = ".recentre-button";
+/** The made-up scene's own camera pose (`window.astraeusHost.camera`), unrounded; undefined before the viewer is drawn. */
+export const hostCamera = (page) => page.evaluate(() => window.astraeusHost?.camera);
+export const hostSetCamera = (page, target) => page.evaluate((to) => window.astraeusHost.setCamera(to), target);
+/** Presses a mouse button at `from` (page px) and drags by `(dx, dy)`; `(0, 0)` is a click. */
+export async function dragScene(page, from, dx, dy, button) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down({ button });
+  if (dx !== 0 || dy !== 0) await page.mouse.move(from.x + dx, from.y + dy, { steps: 8 });
+  await page.mouse.up({ button });
+}
+/** Two fingers `spread` px either side of `at` (page px), moving by `(dx, dy)` together and ending `spreadTo` px either side. */
+export const twoFingers = (page, at, dx, dy, spread = 50, spreadTo = spread) =>
+  touchGesture(page, [
+    { from: { x: at.x - spread, y: at.y }, to: { x: at.x + dx - spreadTo, y: at.y + dy } },
+    { from: { x: at.x + spread, y: at.y }, to: { x: at.x + dx + spreadTo, y: at.y + dy } },
+  ]);
+/** Reaches the scene with the Tab key alone, from the top of the page; returns whether it got there and whether a focus ring shows. */
+export async function tabToScene(page, most = 40) {
+  await page.evaluate(() => document.activeElement?.blur?.());
+  for (let i = 0; i < most; i += 1) {
+    await page.keyboard.press("Tab");
+    const at = await page.evaluate(() => {
+      const element = document.activeElement;
+      return element?.tagName === "CANVAS" ? getComputedStyle(element).outlineStyle !== "none" : null;
+    });
+    if (at !== null) return { reached: true, ring: at };
+  }
+  return { reached: false, ring: false };
+}
+export const pressKey = (page, key) => page.keyboard.press(key);
+export const sceneHasKeyboard = (page) => page.evaluate(() => document.activeElement?.tagName === "CANVAS");
+export const recentreShown = (page) => page.locator(RECENTRE).isVisible();
+export const pressRecentre = (page) => page.locator(RECENTRE).click();
+/** The button against the rest of the screen: inside the window, topmost at its centre, its height, and what else of the interface it crosses. */
+export const recentreFit = (page) =>
+  page.locator(RECENTRE).evaluate((button) => {
+    const box = (element) => element.getBoundingClientRect();
+    const own = box(button);
+    const crosses = (other) =>
+      other.width > 0 &&
+      other.left < own.right - 0.5 &&
+      own.left < other.right - 0.5 &&
+      other.top < own.bottom - 0.5 &&
+      own.top < other.bottom - 0.5;
+    const others = [".top-bar", ".developer-mode-toggle", ".timeline-bar", ".info-panel", "button.bar-menu-button"];
+    return {
+      insideWindow: own.left >= 0 && own.top >= 0 && own.right <= innerWidth && own.bottom <= innerHeight,
+      topmost: button.contains(document.elementFromPoint((own.left + own.right) / 2, (own.top + own.bottom) / 2)),
+      heightPx: own.height,
+      overlaps: others.filter((selector) => [...document.querySelectorAll(selector)].some((e) => crosses(box(e)))),
+    };
+  });
+/** Counts, from now on, the browser menus the page let open (`contextmenu` events nobody stopped). Read with `openedMenus`. */
+export const watchMenus = (page) =>
+  page.evaluate(() => {
+    window.__openedMenus = 0;
+    window.addEventListener("contextmenu", (event) => {
+      if (!event.defaultPrevented) window.__openedMenus += 1;
+    });
+  });
+export const openedMenus = (page) => page.evaluate(() => window.__openedMenus);
+/** Presses "Copy view link" in the Developer drawer (opened for it and closed again); returns the address it wrote. */
+export async function copyViewLink(page) {
+  const before = page.url();
+  await toggleDeveloper(page);
+  await page.getByRole("button", { name: "Copy view link" }).click();
+  await page.waitForFunction((was) => window.location.href !== was, before);
+  await toggleDeveloper(page);
+  return page.url();
+}

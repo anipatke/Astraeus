@@ -89,6 +89,7 @@ Areas are one CSS grid laid over the canvas (`pointer-events: none` except on oc
 | `right` | column under the bar, right; story panel | (none) |
 | `developer` | right, under the bar; sits left of `right` when that is occupied | uses `sheet` (taller cap) |
 | `tile` (O-081) | top of `left`, persistent | one-line strip above the timeline; tap expands it into `sheet` |
+| `recentre` (O-116) | middle of the row under the bar, top; under every panel and pop-up | the same, clear of the sheet, which grows from the bottom |
 | `sheet` | (none) | above the tile strip and the timeline; height cap `sheetMaxPercent` |
 | `timeline` | bottom row | bottom row, two lines; its drawer opens upward inside the area |
 | `popover` | anchored to its button | anchored to its button |

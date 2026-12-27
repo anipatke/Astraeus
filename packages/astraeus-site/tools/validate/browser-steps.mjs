@@ -73,6 +73,13 @@ export const STEPS = [
       "synthetic-group-labels (made-up Sun, planet, two swarms of four brightness groups each, one ring, host labels) at 1440x900 and 390x844: both swarm labels shown and none of the eight groups' names, each label's rectangle within 24 px of its swarm's dots' box, a drag from a label turns the camera and selects nothing, a tap selects the swarm and opens its card on the wide layout only",
   },
   {
+    name: "slide",
+    tier: "full",
+    script: "journey-slide.mjs",
+    scene:
+      "synthetic-slide (made-up, true scale, `panning` on): Earth with its Moon, and stars thousands of light-years away, at desktop and phone size: middle, right and two-finger drags carry the object with the pointer, a left drag and the wheel keep the slide, clicks select nothing and open no browser menu, names stay tappable, a saved pose and a copied link give the same picture, the arrow keys, Home and Back to centre",
+  },
+  {
     name: "catalogue",
     tier: "full",
     script: "journey-catalogue.mjs",

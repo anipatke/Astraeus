@@ -32,6 +32,8 @@ interface Built {
   readonly keep?: readonly string[];
   /** O-051 T-221: the dev page hands the handle of the made-up views scene to the browser check as `window.astraeusHost`. */
   readonly exposeHost?: boolean;
+  /** O-116 T-536: whether a visitor can slide the view (the viewer's `panning`); absent: no, as for every demo. */
+  readonly panning?: boolean;
   /** O-065 T-298: a control the site draws beside the viewer over the handle (the sky-figure trace buttons); returns what removes it. */
   readonly hostControl?: (host: HTMLElement, handle: MountedScene) => () => void;
 }
@@ -67,6 +69,12 @@ const SYNTHETIC: Readonly<Record<string, () => Promise<Built>>> = __PUBLIC_BUILD
       },
       "synthetic-group-labels": async () =>
         own((await import("./synthetic/syntheticGroupLabelsScene")).buildSyntheticGroupLabelsScene()),
+      // Sliding the view (O-116 T-536): the one page of the site with `panning` on.
+      "synthetic-slide": async () => ({
+        ...own((await import("./synthetic/syntheticSlideScene")).buildSyntheticSlideScene()),
+        exposeHost: true,
+        panning: true,
+      }),
       "synthetic-probe": async () => own((await import("./synthetic/syntheticProbeScene")).buildSyntheticProbeScene()),
       // The journey reads Earth, Jupiter and Saturn from the planet series (`mount` loads it); its moons come from data sources like the Jupiter and Saturn packages', handed to `mount` as a host hands them.
       "synthetic-journey": async () => {
@@ -273,7 +281,12 @@ function show(built: Built): void {
   const reach = cover.claim();
   // Every demo carries an About (the bar's title): its name and credits, read from the records that already hold them.
   built.scene.setAbout(demoAbout(built));
-  const handle = mount(host, built.scene, { data: built.data, address: true, developerTools: true });
+  const handle = mount(host, built.scene, {
+    data: built.data,
+    address: true,
+    developerTools: true,
+    panning: built.panning === true,
+  });
   current = handle;
   document.title = pageTitle(built.label);
   removeHostControl = built.hostControl?.(host, handle);

@@ -25,6 +25,7 @@ import { buildSyntheticEccentricScene } from "../src/synthetic/syntheticEccentri
 import { buildSyntheticProbeScene } from "../src/synthetic/syntheticProbeScene";
 import { buildSyntheticViewsScene } from "../src/synthetic/syntheticViewsScene";
 import { buildSyntheticLookOutScene, loadLookOutPlanets } from "../src/synthetic/syntheticLookOutScene";
+import { buildSyntheticSlideScene } from "../src/synthetic/syntheticSlideScene";
 
 const PLANET_FILES = import.meta.glob<unknown>("../../astraeus-demo-planets/data/planets/*.json", {
   eager: true,
@@ -76,6 +77,7 @@ async function demos(): Promise<[string, DemoAboutSource][]> {
     ["synthetic-probe", buildSyntheticProbeScene],
     ["synthetic-views", buildSyntheticViewsScene],
     ["synthetic-lookout", buildSyntheticLookOutScene],
+    ["synthetic-slide", buildSyntheticSlideScene],
   ];
   for (const [name, build] of madeUp) found.push([name, { scene: build(), data: [pictureData] }]);
   return found;

@@ -329,6 +329,26 @@ You can mount more than one viewer on a page. Each keeps its own data: a scene a
 
 A scene with no `setTime`, `setTimeline` or trajectory opens on the current time, with a window of a month around it.
 
+### Sliding the view
+
+By default every drag turns the camera round its object. `mount(element, scene, { panning: true })` or `<AstraeusScene scene={scene} panning />` also lets a visitor slide the view away from it:
+
+| | Mouse and keyboard | Touch |
+|---|---|---|
+| Slide | middle or right drag; or Tab to the scene, then the arrow keys | two-finger drag |
+| Turn | left drag | one-finger drag |
+| Zoom | wheel | pinch, also while sliding |
+| Back to centre | the "Back to centre" button, shown while the view is slid, or Home | the button |
+
+What lies at the depth of the view's centre stays under the pointer. Turning and zooming then work round the new centre, and the view keeps its distance from the object as the object moves. A focus, follow, overview, look-out or a tap on an object, the one in view included, goes back to an object. The slide stops at the farthest zoom-out, and looking out is unchanged. The browser's right-click menu stays closed over the scene.
+
+`handle.camera` then carries `offsetEarthRadii`, which `setCamera`, `setStartView` and the page address take back, whether or not `panning` is on. To centre the view yourself, hand the pose back without it:
+
+```js
+const { offsetEarthRadii, ...centred } = mounted.camera;
+mounted.setCamera(centred);
+```
+
 ## Page address
 
 The viewer leaves your page's address alone. By default it reads no address parameter, never calls `history.replaceState`, and shows no "Copy view link" button, so your own `?view=` or `?t=` means nothing to it. Turn it on with `mount(element, scene, { address: true })` or `<AstraeusScene scene={scene} address />` (read once, when the viewer is built). With it on the viewer reads the parameters below when it opens, and the "Copy view link" button, which is part of the Developer tools (so it appears only with `developerTools` on as well; `address: true` alone reads the address but has no copy button), writes `view`, `scale`, `up`, `t` and, in a scene with views, `show` into the address (other parameters are kept) and copies the link. Everything the viewer does with the address goes through one file in the engine's source, so this table is complete.

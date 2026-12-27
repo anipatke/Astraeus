@@ -2,7 +2,8 @@
 id: T-536
 title: Prove sliding in a browser and write the guide
 objective: O-116
-status: planned
+status: done
+check_waiver: {task: T-536, reason: 'Owner said "Works well, done and commit (Recommended)" (2026-12-28), told that this task skips its own separate review; the Full Objective Check still covers it.', actor: {role: owner, session: plan-g039-20261228}, recorded_at: '2026-12-27T21:51:04Z'}
 depends_on: [{task: T-538, requires: clear}]
 owner_validation: {required: true}
 planned_by: {role: planner, session: plan-g039-20261228}
@@ -55,8 +56,24 @@ As O-116. No version bump or publishing.
 
 ## Technical Evidence
 
-Pending execution.
+Executor session plan-g039-20261228, 2026-12-28, branch o116-slide-the-view, uncommitted on 00dab588.
+
+Per criterion:
+
+- Scene and browser step: `synthetic-slide` (Sun, Earth, the moving Moon, 400 made-up stars up to 4,000 light-years out) and `slide` (`journey-slide.mjs`), 1280x800 mouse and keys with reduced motion, 390x844 touch with glides. Run alone: exit 0, 47 s, `docs/evidence/browser-steps-20261227T213540Z/`. It covers drags by each button and two fingers (Earth within 2 px of the pointer, a star thousands of light-years away within 3 px), slide and pinch in one gesture, clicks, the browser menu, a name tapped after a slide, turning and zooming, playback, a saved pose, the Copy view link address reopened (within 1 px), Tab, arrows, Home, the button and its fit. Broken on purpose, both red: the menu guard removed, the slide 5% short.
+- README "Sliding the view", pose row and address table; API reference comments; CHANGELOG 0.15.3 (unreleased).
+- Size: 1,875,128 B raw / 539,468 B gzip against 1,868,410 / 537,274 at 0.15.2. Limit raised by the owner to 1,875,500 / 539,900 ("Raise to 539,900 / 1,875,500 (Recommended)"), also in `publicBuild.test.ts`. `npm run check:pack`: pass.
+- Drift notes of T-534, T-535, T-537 and T-538 are reconciled in `.savepoint/Design.md` "Sliding the view (O-116)" and the `recentre` row of `viewer-interface.md` section 2.
+- Owner's try: accepted on `localhost:5490`, 2026-12-28 ("Works well, done and commit (Recommended)"). Real phone: not tried.
+
+Commands: `npm run lint`, `npm run typecheck`, `npm run build`: exit 0. `npm test -- --reporter=default --reporter=junit --outputFile.junit=junit.xml`: 418 files, 6503 passed, 2 skipped. `npm run check:public-build`: exit 0, before the limit change. `npm run check:pack`: exit 0.
+
+Changed: `packages/astraeus-site/src/main.tsx`, `src/synthetic/syntheticSlideScene.ts` (new), `tools/validate/journey-slide.mjs` (new), `driver.mjs`, `browser-steps.mjs`, `public-build-assets.mjs`, `engine-budget.mjs`, `tests/demoAbout.test.ts`, `tests/publicBuild.test.ts`, `tools/gate-limits.json` (`slide` 60 s), `docs/BROWSER_CHECKS.md`, `docs/agents/browser-policy.md`, `docs/architecture/viewer-interface.md`, `.savepoint/Design.md`, engine README and CHANGELOG.
+
+Extra reads: `packages/astraeus-site/src/main.tsx` (how a scene is mounted), `journey-two-viewers.mjs`, `journey-group-labels.mjs` (step pattern), `harness.mjs`, `tools/owner-preview.mjs`.
+
+Limits: Chromium with software drawing only; not Firefox, Safari, a real mouse, a real phone or a screen reader. The headless browser cannot show middle-button scrolling, so that it is stopped is proved by the event only (`slideGestures.test.ts`). The full browser tier and the packed examples were not run (the Full Check's choice).
 
 ## Drift Notes
 
-None yet. Architecture changes are reconciled in the Objective's last Task.
+All reconciled here; none left.
