@@ -291,20 +291,22 @@ describe("clearance of a slid camera", () => {
     expect(clearDistance([0, 0, 0], back, far, [beside])).toBe(far);
   });
 
-  it("I-234: stands outside a drawn ball of a body set that is not the focus, a 1 km one included, with the near plane short of it", () => {
+  it("I-234: stands outside a drawn ball of a body set that is not the focus, whatever its size, with the near plane short of it", () => {
     const R = 6371;
-    const radiiKm = { boulder: R, pebble: 1 };
-    const at = { boulder: [15 * R, 0, 0], pebble: [0, 15 * R, 0] };
+    // From half a kilometre to Earth's size, closely spaced where a small moon's clearance changes rule (3 to 11 km, C-252).
+    const sizesKm = [0.5, 1, 2, 3, 3.2, 3.5, 4.8, 5.97, 6.2, 8.2, 9.5, 10.5, 10.7, 12, 50, 300, 1737, R];
+    const radiiKm = Object.fromEntries(sizesKm.map((km) => [`ball-${km}`, km]));
+    const at = Object.fromEntries(sizesKm.map((km, i) => [`ball-${km}`, [15 * R, 20 * R * i, 0]]));
     const group = createEphemerisGroup({
       id: "swarm",
       center: "earth",
       ephemeris: () =>
         ({
-          positionsKmInto: (_t: number, ids: readonly (keyof typeof at)[], out: Float64Array) =>
+          positionsKmInto: (_t: number, ids: readonly string[], out: Float64Array) =>
             ids.forEach((id, i) => out.set(at[id], 3 * i)),
           loadedFromUtcMs: () => T0,
         }) as unknown as ChebyshevEphemeris,
-      members: ["boulder", "pebble"],
+      members: Object.keys(radiiKm),
       bounds: { startUtcMs: T0, endUtcMs: T0 + 1000 },
       provenance: createProvenance({
         sourceType: "illustrative",
@@ -328,7 +330,7 @@ describe("clearance of a slid camera", () => {
     view.sync(T0, ctx.placement, trueScale, ctx.runtime.resolver);
     const frame = () => stepAndPoseCamera(drawn, T0, placeScene(drawn, T0));
     frame();
-    for (const id of ["boulder", "pebble"] as const) {
+    for (const id of Object.keys(radiiKm)) {
       const ball = view.memberAbsolute(id)!;
       const radius = view.memberRadiusUnits(id)!;
       for (const beside of [0, 0.9, 1.04, 1.5]) {
@@ -354,7 +356,9 @@ describe("clearance of a slid camera", () => {
   it("puts the near plane in front of the closest surface, never past a tenth of the distance", () => {
     expect(slidNear([0, 0, 0], 10, [ball(3)])).toBeCloseTo(0.2, 9);
     expect(slidNear([0, 0, 0], 10, [ball(300)])).toBeCloseTo(1, 9);
-    expect(slidNear([0, 0, 0], 10, [ball(1.001)])).toBe(1e-3);
+    expect(slidNear([0, 0, 0], 10, [ball(1.001)])).toBeCloseTo(0.0005, 9); // the floor gives way before it cuts in
+    expect(slidNear([0, 0, 0], 10, [ball(1.003)])).toBe(1e-3);
+    expect(slidNear([0, 0, 0], 0.004, [])).toBe(1e-3);
   });
 
   it("in a whole frame: at any angle and slide the camera is outside both bodies and cuts neither", () => {

@@ -27,6 +27,10 @@ history:
     kind: rechecked
     check: C-252
     note: 'C-252 recheck at 72784acc (NEEDS WORK): still open. Visible body-set balls now join clearance (6371 km and 1 km pass; hidden and out-of-bounds sets are ignored), so the camera no longer stands inside a ball. However, the new keepOut cap in slideClearance.ts:19-20 (Math.min(..., Math.max(MEMBER_MIN_DISTANCE, 1.6 * radius))) caps keepOut below radius + MIN_NEAR for every sphere of scaled radius 0.0005 to 0.001667 ER (3.19 to 10.62 km at true scale, covering 28 moons in Astraeus''s moon packages including Deimos 6.2 km, Adrastea 8.2 km, Styx 5.2 km, Kerberos 6 km, Ymir 9.5 km). At 6.2 km, gap is 0.000584 ER while camera.near is 0.001000 ER (near plane 2.65 km inside the front surface, clipping 43% of its radius). cameraSlide.test.ts tests only 1 km and 6371 km.'
+  - at: '2026-12-27T23:18:38Z'
+    actor: {role: executor, session: plan-g039-20261228}
+    kind: repair_attempted
+    note: 'After C-252 (the owner had asked for all nine to be fixed): slidNear''s floor gives way to half the open space, so the near plane never cuts into a ball; the keep-out is unchanged, so centred framing and a slide from a member''s closest zoom do not move. cameraSlide.test.ts I-234 now sweeps 18 radii from 0.5 to 6371 km through a real BodySetView at true scale (3.2, 3.5, 4.8, 5.97, 6.2, 8.2, 9.5 and 10.5 km among them), inside and beside each ball; red on 72784acc at 3.2 km, green after. Gates: lint, typecheck, build, npm test (418 files, 6511 passed, 2 skipped), check:pack (engine budget: 1876187 B raw (limit 1876600), 539706 B gzip (limit 540200)), browser step slide (docs/evidence/browser-steps-20261227T231744Z). Not run: the other browser steps, check:engine-alone, check:three-newest, check:public-build.'
 ---
 
 # I-234 — Sliding can put the camera inside a visible body-set member

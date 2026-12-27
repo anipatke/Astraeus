@@ -1,0 +1,4 @@
+tier: steps
+logs: /tmp/astraeus-check-logs-8eT8pH
+slide | scene=synthetic-slide (made-up, true scale, `panning` on): Earth with its Moon, and stars thousands of light-years away, at desktop and phone size: middle, right and two-finger drags carry the object with the pointer, a left drag and the wheel keep the slide, clicks select nothing and open no browser menu, names stay tappable, a saved pose and a copied link give the same picture, the arrow keys, Home and Back to centre | exit=0 | 23:17:45-23:18:38 | 53s | limit 80s | error-lines=0
+total 54s (servers and public build included) | no limit

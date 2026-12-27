@@ -13,8 +13,8 @@ const NEAR_SHARE = 0.1;
 const MIN_NEAR = 1e-3;
 
 /**
- * How near a ball's centre the camera may stand: just outside it, and far enough that the nearest near plane cuts nothing off a small one (a 1 km moon),
- * but never farther than a body-set member's own closest zoom, so a slide that starts there moves nothing.
+ * How near a ball's centre the camera may stand: just outside it, and far enough from a small one (a 1 km moon) that the near plane need not come closer than its floor,
+ * but never farther than a body-set member's own closest zoom, so a slide that starts there moves nothing (between those, `slidNear` brings the plane closer).
  */
 const keepOut = (radius: number): number =>
   Math.min(Math.max(1.05 * radius, radius + 1.2 * MIN_NEAR), Math.max(MEMBER_MIN_DISTANCE, 1.6 * radius));
@@ -48,10 +48,11 @@ export function clearDistance(
   return clear;
 }
 
-/** The near plane of a slid camera: a tenth of the way to the view's centre or to the closest ball's surface, whichever is nearer. */
+/** The near plane of a slid camera: a tenth of the way to the view's centre or to the closest ball's surface, whichever is nearer. Its floor gives way to half the open space, so it never cuts into a ball. */
 export function slidNear(camera: RenderVector, distance: number, balls: readonly SolidBall[]): number {
   let open = distance;
   for (const { at, radius } of balls)
     open = Math.min(open, Math.hypot(at[0] - camera[0], at[1] - camera[1], at[2] - camera[2]) - radius);
-  return Math.max(MIN_NEAR, NEAR_SHARE * open);
+  const floor = open > 0 ? Math.min(MIN_NEAR, open / 2) : MIN_NEAR;
+  return Math.max(floor, NEAR_SHARE * open);
 }

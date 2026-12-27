@@ -6,7 +6,7 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 
 Sliding the view, off by default, from the visible app (O-116).
 
-First download of the packed example (`npm run measure:example`): 1,876,158 bytes raw, 539,694 bytes gzip (+7,748 raw, +2,420 gzip against 0.15.2). The engine limit is 1,876,600 raw and 540,200 gzip.
+First download of the packed example (`npm run measure:example`): 1,876,187 bytes raw, 539,706 bytes gzip (+7,777 raw, +2,432 gzip against 0.15.2). The engine limit is 1,876,600 raw and 540,200 gzip.
 
 - Added (O-116 T-535): `panning: true` (`mount` and `<AstraeusScene>`) lets a visitor slide the view: a middle or right drag on a mouse, a two-finger drag on a touch screen (pinching at the same time still zooms). Left and one-finger drags still turn it, the browser's right-click menu stays closed over the scene, and choosing an object, or tapping the one already in view, eases back to it. Off by default: gestures are then as before.
 - Added (O-116 T-538): with `panning: true`, a "Back to centre" button shows under the bar while the view is slid; it keeps the angle and zoom. The scene is a tab stop: arrow keys slide the view a tenth of its height and Home returns to centre.
