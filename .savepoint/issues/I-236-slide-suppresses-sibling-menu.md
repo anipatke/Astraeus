@@ -9,7 +9,7 @@ source:
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-535]
-checks: [C-251]
+checks: [C-251, C-252]
 guardrail_ids: [API-03]
 severity: medium
 history:
@@ -22,6 +22,11 @@ history:
     actor: {role: executor, session: plan-g039-20261228}
     kind: repair_attempted
     note: 'Owner 2026-12-28: "Fix all nine (Recommended)". A drag''s claim on a menu ends at any new press on the page and reaches only its own viewer; a menu over the host''s page is left alone. Middle-button habits are now also stopped on the scene''s own markers. slideGestures.test.ts I-236 covers a sibling viewer, the host''s page, the viewer''s own panel, and a new press inside the 500 ms. Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
+  - at: '2026-12-27T23:12:14Z'
+    actor: {role: checker, session: recheck-o116-20261228}
+    kind: rechecked
+    check: C-252
+    note: 'C-252 recheck at 72784acc: Proof Needed met. Independent two-root DOM probe confirmed sibling viewer B contextmenu defaultPrevented stayed false before, +171 ms after A release (with and without pointerdown on B) and later; host page stayed false; A''s own panel release was true and new press on A''s panel was false; middle mousedown/auxclick stopped on A''s canvas and sibling marker inside scene and untouched on A''s panel, B and host page; detach restored all. Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
 ---
 
 # I-236 — One viewer cancels a second viewer’s context menu

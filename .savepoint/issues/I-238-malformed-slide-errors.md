@@ -9,7 +9,7 @@ source:
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-537]
-checks: [C-251]
+checks: [C-251, C-252]
 guardrail_ids: [API-04, API-05]
 severity: low
 history:
@@ -22,6 +22,11 @@ history:
     actor: {role: executor, session: plan-g039-20261228}
     kind: repair_attempted
     note: 'Owner 2026-12-28: "Fix all nine (Recommended)". The offset''s error text never serialises the value, and the React camera key falls back when a target has no text. slidPose.test.ts and hostCameraDom.test.ts I-238 cover a BigInt, a loop, a symbol and a bare object through setStartView, the handle and the React prop, with a good pose accepted after. Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
+  - at: '2026-12-27T23:12:14Z'
+    actor: {role: checker, session: recheck-o116-20261228}
+    kind: rechecked
+    check: C-252
+    note: 'C-252 recheck at 72784acc: Proof Needed met. Independent DOM/Node probe verified [0,0,1n], circular array, [0,0,Symbol], [0,0,Object.create(null)], 1n, Symbol, Object.create(null), sparse [0,,2] and [MAX_VALUE,MAX_VALUE,0] all return SceneError bad-camera naming offsetEarthRadii through setStartView, handle.setCamera and React <AstraeusScene camera>, with a valid pose accepted immediately after each. Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
 ---
 
 # I-238 — Some malformed offsets escape the camera error contract

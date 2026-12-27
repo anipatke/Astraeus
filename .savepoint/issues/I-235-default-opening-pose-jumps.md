@@ -9,7 +9,7 @@ source:
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-534, T-537]
-checks: [C-251]
+checks: [C-251, C-252]
 guardrail_ids: [TEST-01]
 severity: medium
 history:
@@ -22,6 +22,11 @@ history:
     actor: {role: executor, session: plan-g039-20261228}
     kind: repair_attempted
     note: 'Owner 2026-12-28: "Fix all nine (Recommended)". The first-frame transition reset is removed; a request made before the first frame glides as in 0.15.2. slidPose.test.ts I-235 checks the first frame''s target against that glide''s own formula. Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
+  - at: '2026-12-27T23:12:14Z'
+    actor: {role: checker, session: recheck-o116-20261228}
+    kind: rechecked
+    check: C-252
+    note: 'C-252 recheck at 72784acc: Proof Needed met. stepCameraTarget now matches c3b84e8d byte-for-byte; independent true-scale frame-1 probe on an early plain Moon pose matched 0.15.2 ([1.740748, 1.932945, -3.495009], offCentre false), and an explicit slid startView still landed on frame 1 with transition [0,0,0]. Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
 ---
 
 # I-235 — An early orbit pose jumps to its focus with panning off

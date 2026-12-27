@@ -9,7 +9,7 @@ source:
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-534, T-537]
-checks: [C-251]
+checks: [C-251, C-252]
 guardrail_ids: [TEST-01]
 severity: medium
 history:
@@ -22,6 +22,11 @@ history:
     actor: {role: executor, session: plan-g039-20261228}
     kind: repair_attempted
     note: 'Owner 2026-12-28: "Fix all nine (Recommended)". Owner decision (Objective, Decision 7): a pose or link past the slide limit opens exactly as saved; the limit is the visitor''s own. The clamp in stepCameraTarget is gone. slidPose.test.ts I-233 replays the reported case (reach 20, true scale, ten days). A held view that is not slid still reads without an offset, as in 0.15.2. Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
+  - at: '2026-12-27T23:12:14Z'
+    actor: {role: checker, session: recheck-o116-20261228}
+    kind: rechecked
+    check: C-252
+    note: 'C-252 recheck at 72784acc against Owner Decision 7: Proof Needed met. Independent true-scale probe (reach 20, Moon at 12 with [1,0,0], held 10 days) read 112.300 ER and reopened to within 0.000033 ER by both link and setCamera; visitor slide from that over-reach view could not push further out (112.300 ER) and could bring it in (106.202 ER); an unslid held view still had no offsetEarthRadii. Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
 ---
 
 # I-233 — A held slide stops round-tripping as its focus moves away

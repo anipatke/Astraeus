@@ -9,7 +9,7 @@ source:
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-538, T-536]
-checks: [C-251]
+checks: [C-251, C-252]
 guardrail_ids: [TEST-01]
 severity: medium
 history:
@@ -22,6 +22,11 @@ history:
     actor: {role: executor, session: plan-g039-20261228}
     kind: repair_attempted
     note: 'Owner 2026-12-28: "Fix all nine (Recommended)". At 960 px and narrower (wide layout) the button has a row of its own under the bar. journey-slide.mjs checks real rectangles at 701, 760, 900, 961 and 1280 px with two, one and no side panels; red with the old areas.css at 701 px (both panels overlapped). Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
+  - at: '2026-12-27T23:12:14Z'
+    actor: {role: checker, session: recheck-o116-20261228}
+    kind: rechecked
+    check: C-252
+    note: 'C-252 recheck at 72784acc: Proof Needed met. areas.css gives recentre its own row at @container astraeus-viewer (max-width: 960px) (with and without tile), leaving >= 201 px in column 2 at >= 961 px. The fresh Chromium browser run (docs/evidence/browser-quick-20261227T230438Z, slide exit 0, 48 s) verified real rectangles at 701, 760, 900, 961 and 1280 px across two, one and zero open side panels (all insideWindow, topmost, overlaps []). Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
 ---
 
 # I-237 — Back to centre runs underneath open side panels

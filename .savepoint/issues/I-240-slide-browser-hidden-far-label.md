@@ -9,7 +9,7 @@ source:
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-536]
-checks: [C-251]
+checks: [C-251, C-252]
 guardrail_ids: [TEST-01]
 severity: medium
 history:
@@ -22,6 +22,11 @@ history:
     actor: {role: executor, session: plan-g039-20261228}
     kind: repair_attempted
     note: 'Owner 2026-12-28: "Fix all nine (Recommended)". journey-slide.mjs waits for the far star''s name to show (15 s, then fails by name) before it waits for it to stand still. The phone''s far drag, tap and return ran in both runs on the repaired tree. The delayed case was not forced in a browser. Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
+  - at: '2026-12-27T23:12:14Z'
+    actor: {role: checker, session: recheck-o116-20261228}
+    kind: rechecked
+    check: C-252
+    note: 'C-252 recheck at 72784acc: Proof Needed met. Independent deterministic driver probe confirmed 4 nulls then visible [180,420] waits and settles on [180,420], persistently null fails with a named timeout, and flapping-to-null fails the non-null check. The fresh Chromium diff-selected browser run (docs/evidence/browser-quick-20261227T230438Z) passed all 13 steps (slide exit 0, 48 s, desktop + phone far-star drag, tap and return). Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
 ---
 
 # I-240 — The phone slide check can finish waiting before the far label appears

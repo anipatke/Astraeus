@@ -9,7 +9,7 @@ source:
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-534]
-checks: [C-251]
+checks: [C-251, C-252]
 guardrail_ids: [ARCH-03, TEST-01]
 severity: high
 history:
@@ -22,6 +22,11 @@ history:
     actor: {role: executor, session: plan-g039-20261228}
     kind: repair_attempted
     note: 'Owner 2026-12-28: "Fix all nine (Recommended)". Every ball of every shown, drawn body set joins the clearance (BodySetView.solidBalls), and the keep-out leaves room for the nearest near plane round a 1 km ball. cameraSlide.test.ts I-234 uses a real BodySetView at true scale, radii 6371 km and 1 km, inside and beside, near plane included, and a hidden set. Red on 0436475c source, green after. Gates on the repaired tree: lint, typecheck, npm test (418 files, 6511 passed, 2 skipped), check:pack (1,876,158 / 539,694; limits raised by the owner to 1,876,600 / 540,200); build and check:public-build before the limit numbers changed; browser steps slide, views, look-out and two-viewers, docs/evidence/browser-steps-20261227T221910Z. Not run: the full tier, a real phone, Firefox, Safari.'
+  - at: '2026-12-27T23:12:14Z'
+    actor: {role: checker, session: recheck-o116-20261228}
+    kind: rechecked
+    check: C-252
+    note: 'C-252 recheck at 72784acc (NEEDS WORK): still open. Visible body-set balls now join clearance (6371 km and 1 km pass; hidden and out-of-bounds sets are ignored), so the camera no longer stands inside a ball. However, the new keepOut cap in slideClearance.ts:19-20 (Math.min(..., Math.max(MEMBER_MIN_DISTANCE, 1.6 * radius))) caps keepOut below radius + MIN_NEAR for every sphere of scaled radius 0.0005 to 0.001667 ER (3.19 to 10.62 km at true scale, covering 28 moons in Astraeus''s moon packages including Deimos 6.2 km, Adrastea 8.2 km, Styx 5.2 km, Kerberos 6 km, Ymir 9.5 km). At 6.2 km, gap is 0.000584 ER while camera.near is 0.001000 ER (near plane 2.65 km inside the front surface, clipping 43% of its radius). cameraSlide.test.ts tests only 1 km and 6371 km.'
 ---
 
 # I-234 — Sliding can put the camera inside a visible body-set member
@@ -41,3 +46,16 @@ packages/astraeus/src/app/sceneFrame.ts:332 asks for a body-set radius only for 
 ## Proof Needed
 
 Exercise the projection stage with a visible member other than the focus, beside and inside its radius, and check near plane and camera position. cameraSlide.test.ts sweeps ordinary Earth and Moon spheres.
+
+## Re-check C-252 (remaining evidence)
+
+Visible body-set members now join clearance through `BodySetView.solidBalls()`, and hidden or out-of-bounds (`!drawn`) sets are ignored. At 1 km (`gap = 0.001200 > near = 0.001000`) and 6371 km (`gap = 0.050000 > near = 0.005000`) both camera position and near plane pass.
+
+However, the new `keepOut` cap at `packages/astraeus/src/app/slideClearance.ts:19-20` — `Math.min(Math.max(1.05 * radius, radius + 1.2 * MIN_NEAR), Math.max(MEMBER_MIN_DISTANCE, 1.6 * radius))` — drops below `radius + MIN_NEAR` for every ball with scaled radius in `(0.0005, 0.001667)` ER (`3.19 km` to `10.62 km` at true scale), which includes 28 moons across Astraeus's moon packages (Mars: Deimos 6.2 km; Pluto: Styx 5.2 km, Kerberos 6 km; Jupiter: 5 moons incl. Adrastea 8.2 km, Callirrhoe 4.8 km; Saturn: 14 moons incl. Ymir 9.5 km; Uranus: 6 moons incl. Ferdinand 10.5 km).
+
+Reproduction (same true-scale `BodySetView` setup, Earth focused, az 90°, el 0°, dist 12, member at EQJ `[15 * 6371, 0, 0]` km, camera slid onto the member):
+- Expected (`O-116-SC5`, `T-534` DW3, I-234): camera outside the ball (`gap > 0`) and `camera.near < gap` so the near plane does not clip the sphere's front surface.
+- Actual: `3.5 km` (`gap 0.000951 < near 0.001000`), `4.8 km` (`0.000747 < 0.001000`), `6.2 km` (`0.000584 < 0.001000`, near plane 2.65 km / 43% of radius inside the ball), `8.2 km` (`0.000772 < 0.001000`), `9.5 km` (`0.000895 < 0.001000`), `10.5 km` (`0.000989 < 0.001000`).
+- Test gap: `packages/astraeus/tests/cameraSlide.test.ts:296` tests only `6371 km` and `1 km`, leaving the capped intermediate range uncovered.
+
+Remaining Proof Needed: keep `camera.near < gap` across the full radius range (including 3.2–10.6 km moons such as 6.2 km at true scale) without breaking centred framing or sliding from a focused member, and cover that intermediate radius in `cameraSlide.test.ts`.
