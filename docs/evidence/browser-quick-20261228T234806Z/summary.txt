@@ -1,0 +1,12 @@
+tier: quick
+logs: /tmp/astraeus-check-logs-45mNoT
+smoke | scene=every public page and demo view except the made-up journey and the made-up belt, desktop and phone | exit=0 | 23:48:09-23:48:49 | 39s | limit 65s | error-lines=0
+orbit-lines | scene=synthetic-belt (made-up, true scale) with the camera on Earth and time playing, desktop and phone: Earth's centre stays within 2 px of its orbit line at close zoom (O-099) | exit=0 | 23:48:49-23:49:44 | 55s | limit 60s | error-lines=0
+synthetic-journey | scene=the made-up 1977-to-170-AU journey, desktop and phone side by side: moons, Saturn's orbit line, the phone near-Saturn sequence | exit=0 | 23:49:44-23:50:58 | 75s | limit 115s | error-lines=0
+smoke-public-showers | scene=showers views on the scratch public build, desktop size: stream dots drawn for each shipped stream file | exit=0 | 23:50:58-23:51:01 | 3s | limit 15s | error-lines=0
+planets-phone | scene=planets on a phone: switch planet, focus Io, open a place card | exit=0 | 23:51:01-23:51:09 | 8s | limit 20s | error-lines=0
+meteor-shower | scene=showers (Perseids): play, seek, open a story panel | exit=0 | 23:51:09-23:51:26 | 17s | limit 30s | error-lines=0
+views | scene=synthetic-views (made-up, two probes, three views) at desktop and phone size: the view buttons fit and clear their neighbours, a visitor switch and a host setView move each probe's drawn line, and the camera rules (follow moves Earth on screen, stay holds it still) | exit=0 | 23:51:26-23:51:44 | 17s | limit 30s | error-lines=0
+look-out | scene=synthetic-lookout (made-up, Sun, Earth and Mars): opens looking out from Earth, the menu offers Look out from Earth and Mars clear of the controls, Focus returns; two made-up sky figures, an outline and four switches, the site trace control (Stay, Fade and Stay-then-Hide, each waiting for the `sky-trace:<id>` line set in `data-sky-lines` to appear and go), labels do not overlap; desktop and phone size | exit=0 | 23:51:44-23:52:54 | 71s | limit 100s | error-lines=0
+slide | scene=synthetic-slide (made-up, true scale, `panning` on): Earth with its Moon, and stars thousands of light-years away, at desktop and phone size: middle, right and two-finger drags carry the object with the pointer, a left drag and the wheel keep the slide, clicks select nothing and open no browser menu, names stay tappable, a saved pose and a copied link give the same picture, the arrow keys, Home and Back to centre | exit=0 | 23:52:54-23:53:39 | 45s | limit 80s | error-lines=0
+total 333s (servers and public build included) | limit 595s

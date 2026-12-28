@@ -20,20 +20,31 @@ export function addZoom(
   factor: number,
   clamp: (value: number) => number,
 ): ZoomGlide | null {
-  const remaining = Math.log(clamp(from * Math.exp(glide?.remaining ?? 0) * factor) / from);
-  return remaining === 0 ? null : { remaining, speed: glide?.speed ?? 0 };
+  const wanted = from * Math.exp(glide?.remaining ?? 0) * factor;
+  const end = clamp(wanted);
+  const remaining = Math.log(end / from);
+  let speed = glide?.speed ?? 0;
+  // An end held at a limit may not be passed: no faster than a glide that stops there.
+  if (end !== wanted) {
+    const most = GLIDE_RATE_PER_S * remaining;
+    speed = end < wanted ? Math.min(speed, most) : Math.max(speed, most);
+  }
+  return remaining === 0 && speed === 0 ? null : { remaining, speed };
 }
 
 /**
  * Moves the glide on by one frame and returns the factor to zoom by now; nothing remains once it has landed. A critically damped spring, solved exactly so the path
- * does not depend on the frame rate: it starts and stops softly and never passes its end. `atOnce` (reduced motion, a pinch) lands in this step.
+ * does not depend on the frame rate: it starts and stops softly. Wheel clicks that take back most of a fast glide let it run a little past its end and ease back, rather than stop dead (I-242).
+ * `atOnce` (reduced motion, a pinch) lands in this step.
  */
 export function stepZoom(glide: ZoomGlide, deltaSeconds: number, atOnce: boolean): number {
   const before = glide.remaining;
   const decay = Math.exp(-GLIDE_RATE_PER_S * deltaSeconds);
   const pull = GLIDE_RATE_PER_S * before - glide.speed;
   const after = (before + pull * deltaSeconds) * decay;
-  glide.remaining = atOnce || Math.abs(after) < LANDED || after * before < 0 ? 0 : after;
   glide.speed = (glide.speed + GLIDE_RATE_PER_S * pull * deltaSeconds) * decay;
+  // Slow as well as close: a glide crossing its end at speed has not landed.
+  const landed = Math.abs(after) < LANDED && Math.abs(glide.speed) < LANDED * GLIDE_RATE_PER_S;
+  glide.remaining = atOnce || landed ? 0 : after;
   return Math.exp(before - glide.remaining);
 }

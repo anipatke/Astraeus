@@ -5,6 +5,7 @@ import {
   attachOrbitGestures,
   cancelCameraTransition,
   createOrbitCameraState,
+  limitDistance,
   resolveCamera,
   type OrbitCameraState,
 } from "../src/app/CameraController";
@@ -116,6 +117,70 @@ describe("attachOrbitGestures", () => {
     expect(Math.max(...steps)).toBeLessThan(0.144 / 4);
     const changes = steps.slice(1).map((step, i) => Math.abs(step - steps[i]));
     expect(Math.max(steps[0], ...changes)).toBeLessThan(0.144 / 25);
+  });
+
+  it.each([false, true])(
+    "clicks that take back most of a fast glide ease it to rest, never stop it dead (looking out: %s)",
+    (looking) => {
+      const fps = 1000;
+      for (const [clicks, back, pause] of [
+        [3, 1, 120],
+        [4, 1, 120],
+        [5, 2, 60],
+        [6, 2, 70],
+        [8, 1, 100],
+      ]) {
+        const state = createOrbitCameraState(16, "earth");
+        if (looking) state.lookOut = { fovDeg: 30 };
+        const detach = attachOrbitGestures(element, state, () => ({ min: 2, max: 1000 }));
+        const zoom = () => state.lookOut?.fovDeg ?? state.distance;
+        const seen = [zoom()];
+        const frames = (ms: number) => {
+          for (let i = 0; i < ms; i += 1) {
+            run(state, 1 / fps, fps);
+            seen.push(zoom());
+          }
+        };
+        for (let i = 0; i < clicks; i += 1) {
+          turnWheel(120);
+          frames(i < clicks - 1 ? 30 : pause);
+        }
+        for (let i = 0; i < back; i += 1) {
+          turnWheel(-120);
+          frames(30);
+        }
+        frames(2000);
+        detach();
+        const name = `${clicks} clicks, ${back} back after ${pause} ms`;
+        expect(Math.log(seen[seen.length - 1] / seen[0]), name).toBeCloseTo((clicks - back) * 0.144, 9);
+        expect(state.zoomGlide, name).toBeNull();
+        // In log units per second. A frame this short changes a smooth glide's speed by a few hundredths; a dead stop by about 1.
+        const speeds = seen.slice(1).map((value, i) => Math.log(value / seen[i]) * fps);
+        expect(Math.max(...speeds.slice(1).map((v, i) => Math.abs(v - speeds[i]))), name).toBeLessThan(0.2);
+      }
+    },
+  );
+
+  it("a limit that closes in on a fast glide is never passed, at either end", () => {
+    for (const [turn, closing] of [
+      [120, { min: 2, max: 20 }],
+      [-120, { min: 13, max: 1000 }],
+    ] as const) {
+      const state = createOrbitCameraState(16, "earth");
+      const detach = attachOrbitGestures(element, state, () => ({ min: 2, max: 1000 }));
+      for (let i = 0; i < 5; i += 1) turnWheel(turn);
+      run(state, 0.05);
+      const seen: number[] = [];
+      for (let i = 0; i < 120; i += 1) {
+        limitDistance(state, closing);
+        seen.push(...run(state, 1 / 60));
+      }
+      detach();
+      expect(Math.max(...seen)).toBeLessThanOrEqual(closing.max * (1 + 1e-9));
+      expect(Math.min(...seen)).toBeGreaterThanOrEqual(closing.min * (1 - 1e-9));
+      expect(state.distance).toBeCloseTo(turn > 0 ? closing.max : closing.min, 6);
+      expect(state.zoomGlide).toBeNull();
+    }
   });
 
   it("the glide takes the same path at any frame rate, and lands in one frame under reduced motion", () => {

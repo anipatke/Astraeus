@@ -74,6 +74,10 @@ Files changed: the Context Files, plus `packages/astraeus/tests/sceneFrame.test.
 
 Limits: headless Chromium with software drawing only. Not run: a real mouse or trackpad, a phone, Firefox, Safari, the full browser tier.
 
+### Repair of I-242 after C-254
+
+Executor session check-o117-c254-20261229 (also the C-254 checker), uncommitted on a193fae0. Condition 1: `cameraAndNamesDom.test.ts` "clicks that take back most of a fast glide ..." (orbit and looking out), red on a193fae0. Condition 2: "a limit that closes in on a fast glide ...". Condition 7: 1,877,112 raw / 540,005 gzip, inside the limit. Gates, browser run `docs/evidence/browser-quick-20261228T234806Z` and limits: I-242 history. Changed: `zoomGlide.ts`, that test file, CHANGELOG, Design "Wheel zoom (O-117)". The owner's earlier acceptance of the feel predates the small ease back. Owner validation of the repaired zoom, 2026-12-29: "tried it, feels smooth, commit this". Device and browser not stated. The Full Objective re-check is still to run, in a fresh session.
+
 ## Drift Notes
 
 Reflected in `.savepoint/Design.md` "Wheel zoom (O-117)".

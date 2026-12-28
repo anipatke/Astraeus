@@ -6,9 +6,9 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 
 Smooth wheel zoom (O-117). Every `astraeus-data*` package keeps its `astraeus` peer `>=0.15.0 <0.16.0`.
 
-First download of the packed example (`npm run measure:example`): 1,877,012 bytes raw, 539,968 bytes gzip (+825 raw, +262 gzip against 0.15.3). The engine limit is 1,877,500 raw and 540,500 gzip.
+First download of the packed example (`npm run measure:example`): 1,877,112 bytes raw, 540,005 bytes gzip (+925 raw, +299 gzip against 0.15.3). The engine limit is 1,877,500 raw and 540,500 gzip.
 
-- Changed (O-117 T-539, I-241): the mouse wheel (and a trackpad's scroll or pinch) zooms in a smooth glide instead of a jump per click, orbiting and looking out alike. Clicks made during the glide add up, and the total zoom per click is as before. A pinch on a touch screen still follows the fingers, and a visitor who asks for reduced motion still gets the zoom at once. No option to set and no public name changes; `handle.camera` read during the glide is the view of that moment.
+- Changed (O-117 T-539, I-241): the mouse wheel (and a trackpad's scroll or pinch) zooms in a smooth glide instead of a jump per click, orbiting and looking out alike. Clicks made during the glide add up, and the total zoom per click is as before. Clicks that take back most of a fast zoom let it run slightly past its end and ease back, rather than stop dead (I-242). A pinch on a touch screen still follows the fingers, and a visitor who asks for reduced motion still gets the zoom at once. No option to set and no public name changes; `handle.camera` read during the glide is the view of that moment.
 
 ### Breaking changes in 0.15.4
 

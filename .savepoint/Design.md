@@ -65,7 +65,7 @@ The orbit camera may rest off its object. `OrbitCameraState.pan` is a lasting of
 
 ### Wheel zoom (O-117)
 
-A wheel turn, which is also how a trackpad's scroll and pinch arrive, adds to `OrbitCameraState.zoomGlide`: the natural-log factor still to zoom by and its speed, of the distance or, looking out, of the field of view. `resolveCamera` steps it as a critically damped spring solved exactly (`app/zoomGlide.ts`), so the path does not depend on the frame rate or the scale; reduced motion lands at once. `targetDistance` follows it, so it never pulls against a scripted framing. Turning, sliding, follow, hold and recentre leave it running; a new framing, entering or leaving look-out and a touch pinch, which stays direct, end it. It has no public option (owner, 2026-12-29).
+A wheel turn, which is also how a trackpad's scroll and pinch arrive, adds to `OrbitCameraState.zoomGlide`: the natural-log factor still to zoom by and its speed, of the distance or, looking out, of the field of view. `resolveCamera` steps it as a critically damped spring solved exactly (`app/zoomGlide.ts`), so the path does not depend on the frame rate or the scale; reduced motion lands at once. When clicks take back most of a fast glide it runs a little past its end and eases back instead of stopping dead (I-242); an end held at a zoom limit is never passed. `targetDistance` follows it, so it never pulls against a scripted framing. Turning, sliding, follow, hold and recentre leave it running; a new framing, entering or leaving look-out and a touch pinch, which stays direct, end it. It has no public option (owner, 2026-12-29).
 
 ### Paths across the solar system
 
