@@ -2,7 +2,7 @@
 import type { BodyCatalogue } from "../assets/catalogue";
 import type { BodyId } from "../core/body";
 import {
-  clampDistance,
+  limitDistance,
   switchFocus,
   type CameraRequest,
   type LookOutRequest,
@@ -96,6 +96,7 @@ function applyStartView(camState: OrbitCameraState, view: StartView): void {
   camState.azimuth = camState.targetAzimuth = (view.azimuthDeg * Math.PI) / 180;
   camState.elevation = camState.targetElevation = (view.elevationDeg * Math.PI) / 180;
   camState.distance = camState.targetDistance = view.distance;
+  camState.zoomGlide = null;
 }
 
 /**
@@ -200,6 +201,7 @@ function applyLookOut(input: CameraStepInput, request: LookOutRequest): void {
   const direction = lookDirectionOf(input, request);
   const angles = direction === null ? null : orbitAnglesFor(direction, viewUp);
   if (angles === null && !keep) return;
+  camState.zoomGlide = null;
   camState.focus = request.body;
   camState.fixedPoint = null;
   camState.pan.fill(0);
@@ -228,6 +230,7 @@ function applyLookOut(input: CameraStepInput, request: LookOutRequest): void {
 function leaveLookOut(camState: OrbitCameraState): void {
   if (camState.lookOut === null) return;
   camState.lookOut = null;
+  camState.zoomGlide = null; // it was of the field of view
   camState.targetFovDeg = null;
   for (let i = 0; i < 3; i += 1) camState.targetAbsolute[i] = camState.cameraAbsolute[i];
 }
@@ -250,6 +253,7 @@ function applyCameraRequest(input: CameraStepInput, request: CameraRequest): voi
     camState.transition.fill(0);
     return;
   }
+  if (request.kind !== "follow") camState.zoomGlide = null; // a new distance is coming
   if (request.kind === "pose") {
     // The pose's offset is relative to its object, so the camera follows that object (also while it moves) and eases to the read angles and distance.
     const { view } = request;
@@ -303,7 +307,6 @@ export function stepCameraTarget(input: CameraStepInput): string {
   keepViewOnUpChange(camState, previousUp, viewUp);
   const focusBody = targets.bodyIdFor(camState.focus) ?? camState.focus;
   const limits = focusLimits(focusBody, frame, targets.policy, reach);
-  camState.distance = clampDistance(camState.distance, limits);
-  camState.targetDistance = clampDistance(camState.targetDistance, limits);
+  limitDistance(camState, limits);
   return focusBody;
 }

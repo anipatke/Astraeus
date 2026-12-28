@@ -4,7 +4,7 @@ import { Group } from "three";
 import { SimulationClock } from "../src/core/clock";
 import { readableScale, trueScale } from "../src/presentation/scalePolicy";
 import type { BodyId } from "../src/core/body";
-import { createOrbitCameraState } from "../src/app/CameraController";
+import { createOrbitCameraState, resolveCamera } from "../src/app/CameraController";
 import type { SceneControls, SceneRuntime } from "../src/app/AstraeusScene";
 import {
   applyViewVisibility,
@@ -533,6 +533,22 @@ describe("draw this frame? (stage 8)", () => {
     for (let i = 0; i < 10; i += 1) expect(decideDraw(ctx, ctx.runtime.clock.now())).toBe(true);
     ctx.orbit.distance = ctx.orbit.targetDistance;
     expect(settle(ctx)).toBeGreaterThanOrEqual(IDLE_GRACE_FRAMES - 1);
+  });
+
+  it("paused, a wheel zoom draws until it lands, then the scene rests", () => {
+    const { ctx } = makeContext();
+    settle(ctx);
+    ctx.orbit.zoomGlide = { remaining: 0.144, speed: 0 };
+    let gliding = 0;
+    while (ctx.orbit.zoomGlide !== null && gliding < 200) {
+      resolveCamera(ctx.orbit, [0, 0, 0], ctx.origin, 1 / 60, 1e9);
+      expect(decideDraw(ctx, ctx.runtime.clock.now())).toBe(true);
+      gliding += 1;
+    }
+    expect(gliding).toBeGreaterThan(15);
+    expect(gliding).toBeLessThan(120);
+    expect(settle(ctx)).toBeLessThanOrEqual(IDLE_GRACE_FRAMES + 1);
+    expect(decideDraw(ctx, ctx.runtime.clock.now())).toBe(false);
   });
 
   it("a moved camera pose draws; a sub-pixel nudge does not", () => {

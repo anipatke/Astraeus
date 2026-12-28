@@ -7,10 +7,11 @@ import type { RenderVector } from "./renderCoordinates";
 import { TapTracker, type PickPointer } from "./scenePicking";
 import { EQUATORIAL_UP, orbitBasis } from "./viewUp";
 import { CAMERA_FOV_DEG } from "./sceneFraming";
-import { directionAt, LOOK_OUT_NEAR, panLookOut, zoomLookOut, type LookOutState } from "./lookOut";
+import { clampFov, directionAt, LOOK_OUT_NEAR, panLookOut, zoomLookOut, type LookOutState } from "./lookOut";
 import type { StartView } from "./viewLink";
 import { easeSlideTo, NO_SLIDE, slideLength, slideView } from "./cameraSlide";
 import { clearDistance, slidNear, type SolidBall } from "./slideClearance";
+import { addZoom, stepZoom, type ZoomGlide } from "./zoomGlide";
 
 /** The id of a catalogued body, or of any tracked trajectory body, group or path. */
 export type FocusId = string;
@@ -62,6 +63,8 @@ export interface OrbitCameraState {
   lookOut: LookOutState | null;
   /** A look-out field of view the camera is easing toward; null when none is pending (a visitor's zoom clears it). */
   targetFovDeg: number | null;
+  /** The wheel zoom still running, of the distance or, looking out, of the field of view; null when none is. Turning or sliding the view leaves it running; a new framing ends it. */
+  zoomGlide: ZoomGlide | null;
   /** Scaled absolute camera/target positions (Float64, render axes) for the latest frame. */
   cameraAbsolute: [number, number, number];
   targetAbsolute: [number, number, number];
@@ -83,6 +86,7 @@ export function createOrbitCameraState(distance: number, focus: FocusId): OrbitC
     transition: [0, 0, 0],
     lookOut: null,
     targetFovDeg: null,
+    zoomGlide: null,
     cameraAbsolute: [0, 0, 0],
     targetAbsolute: [0, 0, 0],
   };
@@ -163,7 +167,7 @@ export function attachOrbitGestures(
       slideBy(now.x - middle.x, now.y - middle.y);
       const spread = pointerSpread(pointers);
       if (pinchDistance !== null) {
-        zoomBy(state, Math.exp(-(spread - pinchDistance) * PINCH_SENSITIVITY), getLimits());
+        zoomBy(state, Math.exp(-(spread - pinchDistance) * PINCH_SENSITIVITY), getLimits(), false);
       }
       pinchDistance = spread;
       return;
@@ -200,7 +204,7 @@ export function attachOrbitGestures(
 
   const onWheel = (event: WheelEvent) => {
     event.preventDefault();
-    zoomBy(state, Math.exp(event.deltaY * WHEEL_SENSITIVITY), getLimits());
+    zoomBy(state, Math.exp(event.deltaY * WHEEL_SENSITIVITY), getLimits(), true);
   };
 
   element.addEventListener("pointerdown", onPointerDown);
@@ -217,16 +221,43 @@ export function attachOrbitGestures(
   };
 }
 
-/** A wheel or pinch step: the distance in orbit, the field of view while looking out. */
-function zoomBy(state: OrbitCameraState, factor: number, limits: DistanceLimits): void {
-  if (state.lookOut !== null) {
-    state.targetFovDeg = null;
-    zoomLookOut(state.lookOut, factor);
-  } else state.distance = clampDistance(state.distance * factor, limits);
+/**
+ * A wheel or pinch step: the distance in orbit, the field of view while looking out. A wheel turn glides there over the next frames (`resolveCamera`), adding to a glide still running;
+ * a pinch ends that glide and zooms at once, so the picture stays under the fingers.
+ */
+function zoomBy(state: OrbitCameraState, factor: number, limits: DistanceLimits, glides: boolean): void {
+  if (!glides) state.zoomGlide = null;
+  aimZoom(state, factor, limits);
+  if (state.lookOut !== null) state.targetFovDeg = null;
+  if (!glides) stepZoomGlide(state, 0, true);
   cancelCameraTransition(state);
 }
 
-/** Stops any scripted framing while keeping the viewer's current manual pose. */
+/** Adds `factor` to the zoom still to come, kept within `limits` or, looking out, the field of view's own range. */
+function aimZoom(state: OrbitCameraState, factor: number, limits: DistanceLimits): void {
+  state.zoomGlide =
+    state.lookOut !== null
+      ? addZoom(state.zoomGlide, state.lookOut.fovDeg, factor, clampFov)
+      : addZoom(state.zoomGlide, state.distance, factor, (distance) => clampDistance(distance, limits));
+}
+
+/** One frame of the zoom glide; the distance tween rests on it meanwhile. */
+function stepZoomGlide(state: OrbitCameraState, deltaSeconds: number, atOnce: boolean): void {
+  if (state.zoomGlide === null) return;
+  const factor = stepZoom(state.zoomGlide, deltaSeconds, atOnce);
+  if (state.zoomGlide.remaining === 0) state.zoomGlide = null;
+  if (state.lookOut !== null) zoomLookOut(state.lookOut, factor);
+  else state.targetDistance = state.distance *= factor;
+}
+
+/** Keeps the camera, its distance tween and a running zoom glide within `limits`. */
+export function limitDistance(state: OrbitCameraState, limits: DistanceLimits): void {
+  state.distance = clampDistance(state.distance, limits);
+  state.targetDistance = clampDistance(state.targetDistance, limits);
+  if (state.zoomGlide !== null) aimZoom(state, 1, limits);
+}
+
+/** Stops any scripted framing while keeping the viewer's current manual pose; the viewer's own zoom glide runs on. */
 export function cancelCameraTransition(state: OrbitCameraState): void {
   state.transition.fill(0);
   state.targetDistance = state.distance;
@@ -268,7 +299,7 @@ export function switchFocus(
  * and rebases the floating origin when the target drifts away from it, so bodies and camera
  * always use the same origin within a frame. Scientific state is never read or written here.
  * A camera that is off its focus stays clear of `balls`.
- * With `reducedMotion` the distance, angles and focus tween land on their targets in one frame.
+ * With `reducedMotion` the distance, angles, wheel zoom and focus tween land on their targets in one frame.
  */
 export function resolveCamera(
   state: OrbitCameraState,
@@ -283,6 +314,7 @@ export function resolveCamera(
   // Reduced motion: every eased move arrives within this frame (decay 0, blend 1).
   const decay = reducedMotion ? 0 : Math.exp(-TRANSITION_RATE_PER_S * deltaSeconds);
   const blend = 1 - decay;
+  stepZoomGlide(state, deltaSeconds, reducedMotion);
   state.distance += (state.targetDistance - state.distance) * blend;
   if (Math.abs(state.targetDistance - state.distance) < 1e-9) state.distance = state.targetDistance;
   state.azimuth += shortestAngleDelta(state.azimuth, state.targetAzimuth) * blend;

@@ -757,6 +757,7 @@ export function shouldDrawFrame(inputs: DrawInputs): boolean {
 export function cameraSettled(orbit: OrbitCameraState): boolean {
   const turn = Math.atan2(Math.sin(orbit.targetAzimuth - orbit.azimuth), Math.cos(orbit.targetAzimuth - orbit.azimuth));
   return (
+    orbit.zoomGlide === null &&
     Math.abs(orbit.targetDistance - orbit.distance) <= POSE_TOLERANCE * Math.max(1, orbit.distance) &&
     Math.abs(orbit.targetElevation - orbit.elevation) <= POSE_TOLERANCE &&
     Math.abs(turn) <= POSE_TOLERANCE &&

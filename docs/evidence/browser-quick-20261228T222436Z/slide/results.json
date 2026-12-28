@@ -1,0 +1,31 @@
+{
+  "name": "journey-slide",
+  "at": "2026-12-28T22:29:11.884Z",
+  "ok": true,
+  "results": [
+    {
+      "viewport": "desktop",
+      "result": {
+        "button": {
+          "insideWindow": true,
+          "topmost": true,
+          "heightPx": 36,
+          "overlaps": []
+        },
+        "link": "earth,346,25.8,8.3721,-1.7509,-1.973,-1.4404"
+      }
+    },
+    {
+      "viewport": "phone",
+      "result": {
+        "button": {
+          "insideWindow": true,
+          "topmost": true,
+          "heightPx": 44,
+          "overlaps": []
+        }
+      }
+    }
+  ],
+  "errors": []
+}

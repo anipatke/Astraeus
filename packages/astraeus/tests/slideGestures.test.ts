@@ -174,6 +174,7 @@ describe("on the canvas", () => {
     send("pointermove", { x: 150, y: 120 });
     send("pointerup", { x: 150, y: 120 });
     canvas.dispatchEvent(Object.assign(new Event("wheel", { cancelable: true }), { deltaY: -200 }));
+    shoot(orbit, [0, 0, 0]);
     expect(orbit.pan).toEqual(pan);
     expect(orbit.distance).toBeLessThan(12);
     expect(orbit.azimuth).not.toBe(createOrbitCameraState(12, "it").azimuth);

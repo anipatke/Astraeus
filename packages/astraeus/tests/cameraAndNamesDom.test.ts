@@ -1,7 +1,15 @@
 // @vitest-environment happy-dom
 // The orbit gestures on a pretend canvas (drag, wheel, pinch, tap) and the body-set name layer (hover pick, which members are named).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { attachOrbitGestures, cancelCameraTransition, createOrbitCameraState } from "../src/app/CameraController";
+import {
+  attachOrbitGestures,
+  cancelCameraTransition,
+  createOrbitCameraState,
+  resolveCamera,
+  type OrbitCameraState,
+} from "../src/app/CameraController";
+import { FloatingOrigin } from "../src/app/floatingOrigin";
+import { cameraSettled } from "../src/app/sceneFrame";
 import { BodySetLabelLayer, membersToName, pickMember, PICK_RADIUS_PX } from "../src/app/BodySetLabels";
 import type { BodySetView } from "../src/app/BodySetView";
 
@@ -64,21 +72,87 @@ describe("attachOrbitGestures", () => {
     detach();
   });
 
+  const turnWheel = (deltaY: number): Event => {
+    const wheel = Object.assign(new Event("wheel", { cancelable: true }), { deltaY });
+    element.dispatchEvent(wheel);
+    return wheel;
+  };
+  /** Runs `seconds` of frames and returns the distance after each. */
+  const run = (state: OrbitCameraState, seconds: number, fps = 60, reducedMotion = false): number[] =>
+    Array.from({ length: Math.round(seconds * fps) }, () => {
+      resolveCamera(state, [0, 0, 0], new FloatingOrigin(), 1 / fps, 1e9, undefined, reducedMotion);
+      return state.distance;
+    });
+
   it("the wheel zooms within the limits and stops the page from scrolling", () => {
     const state = createOrbitCameraState(16, "earth");
     attachOrbitGestures(element, state, limits);
-    const wheel = new Event("wheel", { cancelable: true }) as Event & { deltaY: number };
-    wheel.deltaY = 500;
-    element.dispatchEvent(wheel);
-    expect(wheel.defaultPrevented).toBe(true);
+    expect(turnWheel(500).defaultPrevented).toBe(true);
+    run(state, 2);
     expect(state.distance).toBeCloseTo(16 * Math.exp(500 * 0.0012), 9);
-    const far = new Event("wheel", { cancelable: true }) as Event & { deltaY: number };
-    far.deltaY = 1e6;
-    element.dispatchEvent(far);
-    expect(state.distance).toBe(100);
-    far.deltaY = -1e6;
-    element.dispatchEvent(far);
-    expect(state.distance).toBe(2);
+    turnWheel(1e6);
+    expect(Math.max(...run(state, 2))).toBeCloseTo(100, 9);
+    expect(state.distance).toBeCloseTo(100, 9);
+    turnWheel(-1e6);
+    expect(Math.min(...run(state, 2))).toBeCloseTo(2, 9);
+    expect(state.distance).toBeCloseTo(2, 9);
+  });
+
+  it("a wheel click glides: no jump, a soft start and stop, and the clicks made meanwhile add up", () => {
+    const state = createOrbitCameraState(16, "earth");
+    attachOrbitGestures(element, state, limits);
+    turnWheel(120);
+    expect(state.distance).toBe(16);
+    expect(cameraSettled(state)).toBe(false);
+    const seen = [16, ...run(state, 0.1)];
+    turnWheel(120);
+    seen.push(...run(state, 2));
+    expect(state.distance).toBeCloseTo(16 * Math.exp(240 * 0.0012), 9);
+    expect(state.zoomGlide).toBeNull();
+    expect(cameraSettled(state)).toBe(true);
+    const steps = seen.slice(1).map((d, i) => Math.log(d / seen[i]));
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+    // One click at once would be a step of 0.144; the speed itself never jumps either, not even at the second click.
+    expect(Math.max(...steps)).toBeLessThan(0.144 / 4);
+    const changes = steps.slice(1).map((step, i) => Math.abs(step - steps[i]));
+    expect(Math.max(steps[0], ...changes)).toBeLessThan(0.144 / 25);
+  });
+
+  it("the glide takes the same path at any frame rate, and lands in one frame under reduced motion", () => {
+    const after = (fps: number, reduced = false, seconds = 0.2) => {
+      const state = createOrbitCameraState(16, "earth");
+      const detach = attachOrbitGestures(element, state, limits);
+      turnWheel(-300);
+      run(state, seconds, fps, reduced);
+      detach();
+      return state.distance;
+    };
+    expect(after(30)).toBeCloseTo(after(120), 9);
+    expect(after(60, true, 1 / 60)).toBeCloseTo(16 * Math.exp(-300 * 0.0012), 9);
+  });
+
+  it("turning the view leaves a wheel zoom running, a pinch takes over from it, and looking out it zooms the field of view", () => {
+    const state = createOrbitCameraState(16, "earth");
+    attachOrbitGestures(element, state, limits);
+    turnWheel(120);
+    pointer("pointerdown", { x: 100, y: 100 });
+    pointer("pointermove", { x: 150, y: 100 });
+    pointer("pointerup", { x: 150, y: 100 });
+    run(state, 2);
+    expect(state.distance).toBeCloseTo(16 * Math.exp(0.144), 9);
+    turnWheel(120);
+    pointer("pointerdown", { id: 1, x: 100, y: 100, kind: "touch" });
+    pointer("pointerdown", { id: 2, x: 200, y: 100, kind: "touch" });
+    pointer("pointermove", { id: 2, x: 210, y: 100, kind: "touch" });
+    const pinched = state.distance;
+    run(state, 1);
+    expect(state.distance).toBe(pinched);
+    state.lookOut = { fovDeg: 60 };
+    turnWheel(-120);
+    expect(state.lookOut.fovDeg).toBe(60);
+    run(state, 2);
+    expect(state.lookOut.fovDeg).toBeCloseTo(60 * Math.exp(-0.144), 9);
+    expect(state.distance).toBe(pinched);
   });
 
   it("two fingers pinch: spreading zooms in, closing zooms out, and nothing turns", () => {

@@ -817,6 +817,10 @@ export async function wheelUntilSettled(page, point, deltaY, read, { turns = 60,
   let made = 0;
   while (made < turns && still < same) {
     await page.mouse.wheel(0, deltaY);
+    // The wheel's zoom glides from a soft start: two frames on, a turn the camera took shows in the readout.
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined)))),
+    );
     made += 1;
     const now = JSON.stringify(await read());
     still = now === last ? still + 1 : 0;

@@ -29,7 +29,7 @@ vi.mock("../src/app/sceneFrame", async (importOriginal) => ({
 
 import { catalogue } from "../src/assets/catalogue";
 import type { SceneControls, SceneRuntime } from "../src/app/AstraeusScene";
-import { createOrbitCameraState } from "../src/app/CameraController";
+import { createOrbitCameraState, resolveCamera } from "../src/app/CameraController";
 import { FloatingOrigin } from "../src/app/floatingOrigin";
 import { createSceneResolver } from "../src/app/sceneLayout";
 import { createFrameState } from "../src/app/sceneFrame";
@@ -390,7 +390,8 @@ describe("useScenePointer", () => {
     const wheel = new Event("wheel", { cancelable: true });
     Object.assign(wheel, { deltaY: 1e6 });
     canvas.dispatchEvent(wheel);
-    expect(orbit.current.distance).toBe(20);
+    resolveCamera(orbit.current, [0, 0, 0], new FloatingOrigin(), 1 / 60, 1e9, undefined, true);
+    expect(orbit.current.distance).toBeCloseTo(20, 9);
   });
 });
 

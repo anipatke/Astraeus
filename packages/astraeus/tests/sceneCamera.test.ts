@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalogue } from "../src/assets/catalogue";
 import { readableScale } from "../src/presentation/scalePolicy";
-import { createOrbitCameraState, resolveCamera } from "../src/app/CameraController";
+import { createOrbitCameraState, resolveCamera, type CameraRequest } from "../src/app/CameraController";
 import {
   cameraTargetAbsolute,
   rescaleCameraForPolicy,
@@ -92,6 +92,53 @@ describe("stepCameraTarget", () => {
     const focused = input({}, { cameraRequest: { kind: "focus", target: "moon" } });
     stepCameraTarget(focused);
     expect(focused.camState.focus).toBe("moon");
+  });
+
+  it("a new framing ends a wheel zoom still running; follow, hold and recentre let it finish, and the limits hold it", () => {
+    const glide = { remaining: 0.1, speed: 0 };
+    const after = (cameraRequest: CameraRequest | null, remaining = 0.1) => {
+      const step = input({}, { cameraRequest });
+      step.camState.zoomGlide = { ...glide, remaining };
+      stepCameraTarget(step);
+      return step.camState;
+    };
+    expect(after({ kind: "focus", target: "moon" }).zoomGlide).toBeNull();
+    expect(after({ kind: "overview" }).zoomGlide).toBeNull();
+    expect(after({ kind: "lookOut", body: "earth" }).zoomGlide).toBeNull();
+    const view = { focus: "moon", azimuthDeg: 0, elevationDeg: 0, distance: 8 };
+    expect(after({ kind: "pose", view }).zoomGlide).toBeNull();
+    for (const kept of [{ kind: "follow", target: "moon" }, { kind: "hold" }, { kind: "recentre" }] as const)
+      expect(after(kept).zoomGlide?.remaining, kept.kind).toBeCloseTo(0.1, 9);
+    const held = after(null, 50);
+    const { max } = focusLimits("earth", frame, readableScale, {});
+    expect(held.distance * Math.exp(held.zoomGlide!.remaining)).toBeCloseTo(max, 6);
+  });
+
+  it("a zoom of the look-out field of view ends with the look-out, and an opening view opens exactly", () => {
+    const step = input({}, { cameraRequest: { kind: "follow", target: "earth" } });
+    step.camState.lookOut = { fovDeg: 60 };
+    step.camState.zoomGlide = { remaining: 0.1, speed: 0 };
+    stepCameraTarget(step);
+    expect(step.camState.lookOut).toBeNull();
+    expect(step.camState.zoomGlide).toBeNull();
+    const startView = { focus: "moon", azimuthDeg: 90, elevationDeg: 30, distance: 8 };
+    const opened = input({ firstFrame: true }, { cameraRequest: null, startView });
+    opened.camState.zoomGlide = { remaining: 0.1, speed: 0 };
+    stepCameraTarget(opened);
+    expect(opened.camState.distance).toBe(8);
+    expect(opened.camState.zoomGlide).toBeNull();
+  });
+
+  it("a wheel zoom running through a change of scale still zooms by the same factor", () => {
+    const { camState } = input();
+    camState.zoomGlide = { remaining: 0.2, speed: 0 };
+    const frames = (count: number) => {
+      for (let i = 0; i < count; i += 1) resolveCamera(camState, [0, 0, 0], new FloatingOrigin(), 1 / 60, 1e9);
+    };
+    frames(5);
+    rescaleCameraForPolicy(camState, "earth", 1000);
+    frames(120);
+    expect(camState.distance / (16_000 * Math.exp(0.2))).toBeCloseTo(1, 9);
   });
 
   it("clamps distance and target distance to the focus limits", () => {
