@@ -2,16 +2,22 @@
 id: I-236
 title: "One viewer cancels a second viewer’s context menu"
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-251
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-535]
-checks: [C-251, C-252]
+checks: [C-251, C-252, C-253]
 guardrail_ids: [API-03]
 severity: medium
+resolution:
+  disposition: verified
+  check: C-253
+  actor: {role: checker, session: recheck-o116-c253-20261228}
+  at: '2026-12-27T23:37:00Z'
+  reason: 'C-253 CLEAR: independently verified on b80a2036; two-root DOM probe confirmed sibling viewer B and host page context menus are never prevented after A''s right drag, A''s panel suppresses release menu only and clears on new press, middle button stops on A''s scene only, detach restores all, and all fresh gates passed.'
 history:
   - at: '2026-12-27T22:09:40Z'
     actor: {role: checker, session: check-o116-20261228}
@@ -27,6 +33,11 @@ history:
     kind: rechecked
     check: C-252
     note: 'C-252 recheck at 72784acc: Proof Needed met. Independent two-root DOM probe confirmed sibling viewer B contextmenu defaultPrevented stayed false before, +171 ms after A release (with and without pointerdown on B) and later; host page stayed false; A''s own panel release was true and new press on A''s panel was false; middle mousedown/auxclick stopped on A''s canvas and sibling marker inside scene and untouched on A''s panel, B and host page; detach restored all. Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
+  - at: '2026-12-27T23:37:00Z'
+    actor: {role: checker, session: recheck-o116-c253-20261228}
+    kind: rechecked
+    check: C-253
+    note: 'C-253 CLEAR at b80a2036: Proof Needed independently re-verified via two-root DOM probe (sibling viewer, host page, own panel release vs new press, middle button on canvas/marker, detach; all fresh gates green); closed verified.'
 ---
 
 # I-236 — One viewer cancels a second viewer’s context menu

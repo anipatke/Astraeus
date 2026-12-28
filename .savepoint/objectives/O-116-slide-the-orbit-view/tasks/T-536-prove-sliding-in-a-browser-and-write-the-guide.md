@@ -5,7 +5,7 @@ objective: O-116
 status: done
 check_waiver: {task: T-536, reason: 'Owner said "Works well, done and commit (Recommended)" (2026-12-28), told that this task skips its own separate review; the Full Objective Check still covers it.', actor: {role: owner, session: plan-g039-20261228}, recorded_at: '2026-12-27T21:51:04Z'}
 depends_on: [{task: T-538, requires: clear}]
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-253, accepted_by: {role: owner, session: plan-g039-20261228}}
 planned_by: {role: planner, session: plan-g039-20261228}
 ---
 

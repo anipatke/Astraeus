@@ -2,16 +2,22 @@
 id: I-237
 title: "Back to centre runs underneath open side panels"
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-251
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-538, T-536]
-checks: [C-251, C-252]
+checks: [C-251, C-252, C-253]
 guardrail_ids: [TEST-01]
 severity: medium
+resolution:
+  disposition: verified
+  check: C-253
+  actor: {role: checker, session: recheck-o116-c253-20261228}
+  at: '2026-12-27T23:37:00Z'
+  reason: 'C-253 CLEAR: verified on b80a2036; areas.css places recentre on its own row at <= 960 px (with and without tile), and fresh Chromium browser run (docs/evidence/browser-quick-20261227T232945Z, slide exit 0, 46 s) verified real non-overlapping rectangles at 701, 760, 900, 961 and 1280 px with two, one and zero panels.'
 history:
   - at: '2026-12-27T22:09:40Z'
     actor: {role: checker, session: check-o116-20261228}
@@ -27,6 +33,11 @@ history:
     kind: rechecked
     check: C-252
     note: 'C-252 recheck at 72784acc: Proof Needed met. areas.css gives recentre its own row at @container astraeus-viewer (max-width: 960px) (with and without tile), leaving >= 201 px in column 2 at >= 961 px. The fresh Chromium browser run (docs/evidence/browser-quick-20261227T230438Z, slide exit 0, 48 s) verified real rectangles at 701, 760, 900, 961 and 1280 px across two, one and zero open side panels (all insideWindow, topmost, overlaps []). Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
+  - at: '2026-12-27T23:37:00Z'
+    actor: {role: checker, session: recheck-o116-c253-20261228}
+    kind: rechecked
+    check: C-253
+    note: 'C-253 CLEAR at b80a2036: Proof Needed re-verified in fresh Chromium run (docs/evidence/browser-quick-20261227T232945Z, slide exit 0, 46 s; real rectangles clear at 701-1280 px across 2/1/0 panels; all fresh gates green); closed verified.'
 ---
 
 # I-237 — Back to centre runs underneath open side panels

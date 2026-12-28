@@ -1,11 +1,12 @@
 ---
 id: O-116
 title: Slide the orbit view
-status: in_progress
+status: done
 depends_on: []
 release: G-039
 priority: high
 rank: 1
+last_check: C-253
 ---
 
 # O-116: Slide the orbit view
@@ -55,6 +56,8 @@ Owner, 2026-12-28 (session plan-g039-20261228):
 5. Tap on the current object: "Ease back, keep the zoom".
 6. "middle mouse should pan on pc", then "Approve, both buttons slide": middle and right drag both slide. This was also the design approval.
 7. After C-251 (I-233): "Open exactly as saved (Recommended)". A saved view or link past the slide limit is not pulled back; the limit is the visitor's, and an absurd length is refused. This replaces "Beyond the limit: clamped" and the pan clamp under Architectural Considerations.
+
+8. Closure, after C-253 CLEAR: "Accept and close it (Recommended)", told that no real phone, Firefox, Safari or screen reader was tried.
 
 ## Boundaries
 

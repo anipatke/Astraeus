@@ -2,16 +2,22 @@
 id: I-240
 title: "The phone slide check can finish waiting before the far label appears"
 type: verification
-status: open
+status: resolved
 source:
   kind: check
   check: C-251
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-536]
-checks: [C-251, C-252]
+checks: [C-251, C-252, C-253]
 guardrail_ids: [TEST-01]
 severity: medium
+resolution:
+  disposition: verified
+  check: C-253
+  actor: {role: checker, session: recheck-o116-c253-20261228}
+  at: '2026-12-27T23:37:00Z'
+  reason: 'C-253 CLEAR: independently verified on b80a2036; deterministic driver probe confirmed visibility wait past 4 nulls, named timeout on persistent null, and flapping-to-null detection; fresh diff-selected Chromium browser run (docs/evidence/browser-quick-20261227T232945Z) passed 13/13 including slide phone far-star drag, tap and return (46 s).'
 history:
   - at: '2026-12-27T22:09:40Z'
     actor: {role: checker, session: check-o116-20261228}
@@ -27,6 +33,11 @@ history:
     kind: rechecked
     check: C-252
     note: 'C-252 recheck at 72784acc: Proof Needed met. Independent deterministic driver probe confirmed 4 nulls then visible [180,420] waits and settles on [180,420], persistently null fails with a named timeout, and flapping-to-null fails the non-null check. The fresh Chromium diff-selected browser run (docs/evidence/browser-quick-20261227T230438Z) passed all 13 steps (slide exit 0, 48 s, desktop + phone far-star drag, tap and return). Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
+  - at: '2026-12-27T23:37:00Z'
+    actor: {role: checker, session: recheck-o116-c253-20261228}
+    kind: rechecked
+    check: C-253
+    note: 'C-253 CLEAR at b80a2036: Proof Needed independently re-verified via deterministic driver probe and fresh 13/13 Chromium browser run (docs/evidence/browser-quick-20261227T232945Z, slide 46 s); closed verified.'
 ---
 
 # I-240 — The phone slide check can finish waiting before the far label appears

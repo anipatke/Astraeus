@@ -2,16 +2,22 @@
 id: I-232
 title: "A saved slide reports the destination during a glide"
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-251
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-537]
-checks: [C-251, C-252]
+checks: [C-251, C-252, C-253]
 guardrail_ids: [API-02, TEST-01]
 severity: high
+resolution:
+  disposition: verified
+  check: C-253
+  actor: {role: checker, session: recheck-o116-c253-20261228}
+  at: '2026-12-27T23:37:00Z'
+  reason: 'C-253 CLEAR: independently verified on b80a2036; mid-glide ArrowRight, Home (with immediate onSlid false), focus-from-slid, centred-to-slid-Moon and held-slid-recentre poses match reopened 7-part links and setCamera within < 0.01 px / < 0.001 ER, and all fresh gates passed.'
 history:
   - at: '2026-12-27T22:09:40Z'
     actor: {role: checker, session: check-o116-20261228}
@@ -27,6 +33,11 @@ history:
     kind: rechecked
     check: C-252
     note: 'C-252 recheck at 72784acc: Proof Needed met. Independent true-scale 600 px frame probes matched reopened links to 0.00019 px on ArrowRight frame 1 (-4.6130 px), 0.00317 px on Home frame 1 (-55.3870 px, onSlid [true, false]), 0.000027 ER mid-glide from centred Earth to slid Moon, and 0.000032 ER mid-glide on held-slid recentre. Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
+  - at: '2026-12-27T23:37:00Z'
+    actor: {role: checker, session: recheck-o116-c253-20261228}
+    kind: rechecked
+    check: C-253
+    note: 'C-253 CLEAR at b80a2036: Proof Needed independently re-verified (< 0.01 px on ArrowRight/Home mid-glide with immediate onSlid [true, false]; < 0.001 ER on focus-from-slid, centred-to-slid-Moon and held-slid-recentre; all fresh gates green); closed verified.'
 ---
 
 # I-232 — A saved slide reports the destination during a glide

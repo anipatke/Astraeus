@@ -2,16 +2,22 @@
 id: I-234
 title: "Sliding can put the camera inside a visible body-set member"
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-251
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-534]
-checks: [C-251, C-252]
+checks: [C-251, C-252, C-253]
 guardrail_ids: [ARCH-03, TEST-01]
 severity: high
+resolution:
+  disposition: verified
+  check: C-253
+  actor: {role: checker, session: recheck-o116-c253-20261228}
+  at: '2026-12-27T23:37:00Z'
+  reason: 'C-253 CLEAR: slidNear yields its 1e-3 floor to open/2 when 0 < open < 0.002; independently verified across 41 BodySetView radii from 0.05 km to 696,340 km (including the full 3.19-10.62 km 28-moon band) with a Three.js frustum projection oracle, closest-zoom member slide, overlapping balls, hidden/out-of-bounds sets, cameraSlide.test.ts 18-radius sweep, and all fresh gates.'
 history:
   - at: '2026-12-27T22:09:40Z'
     actor: {role: checker, session: check-o116-20261228}
@@ -31,6 +37,11 @@ history:
     actor: {role: executor, session: plan-g039-20261228}
     kind: repair_attempted
     note: 'After C-252 (the owner had asked for all nine to be fixed): slidNear''s floor gives way to half the open space, so the near plane never cuts into a ball; the keep-out is unchanged, so centred framing and a slide from a member''s closest zoom do not move. cameraSlide.test.ts I-234 now sweeps 18 radii from 0.5 to 6371 km through a real BodySetView at true scale (3.2, 3.5, 4.8, 5.97, 6.2, 8.2, 9.5 and 10.5 km among them), inside and beside each ball; red on 72784acc at 3.2 km, green after. Gates: lint, typecheck, build, npm test (418 files, 6511 passed, 2 skipped), check:pack (engine budget: 1876187 B raw (limit 1876600), 539706 B gzip (limit 540200)), browser step slide (docs/evidence/browser-steps-20261227T231744Z). Not run: the other browser steps, check:engine-alone, check:three-newest, check:public-build.'
+  - at: '2026-12-27T23:37:00Z'
+    actor: {role: checker, session: recheck-o116-c253-20261228}
+    kind: rechecked
+    check: C-253
+    note: 'C-253 CLEAR at b80a2036: Proof Needed met. Independent 41-radius BodySetView sweep (0.05-696,340 km, covering the entire 3.19-10.62 km band) verified gap > 0, 0 < camera.near < gap, and unclipped Three.js frustum projection (-1 < ndc.z < 1) for every laterally in-frustum surface sample, plus zero jump/clipping when sliding from a focused small member at closest zoom, 3 overlapping reverse-order balls, hidden/out-of-bounds sets, and all fresh gates green; closed verified.'
 ---
 
 # I-234 — Sliding can put the camera inside a visible body-set member

@@ -2,16 +2,22 @@
 id: I-233
 title: "A held slide stops round-tripping as its focus moves away"
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-251
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-534, T-537]
-checks: [C-251, C-252]
+checks: [C-251, C-252, C-253]
 guardrail_ids: [TEST-01]
 severity: medium
+resolution:
+  disposition: verified
+  check: C-253
+  actor: {role: checker, session: recheck-o116-c253-20261228}
+  at: '2026-12-27T23:37:00Z'
+  reason: 'C-253 CLEAR: independently verified on b80a2036 against Owner Decision 7; held moving Moon 10 days past reach 20 reopens within < 0.001 ER via 7-part link, visitor slide cannot push further out and can pull back in, unslid hold omits offset, and all fresh gates passed.'
 history:
   - at: '2026-12-27T22:09:40Z'
     actor: {role: checker, session: check-o116-20261228}
@@ -27,6 +33,11 @@ history:
     kind: rechecked
     check: C-252
     note: 'C-252 recheck at 72784acc against Owner Decision 7: Proof Needed met. Independent true-scale probe (reach 20, Moon at 12 with [1,0,0], held 10 days) read 112.300 ER and reopened to within 0.000033 ER by both link and setCamera; visitor slide from that over-reach view could not push further out (112.300 ER) and could bring it in (106.202 ER); an unslid held view still had no offsetEarthRadii. Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
+  - at: '2026-12-27T23:37:00Z'
+    actor: {role: checker, session: recheck-o116-c253-20261228}
+    kind: rechecked
+    check: C-253
+    note: 'C-253 CLEAR at b80a2036 against Owner Decision 7: Proof Needed independently re-verified (held 10-day moving Moon past reach 20 reopens within < 0.001 ER; visitor slide clamps outward only; unslid hold omits offset; all fresh gates green); closed verified.'
 ---
 
 # I-233 — A held slide stops round-tripping as its focus moves away

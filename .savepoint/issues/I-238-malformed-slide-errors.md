@@ -2,16 +2,22 @@
 id: I-238
 title: "Some malformed offsets escape the camera error contract"
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-251
   actor: {role: checker, session: check-o116-20261228}
   at: '2026-12-27T22:09:40Z'
 tasks: [T-537]
-checks: [C-251, C-252]
+checks: [C-251, C-252, C-253]
 guardrail_ids: [API-04, API-05]
 severity: low
+resolution:
+  disposition: verified
+  check: C-253
+  actor: {role: checker, session: recheck-o116-c253-20261228}
+  at: '2026-12-27T23:37:00Z'
+  reason: 'C-253 CLEAR: independently verified on b80a2036; all 9 non-JSON/malformed offset values report SceneError bad-camera naming offsetEarthRadii across setStartView, mount handle.setCamera and React AstraeusScene camera prop with immediate valid recovery, and all fresh gates passed.'
 history:
   - at: '2026-12-27T22:09:40Z'
     actor: {role: checker, session: check-o116-20261228}
@@ -27,6 +33,11 @@ history:
     kind: rechecked
     check: C-252
     note: 'C-252 recheck at 72784acc: Proof Needed met. Independent DOM/Node probe verified [0,0,1n], circular array, [0,0,Symbol], [0,0,Object.create(null)], 1n, Symbol, Object.create(null), sparse [0,,2] and [MAX_VALUE,MAX_VALUE,0] all return SceneError bad-camera naming offsetEarthRadii through setStartView, handle.setCamera and React <AstraeusScene camera>, with a valid pose accepted immediately after each. Stays open only because C-252 is NEEDS WORK on I-234; the next CLEAR Check closes this Issue as verified unless its files change.'
+  - at: '2026-12-27T23:37:00Z'
+    actor: {role: checker, session: recheck-o116-c253-20261228}
+    kind: rechecked
+    check: C-253
+    note: 'C-253 CLEAR at b80a2036: Proof Needed independently re-verified across all 9 malformed offset inputs on setStartView, mount handle.setCamera and React camera prop with immediate recovery; all fresh gates green; closed verified.'
 ---
 
 # I-238 — Some malformed offsets escape the camera error contract
