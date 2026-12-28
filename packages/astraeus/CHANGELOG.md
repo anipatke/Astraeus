@@ -2,9 +2,9 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
-## 0.15.3 (unreleased)
+## 0.15.3 (2026-12-28)
 
-Sliding the view, off by default, from the visible app (O-116).
+Sliding the view, off by default, from the visible app (O-116). Additions only: every `astraeus-data*` package keeps its `astraeus` peer `>=0.15.0 <0.16.0`.
 
 First download of the packed example (`npm run measure:example`): 1,876,187 bytes raw, 539,706 bytes gzip (+7,777 raw, +2,432 gzip against 0.15.2). The engine limit is 1,876,600 raw and 540,200 gzip.
 

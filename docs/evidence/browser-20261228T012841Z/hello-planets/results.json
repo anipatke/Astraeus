@@ -1,0 +1,24 @@
+{
+  "name": "check-hello-planets",
+  "at": "2026-12-28T01:37:56.687Z",
+  "ok": true,
+  "results": [
+    {
+      "viewport": "desktop",
+      "result": {
+        "scaleFrom": "solar-system",
+        "scaleTo": "true-scale",
+        "stars": 0.4
+      }
+    },
+    {
+      "viewport": "phone",
+      "result": {
+        "scaleFrom": "solar-system",
+        "scaleTo": "true-scale",
+        "stars": 0.4
+      }
+    }
+  ],
+  "errors": []
+}
