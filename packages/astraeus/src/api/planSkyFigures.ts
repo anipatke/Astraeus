@@ -85,6 +85,43 @@ function checkLooks(id: string, figure: SkyFigureInput): void {
     );
 }
 
+/** A figure is drawn by its segments. */
+function checkSegments(id: string, figure: SkyFigureInput): void {
+  if (figure.points !== undefined) throw bad(id, 'a figure has segments, not points (use kind: "boundary" for points)');
+  if (!Array.isArray(figure.segments) || figure.segments.length === 0)
+    throw bad(id, "a figure needs segments: a non-empty list of [end, end] pairs");
+  figure.segments.forEach((pair, index) => {
+    if (!Array.isArray(pair) || pair.length !== 2) throw bad(id, `segments[${index}] must be a pair [end, end]`);
+    checkEnd(id, pair[0], `segments[${index}][0]`);
+    checkEnd(id, pair[1], `segments[${index}][1]`);
+  });
+}
+
+/** A boundary is drawn by its points. */
+function checkPoints(id: string, figure: SkyFigureInput): void {
+  if (figure.segments !== undefined) throw bad(id, "a boundary has points, not segments");
+  if (!Array.isArray(figure.points) || figure.points.length < 3)
+    throw bad(id, "a boundary needs points: a closed loop of at least three { raDeg, decDeg }");
+  figure.points.forEach((point, index) => {
+    if (!isPosition(point))
+      throw bad(
+        id,
+        `points[${index}] must be { raDeg, decDeg } with a declination within ±90, got ${JSON.stringify(point)}`,
+      );
+  });
+}
+
+/** Checks where the label goes and when the figure shows. */
+function checkPlacing(id: string, figure: SkyFigureInput): void {
+  if (figure.labelAt !== undefined && !isPosition(figure.labelAt))
+    throw bad(
+      id,
+      `labelAt must be { raDeg, decDeg } with a declination within ±90, got ${JSON.stringify(figure.labelAt)}`,
+    );
+  if (figure.shown !== undefined && figure.shown !== "always" && figure.shown !== "whenTraced")
+    throw bad(id, `shown must be "always" or "whenTraced", got ${JSON.stringify(figure.shown)}`);
+}
+
 /** Checks one figure's shape; throws `bad-sky-figure` naming the field. */
 function checkShape(figure: SkyFigureInput): void {
   if (typeof figure !== "object" || figure === null)
@@ -94,35 +131,9 @@ function checkShape(figure: SkyFigureInput): void {
   if (!isText(figure.label)) throw bad(id, "label must be a non-empty text");
   if (kind !== "figure" && kind !== "boundary")
     throw bad(id, `kind must be "figure" or "boundary", got ${JSON.stringify(kind)}`);
-  if (kind === "figure") {
-    if (figure.points !== undefined)
-      throw bad(id, 'a figure has segments, not points (use kind: "boundary" for points)');
-    if (!Array.isArray(figure.segments) || figure.segments.length === 0)
-      throw bad(id, "a figure needs segments: a non-empty list of [end, end] pairs");
-    figure.segments.forEach((pair, index) => {
-      if (!Array.isArray(pair) || pair.length !== 2) throw bad(id, `segments[${index}] must be a pair [end, end]`);
-      checkEnd(id, pair[0], `segments[${index}][0]`);
-      checkEnd(id, pair[1], `segments[${index}][1]`);
-    });
-  } else {
-    if (figure.segments !== undefined) throw bad(id, "a boundary has points, not segments");
-    if (!Array.isArray(figure.points) || figure.points.length < 3)
-      throw bad(id, "a boundary needs points: a closed loop of at least three { raDeg, decDeg }");
-    figure.points.forEach((point, index) => {
-      if (!isPosition(point))
-        throw bad(
-          id,
-          `points[${index}] must be { raDeg, decDeg } with a declination within ±90, got ${JSON.stringify(point)}`,
-        );
-    });
-  }
-  if (figure.labelAt !== undefined && !isPosition(figure.labelAt))
-    throw bad(
-      id,
-      `labelAt must be { raDeg, decDeg } with a declination within ±90, got ${JSON.stringify(figure.labelAt)}`,
-    );
-  if (figure.shown !== undefined && figure.shown !== "always" && figure.shown !== "whenTraced")
-    throw bad(id, `shown must be "always" or "whenTraced", got ${JSON.stringify(figure.shown)}`);
+  if (kind === "figure") checkSegments(id, figure);
+  else checkPoints(id, figure);
+  checkPlacing(id, figure);
   checkLooks(id, figure);
   checkCard(id, figure);
 }

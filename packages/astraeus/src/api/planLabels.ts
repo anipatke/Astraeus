@@ -44,27 +44,28 @@ function checkSelects(id: string, selects: unknown): void {
     throw bad(id, `selects.panel must be a non-empty text, got ${JSON.stringify(selects.panel)}`);
 }
 
+const CARD_FIELDS = ["description", "provenance", "knownLimitations"] as const;
+
+const selectsSeveral = ({ selects }: LabelInput): boolean =>
+  "groups" in (selects ?? {}) && (selects as { groups: unknown[] }).groups.length >= 2;
+
+function checkProvenance(id: string, provenance: LabelInput["provenance"]): void {
+  if (provenance === undefined) return;
+  try {
+    createProvenance(provenance);
+  } catch (error) {
+    throw bad(id, `provenance is malformed (${error instanceof Error ? error.message : String(error)})`);
+  }
+}
+
 /** The card fields: only with a selection of two or more groups. */
 function checkCard(id: string, label: LabelInput): void {
-  const card =
-    label.description !== undefined || label.provenance !== undefined || label.knownLimitations !== undefined;
-  const several = "groups" in (label.selects ?? {}) && (label.selects as { groups: unknown[] }).groups.length >= 2;
-  const field =
-    label.description !== undefined
-      ? "description"
-      : label.provenance !== undefined
-        ? "provenance"
-        : "knownLimitations";
-  if (card && !several) throw bad(id, `${field} is only for a label that selects two or more groups`);
+  const field = CARD_FIELDS.find((name) => label[name] !== undefined);
+  if (field !== undefined && !selectsSeveral(label))
+    throw bad(id, `${field} is only for a label that selects two or more groups`);
   if (label.description !== undefined && !isText(label.description))
     throw bad(id, `description must be a non-empty text, got ${JSON.stringify(label.description)}`);
-  if (label.provenance !== undefined) {
-    try {
-      createProvenance(label.provenance);
-    } catch (error) {
-      throw bad(id, `provenance is malformed (${error instanceof Error ? error.message : String(error)})`);
-    }
-  }
+  checkProvenance(id, label.provenance);
   const limits = label.knownLimitations;
   if (limits !== undefined && !(Array.isArray(limits) && limits.length > 0 && limits.every(isText)))
     throw bad(id, "knownLimitations must be a non-empty list of non-empty texts");

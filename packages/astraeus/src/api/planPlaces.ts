@@ -44,18 +44,22 @@ function checkPlace(body: string, place: PlaceInput): void {
     throw bad(body, `place "${place.id}": details must be a list of { label, value } with both texts non-empty`);
 }
 
-/** Checks the categories, places, provenance and limits of one body's places. */
-function checkInput(body: string, input: PlacesInput): void {
-  if (typeof input !== "object" || input === null) throw bad(body, "give a { categories, places, provenance } object");
-  checkCategories(body, input.categories);
-  if (!Array.isArray(input.places) || input.places.length === 0) throw bad(body, "give at least one place");
+function checkList(body: string, places: PlacesInput["places"]): void {
+  if (!Array.isArray(places) || places.length === 0) throw bad(body, "give at least one place");
   const ids = new Set<string>();
-  for (const place of input.places) {
+  for (const place of places) {
     if (!isText(place?.id)) throw bad(body, "every place needs a non-empty id");
     if (ids.has(place.id)) throw bad(body, `place "${place.id}" appears twice`);
     ids.add(place.id);
     checkPlace(body, place);
   }
+}
+
+/** Checks the categories, places, provenance and limits of one body's places. */
+function checkInput(body: string, input: PlacesInput): void {
+  if (typeof input !== "object" || input === null) throw bad(body, "give a { categories, places, provenance } object");
+  checkCategories(body, input.categories);
+  checkList(body, input.places);
   if (typeof input.provenance !== "object" || input.provenance === null)
     throw bad(body, "the places need a provenance");
   try {

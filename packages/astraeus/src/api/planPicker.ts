@@ -4,6 +4,18 @@ import { isText } from "./inputChecks";
 
 const bad = (message: string): SceneError => new SceneError("bad-picker", `setPicker: ${message}`);
 
+const DISPLAYS: readonly unknown[] = [undefined, "auto", "buttons", "select"];
+
+/** Checks one option and adds its value to `values`. */
+function checkOption(option: PickerInput["options"][number], values: Set<string>): void {
+  if (!isText(option?.value)) throw bad("every option needs a non-empty value");
+  if (!isText(option.label)) throw bad(`option "${option.value}" needs a label`);
+  if (values.has(option.value)) throw bad(`option "${option.value}" appears twice`);
+  if (option.shortLabel !== undefined && !isText(option.shortLabel))
+    throw bad(`option "${option.value}" shortLabel must be a non-empty string when given`);
+  values.add(option.value);
+}
+
 /** Checks the picker's id, label, options and starting value; throws `bad-picker`. */
 function checkInput(input: PickerInput): void {
   if (typeof input !== "object" || input === null) throw bad("give an { id, label, options, value } object");
@@ -11,20 +23,8 @@ function checkInput(input: PickerInput): void {
   if (!isText(input.label)) throw bad("the picker needs a label");
   if (!Array.isArray(input.options)) throw bad("options must be a list");
   const values = new Set<string>();
-  for (const option of input.options) {
-    if (!isText(option?.value)) throw bad("every option needs a non-empty value");
-    if (!isText(option.label)) throw bad(`option "${option.value}" needs a label`);
-    if (values.has(option.value)) throw bad(`option "${option.value}" appears twice`);
-    if (option.shortLabel !== undefined && !isText(option.shortLabel))
-      throw bad(`option "${option.value}" shortLabel must be a non-empty string when given`);
-    values.add(option.value);
-  }
-  if (
-    input.display !== undefined &&
-    input.display !== "auto" &&
-    input.display !== "buttons" &&
-    input.display !== "select"
-  )
+  for (const option of input.options) checkOption(option, values);
+  if (!DISPLAYS.includes(input.display))
     throw bad(`display "${String(input.display)}" must be "auto", "buttons" or "select"`);
   if (!values.has(input.value)) throw bad(`value "${String(input.value)}" is not one of the options`);
 }

@@ -85,6 +85,11 @@ function checkArrays(input: FixedPointsInput, bad: Bad) {
     throw bad("positionsKm must list x, y, z in km (finite numbers) for at least one point");
   const colors = numbers(input.colors, Float32Array, (c) => fine(c, 0, 1));
   if (colors?.length !== 3 * count) throw bad(`colors must list r, g, b from 0 to 1 for each of the ${count} points`);
+  return { positionsKm, colors, ...checkSizes(input, count, bad) };
+}
+
+/** The dot sizes, in pixels or as weights. */
+function checkSizes(input: FixedPointsInput, count: number, bad: Bad) {
   const weighted = input.sizeWeights !== undefined;
   const sizes = numbers(weighted ? input.sizeWeights : input.sizesPx, Float32Array, (s) =>
     weighted ? s <= 1 && s >= 0 : s > 0,
@@ -92,7 +97,7 @@ function checkArrays(input: FixedPointsInput, bad: Bad) {
   if (sizes?.length !== count || (weighted && input.sizesPx !== undefined))
     throw bad(`give sizesPx above 0 or sizeWeights from 0 to 1 for each of the ${count} points`);
   if (input.sizeScale !== undefined && !isPositive(input.sizeScale)) throw bad("sizeScale must be above 0");
-  return { positionsKm, colors, ...(weighted ? { sizeWeights: sizes } : { sizesPx: sizes }) };
+  return weighted ? { sizeWeights: sizes } : { sizesPx: sizes };
 }
 
 /** The picture, blending and flicker. */
@@ -106,22 +111,28 @@ function checkLook(input: FixedPointsInput, bad: Bad): void {
   if (input.listed !== undefined && typeof input.listed !== "boolean") throw bad("listed must be true or false");
 }
 
+function checkPoint(point: FixedPointInput, count: number, bad: Bad): void {
+  if (!(Number.isInteger(point?.index) && point.index >= 0 && point.index < count))
+    throw bad(`a selectable point's index must be a whole number from 0 to ${count - 1}`);
+  if (!isText(point.id) || !isText(point.label)) throw bad("a selectable point needs a non-empty id and label");
+  checkPointCard(point, (message) => bad(`point "${point.id}": ${message}`));
+}
+
+function checkPointCard(point: FixedPointInput, bad: Bad): void {
+  if (point.description !== undefined && !isText(point.description)) throw bad("description must be a non-empty text");
+  const fault = cardFault(point);
+  if (fault !== undefined) throw bad(fault);
+  if (point.provenance !== undefined && !isObject(point.provenance)) throw bad("provenance must be an object");
+  if (point.showLabel !== undefined && typeof point.showLabel !== "boolean")
+    throw bad("showLabel must be true or false");
+}
+
 /** The selectable points; returns the set's id and theirs. */
 function checkSelectable(id: string, selectable: unknown, count: number, bad: Bad): Set<string> {
   if (!Array.isArray(selectable)) throw bad("selectable must be a list");
   const ids = new Set([id]);
   for (const point of selectable as FixedPointInput[]) {
-    if (!(Number.isInteger(point?.index) && point.index >= 0 && point.index < count))
-      throw bad(`a selectable point's index must be a whole number from 0 to ${count - 1}`);
-    if (!isText(point.id) || !isText(point.label)) throw bad("a selectable point needs a non-empty id and label");
-    if (point.description !== undefined && !isText(point.description))
-      throw bad(`point "${point.id}": description must be a non-empty text`);
-    const fault = cardFault(point);
-    if (fault !== undefined) throw bad(`point "${point.id}": ${fault}`);
-    if (point.provenance !== undefined && !isObject(point.provenance))
-      throw bad(`point "${point.id}": provenance must be an object`);
-    if (point.showLabel !== undefined && typeof point.showLabel !== "boolean")
-      throw bad(`point "${point.id}": showLabel must be true or false`);
+    checkPoint(point, count, bad);
     if (ids.has(point.id)) throw bad(`point id "${point.id}" appears twice`);
     ids.add(point.id);
   }
