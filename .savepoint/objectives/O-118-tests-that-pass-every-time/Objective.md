@@ -1,11 +1,12 @@
 ---
 id: O-118
 title: Tests that pass every time
-status: in_progress
+status: done
 depends_on: []
 release: G-041
 priority: medium
 rank: 1
+last_check: C-256
 ---
 
 # O-118: Tests that pass every time
@@ -29,6 +30,10 @@ The measure reads Good, but "two viewers on a page keep their own" failed on mai
 
 - Cause, reproduced in the plan review of 2026-12-29: `controls()` returns whichever viewer drew last, and the first viewer redraws on its 100 ms clock timer (`App.tsx`) after the second has drawn. The engine does not share the option. The repair reads each viewer's own controls.
 - If the engine is at fault, it is repaired there, with a regression test (TEST-02).
+
+## Decisions
+
+1. Closure, after C-256 CLEAR: "Close it and push (Recommended)" (owner, 2026-12-29), told that GitHub's confirmation comes with the push.
 
 ## Boundaries
 

@@ -2,8 +2,8 @@
 id: T-540
 objective: O-118
 title: Make the two-viewers test read the right viewer
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-540, reason: 'Owner chose "Close it and push (Recommended)" (2026-12-29), told that this skips the optional extra task check; C-256 Full Objective Check is CLEAR.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T01:57:32Z'}
 depends_on: []
 owner_validation: {required: false}
 planned_by: {role: planner, session: check-o117-c254-20261229}

@@ -1,0 +1,473 @@
+{
+  "version": 1,
+  "id": "sha256:12f4d479b83cb216791ef794e6e1a3b034321b02140d6f780b07a86338b50bbd",
+  "origin": "official",
+  "retention": "permanent",
+  "created_at": "2026-12-29T01:53:18Z",
+  "repository": {
+    "commit": "2d12814d56242920dd02b9995cc3d6c71753844f",
+    "dirty": false,
+    "input_fingerprint": "sha256:360f70858456d790ede6945c76e835116cef005850ed7ea54c8cb93c1467083b"
+  },
+  "results": [
+    {
+      "capability": "complexity",
+      "outcome": "available",
+      "freshness": "fresh",
+      "collected_at": "2026-12-29T01:53:14Z",
+      "provenance": {
+        "provider": "lizard-csv",
+        "provider_version": "unknown",
+        "measurement_definition": "highest cyclomatic complexity (CCN) of any function"
+      },
+      "config_digest": "sha256:a874e8ef830f654ed42284af3e9c5167b57d153066f2d28a1b0ffcbb74e03115",
+      "exclusions": [
+        "**/*.min.js",
+        "**/*.pb.go",
+        "**/*_generated.*",
+        "**/data/**",
+        "**/tests/fixtures/**",
+        "**/tools/import/*.json",
+        "**/tools/import/.horizons-cache/**",
+        ".savepoint/**",
+        "coverage/**",
+        "dist/**",
+        "docs/evidence/**",
+        "docs/prds/**",
+        "docs/research/**",
+        "node_modules/**",
+        "tools/archive/**"
+      ],
+      "value": {
+        "number": 199,
+        "unit": "ccn"
+      },
+      "reason": "Lizard's CSV does not state its version",
+      "details": [
+        {
+          "key": "average_ccn",
+          "number": 1.5850264239577216
+        },
+        {
+          "key": "functions",
+          "number": 17030
+        },
+        {
+          "key": "functions_over_10",
+          "number": 165
+        },
+        {
+          "key": "functions_over_20",
+          "number": 9
+        }
+      ],
+      "evidence": [
+        {
+          "path": "packages/astraeus-data-constellations/tests/data.test.ts",
+          "line": 91,
+          "note": "(anonymous) has complexity 18"
+        },
+        {
+          "path": "packages/astraeus-data-constellations/tools/import/constellations.mjs",
+          "line": 150,
+          "note": "chainRings has complexity 18"
+        },
+        {
+          "path": "packages/astraeus-site/src/catalogue/sourceLines.ts",
+          "line": 12,
+          "note": "closingParen has complexity 18"
+        },
+        {
+          "path": "packages/astraeus-site/tools/validate/browser-smoke.mjs",
+          "line": 364,
+          "note": "closeMarkerChecks has complexity 21"
+        },
+        {
+          "path": "packages/astraeus-site/tools/validate/journey-look-out.mjs",
+          "line": 217,
+          "note": "fit has complexity 19"
+        },
+        {
+          "path": "packages/astraeus/src/api/data.ts",
+          "line": 92,
+          "note": "installData has complexity 20"
+        },
+        {
+          "path": "packages/astraeus/src/api/planBodies.ts",
+          "line": 108,
+          "note": "checkBodyLook has complexity 45"
+        },
+        {
+          "path": "packages/astraeus/src/api/planCamera.ts",
+          "line": 29,
+          "note": "cameraChoicesOf has complexity 46"
+        },
+        {
+          "path": "packages/astraeus/src/api/planLabels.ts",
+          "line": 48,
+          "note": "checkCard has complexity 18"
+        },
+        {
+          "path": "packages/astraeus/src/api/planSkyFigures.ts",
+          "line": 89,
+          "note": "checkShape has complexity 19"
+        },
+        {
+          "path": "packages/astraeus/src/app/App.tsx",
+          "line": 886,
+          "note": "(anonymous) has complexity 20"
+        },
+        {
+          "path": "packages/astraeus/src/app/PathView.ts",
+          "line": 232,
+          "note": "constructor has complexity 21"
+        },
+        {
+          "path": "packages/astraeus/src/presentation/storyPanels.ts",
+          "line": 259,
+          "note": "checkLinks has complexity 28"
+        },
+        {
+          "path": "packages/astraeus/src/shell/AstraeusShell.tsx",
+          "line": 221,
+          "note": "MoonsSheet has complexity 199"
+        },
+        {
+          "path": "packages/astraeus/src/shell/ObjectControls.tsx",
+          "line": 42,
+          "note": "objectControlParts has complexity 28"
+        },
+        {
+          "path": "packages/astraeus/src/shell/panels/panelRule.ts",
+          "line": 123,
+          "note": "reducePanels has complexity 19"
+        },
+        {
+          "path": "packages/astraeus/tests/planetAccuracyFlybys.test.ts",
+          "line": 95,
+          "note": "(anonymous) has complexity 21"
+        },
+        {
+          "path": "packages/astraeus/tools/import/horizons-client.mjs",
+          "line": 91,
+          "note": "headerOf has complexity 20"
+        },
+        {
+          "path": "packages/astraeus/tools/import/jupiter-moon-catalogue.mjs",
+          "line": 286,
+          "note": "(anonymous) has complexity 20"
+        },
+        {
+          "path": "tools/check-engine-alone.mjs",
+          "line": 24,
+          "note": "npmView has complexity 62"
+        }
+      ]
+    },
+    {
+      "capability": "coverage",
+      "outcome": "absent",
+      "freshness": "unknown",
+      "collected_at": "2026-12-29T01:53:18Z",
+      "provenance": {
+        "provider": "vitest-v8-coverage"
+      },
+      "config_digest": "sha256:4fe9e969d32d636c07b00cbbedda1b3494c711f8c4dec8db16cf592e8f79265a",
+      "exclusions": [
+        "**/*.min.js",
+        "**/*.pb.go",
+        "**/*_generated.*",
+        ".savepoint/**",
+        "dist/**",
+        "node_modules/**"
+      ],
+      "reason": "no report at coverage/coverage-final.json"
+    },
+    {
+      "capability": "dependency_vulnerabilities",
+      "outcome": "available",
+      "freshness": "fresh",
+      "collected_at": "2026-12-29T01:53:18Z",
+      "provenance": {
+        "provider": "osv-scanner-json",
+        "provider_version": "unknown",
+        "measurement_definition": "vulnerability groups per package, bucketed by CVSS"
+      },
+      "config_digest": "sha256:ead67227c592869f9669c9bd5cea2415918c4bfa3e90128395223e2dad52f804",
+      "exclusions": [
+        "**/*.min.js",
+        "**/*.pb.go",
+        "**/*_generated.*",
+        ".savepoint/**",
+        "dist/**",
+        "docs/prds/**",
+        "docs/research/**",
+        "node_modules/**"
+      ],
+      "value": {
+        "number": 2,
+        "unit": "count"
+      },
+      "reason": "Vulnerability database was queried at collection time; its snapshot is unknown.",
+      "details": [
+        {
+          "key": "critical",
+          "number": 0
+        },
+        {
+          "key": "high",
+          "number": 0
+        },
+        {
+          "key": "low",
+          "number": 0
+        },
+        {
+          "key": "medium",
+          "number": 2
+        },
+        {
+          "key": "unknown",
+          "number": 0
+        }
+      ],
+      "evidence": [
+        {
+          "path": "package-lock.json",
+          "note": "semver 6.3.1: GHSA-rfgr-cjwv-66j6"
+        },
+        {
+          "path": "package-lock.json",
+          "note": "semver 7.8.5: GHSA-rfgr-cjwv-66j6"
+        }
+      ]
+    },
+    {
+      "capability": "duplication",
+      "outcome": "available",
+      "freshness": "fresh",
+      "collected_at": "2026-12-29T01:53:15Z",
+      "provenance": {
+        "provider": "jscpd-json",
+        "provider_version": "unknown",
+        "measurement_definition": "share of lines that are part of a repeated block"
+      },
+      "config_digest": "sha256:78cfc03d01de990db33b59126e41002f3233c07f931a691d14aaad5e62b1a509",
+      "exclusions": [
+        "**/*.min.js",
+        "**/*.pb.go",
+        "**/*_generated.*",
+        "**/data/**",
+        "**/testdata/**",
+        "**/tests/fixtures/**",
+        "**/tools/import/*.json",
+        "**/tools/import/.horizons-cache/**",
+        ".savepoint/**",
+        "coverage/**",
+        "dist/**",
+        "docs/evidence/**",
+        "docs/prds/**",
+        "docs/research/**",
+        "node_modules/**",
+        "tools/archive/**"
+      ],
+      "value": {
+        "number": 3.717555658999342,
+        "unit": "percent"
+      },
+      "details": [
+        {
+          "key": "clones",
+          "number": 551
+        },
+        {
+          "key": "duplicated_lines",
+          "number": 6948
+        },
+        {
+          "key": "sources",
+          "number": 1178
+        },
+        {
+          "key": "total_lines",
+          "number": 186897
+        }
+      ],
+      "evidence": [
+        {
+          "path": ".claude/hooks/guard.cjs",
+          "line": 9,
+          "note": "187 lines repeated at .claude/hooks/guard.js:9"
+        },
+        {
+          "path": ".claude/hooks/savepoint-find.cjs",
+          "line": 4,
+          "note": "33 lines repeated at .claude/hooks/savepoint-find.js:4"
+        },
+        {
+          "path": ".claude/hooks/session-start.cjs",
+          "line": 9,
+          "note": "44 lines repeated at .claude/hooks/session-start.js:9"
+        },
+        {
+          "path": "docs/release-notes-0.3.0.md",
+          "line": 3,
+          "note": "29 lines repeated at packages/astraeus/CHANGELOG.md:737"
+        },
+        {
+          "path": "docs/release-notes-0.8.0.md",
+          "line": 3,
+          "note": "177 lines repeated at packages/astraeus/CHANGELOG.md:486"
+        },
+        {
+          "path": "packages/astraeus-demo-planets/src/experiences/planets/planetSettings.ts",
+          "line": 63,
+          "note": "37 lines repeated at packages/astraeus-demo-showers/src/experiences/showers/showerSettings.ts:159"
+        },
+        {
+          "path": "packages/astraeus-site/src/synthetic/syntheticJourneyScene.ts",
+          "line": 26,
+          "note": "34 lines repeated at packages/astraeus/tests/synthetic/syntheticJourneyScene.ts:26"
+        },
+        {
+          "path": "packages/astraeus-site/src/synthetic/syntheticJourneyScene.ts",
+          "line": 64,
+          "note": "153 lines repeated at packages/astraeus/tests/synthetic/syntheticJourneyScene.ts:59"
+        },
+        {
+          "path": "packages/astraeus-site/src/synthetic/syntheticProbeScene.ts",
+          "line": 41,
+          "note": "34 lines repeated at packages/astraeus/tests/synthetic/syntheticProbeDefinition.ts:37"
+        },
+        {
+          "path": "packages/astraeus-site/src/synthetic/syntheticViewsScene.ts",
+          "line": 8,
+          "note": "32 lines repeated at packages/astraeus/tests/synthetic/syntheticViewsDefinition.ts:12"
+        },
+        {
+          "path": "packages/astraeus-site/src/synthetic/syntheticViewsScene.ts",
+          "line": 43,
+          "note": "75 lines repeated at packages/astraeus/tests/synthetic/syntheticViewsDefinition.ts:45"
+        },
+        {
+          "path": "packages/astraeus/api-surface.lock.json",
+          "line": 4153,
+          "note": "197 lines repeated at packages/astraeus/api-surface.lock.json:4379"
+        },
+        {
+          "path": "packages/astraeus/api-surface.lock.json",
+          "line": 5272,
+          "note": "32 lines repeated at packages/astraeus/api-surface.lock.json:5309"
+        },
+        {
+          "path": "packages/astraeus/tests/assets.test.ts",
+          "line": 40,
+          "note": "29 lines repeated at packages/astraeus/tests/planets.test.ts:85"
+        },
+        {
+          "path": "packages/astraeus/tests/boundarySphere.test.ts",
+          "line": 19,
+          "note": "32 lines repeated at packages/astraeus/tests/distanceLine.test.ts:19"
+        },
+        {
+          "path": "packages/astraeus/tests/lifecycle.test.ts",
+          "line": 4,
+          "note": "31 lines repeated at packages/astraeus/tests/onReadyThrows.test.ts:4"
+        },
+        {
+          "path": "packages/astraeus/tests/planets.test.ts",
+          "line": 85,
+          "note": "29 lines repeated at packages/astraeus/tests/stateResolver.test.ts:31"
+        },
+        {
+          "path": "packages/astraeus/tests/sceneFaultOrder.test.ts",
+          "line": 10,
+          "note": "99 lines repeated at packages/astraeus/tests/sceneLoadOrder.test.ts:14"
+        },
+        {
+          "path": "packages/astraeus/tests/sceneFaultOrder.test.ts",
+          "line": 79,
+          "note": "32 lines repeated at packages/astraeus/tests/sceneLoadOrder.test.ts:83"
+        },
+        {
+          "path": "packages/astraeus/tests/selectionCauseDom.test.ts",
+          "line": 195,
+          "note": "35 lines repeated at packages/astraeus/tests/selectionOwner.test.ts:267"
+        }
+      ]
+    },
+    {
+      "capability": "tests",
+      "outcome": "available",
+      "freshness": "fresh",
+      "collected_at": "2026-12-29T01:53:08Z",
+      "provenance": {
+        "provider": "vitest-junit",
+        "provider_version": "unknown",
+        "measurement_definition": "failed tests plus errored tests"
+      },
+      "config_digest": "sha256:0aff58554fee731cddc805e5d92799b4aa35067c0a3da27650abfe7b055b66cd",
+      "exclusions": [
+        "**/*.min.js",
+        "**/*.pb.go",
+        "**/*_generated.*",
+        ".savepoint/**",
+        "dist/**",
+        "node_modules/**"
+      ],
+      "value": {
+        "number": 0,
+        "unit": "count"
+      },
+      "details": [
+        {
+          "key": "errors",
+          "number": 0
+        },
+        {
+          "key": "skipped_tests",
+          "number": 3
+        },
+        {
+          "key": "total_tests",
+          "number": 6521
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "overall": "needs_attention",
+    "capabilities": [
+      {
+        "capability": "complexity",
+        "provider": "lizard-csv",
+        "classification": "needs_attention",
+        "explanation": "Highest complexity 199 is beyond the watch range. Unchanged at 199 over 5 official checks. 46 earlier official results not compared."
+      },
+      {
+        "capability": "coverage",
+        "provider": "vitest-v8-coverage",
+        "classification": "unknown",
+        "explanation": "No report was found, so health is unknown."
+      },
+      {
+        "capability": "dependency_vulnerabilities",
+        "provider": "osv-scanner-json",
+        "classification": "watch",
+        "explanation": "Vulnerabilities 2 is within the watch range. Unchanged at 2 over 5 official checks. 44 earlier official results not compared."
+      },
+      {
+        "capability": "duplication",
+        "provider": "jscpd-json",
+        "classification": "watch",
+        "explanation": "Duplication 3.7% is within the watch range. Recent range 3.7% to 3.7% over 5 official checks, steady. 46 earlier official results not compared."
+      },
+      {
+        "capability": "tests",
+        "provider": "vitest-junit",
+        "classification": "good",
+        "explanation": "Failing tests 0 meets the good threshold. Unchanged at 0 over 5 official checks."
+      }
+    ]
+  }
+}
