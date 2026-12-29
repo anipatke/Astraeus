@@ -2,7 +2,7 @@
 id: I-206
 title: create-task IDs can clash with an unmerged branch
 type: other
-status: open
+status: resolved
 source:
   kind: report
   actor: {role: planner, session: orchestrate-g024-20261122}
@@ -11,11 +11,20 @@ tasks: []
 checks: []
 guardrail_ids: []
 severity: low
+resolution:
+  disposition: accepted
+  actor: {role: owner, session: check-o117-c254-20261229}
+  at: '2026-12-29T00:41:07Z'
+  reason: 'Not fixed; belongs to the Savepoint tool and is logged there as I-161.'
 history:
   - at: '2026-11-22T08:00:00Z'
     actor: {role: planner, session: orchestrate-g024-20261122}
     kind: observed
     note: 'G-024 Workflow Review finding 7. Suggestion for the packaged Savepoint tool; the project does not edit packaged skills or tools.'
+  - at: '2026-12-29T00:41:07Z'
+    actor: {role: owner, session: check-o117-c254-20261229}
+    kind: owner_decision
+    note: 'Owner chose "Clear all 14 (Recommended)" after a review of the 20 open Issues. Not fixed; belongs to the Savepoint tool and is logged there as I-161. Closed by owner acceptance, not by a Check.'
 ---
 
 # create-task IDs can clash with an unmerged branch

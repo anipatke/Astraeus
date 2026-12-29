@@ -1,7 +1,7 @@
 ---
 id: G-040
 title: "Smooth wheel zoom, for 0.15.4"
-status: planned
+status: done
 ---
 
 ## Outcome

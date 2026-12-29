@@ -2,7 +2,7 @@
 id: I-092
 title: The Apollo reconstruction tool keeps its own copy of the Moon rotation constants
 type: drift
-status: open
+status: resolved
 source:
   kind: check
   check: C-117
@@ -11,12 +11,21 @@ source:
 checks: [C-117]
 guardrail_ids: [STYLE-07, ARCH-05]
 severity: low
+resolution:
+  disposition: accepted
+  actor: {role: owner, session: check-o117-c254-20261229}
+  at: '2026-12-29T00:41:07Z'
+  reason: 'Dropped, not fixed: an offline tool whose data is already generated.'
 history:
   - at: '2026-10-24T03:45:00Z'
     actor: {role: checker, session: c117-improvements-check-20261024}
     kind: observed
     note: 'Found while verifying I-091. Non-blocking for C-117: the runtime has one definition; the duplicate lives in an offline tool.'
     check: C-117
+  - at: '2026-12-29T00:41:07Z'
+    actor: {role: owner, session: check-o117-c254-20261229}
+    kind: owner_decision
+    note: 'Owner chose "Clear all 14 (Recommended)" after a review of the 20 open Issues. Dropped, not fixed: an offline tool whose data is already generated. Closed by owner acceptance, not by a Check.'
 ---
 
 # I-092: The Apollo reconstruction tool keeps its own copy of the Moon rotation constants

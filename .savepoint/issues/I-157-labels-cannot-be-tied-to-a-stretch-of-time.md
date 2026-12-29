@@ -2,12 +2,17 @@
 id: I-157
 title: 'Labels cannot be tied to a stretch of time'
 type: other
-status: open
+status: resolved
 source:
   kind: report
   actor: {role: executor, session: voyagers-review-20261110}
   at: '2026-11-10T00:00:00Z'
 severity: low
+resolution:
+  disposition: accepted
+  actor: {role: owner, session: check-o117-c254-20261229}
+  at: '2026-12-29T00:41:07Z'
+  reason: 'Dropped, not built: shownDuring covers bodies and paths. Reopen if an app needs it for free labels.'
 history:
   - at: '2026-11-10T00:00:00Z'
     actor: {role: executor, session: voyagers-review-20261110}
@@ -25,6 +30,10 @@ history:
     actor: {role: owner, session: o061-run-20261110}
     kind: deferred
     note: 'Parked until a real app needs it (only Voyagers asked, and Voyagers stays on 0.8.0).'
+  - at: '2026-12-29T00:41:07Z'
+    actor: {role: owner, session: check-o117-c254-20261229}
+    kind: owner_decision
+    note: 'Owner chose "Clear all 14 (Recommended)" after a review of the 20 open Issues. Dropped, not built: shownDuring covers bodies and paths. Reopen if an app needs it for free labels. Closed by owner acceptance, not by a Check.'
 ---
 
 # I-157: Labels cannot be tied to a stretch of time

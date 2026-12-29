@@ -2,13 +2,18 @@
 id: I-139
 title: Panel sizes follow the browser window, not the viewer
 type: other
-status: open
+status: resolved
 source:
   kind: report
   actor: {role: planner, session: o055-planning-20261102}
   at: '2026-11-02T12:00:00Z'
 guardrail_ids: [API-03]
 severity: medium
+resolution:
+  disposition: accepted
+  actor: {role: owner, session: check-o117-c254-20261229}
+  at: '2026-12-29T00:41:07Z'
+  reason: 'Fixed in the code: layout is chosen from the viewer and no stylesheet uses window units. The side-by-side two-viewer look was not done.'
 history:
   - at: '2026-11-02T12:00:00Z'
     actor: {role: planner, session: o055-planning-20261102}
@@ -30,6 +35,10 @@ history:
     actor: {role: owner, session: o061-run-20261110}
     kind: deferred
     note: 'Parked until a real app shows the viewer smaller than the window (no app, demo or the site does today; only the binned cover preview box showed it). Fix it then.'
+  - at: '2026-12-29T00:41:07Z'
+    actor: {role: owner, session: check-o117-c254-20261229}
+    kind: owner_decision
+    note: 'Owner chose "Clear all 14 (Recommended)" after a review of the 20 open Issues. Fixed in the code: layout is chosen from the viewer and no stylesheet uses window units. The side-by-side two-viewer look was not done. Closed by owner acceptance, not by a Check.'
 ---
 
 # I-139: Panel sizes follow the browser window, not the viewer

@@ -2,12 +2,17 @@
 id: I-103
 title: 'The README understates the planets'' date range'
 type: drift
-status: open
+status: resolved
 source:
   kind: report
   actor: {role: owner, session: voyager-feedback-20261030}
   at: '2026-10-30T20:08:15Z'
 severity: low
+resolution:
+  disposition: accepted
+  actor: {role: owner, session: check-o117-c254-20261229}
+  at: '2026-12-29T00:41:07Z'
+  reason: 'Fixed: the README says 1950 to 2045.'
 history:
   - at: '2026-10-30T20:08:15Z'
     actor: {role: planner, session: voyager-feedback-20261030}
@@ -17,6 +22,10 @@ history:
     actor: {role: planner, session: probe-feedback-20261031}
     kind: observed
     note: 'Probe app on 0.4.0: README package table states no span for any moon package either; moon spans tracked in I-110.'
+  - at: '2026-12-29T00:41:07Z'
+    actor: {role: owner, session: check-o117-c254-20261229}
+    kind: owner_decision
+    note: 'Owner chose "Clear all 14 (Recommended)" after a review of the 20 open Issues. Fixed: the README says 1950 to 2045. Closed by owner acceptance, not by a Check.'
 ---
 
 # I-103: The README understates the planets' date range

@@ -2,12 +2,17 @@
 id: I-085
 title: The npm publishing workflow uses actions that GitHub is retiring
 type: other
-status: in_progress
+status: resolved
 source:
   kind: report
   actor: {role: owner, session: improvements-intake-20261024}
   at: '2026-10-24T02:47:47Z'
 severity: medium
+resolution:
+  disposition: accepted
+  actor: {role: owner, session: check-o117-c254-20261229}
+  at: '2026-12-29T00:41:07Z'
+  reason: 'Fixed: publish.yml pins checkout v7.0.1 and setup-node v7.1.0, and the 0.15.4 publish run passed. The runner image pin is now I-243.'
 history:
   - at: '2026-10-24T02:47:47Z'
     actor: {role: planner, session: improvements-intake-20261024}
@@ -26,6 +31,10 @@ history:
     actor: {role: executor, session: improvements-1-coordinator-20261024}
     kind: repair_attempted
     note: 'Owed proof run: manual publish workflow on main a2cc737f (GitHub Actions run 40059649654, workflow_dispatch, dry run, publishes nothing) passed in 3m14s. The Node.js 20 deprecation annotation is gone. One annotation remains, informational: the ubuntu-latest label moves to Ubuntu 26 from 2026-10-19; kept on purpose (nothing in the job depends on the OS version; Node is pinned to 24 by setup-node), per the Proof Needed clause allowing a named remaining annotation. Awaiting owner acceptance or a Check.'
+  - at: '2026-12-29T00:41:07Z'
+    actor: {role: owner, session: check-o117-c254-20261229}
+    kind: owner_decision
+    note: 'Owner chose "Clear all 14 (Recommended)" after a review of the 20 open Issues. Fixed: publish.yml pins checkout v7.0.1 and setup-node v7.1.0, and the 0.15.4 publish run passed. The runner image pin is now I-243. Closed by owner acceptance, not by a Check.'
 ---
 
 # I-085: The npm publishing workflow uses actions that GitHub is retiring

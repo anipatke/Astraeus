@@ -2,17 +2,26 @@
 id: I-102
 title: 'The planet-series error names a loader that is not exported'
 type: defect
-status: open
+status: resolved
 source:
   kind: report
   actor: {role: owner, session: voyager-feedback-20261030}
   at: '2026-10-30T20:08:15Z'
 severity: medium
+resolution:
+  disposition: accepted
+  actor: {role: owner, session: check-o117-c254-20261229}
+  at: '2026-12-29T00:41:07Z'
+  reason: 'Fixed: the error now says to await scene.load({ data }), which is public.'
 history:
   - at: '2026-10-30T20:08:15Z'
     actor: {role: planner, session: voyager-feedback-20261030}
     kind: observed
     note: 'Reported from the Voyager downstream app (astraeus@0.3.0 from npm, public API only, JPL Horizons data), pasted by the owner.'
+  - at: '2026-12-29T00:41:07Z'
+    actor: {role: owner, session: check-o117-c254-20261229}
+    kind: owner_decision
+    note: 'Owner chose "Clear all 14 (Recommended)" after a review of the 20 open Issues. Fixed: the error now says to await scene.load({ data }), which is public. Closed by owner acceptance, not by a Check.'
 ---
 
 # I-102: The planet-series error names a loader that is not exported
