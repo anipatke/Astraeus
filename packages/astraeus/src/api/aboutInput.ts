@@ -1,6 +1,7 @@
 import { SceneError } from "./errors";
 import { isPlainObject } from "./plainObject";
-import { isText } from "./inputChecks";
+import { isText, absentOr } from "./inputChecks";
+import { given } from "./given";
 
 /** The title and About content (`Scene.setAbout`): the bar's title opens the panel, which ends with "Built with Astraeus" and the engine's version. Without one a phone's title place shows the selected object. */
 export interface AboutInput {
@@ -23,17 +24,16 @@ export function checkedAbout(input: AboutInput, who: string): AboutInput {
   const bad = (message: string): SceneError => new SceneError("bad-about", `${who}: ${message}`);
   if (!isPlainObject(input)) throw bad("give an { title, shortTitle?, status?, credits?, links? } object");
   if (!isText(input.title)) throw bad("title must be a non-empty string");
-  if (input.shortTitle !== undefined && !isText(input.shortTitle))
-    throw bad("shortTitle must be a non-empty string when given");
+  if (!absentOr(input.shortTitle, isText)) throw bad("shortTitle must be a non-empty string when given");
   if (input.status !== undefined && typeof input.status !== "string") throw bad("status must be a string when given");
   if (input.credits !== undefined && !Array.isArray(input.credits)) throw bad("credits must be a list when given");
   if (input.links !== undefined && !Array.isArray(input.links)) throw bad("links must be a list when given");
   const credits = (input.credits ?? []).map((credit, index) => {
     if (!isPlainObject(credit)) throw bad(`credits[${index}] must be a { text, url? } object`);
     if (!isText(credit.text)) throw bad(`credits[${index}].text must be a non-empty string`);
-    if (credit.url !== undefined && !isWebAddress(credit.url))
+    if (!absentOr(credit.url, isWebAddress))
       throw bad(`credits[${index}].url must be an http or https address when given`);
-    return Object.freeze({ text: credit.text, ...(credit.url === undefined ? {} : { url: credit.url }) });
+    return Object.freeze({ text: credit.text, ...given({ url: credit.url as string | undefined }) });
   });
   const links = (input.links ?? []).map((link, index) => {
     if (!isPlainObject(link)) throw bad(`links[${index}] must be a { text, url } object`);
@@ -43,8 +43,7 @@ export function checkedAbout(input: AboutInput, who: string): AboutInput {
   });
   return Object.freeze({
     title: input.title,
-    ...(input.shortTitle === undefined ? {} : { shortTitle: input.shortTitle }),
-    ...(input.status === undefined ? {} : { status: input.status }),
+    ...given({ shortTitle: input.shortTitle, status: input.status }),
     ...(input.credits === undefined ? {} : { credits: Object.freeze(credits) }),
     ...(input.links === undefined ? {} : { links: Object.freeze(links) }),
   });

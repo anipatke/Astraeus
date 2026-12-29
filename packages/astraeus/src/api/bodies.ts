@@ -1,5 +1,6 @@
 import type { BodyId } from "../core/body";
 import { listedMoon, listedMoons as table } from "../core/bodies/listedMoons";
+import { given } from "./given";
 
 /** A catalogued body the scene can draw. `requires` names the data package that must be passed to `mount` for it to be offered. */
 export interface BodyRef {
@@ -9,7 +10,7 @@ export interface BodyRef {
 }
 
 const ref = (id: BodyId, label: string, requires?: string): BodyRef =>
-  Object.freeze({ id, label, ...(requires === undefined ? {} : { requires }) });
+  Object.freeze({ id, label, ...given({ requires }) });
 
 /** Ready-made bodies for `addBody`; the Sun, Earth, Moon and planets have their positions and pictures in the engine. */
 export const sun = ref("sun", "Sun");

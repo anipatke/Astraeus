@@ -1,6 +1,7 @@
 import { SceneError } from "./errors";
 import type { PickerInput } from "./pickerInput";
-import { isText } from "./inputChecks";
+import { isText, absentOr } from "./inputChecks";
+import { given } from "./given";
 
 const bad = (message: string): SceneError => new SceneError("bad-picker", `setPicker: ${message}`);
 
@@ -11,7 +12,7 @@ function checkOption(option: PickerInput["options"][number], values: Set<string>
   if (!isText(option?.value)) throw bad("every option needs a non-empty value");
   if (!isText(option.label)) throw bad(`option "${option.value}" needs a label`);
   if (values.has(option.value)) throw bad(`option "${option.value}" appears twice`);
-  if (option.shortLabel !== undefined && !isText(option.shortLabel))
+  if (!absentOr(option.shortLabel, isText))
     throw bad(`option "${option.value}" shortLabel must be a non-empty string when given`);
   values.add(option.value);
 }
@@ -39,13 +40,13 @@ export class PickerPlan {
       id: input.id,
       label: input.label,
       value: input.value,
-      ...(input.display === undefined ? {} : { display: input.display }),
+      ...given({ display: input.display }),
       options: Object.freeze(
         input.options.map((option) =>
           Object.freeze({
             value: option.value,
             label: option.label,
-            ...(option.shortLabel === undefined ? {} : { shortLabel: option.shortLabel }),
+            ...given({ shortLabel: option.shortLabel }),
           }),
         ),
       ),

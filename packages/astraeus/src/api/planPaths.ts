@@ -19,6 +19,7 @@ import { planShownDuring } from "./shownDuring";
 import type { ShownSpan } from "../shell/experience";
 import type { AnchorInput, ReadoutInput, TrajectoryInput } from "./scene";
 import { frozenList, type ScenePathRead } from "./sceneReads";
+import { given } from "./given";
 
 const DEFAULT_COLOR = "#ffd27a";
 
@@ -45,7 +46,7 @@ export function pathReads(tracked: Iterable<Tracked>): readonly ScenePathRead[] 
       label: body.label,
       center,
       provenance: body.provenance!,
-      ...(description === undefined ? {} : { description }),
+      ...given({ description }),
       knownLimitations: Object.freeze([...(knownLimitations ?? [])]),
     })),
   ); // addTrajectory always sets a provenance
@@ -108,10 +109,12 @@ export function buildTracked(input: TrajectoryInput, center: BodyId, labelReache
     ...(auto ? { auto: true as const } : {}),
     body: withAnchors(lineFixedTo === undefined ? body : { ...body, lineFixedTo }, input.anchors),
     readouts,
-    ...(provenanceSpans === undefined ? {} : { provenanceSpans }),
-    ...(shownDuring === undefined ? {} : { shownDuring }),
-    ...(input.description === undefined ? {} : { description: input.description }),
-    ...(input.knownLimitations === undefined ? {} : { knownLimitations: input.knownLimitations }),
+    ...given({
+      provenanceSpans,
+      shownDuring,
+      description: input.description,
+      knownLimitations: input.knownLimitations,
+    }),
   };
 }
 
@@ -138,7 +141,7 @@ function sampledBody(
     const velocityKmS = rotated(toEqj, sample.velocityKmS);
     return {
       positionKm: rotated(toEqj, sample.positionKm)!,
-      ...(velocityKmS === undefined ? {} : { velocityKmS }),
+      ...given({ velocityKmS }),
       timeUtcMs: toUtcMs(sample.time, `addTrajectory("${common.id}") sample ${index} time`),
     };
   });

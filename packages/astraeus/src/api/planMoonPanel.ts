@@ -6,7 +6,8 @@ import { frozenCopy } from "./frozenCopy";
 import type { MoonPanelFamilyInput, MoonPanelInput } from "./moonPanelInput";
 import { frozenList, type SceneMoonPanelRead } from "./sceneReads";
 import { toUtcMs } from "./time";
-import { isText } from "./inputChecks";
+import { isText, absentOr, isFlag } from "./inputChecks";
+import { given } from "./given";
 
 type MoonFamilyList = NonNullable<ExperienceDefinition["experience"]["moonFamilies"]>;
 
@@ -36,8 +37,7 @@ function checkFamily(family: MoonPanelFamilyInput, families: Set<string>, moons:
     if (!isText(moon?.id)) throw bad(`family "${family.id}": every moon needs a non-empty id`);
     if (moons.has(moon.id)) throw bad(`moon "${moon.id}" appears twice`);
     moons.add(moon.id);
-    if (moon.named !== undefined && typeof moon.named !== "boolean")
-      throw bad(`moon "${moon.id}": named must be true or false`);
+    if (!absentOr(moon.named, isFlag)) throw bad(`moon "${moon.id}": named must be true or false`);
   }
 }
 
@@ -51,7 +51,7 @@ function checkInput(input: MoonPanelInput): string | undefined {
   for (const family of input.families) checkFamily(family, families, moons);
   if (input.featuredFamily !== undefined && !families.has(input.featuredFamily))
     throw bad(`featuredFamily "${String(input.featuredFamily)}" is not one of the families`);
-  if (input.listSource !== undefined && !isText(input.listSource)) throw bad("listSource must be a non-empty text");
+  if (!absentOr(input.listSource, isText)) throw bad("listSource must be a non-empty text");
   return dayOf(input);
 }
 
@@ -91,7 +91,7 @@ export class MoonPanelPlan {
     if (input === undefined) return undefined;
     return {
       planetLabel: input.label,
-      ...(input.featuredFamily === undefined ? {} : { featuredFamilyId: input.featuredFamily }),
+      ...given({ featuredFamilyId: input.featuredFamily }),
       families: frozenList(
         input.families.map((family) => ({
           id: family.id,
@@ -109,14 +109,13 @@ export class MoonPanelPlan {
                 id: moon.id,
                 label,
                 named: moon.named ?? true,
-                ...(picture === undefined ? {} : { pictureUrl: picture }),
+                ...given({ pictureUrl: picture }),
               };
             }),
           ),
         })),
       ),
-      ...(input.listSource === undefined ? {} : { listSource: input.listSource }),
-      ...(this.#day === undefined ? {} : { listDate: this.#day }),
+      ...given({ listSource: input.listSource, listDate: this.#day }),
     };
   }
 }

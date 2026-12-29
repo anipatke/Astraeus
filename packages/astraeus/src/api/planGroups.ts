@@ -16,6 +16,7 @@ import {
   type GroupInput,
   type PlannedGroup,
 } from "./group";
+import { given } from "./given";
 
 /** Whether a group is built late, in `prepare`: a clump near a body reads its position, so needs the planet series, which are not in yet. */
 export function lateGroups(seriesIn: boolean): (plan: PlannedGroup) => boolean {
@@ -113,7 +114,7 @@ export class GroupPlan {
         peak: Object.freeze({
           label: peakLabel,
           value: peakValue,
-          ...(window.peakUtcMs === undefined ? {} : { timeUtcMs: window.peakUtcMs }),
+          ...given({ timeUtcMs: window.peakUtcMs }),
         }),
         samples: frozenCopy((window.rate?.samples ?? []).map(({ timeUtcMs, value }) => ({ timeUtcMs, value }))),
         ...(window.provenance === undefined
@@ -127,7 +128,7 @@ export class GroupPlan {
                 })),
               ),
             }),
-        ...(window.type === undefined ? {} : { type: window.type }),
+        ...given({ type: window.type }),
       })),
     );
   }

@@ -24,6 +24,7 @@ import {
 } from "./story";
 import type { Tracked } from "./planPaths";
 import { frozenList, type SceneEventRead, type ScenePanelPlaybackRead, type ScenePanelRead } from "./sceneReads";
+import { given } from "./given";
 
 /** What a `Scene` has planned for its story layer: events, where their times come from, and story panels. */
 export class StoryPlan {
@@ -57,7 +58,7 @@ export class StoryPlan {
   /** How panels play, as the public read states it. */
   playbackRead(): ScenePanelPlaybackRead {
     const { pauseSeconds, autoOpen, closeAfterSeconds } = this.#playback;
-    return Object.freeze({ pauseSeconds, autoOpen, ...(closeAfterSeconds === undefined ? {} : { closeAfterSeconds }) });
+    return Object.freeze({ pauseSeconds, autoOpen, ...given({ closeAfterSeconds }) });
   }
 
   /** The events name only objects the scene holds. */
@@ -90,10 +91,9 @@ export class StoryPlan {
           id,
           label,
           timeUtcMs,
-          ...(type === undefined ? {} : { type }),
-          ...(object === undefined ? {} : { object }),
+          ...given({ type, object }),
           ...(withinMs === undefined ? {} : { withinSeconds: withinMs / 1000 }),
-          ...(provenance === undefined ? {} : { provenance }),
+          ...given({ provenance }),
         };
       }),
     );
@@ -118,7 +118,7 @@ export class StoryPlan {
           ...("timeUtcMs" in panel ? { timeUtcMs: panel.timeUtcMs } : {}),
           body: Object.freeze([...body]),
           details: Object.freeze([...details]),
-          ...(objectId === undefined ? {} : { object: objectId }),
+          ...given({ object: objectId }),
         };
       }),
     );
@@ -127,7 +127,7 @@ export class StoryPlan {
   /** The event provenance entries of the experience: the batch's, and each event's own. */
   provenanceEntries(): Pick<ExperienceConfig, "eventProvenance" | "eventProvenanceById"> {
     return {
-      ...(this.#eventProvenance === undefined ? {} : { eventProvenance: this.#eventProvenance }),
+      ...given({ eventProvenance: this.#eventProvenance }),
       ...(this.#eventOwnProvenance.size === 0
         ? {}
         : { eventProvenanceById: Object.fromEntries(this.#eventOwnProvenance) }),

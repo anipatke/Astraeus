@@ -30,4 +30,4 @@ Owner, 2026-12-29:
 
 **In scope:** the five measures, their gates, and the code changes they need.
 
-**Out of scope:** new engine features, changes in the apps' repos, publishing without the owner's go, complexity 10 beyond the trial.
+**Out of scope:** new engine features, changes in the apps' repos, publishing without the owner's go, complexity 10 outside `src/api/` (owner, 2026-12-29, after the trial).

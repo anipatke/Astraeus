@@ -23,6 +23,7 @@ import { SceneError } from "./errors";
 import { frozenCopy } from "./frozenCopy";
 import { frozenList, type SceneBodySetRead } from "./sceneReads";
 import { toUtcMs } from "./time";
+import { given } from "./given";
 
 /** The words on the orbit lines of bodies drawn elsewhere, whose lines this batch draws: kept as one planner constant. */
 const EXTRA_ORBITS_PROVENANCE = {
@@ -243,7 +244,7 @@ export class BodySetPlan {
             },
           }),
       centreGmKm3S2: gm,
-      ...(balance === undefined ? {} : { balancePoint: balance }),
+      ...given({ balancePoint: balance }),
     };
   }
 
@@ -301,7 +302,7 @@ export class BodySetPlan {
             ? {}
             : { facts: member.facts.map(({ label, value }) => Object.freeze({ label, value })) }),
           provenance: member.provenance ?? input.provenance,
-          ...(member.knownLimitations === undefined ? {} : { knownLimitations: member.knownLimitations }),
+          ...given({ knownLimitations: member.knownLimitations }),
         };
       });
     });

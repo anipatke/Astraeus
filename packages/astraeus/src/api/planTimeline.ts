@@ -7,6 +7,7 @@ import { toUtcMs, type TimeInput } from "./time";
 import { frozenList, type SceneTimelineRead, type ScenePacingRead } from "./sceneReads";
 import { eventZonesOf } from "../presentation/pacing";
 import { pacingFor, timelineOf, type PacingPiece, type TimelineInput, type TimelineSetting } from "./story";
+import { given } from "./given";
 
 /** A checked pacing piece as the public read states it (seconds and UTC milliseconds). */
 function pacingReadOf(piece: PacingPiece): ScenePacingRead {
@@ -96,7 +97,7 @@ export class TimelinePlan {
     const timeline = this.setting;
     const pacing = timeline === undefined ? undefined : pacingFor(timeline, events, timeline.rate ?? 60);
     const eventZones = eventZonesOf(events, pacing?.zones ?? []);
-    return { ...(pacing === undefined ? {} : { pacing }), ...(eventZones.length === 0 ? {} : { eventZones }) };
+    return { ...given({ pacing }), ...(eventZones.length === 0 ? {} : { eventZones }) };
   }
 }
 

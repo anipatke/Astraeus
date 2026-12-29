@@ -24,7 +24,8 @@ The board showed 199 for a function of a few lines (`MoonsSheet`): lizard misrea
 2. Good and Watch are both 20, matching Guardrail CODE-01, and the change is recorded as an owner decision.
 3. No function exceeds 20 (true at planning: 12 sit at exactly 20). Those 12 are reviewed; one is simplified only where it then reads better, and per-frame ones are left unless measured. The reason for each one left is recorded.
 4. Trial of 10 on the input checks in `packages/astraeus/src/api/`: 5 to 8 of the 56 functions above 10 there, reported with functions changed, bytes added, faults found and whether the code reads better. The owner then decides whether to go further.
-5. Behaviour, public API and speed are unchanged. `check:pack` stays inside the engine size limit, or only the owner raises it with measured numbers.
+5. After the trial, the other 47 functions above 10 in `packages/astraeus/src/api/` are brought to 10 or less in batches, each compared with the old source; one that a split would make harder to read is left with its reason.
+6. Behaviour, public API and speed are unchanged. `check:pack` stays inside the engine size limit, or only the owner raises it with measured numbers.
 
 ## Architectural Considerations
 
@@ -32,8 +33,12 @@ The board showed 199 for a function of a few lines (`MoonsSheet`): lizard misrea
 - No new allocations in per-frame code. Error codes and their order stay the same.
 - Changing the tool restarts the health history; Good on the overall badge needs three official checks.
 
+## Decisions
+
+1. Trial of 10 (T-544), owner, 2026-12-29: "Keep them and go further", told that it starts with the other 47 input and setup functions, needs several batches and a higher size limit, with fewer clear gains in readability. The limit is raised only when the owner sees the measured size.
+
 ## Boundaries
 
-**In scope:** the converter, the thresholds, the review of the 12, the trial.
+**In scope:** the converter, the thresholds, the review of the 12, the trial, the rest of `src/api/`.
 
-**Out of scope:** complexity 10 beyond the trial; leaving tests or tools out of the scan.
+**Out of scope:** complexity 10 outside `src/api/`; leaving tests or tools out of the scan.

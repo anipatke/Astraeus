@@ -40,7 +40,8 @@ import { createProvenance, type Provenance } from "../core/provenance";
 import { frozenCopy } from "./frozenCopy";
 import { readoutsOf } from "./planPaths";
 import { frozenList, type SceneBodyRead } from "./sceneReads";
-import { isFacts, isNumber, isTexts } from "./inputChecks";
+import { isFacts, isNumber, isTexts, absentOr, isFlag } from "./inputChecks";
+import { given } from "./given";
 
 type Shape = Pick<AddBodyOptions, "enlarge" | "showLabel">;
 
@@ -66,24 +67,21 @@ const isLap = (orbit: AddBodyOptions["orbit"]): orbit is OrbitLapInput => typeof
 /** Checks the card facts, extra sources, label priority, menu flag and lap form given to `addBody`. */
 function checkBodyCard(id: string, options: AddBodyOptions): void {
   const bad = (message: string) => new SceneError("bad-body", `addBody("${id}"): ${message}`);
-  if (options.listed !== undefined && typeof options.listed !== "boolean") throw bad("listed must be true or false");
+  if (!absentOr(options.listed, isFlag)) throw bad("listed must be true or false");
   const { facts, sources, labelPriority, orbit } = options;
-  if (facts !== undefined && !isFacts(facts))
-    throw bad("facts must be a list of { label, value } with both texts non-empty");
-  if (sources !== undefined && !isTexts(sources)) throw bad("sources must be a list of non-empty texts");
-  if (labelPriority !== undefined && !isNumber(labelPriority))
-    throw bad(`labelPriority ${String(labelPriority)} must be a finite number`);
+  if (!absentOr(facts, isFacts)) throw bad("facts must be a list of { label, value } with both texts non-empty");
+  if (!absentOr(sources, isTexts)) throw bad("sources must be a list of non-empty texts");
+  if (!absentOr(labelPriority, isNumber)) throw bad(`labelPriority ${String(labelPriority)} must be a finite number`);
   checkOrbitOption(bad, orbit);
 }
 
 /** Checks the `orbit` option: true, false or the lap form. */
 function checkOrbitOption(bad: (message: string) => SceneError, orbit: AddBodyOptions["orbit"]): void {
-  if (orbit !== undefined && typeof orbit !== "boolean" && !isLap(orbit))
-    throw bad("orbit must be true, false or { lapDays, fades? }");
+  if (!absentOr(orbit, isFlag) && !isLap(orbit)) throw bad("orbit must be true, false or { lapDays, fades? }");
   if (isLap(orbit)) {
     if (!(typeof orbit.lapDays === "number" && Number.isFinite(orbit.lapDays) && orbit.lapDays > 0))
       throw bad(`orbit.lapDays ${String(orbit.lapDays)} must be a positive finite number of days`);
-    if (orbit.fades !== undefined && typeof orbit.fades !== "boolean") throw bad("orbit.fades must be true or false");
+    if (!absentOr(orbit.fades, isFlag)) throw bad("orbit.fades must be true or false");
   }
 }
 
@@ -122,7 +120,7 @@ function checkBodyLook(id: string, options: AddBodyOptions): void {
       "bad-body",
       `addBody("${id}"): enlarge ${String(options.enlarge)} must be a number of at least 1`,
     );
-  if (options.showLabel !== undefined && typeof options.showLabel !== "boolean")
+  if (!absentOr(options.showLabel, isFlag))
     throw new SceneError("bad-body", `addBody("${id}"): showLabel must be true or false`);
   if (
     options.color !== undefined &&
@@ -133,7 +131,7 @@ function checkBodyLook(id: string, options: AddBodyOptions): void {
       `addBody("${id}"): color "${String(options.color)}" is not a hex colour such as "#9fd8ff"`,
     );
   const limits = options.knownLimitations;
-  if (limits !== undefined && !isTexts(limits))
+  if (!absentOr(limits, isTexts))
     throw new SceneError("bad-body", `addBody("${id}"): knownLimitations must be a list of non-empty texts`);
 }
 
@@ -251,8 +249,7 @@ export class BodyPlan {
     if (options.labelReachEarthRadii !== undefined) this.labelReaches.set(id, options.labelReachEarthRadii);
     const lap = isLap(options.orbit) ? options.orbit : undefined;
     if (options.orbit === true || lap !== undefined) this.orbits.add(id);
-    if (lap !== undefined)
-      this.laps.set(id, { lapDays: lap.lapDays, ...(lap.fades === undefined ? {} : { fades: lap.fades }) });
+    if (lap !== undefined) this.laps.set(id, { lapDays: lap.lapDays, ...given({ fades: lap.fades }) });
     this.#rememberCard(id, options);
   }
 
@@ -265,22 +262,20 @@ export class BodyPlan {
       options.labelPriority !== undefined
     )
       this.cards.set(id, {
-        ...(options.listed === undefined ? {} : { listed: options.listed }),
+        ...given({ listed: options.listed }),
         ...(options.facts === undefined
           ? {}
           : { facts: options.facts.map(({ label, value }) => Object.freeze({ label, value })) }),
         ...(options.sources === undefined ? {} : { sources: [...options.sources] }),
-        ...(options.labelPriority === undefined ? {} : { labelPriority: options.labelPriority }),
+        ...given({ labelPriority: options.labelPriority }),
       });
     if (options.color !== undefined || options.knownLimitations !== undefined)
       this.looks.set(id, {
-        ...(options.color === undefined ? {} : { color: options.color }),
-        ...(options.knownLimitations === undefined ? {} : { knownLimitations: options.knownLimitations }),
+        ...given({ color: options.color, knownLimitations: options.knownLimitations }),
       });
     if (options.enlarge !== undefined || options.showLabel !== undefined)
       this.shape.set(id, {
-        ...(options.enlarge === undefined ? {} : { enlarge: options.enlarge }),
-        ...(options.showLabel === undefined ? {} : { showLabel: options.showLabel }),
+        ...given({ enlarge: options.enlarge, showLabel: options.showLabel }),
       });
     if (options.description !== undefined) this.notes.set(id, options.description);
   }
@@ -421,11 +416,10 @@ export class BodyPlan {
           label,
           listed: card?.listed ?? true,
           ...(card?.facts === undefined ? {} : { facts: card.facts }),
-          ...(texture === undefined ? {} : { texture }),
-          ...(parent === undefined ? {} : { parent }),
+          ...given({ texture, parent }),
           orbit: this.orbits.has(id),
           enlarge: this.shape.get(id)?.enlarge ?? 1,
-          ...(description === undefined ? {} : { description }),
+          ...given({ description }),
           knownLimitations: Object.freeze([...(limits ?? [])]),
         };
       }),

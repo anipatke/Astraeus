@@ -7,7 +7,8 @@ import { SceneError } from "./errors";
 import { frozenCopy } from "./frozenCopy";
 import type { SkyFigureEnd, SkyFigureInput } from "./skyFigureInput";
 import { frozenList, type SceneSkyFigureRead } from "./sceneReads";
-import { isText, isNumber, isFacts, isTexts } from "./inputChecks";
+import { isText, isNumber, isFacts, isTexts, absentOr, isFlag } from "./inputChecks";
+import { given } from "./given";
 
 const bad = (id: unknown, message: string): SceneError =>
   new SceneError("bad-sky-figure", `addSkyFigures("${String(id)}"): ${message}`);
@@ -33,13 +34,12 @@ function checkEnd(id: string, end: unknown, where: string): void {
 
 /** Checks the card fields (description, facts, sources, provenance) and the menu flag, as `addBody` and `addTrajectory` check theirs. */
 function checkCard(id: string, figure: SkyFigureInput): void {
-  if (figure.description !== undefined && !isText(figure.description))
+  if (!absentOr(figure.description, isText))
     throw bad(id, `description must be a non-empty text, got ${JSON.stringify(figure.description)}`);
   const { facts, sources } = figure;
-  if (facts !== undefined && !isFacts(facts))
-    throw bad(id, "facts must be a list of { label, value } with both texts non-empty");
-  if (sources !== undefined && !isTexts(sources)) throw bad(id, "sources must be a list of non-empty texts");
-  if (figure.listed !== undefined && typeof figure.listed !== "boolean")
+  if (!absentOr(facts, isFacts)) throw bad(id, "facts must be a list of { label, value } with both texts non-empty");
+  if (!absentOr(sources, isTexts)) throw bad(id, "sources must be a list of non-empty texts");
+  if (!absentOr(figure.listed, isFlag))
     throw bad(id, `listed must be true or false, got ${JSON.stringify(figure.listed)}`);
   if (figure.provenance !== undefined) {
     try {
@@ -65,11 +65,11 @@ function provenanceOf(figure: SkyFigureInput): Provenance {
 
 /** Checks a figure's own colours, label font and label size. */
 function checkLooks(id: string, figure: SkyFigureInput): void {
-  if (figure.color !== undefined && !isCssColour(figure.color))
+  if (!absentOr(figure.color, isCssColour))
     throw bad(id, `color must be a CSS colour such as "#8fb4ff", got ${JSON.stringify(figure.color)}`);
-  if (figure.labelColor !== undefined && !isCssColour(figure.labelColor))
+  if (!absentOr(figure.labelColor, isCssColour))
     throw bad(id, `labelColor must be a CSS colour such as "#cfe0ff", got ${JSON.stringify(figure.labelColor)}`);
-  if (figure.labelFont !== undefined && !isFontFamily(figure.labelFont))
+  if (!absentOr(figure.labelFont, isFontFamily))
     throw bad(id, `labelFont must be a non-empty CSS font-family text, got ${JSON.stringify(figure.labelFont)}`);
   if (
     figure.labelSizePx !== undefined &&
@@ -113,7 +113,7 @@ function checkPoints(id: string, figure: SkyFigureInput): void {
 
 /** Checks where the label goes and when the figure shows. */
 function checkPlacing(id: string, figure: SkyFigureInput): void {
-  if (figure.labelAt !== undefined && !isPosition(figure.labelAt))
+  if (!absentOr(figure.labelAt, isPosition))
     throw bad(
       id,
       `labelAt must be { raDeg, decDeg } with a declination within ±90, got ${JSON.stringify(figure.labelAt)}`,
@@ -175,8 +175,7 @@ export class SkyFigurePlan {
         kind: figure.kind ?? "figure",
         listed: figure.listed !== false,
         provenance: provenanceOf(figure),
-        ...(figure.description === undefined ? {} : { description: figure.description }),
-        ...(figure.facts === undefined ? {} : { facts: figure.facts }),
+        ...given({ description: figure.description, facts: figure.facts }),
       })),
     );
   }
@@ -188,8 +187,7 @@ export class SkyFigurePlan {
       label: figure.label,
       listed: figure.listed !== false,
       provenance: provenanceOf(figure),
-      ...(figure.description === undefined ? {} : { description: figure.description }),
-      ...(figure.facts === undefined ? {} : { facts: figure.facts }),
+      ...given({ description: figure.description, facts: figure.facts }),
     }));
   }
 

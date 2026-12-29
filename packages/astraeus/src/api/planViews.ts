@@ -5,6 +5,7 @@ import { switchesOf, type SwitchesInput } from "./switches";
 import type { SceneSwitchRead, SceneViewsRead } from "./sceneReads";
 import { resolveViews, viewsOf, type ViewInput, type ViewScope, type ViewsOptions, type ViewsPlan } from "./views";
 import { frozenList } from "./sceneReads";
+import { given } from "./given";
 
 /** What a `Scene` has planned for its presentation: the display switches and the named views. */
 export class ViewPlan {
@@ -25,7 +26,7 @@ export class ViewPlan {
       Object.fromEntries(
         Object.entries(this.#switches ?? {}).map(([id, { place, on, label }]) => [
           id,
-          Object.freeze({ place, on: on ?? true, ...(label === undefined ? {} : { label }) }),
+          Object.freeze({ place, on: on ?? true, ...given({ label }) }),
         ]),
       ),
     );

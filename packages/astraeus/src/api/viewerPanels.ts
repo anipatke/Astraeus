@@ -2,6 +2,7 @@ import type { ViewerChangeCause, ViewerState } from "../app/viewerPort";
 import { SceneError } from "./errors";
 import { callListeners } from "./listeners";
 import type { LinkAccess } from "./viewerLink";
+import { given } from "./given";
 
 /** What a host is told when the open story panel changes. */
 export interface PanelChange {
@@ -63,7 +64,7 @@ export class ViewerPanels {
     if (!this.#known || state.panel === this.#last) return;
     this.#last = state.panel;
     callListeners(this.#listeners, {
-      ...(state.panel === undefined ? {} : { panel: state.panel }),
+      ...given({ panel: state.panel }),
       timeUtcMs: state.timeUtcMs,
       cause,
     });

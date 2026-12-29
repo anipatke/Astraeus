@@ -10,6 +10,7 @@ import {
 import { SceneError } from "./errors";
 import { isPlainObject } from "./plainObject";
 import type { CameraPose } from "./viewerLink";
+import { given } from "./given";
 
 /**
  * Checks the shape of a camera target (what `setCamera` takes) and turns it into the request the scene camera runs; a malformed one throws `bad-camera` leading with `call`.
@@ -99,8 +100,7 @@ function lookOutOf(
     return {
       kind: "lookOut",
       body,
-      ...(direction === undefined ? {} : { direction }),
-      ...(fovDeg === undefined ? {} : { fovDeg }),
+      ...given({ direction, fovDeg }),
     };
   } catch (cause) {
     throw cause instanceof RangeError ? bad(cause.message) : cause;

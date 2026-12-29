@@ -3,6 +3,7 @@ import { SceneError } from "./errors";
 import { callListeners } from "./listeners";
 import { toUtcMs, type TimeInput } from "./time";
 import type { LinkAccess, RateSource, ViewerChange } from "./viewerLink";
+import { given } from "./given";
 
 /** Whether two readings agree on the scale, the looks and the switches (small values, compared by content). */
 function sameLooks(a: ViewerState, b: ViewerState): boolean {
@@ -123,7 +124,7 @@ export class ViewerClock {
       timeUtcMs: state.timeUtcMs,
       rate: state.rate,
       playing: state.playing,
-      ...(state.view === undefined ? {} : { view: state.view }),
+      ...given({ view: state.view }),
       scale: state.scale,
       look: state.look,
       ...(Object.keys(state.switches).length === 0 ? {} : { switches: state.switches }),

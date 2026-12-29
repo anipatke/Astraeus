@@ -3,7 +3,7 @@ import { listedMoon } from "../core/bodies/listedMoons";
 import type { BodySetFamilyInput, BodySetInput, BodySetMemberInput } from "./bodySetInput";
 import { SceneError } from "./errors";
 import { toUtcMs } from "./time";
-import { isText, isTexts, isPositive, isFacts } from "./inputChecks";
+import { isText, isTexts, isPositive, isFacts, absentOr, isFlag } from "./inputChecks";
 
 const HEX = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
 const ELEMENT_KEYS = [
@@ -29,28 +29,24 @@ function checkFamily(id: string, family: BodySetFamilyInput, seen: Set<string>):
   if (!isText(family.label)) throw bad(id, `family "${family.id}" needs a label`);
   if (family.color !== undefined && !(typeof family.color === "string" && HEX.test(family.color)))
     throw bad(id, `family "${family.id}": color "${String(family.color)}" is not a hex colour such as "#9de3a8"`);
-  if (family.brightness !== undefined && !isPositive(family.brightness))
-    throw bad(id, `family "${family.id}": brightness must be above 0`);
+  if (!absentOr(family.brightness, isPositive)) throw bad(id, `family "${family.id}": brightness must be above 0`);
 }
 
 /** What is wrong with a member card's facts and known limits, or undefined when they are fit; shared by body-set members and selectable fixed points (`addFixedPoints`). */
 export function cardFault(card: Pick<BodySetMemberInput, "facts" | "knownLimitations">): string | undefined {
-  if (card.facts !== undefined && !isFacts(card.facts))
-    return "facts must be a list of { label, value } with both texts non-empty";
-  if (card.knownLimitations !== undefined && !isTexts(card.knownLimitations))
-    return "knownLimitations must be a list of non-empty texts";
+  if (!absentOr(card.facts, isFacts)) return "facts must be a list of { label, value } with both texts non-empty";
+  if (!absentOr(card.knownLimitations, isTexts)) return "knownLimitations must be a list of non-empty texts";
   return undefined;
 }
 
 /** Checks a member's card words: listed flag, facts, known limits, label and radius. */
 function checkMemberCard(id: string, member: BodySetMemberInput): void {
   const at = `member "${member.id}"`;
-  if (member.listed !== undefined && typeof member.listed !== "boolean")
-    throw bad(id, `${at}: listed must be true or false`);
+  if (!absentOr(member.listed, isFlag)) throw bad(id, `${at}: listed must be true or false`);
   const fault = cardFault(member);
   if (fault !== undefined) throw bad(id, `${at}: ${fault}`);
-  if (member.label !== undefined && !isText(member.label)) throw bad(id, `${at}: label must be a non-empty text`);
-  if (member.radiusKm !== undefined && !isPositive(member.radiusKm)) throw bad(id, `${at}: radiusKm must be above 0`);
+  if (!absentOr(member.label, isText)) throw bad(id, `${at}: label must be a non-empty text`);
+  if (!absentOr(member.radiusKm, isPositive)) throw bad(id, `${at}: radiusKm must be above 0`);
 }
 
 /** Checks the orbit's size, shape, tilt and plane; `at` names the member. */
@@ -102,8 +98,7 @@ function checkExtras(id: string, input: BodySetInput, families: ReadonlySet<stri
     throw bad(id, "bodies must be a list of { id, family } with a family the set lists");
   if (new Set(bodies.map((body) => idOf(body.id))).size !== bodies.length)
     throw bad(id, "a body appears twice in bodies");
-  if (input.centerGmKm3S2 !== undefined && !isPositive(input.centerGmKm3S2))
-    throw bad(id, "centerGmKm3S2 must be above 0");
+  if (!absentOr(input.centerGmKm3S2, isPositive)) throw bad(id, "centerGmKm3S2 must be above 0");
   if (input.orbitHistoryMs !== undefined && !(Number.isFinite(input.orbitHistoryMs) && input.orbitHistoryMs >= 0))
     throw bad(id, "orbitHistoryMs must be 0 or above");
   const balance = input.balancePoint;

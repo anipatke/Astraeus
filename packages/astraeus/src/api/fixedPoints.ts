@@ -8,7 +8,8 @@ import type { BodySetMemberInput } from "./bodySetInput";
 import { cardFault, idOf } from "./bodySetChecks";
 import { SceneError } from "./errors";
 import { frozenCopy } from "./frozenCopy";
-import { isObject, isPositive, isText } from "./inputChecks";
+import { isObject, isPositive, isText, absentOr, isFlag } from "./inputChecks";
+import { given } from "./given";
 
 /** One point of a set that a tap can select: its index in the set, its own id (a focus target) and a body-set member's card fields. */
 export interface FixedPointInput extends Pick<
@@ -96,19 +97,19 @@ function checkSizes(input: FixedPointsInput, count: number, bad: Bad) {
   );
   if (sizes?.length !== count || (weighted && input.sizesPx !== undefined))
     throw bad(`give sizesPx above 0 or sizeWeights from 0 to 1 for each of the ${count} points`);
-  if (input.sizeScale !== undefined && !isPositive(input.sizeScale)) throw bad("sizeScale must be above 0");
+  if (!absentOr(input.sizeScale, isPositive)) throw bad("sizeScale must be above 0");
   return weighted ? { sizeWeights: sizes } : { sizesPx: sizes };
 }
 
 /** The picture, blending and flicker. */
 function checkLook(input: FixedPointsInput, bad: Bad): void {
-  if (input.picture !== undefined && !isText(input.picture)) throw bad("picture must be a non-empty URL");
+  if (!absentOr(input.picture, isText)) throw bad("picture must be a non-empty URL");
   if (input.blending !== undefined && input.blending !== "normal" && input.blending !== "additive")
     throw bad('blending must be "normal" or "additive"');
   const flicker = input.flicker;
   if (flicker !== undefined && !(fine(flicker?.amountFraction, 0, 1) && fine(flicker.periodSeconds, Number.MIN_VALUE)))
     throw bad("flicker must be { amountFraction from 0 to 1, periodSeconds above 0 }");
-  if (input.listed !== undefined && typeof input.listed !== "boolean") throw bad("listed must be true or false");
+  if (!absentOr(input.listed, isFlag)) throw bad("listed must be true or false");
 }
 
 function checkPoint(point: FixedPointInput, count: number, bad: Bad): void {
@@ -119,12 +120,11 @@ function checkPoint(point: FixedPointInput, count: number, bad: Bad): void {
 }
 
 function checkPointCard(point: FixedPointInput, bad: Bad): void {
-  if (point.description !== undefined && !isText(point.description)) throw bad("description must be a non-empty text");
+  if (!absentOr(point.description, isText)) throw bad("description must be a non-empty text");
   const fault = cardFault(point);
   if (fault !== undefined) throw bad(fault);
-  if (point.provenance !== undefined && !isObject(point.provenance)) throw bad("provenance must be an object");
-  if (point.showLabel !== undefined && typeof point.showLabel !== "boolean")
-    throw bad("showLabel must be true or false");
+  if (!absentOr(point.provenance, isObject)) throw bad("provenance must be an object");
+  if (!absentOr(point.showLabel, isFlag)) throw bad("showLabel must be true or false");
 }
 
 /** The selectable points; returns the set's id and theirs. */
@@ -203,8 +203,7 @@ export class FixedPointsPlan {
       layer: {
         id,
         ...arrays,
-        ...(copy.sizeScale === undefined ? {} : { sizeScale: copy.sizeScale }),
-        ...(copy.picture === undefined ? {} : { picture: copy.picture }),
+        ...given({ sizeScale: copy.sizeScale, picture: copy.picture }),
         additive: copy.blending === "additive",
         ...(flicker === undefined
           ? {}
@@ -243,9 +242,7 @@ export class FixedPointsPlan {
         memberOf: input.id,
         showLabel: point.showLabel === true,
         provenance: point.provenance ?? input.provenance,
-        ...(point.description === undefined ? {} : { description: point.description }),
-        ...(point.facts === undefined ? {} : { facts: point.facts }),
-        ...(point.knownLimitations === undefined ? {} : { knownLimitations: point.knownLimitations }),
+        ...given({ description: point.description, facts: point.facts, knownLimitations: point.knownLimitations }),
       })),
     ]);
   }

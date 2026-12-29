@@ -2,6 +2,7 @@ import type { ViewerChangeCause, ViewerState } from "../app/viewerPort";
 import { SceneError } from "./errors";
 import { callListeners } from "./listeners";
 import type { LinkAccess } from "./viewerLink";
+import { given } from "./given";
 
 /** What a host is told when the viewer's selected object changes. */
 export interface SelectionChange {
@@ -67,7 +68,7 @@ export class ViewerSelection {
     if (!this.#known || state.selected === this.#last) return;
     this.#last = state.selected;
     callListeners(this.#listeners, {
-      ...(state.selected === undefined ? {} : { object: state.selected }),
+      ...given({ object: state.selected }),
       timeUtcMs: state.timeUtcMs,
       cause,
     });

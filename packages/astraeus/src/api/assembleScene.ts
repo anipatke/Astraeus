@@ -56,6 +56,7 @@ import type { FixedPointsPlan } from "./fixedPoints";
 import { loadStarCatalogue, starIdsOf } from "../assets/sky";
 import type { SkyFigureLayer } from "../app/skyFigures";
 import type { SceneAidPart, SceneAids } from "../app/aidContract";
+import { given } from "./given";
 
 /** What a `Scene` hands the assembler: the planners it has filled, its camera and its scale choice. Internal; never exported from the package. */
 export interface ScenePlanners {
@@ -269,7 +270,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
       .flatMap((aid) => aid.labelsAt?.((set) => fixedLayers.find(({ id }) => id === set), ids[0]!) ?? aid.labels ?? [])
       .map((label) => ({
         ...resolvedLabel(label, ids[0]!),
-        ...(label.ring === undefined ? {} : { ring: label.ring }),
+        ...given({ ring: label.ring }),
       })),
   ];
   const objects: ExperienceObject[] = [
@@ -283,10 +284,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
         labelPriority: 80,
         ...plan.labelReach(body.id, sunCentred, camera),
         provenance: body.provenance,
-        ...(provenanceSpans === undefined ? {} : { provenanceSpans }),
-        ...(shownDuring === undefined ? {} : { shownDuring }),
-        ...(description === undefined ? {} : { description }),
-        ...(knownLimitations === undefined ? {} : { knownLimitations }),
+        ...given({ provenanceSpans, shownDuring, description, knownLimitations }),
       }),
     ),
     ...bodySets.objects({ ids, catalogue: plan.catalogue }),
@@ -310,12 +308,12 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
       cameraPresets: cameraPresetsOf(labelled, cameraChoicesOf(camera)),
       ...(cameraChoicesOf(camera).focus === undefined ? {} : { focusListed: true }),
       ...startPresetEntry(camera),
-      ...(moonFamilies === undefined ? {} : { moonFamilies }),
+      ...given({ moonFamilies }),
       ...(bodyFeatures.length === 0 ? {} : { bodyFeatures }),
       ...(skyFigures.figures.size === 0 ? {} : { skyFigures: skyFigures.cards() }),
       events: story.events,
       ...story.provenanceEntries(),
-      ...(storyPanels === undefined ? {} : { storyPanels }),
+      ...given({ storyPanels }),
       ...(timeline?.none === true ? { hideTimeline: true } : {}),
       window,
       ...groupPlan.windowsEntry(),
@@ -345,7 +343,7 @@ export function assembleScene(parts: ScenePlanners, data: readonly DataSource[])
     ...parts.picker.entry(),
     ...parts.about.entry(),
     ...parts.parts.entry(),
-    ...(parts.look === undefined ? {} : { look: parts.look }),
+    ...given({ look: parts.look }),
     ...viewsEntry(),
     ...viewEntries(timeline, camera, fit?.read, fixedPoints.cover(pathCover(trackedMap.values(), sunCentred, ids[0]!))),
     ...startViewEntry(camera),
@@ -417,13 +415,15 @@ function severalGroupsObject(label: ExperienceLabel): readonly ExperienceObject[
     {
       id: label.id,
       label: label.label,
-      ...(label.color === undefined ? {} : { color: label.color }),
+      ...given({ color: label.color }),
       labelPriority: label.labelPriority,
       listed: false,
       partOfAll: selects.groups,
-      ...(label.description === undefined ? {} : { description: label.description }),
-      ...(label.provenance === undefined ? {} : { provenance: label.provenance }),
-      ...(label.knownLimitations === undefined ? {} : { knownLimitations: label.knownLimitations }),
+      ...given({
+        description: label.description,
+        provenance: label.provenance,
+        knownLimitations: label.knownLimitations,
+      }),
     },
   ];
 }

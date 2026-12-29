@@ -3,7 +3,8 @@ import { createWindows, rateAt, type TimelineWindow } from "../core/timeWindow";
 import type { RateMetric } from "../shell/metrics";
 import { SceneError } from "./errors";
 import { toUtcMs, type TimeInput } from "./time";
-import { isText } from "./inputChecks";
+import { isText, absentOr } from "./inputChecks";
+import { given } from "./given";
 
 /** One point of an activity curve: a rate at a moment. Between points the rate is a straight line. */
 export interface ActivitySampleInput {
@@ -61,7 +62,7 @@ function checkFields(input: ActivityInput): string {
   if (!isText(input.label)) throw bad(id, "the activity needs a non-empty label");
   if (!isText(input.unit)) throw bad(id, 'the activity needs a unit such as "events per hour"');
   if (!Array.isArray(input.samples) || input.samples.length < 2) throw bad(id, "the curve needs at least two samples");
-  if (input.peakLabel !== undefined && !isText(input.peakLabel)) throw bad(id, "peakLabel must be a non-empty text");
+  if (!absentOr(input.peakLabel, isText)) throw bad(id, "peakLabel must be a non-empty text");
   return id;
 }
 
@@ -79,10 +80,10 @@ export function planActivity(input: ActivityInput): PlannedActivity {
       {
         id,
         label: input.label,
-        ...(input.type === undefined ? {} : { type: input.type }),
+        ...given({ type: input.type }),
         startUtcMs: moment(input.start, "start"),
         endUtcMs: moment(input.end, "end"),
-        ...(peakUtcMs === undefined ? {} : { peakUtcMs }),
+        ...given({ peakUtcMs }),
         rate: { unit: input.unit, samples },
         ...(input.provenance === undefined
           ? {}

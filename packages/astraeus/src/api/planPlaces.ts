@@ -7,7 +7,7 @@ import { idOf } from "./bodySetChecks";
 import type { BodyRef } from "./bodies";
 import type { PlaceInput, PlacesInput } from "./moonPanelInput";
 import { frozenList, type ScenePlacesRead } from "./sceneReads";
-import { isText, isNumber, isFacts, isTexts } from "./inputChecks";
+import { isText, isNumber, isFacts, isTexts, absentOr } from "./inputChecks";
 
 type BodyFeatureSet = NonNullable<ExperienceDefinition["experience"]["bodyFeatures"]>[number];
 
@@ -40,7 +40,7 @@ function checkPlace(body: string, place: PlaceInput): void {
     throw bad(body, `place "${place.id}": latitudeDeg must be a number from -90 to 90`);
   if (!isNumber(place.longitudeDeg)) throw bad(body, `place "${place.id}": longitudeDeg must be a finite number`);
   const details = place.details;
-  if (details !== undefined && !isFacts(details))
+  if (!absentOr(details, isFacts))
     throw bad(body, `place "${place.id}": details must be a list of { label, value } with both texts non-empty`);
 }
 
@@ -67,8 +67,7 @@ function checkInput(body: string, input: PlacesInput): void {
   } catch (error) {
     throw bad(body, `provenance: ${error instanceof Error ? error.message : String(error)}`);
   }
-  if (input.knownLimitations !== undefined && !isTexts(input.knownLimitations))
-    throw bad(body, "knownLimitations must be a list of non-empty texts");
+  if (!absentOr(input.knownLimitations, isTexts)) throw bad(body, "knownLimitations must be a list of non-empty texts");
 }
 
 /** What a `Scene` has planned for its tagged surface places, by body. */

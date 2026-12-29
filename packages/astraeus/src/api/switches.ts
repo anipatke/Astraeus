@@ -6,6 +6,8 @@ import {
   type DisplaySwitchSettings,
 } from "../app/displaySwitches";
 import { SceneError } from "./errors";
+import { absentOr, isFlag } from "./inputChecks";
+import { given } from "./given";
 
 /**
  * Where each display switch shows, and whether it starts on. `orbitLines` is the orbit ring, the trailing arc and the moon orbits as one switch; `labels` is body labels and
@@ -39,13 +41,12 @@ export function switchesOf(input: SwitchesInput, known: DisplaySwitchSettings = 
       throw bad(
         `${id}.place must be one of ${DISPLAY_SWITCH_PLACES.join(", ")}, got ${JSON.stringify((setting as { place?: unknown } | null)?.place)}`,
       );
-    if (setting.on !== undefined && typeof setting.on !== "boolean")
-      throw bad(`${id}.on must be true or false, got ${JSON.stringify(setting.on)}`);
+    if (!absentOr(setting.on, isFlag)) throw bad(`${id}.on must be true or false, got ${JSON.stringify(setting.on)}`);
     if (setting.label !== undefined && (typeof setting.label !== "string" || setting.label.trim() === ""))
       throw bad(`${id}.label must be a non-empty text, got ${JSON.stringify(setting.label)}`);
     settings[id] = {
       place: setting.place,
-      ...(setting.on === undefined ? {} : { on: setting.on }),
+      ...given({ on: setting.on }),
       ...(setting.label === undefined ? {} : { label: setting.label.trim() }),
     };
   }

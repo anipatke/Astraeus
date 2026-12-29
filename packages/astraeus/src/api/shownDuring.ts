@@ -1,6 +1,7 @@
 import type { ShownSpan } from "../shell/experience";
 import { SceneError } from "./errors";
 import { toUtcMs, type TimeInput } from "./time";
+import { given } from "./given";
 
 /** Shown while `start <= t < end`; an absent end is unbounded, give at least one. Outside it nothing is drawn or pickable; `stateOf` is unchanged. */
 export interface ShownDuringInput {
@@ -35,5 +36,5 @@ export function planShownDuring(
   const endUtcMs = moment("end", input.end);
   if (startUtcMs !== undefined && endUtcMs !== undefined && endUtcMs <= startUtcMs)
     throw bad("must end after it starts");
-  return { ...(startUtcMs === undefined ? {} : { startUtcMs }), ...(endUtcMs === undefined ? {} : { endUtcMs }) };
+  return { ...given({ startUtcMs, endUtcMs }) };
 }

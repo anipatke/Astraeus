@@ -8,6 +8,8 @@ import { catalogue as builtInCatalogue, type BodyCatalogue } from "../assets/cat
 import type { GroupLayer } from "../app/experienceDefinition";
 import { SceneError } from "./errors";
 import { toUtcMs, type TimeInput } from "./time";
+import { absentOr, isFlag } from "./inputChecks";
+import { given } from "./given";
 
 /** One listed orbit of a group: its own id (the record it came from), its shape and orientation, and optionally where along itself it is (`meanAnomalyDeg`). Angles in degrees, length in km. */
 export interface GroupOrbitInput {
@@ -127,8 +129,7 @@ export function planGroup(input: GroupInput, catalogue: BodyCatalogue = builtInC
       id,
       "clump only shapes illustrative positions; every orbit gives meanAnomalyDeg, so the positions are measured: drop clump",
     );
-  if (input.showLabel !== undefined && typeof input.showLabel !== "boolean")
-    throw bad(id, "showLabel must be true or false");
+  if (!absentOr(input.showLabel, isFlag)) throw bad(id, "showLabel must be true or false");
   checkLook(id, input);
   if (input.clump !== undefined) checkClump(id, input.clump, catalogue);
   checkReadouts(id, input.readouts);
@@ -275,7 +276,7 @@ export function buildGroupLayer(
       raanDeg: orbit.raanDeg,
       argumentOfPeriapsisDeg: orbit.argumentOfPeriapsisDeg,
     },
-    ...(orbit.meanAnomalyDeg === undefined ? {} : { meanAnomalyDeg: orbit.meanAnomalyDeg }),
+    ...given({ meanAnomalyDeg: orbit.meanAnomalyDeg }),
   }));
   const clump = input.clump;
   try {
@@ -287,7 +288,7 @@ export function buildGroupLayer(
         members,
         phase: {
           referenceUtcMs,
-          ...(input.seed === undefined ? {} : { seed: input.seed }),
+          ...given({ seed: input.seed }),
           ...(clump === undefined
             ? {}
             : {
@@ -308,14 +309,13 @@ export function buildGroupLayer(
       group,
       color,
       pointSizePx: input.dotSizePx ?? 2.5,
-      ...(input.refillAfterMs === undefined ? {} : { refillAfterMs: input.refillAfterMs }),
-      ...(input.refillSliceMs === undefined ? {} : { refillSliceMs: input.refillSliceMs }),
+      ...given({ refillAfterMs: input.refillAfterMs, refillSliceMs: input.refillSliceMs }),
       object: {
         id,
         label: plan.label,
         color,
         labelPriority: 80,
-        ...(input.showLabel === undefined ? {} : { showLabel: input.showLabel }),
+        ...given({ showLabel: input.showLabel }),
         description: groupDescription(input, group.count),
         knownLimitations: groupLimitations(input, catalogue),
       },

@@ -5,7 +5,8 @@ import { SceneError } from "./errors";
 import { frozenCopy } from "./frozenCopy";
 import { HEX } from "./group";
 import type { LabelInput } from "./labelInput";
-import { isText, isNumber, isObject } from "./inputChecks";
+import { isText, isNumber, isObject, absentOr } from "./inputChecks";
+import { given } from "./given";
 
 const DEFAULT_PRIORITY = 80;
 const bad = (id: unknown, message: string): SceneError =>
@@ -31,8 +32,7 @@ function checkAnchor(id: string, anchor: unknown): void {
     throw bad(id, `anchor.positionKm must be three finite numbers, got ${JSON.stringify(positionKm)}`);
   if (plane !== "ecliptic-j2000" && plane !== "EQJ")
     throw bad(id, `anchor.plane must be "ecliptic-j2000" or "EQJ", got ${JSON.stringify(plane)}`);
-  if (center !== undefined && !isText(center))
-    throw bad(id, `anchor.center must be a body id, got ${JSON.stringify(center)}`);
+  if (!absentOr(center, isText)) throw bad(id, `anchor.center must be a body id, got ${JSON.stringify(center)}`);
 }
 
 function checkSelects(id: string, selects: unknown): void {
@@ -63,7 +63,7 @@ function checkCard(id: string, label: LabelInput): void {
   const field = CARD_FIELDS.find((name) => label[name] !== undefined);
   if (field !== undefined && !selectsSeveral(label))
     throw bad(id, `${field} is only for a label that selects two or more groups`);
-  if (label.description !== undefined && !isText(label.description))
+  if (!absentOr(label.description, isText))
     throw bad(id, `description must be a non-empty text, got ${JSON.stringify(label.description)}`);
   checkProvenance(id, label.provenance);
   const limits = label.knownLimitations;
@@ -79,7 +79,7 @@ function checkShape(label: LabelInput): void {
   if (typeof label.label !== "string" || label.label.trim() === "") throw bad(id, "label must be a non-blank text");
   if (label.color !== undefined && !(typeof label.color === "string" && HEX.test(label.color)))
     throw bad(id, `color must be a CSS hex colour such as "#9de3a8", got ${JSON.stringify(label.color)}`);
-  if (label.labelPriority !== undefined && !isNumber(label.labelPriority))
+  if (!absentOr(label.labelPriority, isNumber))
     throw bad(id, `labelPriority must be a finite number, got ${JSON.stringify(label.labelPriority)}`);
   checkAnchor(id, label.anchor);
   if (label.selects !== undefined) checkSelects(id, label.selects);
@@ -166,12 +166,14 @@ export function resolvedLabel(input: LabelInput, defaultCenter: BodyId): Experie
   return {
     id: input.id,
     label: input.label,
-    ...(input.color === undefined ? {} : { color: input.color }),
+    ...given({ color: input.color }),
     labelPriority: input.labelPriority ?? DEFAULT_PRIORITY,
     anchor: where,
-    ...(selects === undefined ? {} : { selects }),
-    ...(input.description === undefined ? {} : { description: input.description }),
-    ...(input.provenance === undefined ? {} : { provenance: input.provenance }),
-    ...(input.knownLimitations === undefined ? {} : { knownLimitations: input.knownLimitations }),
+    ...given({
+      selects,
+      description: input.description,
+      provenance: input.provenance,
+      knownLimitations: input.knownLimitations,
+    }),
   };
 }

@@ -1,6 +1,7 @@
 import { VIEW_PLACES, type ResolvedView, type ViewCameraRule, type ViewPlace, type ViewSettings } from "../app/views";
 import { SceneError } from "./errors";
 import { rejectRenamed } from "./renamedInputs";
+import { given } from "./given";
 
 /** What a view's camera does when what it follows or focuses on is not in the view: `"stay"` (default) keeps the pose and stops following, `"start"` takes the scene's start, `{ follow: id }` / `{ focus: id }` takes that framing (the object must be in the view). `always: true` on a framing applies it on every switch to the view, not only when the switch takes away what the camera follows or focuses on. */
 export type ViewCameraInput =
@@ -150,7 +151,7 @@ export function resolveViews(plan: ViewsPlan, scope: ViewScope): ViewSettings {
     return {
       id: view.id,
       label: view.label,
-      ...(view.shortLabel === undefined ? {} : { shortLabel: view.shortLabel }),
+      ...given({ shortLabel: view.shortLabel }),
       camera,
       objects,
       events: new Set(scope.events.filter((id) => shows(view, "events", id))),

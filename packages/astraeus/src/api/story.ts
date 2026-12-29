@@ -20,6 +20,8 @@ import { traceOptionsOf, type SkyTraceOptions } from "./skyTraceInput";
 import type { CameraTarget } from "./viewerLink";
 import { rejectRenamed } from "./renamedInputs";
 import { toUtcMs, type TimeInput } from "./time";
+import { absentOr, isFlag } from "./inputChecks";
+import { given } from "./given";
 
 /** A timed event: a labelled moment on the timeline. The id is unique among the scene's events: a repeat throws `duplicate-id`. */
 export interface EventInput {
@@ -197,8 +199,7 @@ export function eventsOf(inputs: readonly EventInput[], known: readonly Timeline
       label: input.label,
       timeUtcMs,
       ...(input.withinSeconds === undefined ? {} : { withinMs: input.withinSeconds * 1000 }),
-      ...(input.type === undefined ? {} : { type: input.type }),
-      ...(input.object === undefined ? {} : { object: input.object }),
+      ...given({ type: input.type, object: input.object }),
     };
   });
   return createEvents([...known, ...added].sort((a, b) => a.timeUtcMs - b.timeUtcMs));
@@ -237,7 +238,7 @@ export function timelineOf(input: TimelineInput): TimelineSetting {
     return {
       none: true,
       ...(input.at === undefined ? {} : { atUtcMs: toUtcMs(input.at, "setTimeline at") }),
-      ...(input.rate === undefined ? {} : { rate: input.rate }),
+      ...given({ rate: input.rate }),
     };
   const window = {
     startUtcMs: toUtcMs(input.start, "setTimeline start"),
@@ -255,9 +256,7 @@ export function timelineOf(input: TimelineInput): TimelineSetting {
   return {
     none: false,
     window,
-    ...(rates === undefined ? {} : { rates }),
-    ...(pacing === undefined ? {} : { pacing }),
-    ...(input.rate === undefined ? {} : { rate: input.rate }),
+    ...given({ rates, pacing, rate: input.rate }),
     ...flags,
   };
 }
@@ -319,7 +318,7 @@ function panelActionsOf(input: Record<string, unknown>, id: string, object: stri
       throw bad("camera", `is not a camera target (${error instanceof Error ? error.message : String(error)})`);
     }
   }
-  if (input.select !== undefined && typeof input.select !== "boolean") throw bad("select", "must be true or false");
+  if (!absentOr(input.select, isFlag)) throw bad("select", "must be true or false");
   if (input.select === true && object === undefined) throw bad("select", "needs an object to select");
   let trace: PanelActions["trace"];
   if (input.trace !== undefined && input.trace !== false) {
@@ -331,9 +330,9 @@ function panelActionsOf(input: Record<string, unknown>, id: string, object: stri
     }
   }
   return {
-    ...(camera === undefined ? {} : { camera }),
+    ...given({ camera }),
     ...(input.select === true ? { select: true as const } : {}),
-    ...(trace === undefined ? {} : { trace }),
+    ...given({ trace }),
   };
 }
 

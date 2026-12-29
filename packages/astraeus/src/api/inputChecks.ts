@@ -2,6 +2,11 @@
 
 /** A non-empty string. */
 export const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
+/** Whether an optional value was left out, or passes `check`. */
+export const absentOr = (value: unknown, check: (value: unknown) => boolean): boolean =>
+  value === undefined || check(value);
+/** True or false. */
+export const isFlag = (value: unknown): value is boolean => typeof value === "boolean";
 /** A list (possibly empty) of non-empty strings. */
 export const isTexts = (value: unknown): value is readonly string[] => Array.isArray(value) && value.every(isText);
 /** A finite number. */
