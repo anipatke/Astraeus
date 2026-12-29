@@ -8,6 +8,7 @@ source:
   actor: {role: executor, session: check-o117-c254-20261229}
   at: '2026-12-29T02:03:25Z'
 severity: low
+checks: [C-258]
 history:
   - at: '2026-12-29T02:03:25Z'
     actor: {role: executor, session: check-o117-c254-20261229}
@@ -21,6 +22,11 @@ history:
     actor: {role: executor, session: check-o117-c254-20261229}
     kind: repair_attempted
     note: 'Branch i245-drawer-reopen, on e47914f4. The follow now ignores a close that the mode itself caused. New test developerDrawerFolds.test.ts "stays open when it is reopened in the instant it is still closing" presses the cog as the drawer lets go of the frame counter: fails on both embedding paths before the repair, passes after. The phone rule still closes the mode (panelPlacementDom.test.ts "phone, change 11", which fails when the follow is removed). lint, typecheck, build, npm test 6523 passed 2 skipped, check:pack 1,877,156 raw / 540,010 gzip. Unverified: repeated runs under load, any browser step, a real phone.'
+  - at: '2026-12-29T03:51:06Z'
+    actor: {role: checker, session: check-o120-c258-20261229}
+    kind: rechecked
+    check: C-258
+    note: 'C-258 independent audit at 583c9770: Proof Needed met. Reproduced stale-close self-shutting bug on main (wide & phone, ChildDrawer unmounts twice) and verified repair on HEAD (stays open, no spurious callback); verified phone rule closes developerMode for all 5 detail sheets (card, about, moons, tile, shelf:*) both initially and after surviving a close-reopen cycle; verified host-driven developerMode scenarios (initial true, rapid multi-toggle, StrictMode, wide-to-phone resize, card-developer-card, simultaneous updates); verified 6/6 parallel runs of developerDrawerFolds.test.ts + panelPlacementDom.test.ts under 8-worker CPU load plus sequential npm test (32/32, 12/12) and synthetic-journey browser step. Unverified: real phone, Firefox, Safari. Stays open only because C-258 is NEEDS WORK on the environment-blocked browser smoke step (Google Fonts TLS proxy error on 3 unmodified static pages); the next CLEAR Check closes I-245 as verified unless its files change.'
 ---
 
 # I-245: The Developer drawer reopen test failed once under load

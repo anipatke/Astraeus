@@ -62,6 +62,10 @@ Executor session check-o117-c254-20261229, 2026-12-29, branch `o120-complexity`.
 
 Limits: the comparison covers calls made on a scene, not `mount`, the viewer handle or the change reports (`viewerClock`, `viewerZones`), which only the test suite covers. No browser step run.
 
+### After C-258
+
+C-258 left one gate open: `smoke` could not load Google Fonts through its sandbox. Run by the executor on 583c9770 in the main checkout, outside that sandbox: `npm run check:browser -- --step smoke` exit 0, 43 s, 0 error lines, `docs/evidence/browser-steps-20261229T035350Z`. No code changed since C-258.
+
 ## Drift Notes
 
 None: no architecture change.
