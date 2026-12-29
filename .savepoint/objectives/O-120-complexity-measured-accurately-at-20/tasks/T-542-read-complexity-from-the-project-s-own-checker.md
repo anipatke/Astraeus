@@ -2,8 +2,8 @@
 id: T-542
 objective: O-120
 title: Read complexity from the project's own checker
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-542, reason: 'Owner chose "Close, push, start copy-paste (Recommended)" (2026-12-29), told that closing skips the optional extra task checks; C-260 Full Objective Check is CLEAR.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T05:58:10Z'}
 depends_on: []
 owner_validation: {required: false}
 planned_by: {role: planner, session: check-o117-c254-20261229}

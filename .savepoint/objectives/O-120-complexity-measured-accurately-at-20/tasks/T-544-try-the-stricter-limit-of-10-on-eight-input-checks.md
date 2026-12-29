@@ -2,10 +2,10 @@
 id: T-544
 objective: O-120
 title: Try the stricter limit of 10 on eight input checks
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-544, reason: 'Owner chose "Close, push, start copy-paste (Recommended)" (2026-12-29), told that closing skips the optional extra task checks; C-260 Full Objective Check is CLEAR.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T05:58:10Z'}
 depends_on: []
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-260, accepted_by: {role: owner, session: check-o117-c254-20261229}}
 planned_by: {role: planner, session: check-o117-c254-20261229}
 ---
 

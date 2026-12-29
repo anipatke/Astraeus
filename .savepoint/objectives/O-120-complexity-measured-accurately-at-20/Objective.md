@@ -1,11 +1,12 @@
 ---
 id: O-120
 title: Complexity measured accurately, at 20
-status: in_progress
+status: done
 depends_on: [O-118]
 release: G-041
 priority: medium
 rank: 3
+last_check: C-260
 ---
 
 # O-120: Complexity measured accurately, at 20
@@ -36,6 +37,8 @@ The board showed 199 for a function of a few lines (`MoonsSheet`): lizard misrea
 ## Decisions
 
 1. Trial of 10 (T-544), owner, 2026-12-29: "Keep them and go further", told that it starts with the other 47 input and setup functions, needs several batches and a higher size limit, with fewer clear gains in readability. The limit is raised only when the owner sees the measured size.
+
+2. Closure, after C-260 CLEAR: "Close, push, start copy-paste (Recommended)" (owner, 2026-12-29), told that this accepts the trial of 10 and that no real phone, Firefox or Safari was tried.
 
 ## Boundaries
 

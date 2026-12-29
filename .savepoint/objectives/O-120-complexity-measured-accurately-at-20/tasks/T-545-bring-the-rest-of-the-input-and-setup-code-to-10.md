@@ -2,8 +2,8 @@
 id: T-545
 objective: O-120
 title: Bring the rest of the input and setup code to 10
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-545, reason: 'Owner chose "Close, push, start copy-paste (Recommended)" (2026-12-29), told that closing skips the optional extra task checks; C-260 Full Objective Check is CLEAR.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T05:58:10Z'}
 depends_on: [{task: T-544, requires: clear}]
 owner_validation: {required: false}
 planned_by: {role: planner, session: check-o117-c254-20261229}

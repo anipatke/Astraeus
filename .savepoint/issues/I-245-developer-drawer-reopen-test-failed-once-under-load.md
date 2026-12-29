@@ -2,13 +2,19 @@
 id: I-245
 title: "The Developer drawer reopen test failed once under load"
 type: defect
-status: open
+status: resolved
 source:
   kind: report
   actor: {role: executor, session: check-o117-c254-20261229}
   at: '2026-12-29T02:03:25Z'
 severity: low
-checks: [C-258, C-259]
+checks: [C-258, C-259, C-260]
+resolution:
+  disposition: verified
+  check: C-260
+  actor: {role: checker, session: check-o120-c260-20261229}
+  at: '2026-12-29T05:41:00Z'
+  reason: 'C-260 is CLEAR: the cause is reproduced on main, the repair holds on the branch, and the tests pass repeatedly under load.'
 history:
   - at: '2026-12-29T02:03:25Z'
     actor: {role: executor, session: check-o117-c254-20261229}
@@ -32,6 +38,11 @@ history:
     kind: rechecked
     check: C-259
     note: 'C-259 independent re-check at 8acdf276 (superseding C-258): packages/astraeus/src/shell/panels/usePanels.ts, developerDrawerFolds.test.ts, and panelPlacementDom.test.ts are unchanged since 583c9770; fresh npm test (developerDrawerFolds.test.ts 32/32, panelPlacementDom.test.ts 12/12) and check:engine-alone (330/330) pass. Technical Proof Needed remains met. Stays open solely because C-259 remains NEEDS WORK on O-120-SC6 (browser smoke step has not passed in an independent Check session outside the sandbox TLS proxy); per issue-capture.md, disposition verified requires a CLEAR Check.'
+  - at: '2026-12-29T05:41:00Z'
+    actor: {role: checker, session: check-o120-c260-20261229}
+    kind: rechecked
+    check: C-260
+    note: 'C-260 (CLEAR) at e02b62cd: usePanels.ts and both test files unchanged since 583c9770. Re-ran the forced close-and-reopen reproduction (5 of 5: the drawer shuts on main, stays open on the branch, wide and phone; phone rule and host-driven mode hold), npm test (developerDrawerFolds 32 of 32, panelPlacementDom 12 of 12), six runs of both files under 8 busy loops (44 of 44 each), and the synthetic-journey browser step (exit 0). Resolved as verified. Unverified: a real phone, Firefox, Safari.'
 ---
 
 # I-245: The Developer drawer reopen test failed once under load
