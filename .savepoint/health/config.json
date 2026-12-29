@@ -17,44 +17,16 @@
     {
       "capability": "complexity",
       "provider": "lizard-csv",
-      "executable": "lizard",
+      "name": "eslint",
+      "executable": "node",
       "args": [
-        "--csv",
-        "-o",
-        ".savepoint/health/reports/root-lizard.csv",
-        "-x",
-        "*/node_modules/*",
-        "-x",
-        "*/dist/*",
-        "-x",
-        "*/.savepoint/*",
-        "-x",
-        "*.pb.go",
-        "-x",
-        "*_generated.*",
-        "-x",
-        "*.min.js",
-        "-x",
-        "*/coverage/*",
-        "-x",
-        "*/tools/import/.horizons-cache/*",
-        "-x",
-        "*/tools/import/*.json",
-        "-x",
-        "*/tools/archive/*",
-        "-x",
-        "*/data/*",
-        "-x",
-        "*/tests/fixtures/*",
-        "-x",
-        "*/docs/evidence/*",
-        "-x",
-        "*/docs/research/*",
-        "-x",
-        "*/docs/prds/*",
-        "."
+        "--require",
+        "./tools/lint/use-typescript6.cjs",
+        "tools/health/complexity-csv.mjs",
+        "--out",
+        ".savepoint/health/reports/root-complexity.csv"
       ],
-      "report": ".savepoint/health/reports/root-lizard.csv",
+      "report": ".savepoint/health/reports/root-complexity.csv",
       "exclusions": [
         "node_modules/**",
         "dist/**",
@@ -71,7 +43,11 @@
         "coverage/**",
         "docs/research/**",
         "docs/prds/**"
-      ]
+      ],
+      "thresholds": {
+        "good": 20,
+        "watch": 20
+      }
     },
     {
       "capability": "duplication",

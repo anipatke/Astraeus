@@ -4,7 +4,7 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 
 ## 0.15.5 (unreleased)
 
-First download of the packed example (`npm run measure:example`): 1,877,156 bytes raw, 540,010 bytes gzip (+44 raw, +5 gzip against 0.15.4). The engine limit is 1,877,500 raw and 540,500 gzip.
+First download of the packed example (`npm run measure:example`): 1,877,196 bytes raw, 540,023 bytes gzip (+84 raw, +18 gzip against 0.15.4). The engine limit is 1,877,500 raw and 540,500 gzip.
 
 - Fixed (I-245): the Developer drawer stays open when it is reopened in the instant it is still closing; it could shut itself again.
 

@@ -97,39 +97,56 @@ export async function installData(
   sets?: BodySetLoad,
 ): Promise<void> {
   checkDataSources(data);
-  const store = catalogue.moonData;
-  for (const source of data)
-    for (const [id, load] of Object.entries(source.bodyPositions ?? {}))
-      if (store !== undefined && sceneBodies.includes(id) && store.series(id) === undefined)
-        store.provideSeries(
-          id,
-          await Promise.all([load(), import("../core/planetModels")])
-            .then(([loaded, models]) => models.createSeriesModel(jsonOf(loaded), id))
-            .catch((error: unknown) => {
-              throw new SceneError("bad-data", `${source.name}: bodyPositions.${id}: ${String(error)}`);
-            }),
-        );
-  for (const source of data) {
-    const positions = source.moonPositions;
-    if (positions === undefined) continue;
-    const system = catalogue.moonData?.system(positions.center) ?? MOON_SYSTEMS[positions.center]!;
-    system.provideIndex(positions.loadIndex);
-    const moons = [
-      ...sceneBodies.filter((id) => catalogue.has(id) && catalogue.get(id).definition.parentId === positions.center),
-      ...(sets?.moons ?? []).filter((moon) => moon.parent === positions.center).map(({ id }) => id),
-    ];
-    const maxMs = sets?.historyMs.get(positions.center) ?? 0;
-    if (moons.length > 0)
-      await system
-        .load({
-          window,
-          bodies: moons,
-          chunkUrls: positions.chunkUrls,
-          ...(maxMs > 0 ? { history: { bodies: moons, maxMs } } : {}),
-        })
-        .catch(moonLoadFailure(source.name));
-  }
+  for (const source of data) await provideBodySeries(source, sceneBodies, catalogue);
+  for (const source of data) await loadMoons(source, sceneBodies, window, catalogue, sets);
   for (const source of data) await source.prepare?.();
+}
+
+/** Reads the series of each scene body the package hands in, once per scene. */
+async function provideBodySeries(
+  source: DataSource,
+  sceneBodies: readonly BodyId[],
+  catalogue: BodyCatalogue,
+): Promise<void> {
+  const store = catalogue.moonData;
+  for (const [id, load] of Object.entries(source.bodyPositions ?? {}))
+    if (store !== undefined && sceneBodies.includes(id) && store.series(id) === undefined)
+      store.provideSeries(
+        id,
+        await Promise.all([load(), import("../core/planetModels")])
+          .then(([loaded, models]) => models.createSeriesModel(jsonOf(loaded), id))
+          .catch((error: unknown) => {
+            throw new SceneError("bad-data", `${source.name}: bodyPositions.${id}: ${String(error)}`);
+          }),
+      );
+}
+
+/** Hands the package's moon positions to the engine and loads what the window needs for the scene's moons. */
+async function loadMoons(
+  source: DataSource,
+  sceneBodies: readonly BodyId[],
+  window: TimeBounds,
+  catalogue: BodyCatalogue,
+  sets: BodySetLoad | undefined,
+): Promise<void> {
+  const positions = source.moonPositions;
+  if (positions === undefined) return;
+  const system = catalogue.moonData?.system(positions.center) ?? MOON_SYSTEMS[positions.center]!;
+  system.provideIndex(positions.loadIndex);
+  const moons = [
+    ...sceneBodies.filter((id) => catalogue.has(id) && catalogue.get(id).definition.parentId === positions.center),
+    ...(sets?.moons ?? []).filter((moon) => moon.parent === positions.center).map(({ id }) => id),
+  ];
+  const maxMs = sets?.historyMs.get(positions.center) ?? 0;
+  if (moons.length > 0)
+    await system
+      .load({
+        window,
+        bodies: moons,
+        chunkUrls: positions.chunkUrls,
+        ...(maxMs > 0 ? { history: { bodies: moons, maxMs } } : {}),
+      })
+      .catch(moonLoadFailure(source.name));
 }
 
 /** Turns a moon load's failure into the public error, naming the package that holds the positions (once: the load promise is shared): a span refusal is `out-of-span`, a `SceneError` passes, and bytes that cannot be read or parsed are `bad-data`. */

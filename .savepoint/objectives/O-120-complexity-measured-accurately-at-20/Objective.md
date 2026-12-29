@@ -1,7 +1,7 @@
 ---
 id: O-120
 title: Complexity measured accurately, at 20
-status: planned
+status: in_progress
 depends_on: [O-118]
 release: G-041
 priority: medium

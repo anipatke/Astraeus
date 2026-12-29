@@ -29,6 +29,18 @@ interface Props {
   readonly hidden?: readonly ("picker" | "info")[] | undefined;
 }
 
+interface PresetLook {
+  readonly icon: ReactNode;
+  readonly text: string;
+}
+const FOCUS_LOOK: PresetLook = { icon: <FocusIcon />, text: "Focus" };
+/** A camera button's icon and word by its request; any other kind looks like Focus. */
+const PRESET_LOOKS: Partial<Record<ExperienceCameraPreset["request"]["kind"], PresetLook>> = {
+  overview: { icon: <OverviewIcon />, text: "Overview" },
+  follow: { icon: <FollowIcon />, text: "Follow" },
+  lookOut: { icon: <LookOutIcon />, text: "Look out" },
+};
+
 /** One control of the object group, with what the bar's fit rule needs: its id, priority, and the ghost that measures it. */
 export interface ObjectPart {
   readonly id: string;
@@ -67,28 +79,9 @@ export function objectControlParts({
 
   const related = selected === undefined ? [] : relatedObjects(experience, selected.id);
 
-  const presetIcon = (preset: ExperienceCameraPreset) =>
-    preset.request.kind === "overview" ? (
-      <OverviewIcon />
-    ) : preset.request.kind === "follow" ? (
-      <FollowIcon />
-    ) : preset.request.kind === "lookOut" ? (
-      <LookOutIcon />
-    ) : (
-      <FocusIcon />
-    );
-
-  const presetText = (preset: ExperienceCameraPreset) =>
-    preset.request.kind === "overview"
-      ? "Overview"
-      : preset.request.kind === "follow"
-        ? "Follow"
-        : preset.request.kind === "lookOut"
-          ? "Look out"
-          : "Focus";
-
-  const renderPreset = (preset: ExperienceCameraPreset | undefined) =>
-    preset && (
+  const renderPreset = (preset: ExperienceCameraPreset) => {
+    const { icon, text } = PRESET_LOOKS[preset.request.kind] ?? FOCUS_LOOK;
+    return (
       <button
         key={preset.id}
         type="button"
@@ -101,10 +94,11 @@ export function objectControlParts({
         onClick={() => onCameraPreset(preset)}
         disabled={preset.request.kind !== "overview" && !selectedAvailable}
       >
-        {presetIcon(preset)}
-        <ButtonText>{presetText(preset)}</ButtonText>
+        {icon}
+        <ButtonText>{text}</ButtonText>
       </button>
     );
+  };
 
   const pickerLabel = selected?.label ?? selectedFigure?.label ?? "";
   const parts: ObjectPart[] = [];
