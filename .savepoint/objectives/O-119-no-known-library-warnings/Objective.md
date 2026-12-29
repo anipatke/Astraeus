@@ -1,7 +1,7 @@
 ---
 id: O-119
 title: No known library warnings
-status: planned
+status: in_progress
 depends_on: []
 release: G-041
 priority: medium
