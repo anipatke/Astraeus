@@ -1,7 +1,7 @@
 ---
 id: O-118
 title: Tests that pass every time
-status: planned
+status: in_progress
 depends_on: []
 release: G-041
 priority: medium

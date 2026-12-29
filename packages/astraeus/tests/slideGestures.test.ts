@@ -5,14 +5,16 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const sceneProps = vi.hoisted(() => ({
-  latest: null as null | { controls: import("../src/app/AstraeusScene").SceneControls },
-}));
+// Each viewer's scene controls by its own element: a page may hold two viewers, and each redraws on its own clock.
+const controlsOf = vi.hoisted(() => new WeakMap<Element, import("../src/app/AstraeusScene").SceneControls>());
 vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: NonNullable<typeof sceneProps.latest>) => {
-    sceneProps.latest = props;
-    return createElement("div", { "data-testid": "scene" });
-  },
+  AstraeusScene: ({ controls }: { controls: import("../src/app/AstraeusScene").SceneControls }) =>
+    createElement("div", {
+      "data-testid": "scene",
+      ref: (el: HTMLDivElement | null) => {
+        if (el) controlsOf.set(el, controls);
+      },
+    }),
 }));
 vi.mock("../src/assets/sky", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/assets/sky")>()),
@@ -322,8 +324,8 @@ describe("on the canvas", () => {
 
 describe("the option, on both embedding paths", () => {
   const scene = () => new Scene().addBody(earth).addBody(moon);
-  const controls = () => sceneProps.latest!.controls;
   let host: HTMLElement;
+  const controls = (viewer = host) => controlsOf.get(viewer.querySelector('[data-testid="scene"]')!)!;
   let close = () => {};
   beforeEach(() => {
     pretendScreen({});
@@ -378,12 +380,13 @@ describe("the option, on both embedding paths", () => {
 
   it("two viewers on a page keep their own", async () => {
     await paths.mount(true);
-    const first = controls();
     const other = document.createElement("div");
     document.body.append(other);
     const second = mount(other, scene());
     await drawn(second);
-    expect([first.panning, controls().panning]).toEqual([true, false]);
+    // The first viewer redraws on its 100 ms clock after the second has drawn (I-244).
+    await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
+    expect([controls().panning, controls(other).panning]).toEqual([true, false]);
     act(() => second.unmount());
     other.remove();
   });
