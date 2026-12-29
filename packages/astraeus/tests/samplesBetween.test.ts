@@ -10,10 +10,11 @@ import { Scene } from "../src/api/scene";
 type Vec = readonly [number, number, number];
 const T0 = Date.UTC(2030, 0, 1);
 const GM = 400_000;
-/** The exact state `seconds` from closest approach, `closestKm` out, with eccentricity `e` (above 1). */
-function flyby(closestKm: number, e: number) {
+const DAY_S = 86_400;
+/** The exact state `seconds` from closest approach, `closestKm` out, with eccentricity `e` (above 1), past a body of `gm`. */
+function flyby(closestKm: number, e: number, gm = GM) {
   const a = closestKm / (e - 1);
-  const n = Math.sqrt(GM / a ** 3);
+  const n = Math.sqrt(gm / a ** 3);
   const at = (seconds: number): { positionKm: Vec; velocityKmS: Vec } => {
     let h = Math.asinh((n * seconds) / e);
     for (let i = 0; i < 60; i += 1) h -= (e * Math.sinh(h) - h - n * seconds) / (e * Math.cosh(h) - 1);
@@ -72,6 +73,16 @@ describe("a recorded path between its samples", () => {
     }));
     const { trackedBodies } = definitionOf(new Scene().addBody(earth).addTrajectory({ id: "probe", samples }));
     expect(trackedBodies[0]!.pathTimesUtcMs).toEqual(samples.map(({ time }) => time));
+  });
+  it("puts Voyager 1 where the README's example says, with daily samples and velocities", () => {
+    const [closestKm, farKmS, jupiterGm] = [348_890, 10.8, 126_686_534];
+    const { at, unitS } = flyby(closestKm, 1 + (closestKm * farKmS ** 2) / jupiterGm, jupiterGm);
+    expect(closestKm / unitS).toBeCloseTo(29, 0);
+    expect(unitS / 3600).toBeCloseTo(3.3, 1);
+    const samples = [-1.5, -0.5, 0.5, 1.5].map((day) => ({ time: T0 + day * DAY_S * 1000, ...at(day * DAY_S) }));
+    const scene = new Scene().addBody(earth).addTrajectory({ id: "probe", samples });
+    const shown = Math.hypot(...scene.stateOf("probe", T0).positionKm);
+    expect(Math.abs(shown - 180_000)).toBeLessThan(2_000);
   });
   it("is what the README states", () => {
     const readme = readFileSync(join(import.meta.dirname, "../README.md"), "utf8");

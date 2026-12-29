@@ -96,7 +96,7 @@ The short form. Each call's options, defaults, ranges and errors are on the [API
 
 Between two samples of a recorded path, the object follows a smooth curve that matches both positions and both speeds when the samples carry `velocityKmS` (every sample, or none). Without it, the object moves in a straight line at a steady speed. The drawn line is straight from sample to sample either way, so few samples also show as corners.
 
-On a cruise, samples can be far apart. In a close flyby they cannot: daily samples of Voyager 1 passing Jupiter, velocities included, put it about 180,000 km from the planet instead of 348,000 km. To choose a spacing, divide the closest distance by the speed there. For that flyby it is 349,000 km ÷ 29 km/s, about 3.3 hours. The path then strays from the true motion by at most this share of the closest distance:
+On a cruise, samples can be far apart. In a close flyby they cannot: daily samples of Voyager 1 passing Jupiter, velocities included, can put it about 180,000 km from the planet instead of 349,000 km. To choose a spacing, divide the closest distance by the speed there. For that flyby it is 349,000 km ÷ 29 km/s, about 3.3 hours. The path then strays from the true motion by at most this share of the closest distance:
 
 | Samples no farther apart than | With `velocityKmS` | Without it, and the drawn line |
 |---|---|---|
