@@ -1,11 +1,12 @@
 ---
 id: O-123
 title: Real dates, and a guide to recorded paths
-status: in_progress
+status: done
 depends_on: []
 release: G-042
 priority: medium
 rank: 1
+last_check: C-264
 ---
 
 # O-123: Real dates, and a guide to recorded paths
@@ -33,6 +34,8 @@ I-226: "2026-02-30" is read as 2 March. I-101: the voyagers app gave daily sampl
 ## Decisions
 
 1. Told in the triage that such dates "would give an error" after the fix (owner, 2026-12-29). None of the owner's apps holds one (searched voyagers, neo, belt, clusters, zodiac, visible, showers and Kids-Tutor).
+
+2. Closure, after C-264 CLEAR: "if it's clear, close it and prepare 0.15.5" (owner, 2026-12-29).
 
 ## Boundaries
 

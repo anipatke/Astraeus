@@ -2,8 +2,8 @@
 id: T-548
 objective: O-123
 title: Refuse a date that does not exist
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-548, reason: 'Owner said "if it''s clear, close it and prepare 0.15.5" (2026-12-29); C-264 Full Objective Check is CLEAR and the optional task check is skipped.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T08:53:51Z'}
 depends_on: []
 owner_validation: {required: false}
 planned_by: {role: planner, session: check-o117-c254-20261229}

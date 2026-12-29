@@ -2,13 +2,19 @@
 id: I-101
 title: 'How a recorded path is drawn between samples is not documented'
 type: verification
-status: open
+status: resolved
 source:
   kind: report
   actor: {role: owner, session: voyager-feedback-20261030}
   at: '2026-10-30T20:08:15Z'
 tasks: [T-549]
 severity: medium
+checks: [C-264]
+resolution:
+  disposition: verified
+  check: C-264
+  actor: {role: checker, session: check-o123-c264-20261229}
+  at: '2026-12-29T08:55:00Z'
 history:
   - at: '2026-10-30T20:08:15Z'
     actor: {role: planner, session: voyager-feedback-20261030}
@@ -18,6 +24,11 @@ history:
     actor: {role: executor, session: check-o117-c254-20261229}
     kind: repair_attempted
     note: 'README "How close together samples must be", with figures held by samplesBetween.test.ts; evidence in T-549. The optional warning is not added.'
+  - at: '2026-12-29T08:55:00Z'
+    actor: {role: checker, session: check-o123-c264-20261229}
+    kind: rechecked
+    note: 'README section checked sentence by sentence against the code and an independent two-body flyby: table figures hold as upper bounds (0.23%, 6.0%, 0.0027%, 0.39%), the Voyager 1 example gives 180,804 km and 3.34 h. No warning was added, so that proof line does not apply.'
+    check: C-264
 ---
 
 # I-101: How a recorded path is drawn between samples is not documented

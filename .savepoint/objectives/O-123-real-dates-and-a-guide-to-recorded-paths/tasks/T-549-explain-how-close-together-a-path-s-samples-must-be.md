@@ -2,8 +2,8 @@
 id: T-549
 objective: O-123
 title: Explain how close together a path's samples must be
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-549, reason: 'Owner said "if it''s clear, close it and prepare 0.15.5" (2026-12-29); C-264 Full Objective Check is CLEAR and the optional task check is skipped.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T08:53:51Z'}
 depends_on: []
 owner_validation: {required: false}
 planned_by: {role: planner, session: check-o117-c254-20261229}
