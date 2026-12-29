@@ -25,6 +25,15 @@ function pacingReadOf(piece: PacingPiece): ScenePacingRead {
       };
 }
 
+/** The opening moment lies inside the timeline the caller set. */
+function checkInside(setTime: number, window: TimeBounds): void {
+  if (setTime < window.startUtcMs || setTime > window.endUtcMs)
+    throw new SceneError(
+      "bad-timeline",
+      `setTime ${new Date(setTime).toISOString()} is outside the timeline (${new Date(window.startUtcMs).toISOString()} to ${new Date(window.endUtcMs).toISOString()})`,
+    );
+}
+
 /** What a `Scene` has planned for its timeline: the opening time, the timeline setting, and from them the span, clock, rates and pacing. */
 export class TimelinePlan {
   #timeUtcMs: number | undefined;
@@ -44,24 +53,20 @@ export class TimelinePlan {
     return this.setting?.rates ?? [60, 3_600, DAY_MS / 1000];
   }
 
+  /** The moment the caller set: with a hidden timeline its own `at`, else `setTime`. */
+  #openingTime(timeline: TimelineSetting | undefined): number | undefined {
+    return (timeline?.none === true ? timeline.atUtcMs : undefined) ?? this.#timeUtcMs;
+  }
+
   /** The timeline span and the moment the clock opens at; a moment outside a span the caller set is a `bad-timeline`. */
   span(tracked: readonly TimeBounds[]): { readonly window: TimeBounds; readonly startUtcMs: number } {
     const timeline = this.setting;
-    const setTime = (timeline?.none === true ? timeline.atUtcMs : undefined) ?? this.#timeUtcMs;
+    const own = timeline?.window;
+    const setTime = this.#openingTime(timeline);
     // With nothing setting a span or a moment, the month window is centred on now and the clock opens at now (not at the window's start).
-    const now =
-      setTime === undefined && timeline?.window === undefined && tracked.length === 0 ? Date.now() : undefined;
-    const window = timeline?.window ?? windowOf(tracked, setTime ?? now);
-    if (
-      timeline?.window !== undefined &&
-      setTime !== undefined &&
-      (setTime < window.startUtcMs || setTime > window.endUtcMs)
-    ) {
-      throw new SceneError(
-        "bad-timeline",
-        `setTime ${new Date(setTime).toISOString()} is outside the timeline (${new Date(window.startUtcMs).toISOString()} to ${new Date(window.endUtcMs).toISOString()})`,
-      );
-    }
+    const now = setTime === undefined && own === undefined && tracked.length === 0 ? Date.now() : undefined;
+    const window = own ?? windowOf(tracked, setTime ?? now);
+    if (own !== undefined && setTime !== undefined) checkInside(setTime, own);
     return { window, startUtcMs: setTime ?? now ?? window.startUtcMs };
   }
 

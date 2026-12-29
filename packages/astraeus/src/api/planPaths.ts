@@ -52,12 +52,17 @@ export function pathReads(tracked: Iterable<Tracked>): readonly ScenePathRead[] 
   ); // addTrajectory always sets a provenance
 }
 
-/** Validates and stores one path about `center`. */
-export function buildTracked(input: TrajectoryInput, center: BodyId, labelReaches: Map<string, number>): Tracked {
-  const id = input.id;
-  rejectRenamed("TrajectoryInput", input, `addTrajectory("${id}")`);
-  if (!builtInCatalogue.has(center))
-    throw new SceneError("unknown-body", `addTrajectory("${id}"): centre "${center}" is not a catalogued body`);
+const PLANES: readonly unknown[] = [undefined, "EQJ", "ecliptic-j2000"];
+
+/** What the line is fixed to: one body, or a list of stretches. */
+const lineOf = (
+  id: string,
+  fixed: Exclude<TrajectoryInput["lineFixedTo"], "auto">,
+  span: Parameters<typeof planLineStretches>[2],
+) => (typeof fixed === "object" ? planLineStretches(id, fixed, span) : fixed);
+
+/** What every path has, with the defaults for what was left out. */
+function commonOf(input: TrajectoryInput): Common {
   const provenance =
     input.provenance ??
     createProvenance({
@@ -66,13 +71,22 @@ export function buildTracked(input: TrajectoryInput, center: BodyId, labelReache
       accuracy: "As supplied; the engine makes no claim.",
       notes: "Positions were passed to addTrajectory.",
     });
-  const common = {
-    id,
-    label: input.label ?? id,
+  return {
+    id: input.id,
+    label: input.label ?? input.id,
     color: input.color ?? DEFAULT_COLOR,
     anchorTimesUtcMs: [],
     provenance,
   };
+}
+
+/** Validates and stores one path about `center`. */
+export function buildTracked(input: TrajectoryInput, center: BodyId, labelReaches: Map<string, number>): Tracked {
+  const id = input.id;
+  rejectRenamed("TrajectoryInput", input, `addTrajectory("${id}")`);
+  if (!builtInCatalogue.has(center))
+    throw new SceneError("unknown-body", `addTrajectory("${id}"): centre "${center}" is not a catalogued body`);
+  const common = commonOf(input);
   const readouts = readoutsOf(id, input.readouts);
   if (input.labelReachEarthRadii !== undefined) {
     checkLabelReach(
@@ -84,7 +98,7 @@ export function buildTracked(input: TrajectoryInput, center: BodyId, labelReache
     );
     labelReaches.set(id, input.labelReachEarthRadii);
   }
-  if (input.plane !== undefined && input.plane !== "EQJ" && input.plane !== "ecliptic-j2000")
+  if (!PLANES.includes(input.plane))
     throw new SceneError(
       "bad-trajectory",
       `addTrajectory("${id}"): plane "${String(input.plane)}" must be "EQJ" or "ecliptic-j2000"`,
@@ -98,12 +112,7 @@ export function buildTracked(input: TrajectoryInput, center: BodyId, labelReache
   const shownDuring = planShownDuring("addTrajectory", id, "bad-trajectory", input.shownDuring);
   checkLineFixedToType(id, input.lineFixedTo);
   const auto = input.lineFixedTo === "auto";
-  const lineFixedTo =
-    typeof input.lineFixedTo === "object"
-      ? planLineStretches(id, input.lineFixedTo, span)
-      : auto
-        ? undefined
-        : input.lineFixedTo;
+  const lineFixedTo = auto ? undefined : lineOf(id, input.lineFixedTo, span);
   return {
     center,
     ...(auto ? { auto: true as const } : {}),
@@ -239,25 +248,25 @@ export function readoutsOf(
   call = "addTrajectory",
 ): readonly ReadoutInput[] {
   if (!Array.isArray(readouts)) throw new SceneError("bad-readout", `${call}("${id}"): readouts must be a list`);
-  for (const spec of readouts) {
-    if (!READOUT_KINDS.includes(spec?.kind))
-      throw new SceneError(
-        "bad-readout",
-        `${call}("${id}"): readout kind "${String(spec?.kind)}" is not one of ${READOUT_KINDS.join(", ")}`,
-      );
-    const named = readoutBody(spec);
-    if (spec.kind !== "range" && spec.kind !== "speed" && named === undefined)
-      throw new SceneError(
-        "bad-readout",
-        `${call}("${id}"): readout ${spec.kind} needs ${spec.kind === "distance" ? "`to`" : "`above`"}, the body to measure against`,
-      );
-    if (named !== undefined && !builtInCatalogue.has(named))
-      throw new SceneError(
-        "bad-readout",
-        `${call}("${id}"): readout ${spec.kind} names "${named}", which is not a catalogued body`,
-      );
-  }
+  for (const spec of readouts) checkReadout(`${call}("${id}")`, spec);
   return readouts;
+}
+
+/** Checks one readout; `at` names the call and the item. */
+function checkReadout(at: string, spec: ReadoutInput): void {
+  if (!READOUT_KINDS.includes(spec?.kind))
+    throw new SceneError(
+      "bad-readout",
+      `${at}: readout kind "${String(spec?.kind)}" is not one of ${READOUT_KINDS.join(", ")}`,
+    );
+  const named = readoutBody(spec);
+  if (spec.kind !== "range" && spec.kind !== "speed" && named === undefined)
+    throw new SceneError(
+      "bad-readout",
+      `${at}: readout ${spec.kind} needs ${spec.kind === "distance" ? "`to`" : "`above`"}, the body to measure against`,
+    );
+  if (named !== undefined && !builtInCatalogue.has(named))
+    throw new SceneError("bad-readout", `${at}: readout ${spec.kind} names "${named}", which is not a catalogued body`);
 }
 
 /** The body with its anchors: sorted by time, each labelled with its id. Every anchor needs a distinct id and a moment inside the path. */

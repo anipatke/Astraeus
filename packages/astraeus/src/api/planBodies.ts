@@ -112,10 +112,7 @@ function checkBodyLook(id: string, options: AddBodyOptions): void {
         `addBody("${id}"): labelReachEarthRadii ${String(options.labelReachEarthRadii)} must be a positive finite number`,
       ),
     );
-  if (
-    options.enlarge !== undefined &&
-    !(typeof options.enlarge === "number" && Number.isFinite(options.enlarge) && options.enlarge >= 1)
-  )
+  if (options.enlarge !== undefined && !(isNumber(options.enlarge) && options.enlarge >= 1))
     throw new SceneError(
       "bad-body",
       `addBody("${id}"): enlarge ${String(options.enlarge)} must be a number of at least 1`,
@@ -134,6 +131,8 @@ function checkBodyLook(id: string, options: AddBodyOptions): void {
   if (!absentOr(limits, isTexts))
     throw new SceneError("bad-body", `addBody("${id}"): knownLimitations must be a list of non-empty texts`);
 }
+
+const isEmpty = (fields: object): boolean => Object.keys(fields).length === 0;
 
 /** A provenance with more sources after its own. */
 const withSources = (provenance: Provenance, sources: readonly string[]): Provenance =>
@@ -255,28 +254,18 @@ export class BodyPlan {
 
   /** Keeps the card, look, shape and words of one body. */
   #rememberCard(id: BodyId, options: AddBodyOptions): void {
-    if (
-      options.listed !== undefined ||
-      options.facts !== undefined ||
-      options.sources !== undefined ||
-      options.labelPriority !== undefined
-    )
-      this.cards.set(id, {
-        ...given({ listed: options.listed }),
-        ...(options.facts === undefined
-          ? {}
-          : { facts: options.facts.map(({ label, value }) => Object.freeze({ label, value })) }),
-        ...(options.sources === undefined ? {} : { sources: [...options.sources] }),
-        ...given({ labelPriority: options.labelPriority }),
-      });
-    if (options.color !== undefined || options.knownLimitations !== undefined)
-      this.looks.set(id, {
-        ...given({ color: options.color, knownLimitations: options.knownLimitations }),
-      });
-    if (options.enlarge !== undefined || options.showLabel !== undefined)
-      this.shape.set(id, {
-        ...given({ enlarge: options.enlarge, showLabel: options.showLabel }),
-      });
+    const { listed, facts, sources, labelPriority, color, knownLimitations, enlarge, showLabel } = options;
+    const card = given({
+      listed,
+      facts: facts?.map(({ label, value }) => Object.freeze({ label, value })),
+      sources: sources && [...sources],
+      labelPriority,
+    });
+    const look = given({ color, knownLimitations });
+    const shape = given({ enlarge, showLabel });
+    if (!isEmpty(card)) this.cards.set(id, card);
+    if (!isEmpty(look)) this.looks.set(id, look);
+    if (!isEmpty(shape)) this.shape.set(id, shape);
     if (options.description !== undefined) this.notes.set(id, options.description);
   }
 
@@ -404,19 +393,16 @@ export class BodyPlan {
   reads(): readonly SceneBodyRead[] {
     return frozenList(
       [...this.bodies.values()].map(({ id, label }): SceneBodyRead => {
-        const parent = this.catalogue.has(id) ? this.catalogue.get(id).definition.parentId : undefined;
-        const limits = this.catalogue.has(id)
-          ? catalogueItem(id, { ...this.looks.get(id) }, this.catalogue).knownLimitations
-          : undefined;
+        const known = this.catalogue.has(id);
+        const { definition, visual } = known ? this.catalogue.get(id) : {};
+        const limits = known ? catalogueItem(id, { ...this.looks.get(id) }, this.catalogue).knownLimitations : [];
         const description = this.notes.get(id);
-        const card = this.cards.get(id);
-        const texture = this.catalogue.has(id) ? this.catalogue.get(id).visual.texture : undefined;
+        const { listed = true, facts } = this.cards.get(id) ?? {};
         return {
           id,
           label,
-          listed: card?.listed ?? true,
-          ...(card?.facts === undefined ? {} : { facts: card.facts }),
-          ...given({ texture, parent }),
+          listed,
+          ...given({ facts, texture: visual?.texture, parent: definition?.parentId }),
           orbit: this.orbits.has(id),
           enlarge: this.shape.get(id)?.enlarge ?? 1,
           ...given({ description }),
@@ -454,18 +440,17 @@ export class BodyPlan {
 
   /** The shell item of a body: from the catalogue, with the scene's own words, look and label setting. Label reach is `labelReachEarthRadii`. */
   bodyObject(body: BodyRef, ids: readonly BodyId[], sunCentred: boolean, camera: LabelCamera): ExperienceObject {
-    const card = this.cards.get(body.id);
-    const sources = card?.sources;
+    const { labelPriority, listed, facts, sources } = this.cards.get(body.id) ?? {};
     const base = this.catalogue.get(body.id).definition.accuracy.position;
     const own = {
-      labelPriority: card?.labelPriority ?? 100 - ids.indexOf(body.id),
-      ...(card?.listed === undefined ? {} : { listed: card.listed }),
-      ...(card?.facts === undefined ? {} : { facts: card.facts }),
-      ...(sources === undefined ? {} : { provenance: withSources(base, sources) }),
+      labelPriority: labelPriority ?? 100 - ids.indexOf(body.id),
+      ...given({ listed, facts, provenance: sources && withSources(base, sources) }),
       ...this.labelReach(body.id, sunCentred, camera),
-      ...(this.shape.get(body.id)?.showLabel === undefined ? {} : { showLabel: this.shape.get(body.id)!.showLabel }),
-      ...(this.notes.has(body.id) ? { description: this.notes.get(body.id) } : {}),
-      ...(this.shown.has(body.id) ? { shownDuring: this.shown.get(body.id) } : {}),
+      ...given({
+        showLabel: this.shape.get(body.id)?.showLabel,
+        description: this.notes.get(body.id),
+        shownDuring: this.shown.get(body.id),
+      }),
       ...this.looks.get(body.id),
     };
     return { ...catalogueItem(body.id, own, this.catalogue), label: body.label };

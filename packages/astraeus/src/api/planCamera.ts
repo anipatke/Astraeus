@@ -13,6 +13,7 @@ import { hiddenByView, viewById } from "../app/viewHiding";
 import { cameraRequestOf, checkToward } from "./cameraRequest";
 import { farthestSunDistanceKm } from "./sunOrbit";
 import type { TimelineSetting } from "./story";
+import { given } from "./given";
 
 /** Each camera's opening look-out toward an id, kept out of the public class: the request the viewer runs on its first frame, as it runs a `setCamera` one. */
 const towardIds = new WeakMap<SceneCamera, LookOutRequest>();
@@ -34,6 +35,9 @@ export function cameraChoicesOf(camera: SceneCamera): CameraChoices & { readonly
     overview: offered(camera).overview,
   };
 }
+
+const isLook = (look: unknown): boolean =>
+  typeof look === "object" && look !== null && !Array.isArray(look) && !("lookOut" in look);
 
 /** The scene's camera: what it opens on. */
 export class SceneCamera {
@@ -96,7 +100,7 @@ export class SceneCamera {
   ): this {
     this.#editable();
     const id = typeof body === "string" ? body : body?.id;
-    if (typeof look !== "object" || look === null || Array.isArray(look) || "lookOut" in look)
+    if (!isLook(look))
       throw new SceneError(
         "bad-camera",
         `camera.lookOut: the look must be { direction?, fovDeg? }, got ${JSON.stringify(look)}`,
@@ -378,6 +382,18 @@ export function startViewEntry(camera: SceneCamera): Pick<ExperienceDefinition, 
       };
 }
 
+/** How far the camera reaches: fitted to an orbit, else the distance given, else far enough for what the scene holds. */
+function reachEntry(
+  reach: number | undefined,
+  far: number | undefined,
+  farthestKm: (() => number) | undefined,
+  cover: (() => number) | undefined,
+): ExperienceDefinition["camera"] {
+  if (farthestKm !== undefined) return { fitOrbit: { farthestKm } };
+  if (reach !== undefined) return { maxFocusDistance: reach, far: far ?? reach * 2.5 };
+  return cover && { cover: { farthestKm: cover } };
+}
+
 /** The playback and camera settings the scene asked for: looping, the farthest zoom-out and the ecliptic up. */
 export function viewEntries(
   timeline: TimelineSetting | undefined,
@@ -388,11 +404,7 @@ export function viewEntries(
   const { reachEarthRadii: reach, view, target } = camera;
   return {
     ...(timeline?.loop === true ? { loop: true } : {}),
-    ...(reach === undefined ? {} : { camera: { maxFocusDistance: reach, far: camera.farEarthRadii ?? reach * 2.5 } }),
-    ...(farthestKm === undefined ? {} : { camera: { fitOrbit: { farthestKm } } }),
-    ...(reach !== undefined || farthestKm !== undefined || cover === undefined
-      ? {}
-      : { camera: { cover: { farthestKm: cover } } }),
+    ...given({ camera: reachEntry(reach, camera.farEarthRadii, farthestKm, cover) }),
     ...(view.up === undefined || target === undefined ? {} : { viewUp: view.up }),
   };
 }

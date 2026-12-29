@@ -5,6 +5,10 @@ import { toUtcMs, type TimeInput } from "./time";
 import type { LinkAccess, RateSource, ViewerChange } from "./viewerLink";
 import { given } from "./given";
 
+const STATE_FIELDS = ["timeUtcMs", "rate", "playing", "auto", "view"] as const;
+const sameState = (a: ViewerState, b: ViewerState): boolean =>
+  STATE_FIELDS.every((field) => a[field] === b[field]) && sameLooks(a, b);
+
 /** Whether two readings agree on the scale, the looks and the switches (small values, compared by content). */
 function sameLooks(a: ViewerState, b: ViewerState): boolean {
   return (
@@ -107,16 +111,7 @@ export class ViewerClock {
   /** Tells the listeners of a change in the reading; returns whether there was one. */
   publish(state: ViewerState, cause: ViewerChangeCause): boolean {
     const last = this.#last;
-    if (
-      last !== undefined &&
-      last.timeUtcMs === state.timeUtcMs &&
-      last.rate === state.rate &&
-      last.playing === state.playing &&
-      last.auto === state.auto &&
-      last.view === state.view &&
-      sameLooks(last, state)
-    )
-      return false;
+    if (last !== undefined && sameState(last, state)) return false;
     if (state.auto !== undefined) this.#rateSource = state.auto ? "scene" : "chosen";
     else if (cause === "visitor" && last !== undefined && last.rate !== state.rate) this.#rateSource = "chosen";
     this.#last = state;

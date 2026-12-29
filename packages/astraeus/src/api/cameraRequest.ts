@@ -12,6 +12,16 @@ import { isPlainObject } from "./plainObject";
 import type { CameraPose } from "./viewerLink";
 import { given } from "./given";
 
+const POSE_FIELDS = ["azimuthDeg", "elevationDeg", "distance", "offsetEarthRadii"];
+
+function poseRequest(record: Record<string, unknown>, bad: (why: string) => SceneError): CameraRequest {
+  try {
+    return { kind: "pose", view: validateStartView(record, "pose") };
+  } catch (cause) {
+    throw bad(cause instanceof Error ? cause.message : "a malformed pose");
+  }
+}
+
 /**
  * Checks the shape of a camera target (what `setCamera` takes) and turns it into the request the scene camera runs; a malformed one throws `bad-camera` leading with `call`.
  * It does not look at the scene: which ids exist is the caller's check. A look-out target without a direction takes the one `now` looks along while looking out, else right ascension 0, declination 0;
@@ -32,17 +42,8 @@ export function cameraRequestOf(
   const record = target;
   if ("lookOut" in record) return lookOutOf(record, now, keepDirection, bad);
   // A pose names its object with `focus` too; its angle and distance fields tell it from `{ focus: id }`.
-  const isPose =
-    ["azimuthDeg", "elevationDeg", "distance", "offsetEarthRadii"].some((key) => key in record) ||
-    !("follow" in record || "focus" in record);
   const named = (["follow", "focus"] as const).filter((key) => key in record);
-  if (isPose) {
-    try {
-      return { kind: "pose", view: validateStartView(record, "pose") };
-    } catch (cause) {
-      throw bad(cause instanceof Error ? cause.message : "a malformed pose");
-    }
-  }
+  if (named.length === 0 || POSE_FIELDS.some((key) => key in record)) return poseRequest(record, bad);
   const id = record[named[0]];
   if (named.length > 1 || Object.keys(record).length > 1 || typeof id !== "string" || id === "")
     throw bad("the target must be exactly one of follow or focus, naming a non-empty id");
@@ -107,6 +108,11 @@ function lookOutOf(
   }
 }
 
+/** The way the camera looks now, while it looks out; else right ascension 0, declination 0. */
+function directionNow(now: CameraPose | undefined): readonly [number, number, number] {
+  return now !== undefined && "lookOut" in now ? pointOf(now.raDeg, now.decDeg, "lookOut") : pointOf(0, 0, "lookOut");
+}
+
 /** The look direction a look-out target names: `raDeg` and `decDeg` together (a sky pose), `direction` as a position or an object id, else the one already looked along (else right ascension 0, declination 0). Throws a `bad-camera` SceneError (or a RangeError from the range checks, which the caller turns into one). */
 function lookDirection(
   record: Record<string, unknown>,
@@ -119,13 +125,11 @@ function lookDirection(
   const given = record.direction;
   if (flat && given !== undefined) throw bad("give direction or raDeg and decDeg, not both");
   if (flat) return pointOf(record.raDeg, record.decDeg, "lookOut");
+  if (given === undefined) return keepDirection ? undefined : directionNow(now);
   if (typeof given === "string") {
     if (given === "" || given === body) throw bad("direction must name an object other than the body looked out from");
     return given;
   }
-  if (given === undefined && keepDirection) return undefined;
-  if (given === undefined)
-    return now !== undefined && "lookOut" in now ? pointOf(now.raDeg, now.decDeg, "lookOut") : pointOf(0, 0, "lookOut");
   const position = validateSkyPosition(given, "direction");
   return eqjUnitVector(position.raDeg, position.decDeg);
 }

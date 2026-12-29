@@ -1,6 +1,7 @@
 import type { ViewerChangeCause, ViewerState } from "../app/viewerPort";
 import { callListeners } from "./listeners";
 import type { EventZoneChange, LinkAccess } from "./viewerLink";
+import { given } from "./given";
 
 /** The host link's event zones: the zones holding the time now and the `onEventZone` callbacks. */
 export class ViewerZones {
@@ -46,16 +47,16 @@ export class ViewerZones {
     this.#view = { view: state.view };
     if (now.length === before.length && now.every((id, index) => id === before[index])) return;
     this.#active = now;
-    const reports: [string, boolean][] = [
-      ...before.filter((id) => !now.includes(id)).map((id): [string, boolean] => [id, false]),
-      ...now.filter((id) => !before.includes(id)).map((id): [string, boolean] => [id, true]),
+    const missingFrom = (ids: readonly string[]) => (id: string) => !ids.includes(id);
+    const reports = [
+      ...before.filter(missingFrom(now)).map((id) => [id, false] as const),
+      ...now.filter(missingFrom(before)).map((id) => [id, true] as const),
     ];
     for (const [id, entered] of reports) {
       const event = this.access.control()?.events.find((candidate) => candidate.id === id);
       const change: EventZoneChange = {
         event: id,
-        ...(event?.type === undefined ? {} : { type: event.type }),
-        ...(event?.object === undefined ? {} : { object: event.object }),
+        ...given({ type: event?.type, object: event?.object }),
         entered,
         timeUtcMs: state.timeUtcMs,
         cause,

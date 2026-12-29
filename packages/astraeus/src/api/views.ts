@@ -2,6 +2,7 @@ import { VIEW_PLACES, type ResolvedView, type ViewCameraRule, type ViewPlace, ty
 import { SceneError } from "./errors";
 import { rejectRenamed } from "./renamedInputs";
 import { given } from "./given";
+import { isText, isTexts, absentOr, isObject } from "./inputChecks";
 
 /** What a view's camera does when what it follows or focuses on is not in the view: `"stay"` (default) keeps the pose and stops following, `"start"` takes the scene's start, `{ follow: id }` / `{ focus: id }` takes that framing (the object must be in the view). `always: true` on a framing applies it on every switch to the view, not only when the switch takes away what the camera follows or focuses on. */
 export type ViewCameraInput =
@@ -72,17 +73,16 @@ export function viewsOf(input: readonly ViewInput[], options: ViewsOptions): Vie
   views.forEach((view, index) => {
     const where = `view ${index}`;
     if (typeof view !== "object" || view === null) throw bad(`${where} must be an object { id, label, ... }`);
-    if (typeof view.id !== "string" || view.id === "") throw bad(`${where} needs a non-empty id`);
-    if (typeof view.label !== "string" || view.label === "") throw bad(`view "${view.id}" needs a non-empty label`);
+    if (!isText(view.id)) throw bad(`${where} needs a non-empty id`);
+    if (!isText(view.label)) throw bad(`view "${view.id}" needs a non-empty label`);
     if (seen.has(view.id)) throw bad(`view "${view.id}" appears twice`);
-    if (view.shortLabel !== undefined && (typeof view.shortLabel !== "string" || view.shortLabel === ""))
+    if (!absentOr(view.shortLabel, isText))
       throw bad(`view "${view.id}" shortLabel must be a non-empty string when given`);
     seen.add(view.id);
     rejectRenamed("ViewInput", view, `setViews: view "${view.id}"`);
     for (const kind of KINDS) {
       const ids = view[kind];
-      if (ids !== undefined && (!Array.isArray(ids) || !ids.every((id) => typeof id === "string" && id !== "")))
-        throw bad(`view "${view.id}" ${kind} must be a list of non-empty ids`);
+      if (!absentOr(ids, isTexts)) throw bad(`view "${view.id}" ${kind} must be a list of non-empty ids`);
     }
     cameraOf(view);
   });
@@ -91,28 +91,23 @@ export function viewsOf(input: readonly ViewInput[], options: ViewsOptions): Vie
   return { place: options.place, start, views: views.map((view) => ({ ...view })) };
 }
 
+const isAlways = (value: unknown): value is true | undefined => value === undefined || value === true;
+
 /** The camera rule a view asks for; a malformed one throws `bad-view`. */
 function cameraOf(view: ViewInput): ViewCameraRule {
   const camera = view.camera;
   if (camera === undefined || camera === "stay") return { rule: "stay" };
   if (camera === "start") return { rule: "start" };
-  const follow = (camera as { follow?: unknown } | null)?.follow;
-  const focus = (camera as { focus?: unknown } | null)?.focus;
+  const { follow, focus, always } = (camera ?? {}) as { follow?: unknown; focus?: unknown; always?: unknown };
   const target = follow ?? focus;
-  const always = (camera as { always?: unknown } | null)?.always;
-  if (always !== undefined && always !== true)
+  if (!isAlways(always))
     throw bad(`view "${view.id}" camera always must be true when given, got ${JSON.stringify(always)}`);
-  if (
-    typeof camera !== "object" ||
-    camera === null ||
-    typeof target !== "string" ||
-    target === "" ||
-    (follow !== undefined) === (focus !== undefined)
-  )
+  const one = (follow === undefined) !== (focus === undefined);
+  if (!one || !isObject(camera) || !isText(target))
     throw bad(
       `view "${view.id}" camera must be "stay", "start", { follow: id } or { focus: id }, got ${JSON.stringify(camera)}`,
     );
-  const keep = always === true ? { always: true as const } : {};
+  const keep = given({ always });
   return { rule: "start", framing: follow === undefined ? { focus: target, ...keep } : { follow: target, ...keep } };
 }
 

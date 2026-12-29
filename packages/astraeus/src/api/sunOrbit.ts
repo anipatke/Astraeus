@@ -142,6 +142,15 @@ function drawnOrbit(
   return osculatingOrbit(catalogue, id, source, startUtcMs);
 }
 
+/** What the drawn line leaves out, in words for its card. */
+function limitationOf(label: string, osculating: boolean, sampled: boolean): string {
+  if (osculating)
+    return `${label}'s source does not cover a whole turn from the scene's opening time, so this is the two-body ellipse osculating at that time (position and velocity from the source, the Sun's gravity alone), re-fitted at the display time whenever the line is re-sampled (once the display time leaves the middle half of the drawn turn) while the source covers it: perturbations over a turn are not drawn, and the line leaves the source's own positions as the display time moves from the last fit. One turn about the display time, spaced by eccentric anomaly and joined by straight segments, with finer points through the body's own place.`;
+  return !sampled
+    ? "One turn about the display time, re-sampled when the display time leaves the turn's middle half; samples joined by straight segments, with finer points through the body's own place."
+    : "One full turn of unperturbed two-body motion about the display time; samples are spaced by eccentric anomaly and joined by straight segments, with finer points through the body's own place.";
+}
+
 /**
  * The orbit line of a body that circles the Sun, from the body's own state source. The span gives the turn's length (one full turn from `startUtcMs`,
  * or from periapsis for one period); the view draws one turn of that length about the display time on a fixed grid, re-sampled when the display time
@@ -161,11 +170,7 @@ export function sunOrbitLayer(
   const { definition, visual } = catalogue.get(id);
   const { source, span, sampling, osculating } = drawn;
   const provenance = id === "earth" ? EARTH_EPHEMERIS.provenance : definition.accuracy.position;
-  const limitation = osculating
-    ? `${definition.label}'s source does not cover a whole turn from the scene's opening time, so this is the two-body ellipse osculating at that time (position and velocity from the source, the Sun's gravity alone), re-fitted at the display time whenever the line is re-sampled (once the display time leaves the middle half of the drawn turn) while the source covers it: perturbations over a turn are not drawn, and the line leaves the source's own positions as the display time moves from the last fit. One turn about the display time, spaced by eccentric anomaly and joined by straight segments, with finer points through the body's own place.`
-    : sampling === undefined
-      ? "One turn about the display time, re-sampled when the display time leaves the turn's middle half; samples joined by straight segments, with finer points through the body's own place."
-      : "One full turn of unperturbed two-body motion about the display time; samples are spaced by eccentric anomaly and joined by straight segments, with finer points through the body's own place.";
+  const limitation = limitationOf(definition.label, osculating, sampling !== undefined);
   const ownSource = osculating ? trajectoryOf(catalogue, id) : undefined;
   return {
     kind: "orbit",

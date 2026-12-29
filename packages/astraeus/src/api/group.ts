@@ -8,7 +8,7 @@ import { catalogue as builtInCatalogue, type BodyCatalogue } from "../assets/cat
 import type { GroupLayer } from "../app/experienceDefinition";
 import { SceneError } from "./errors";
 import { toUtcMs, type TimeInput } from "./time";
-import { absentOr, isFlag } from "./inputChecks";
+import { absentOr, isFlag, isText, isTexts } from "./inputChecks";
 import { given } from "./given";
 
 /** One listed orbit of a group: its own id (the record it came from), its shape and orientation, and optionally where along itself it is (`meanAnomalyDeg`). Angles in degrees, length in km. */
@@ -109,26 +109,35 @@ export const HEX = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
 const bad = (id: unknown, message: string): SceneError =>
   new SceneError("bad-group", `addGroup("${String(id)}"): ${message}`);
 
-/** Checks what can be checked before the scene is complete; the centre, the clump body and the id clash with other things are checked at build. */
-export function planGroup(input: GroupInput, catalogue: BodyCatalogue = builtInCatalogue): PlannedGroup {
-  const id = input?.id;
-  if (typeof id !== "string" || id === "") throw bad(id, "the group needs a non-empty id");
-  if (input.plane !== "ecliptic-j2000" && input.plane !== "EQJ")
+function checkPlane(id: string, plane: unknown): void {
+  if (plane !== "ecliptic-j2000" && plane !== "EQJ")
     throw bad(
       id,
-      `plane must be "ecliptic-j2000" or "EQJ", got ${input.plane === undefined ? "nothing" : JSON.stringify(input.plane)}; say which plane the elements are given in`,
+      `plane must be "ecliptic-j2000" or "EQJ", got ${plane === undefined ? "nothing" : JSON.stringify(plane)}; say which plane the elements are given in`,
     );
-  const measured = checkOrbits(id, input.orbits);
-  if (measured && input.seed !== undefined)
+}
+
+/** `seed` and `clump` place made-up positions, so a measured group takes neither. */
+function refuseShaping(id: string, input: GroupInput): void {
+  if (input.seed !== undefined)
     throw bad(
       id,
       "seed only shuffles illustrative positions; every orbit gives meanAnomalyDeg, so the positions are measured: drop seed",
     );
-  if (measured && input.clump !== undefined)
+  if (input.clump !== undefined)
     throw bad(
       id,
       "clump only shapes illustrative positions; every orbit gives meanAnomalyDeg, so the positions are measured: drop clump",
     );
+}
+
+/** Checks what can be checked before the scene is complete; the centre, the clump body and the id clash with other things are checked at build. */
+export function planGroup(input: GroupInput, catalogue: BodyCatalogue = builtInCatalogue): PlannedGroup {
+  const id = input?.id;
+  if (!isText(id)) throw bad(id, "the group needs a non-empty id");
+  checkPlane(id, input.plane);
+  const measured = checkOrbits(id, input.orbits);
+  if (measured) refuseShaping(id, input);
   if (!absentOr(input.showLabel, isFlag)) throw bad(id, "showLabel must be true or false");
   checkLook(id, input);
   if (input.clump !== undefined) checkClump(id, input.clump, catalogue);
@@ -148,21 +157,24 @@ function checkOrbits(id: string, orbits: readonly GroupOrbitInput[]): boolean {
   const measured = orbits.some((orbit) => orbit?.meanAnomalyDeg !== undefined);
   const seen = new Set<string>();
   for (const orbit of orbits) {
-    if (typeof orbit?.id !== "string" || orbit.id === "") throw bad(id, "every orbit needs a non-empty id");
+    if (!isText(orbit?.id)) throw bad(id, "every orbit needs a non-empty id");
     if (seen.has(orbit.id)) throw bad(id, `orbit "${orbit.id}" appears twice`);
     seen.add(orbit.id);
-    const m = orbit.meanAnomalyDeg;
-    if (m === undefined) {
-      if (measured)
-        throw bad(
-          id,
-          `orbit "${orbit.id}" gives no meanAnomalyDeg while others do; give it for every orbit (measured positions) or for none (illustrative positions)`,
-        );
-    } else if (!(typeof m === "number" && Number.isFinite(m))) {
-      throw bad(id, `orbit "${orbit.id}" meanAnomalyDeg must be a finite number of degrees, got ${String(m)}`);
-    }
+    if (measured) checkAnomaly(id, orbit);
   }
   return measured;
+}
+
+/** One orbit's place in a group whose positions are measured. */
+function checkAnomaly(id: string, orbit: GroupOrbitInput): void {
+  const m = orbit.meanAnomalyDeg;
+  if (m === undefined)
+    throw bad(
+      id,
+      `orbit "${orbit.id}" gives no meanAnomalyDeg while others do; give it for every orbit (measured positions) or for none (illustrative positions)`,
+    );
+  if (!(typeof m === "number" && Number.isFinite(m)))
+    throw bad(id, `orbit "${orbit.id}" meanAnomalyDeg must be a finite number of degrees, got ${String(m)}`);
 }
 
 /** Whether every orbit of a (planned) group gives its mean anomaly: measured positions. */
@@ -179,12 +191,7 @@ function checkLook(id: string, input: GroupInput): void {
   if (!positive(input.refillAfterMs)) throw bad(id, "refillAfterMs must be above 0");
   if (input.refillSliceMs !== undefined && !(Number.isFinite(input.refillSliceMs) && input.refillSliceMs >= 0))
     throw bad(id, "refillSliceMs must be 0 or above");
-  const limits = input.knownLimitations;
-  if (
-    limits !== undefined &&
-    !(Array.isArray(limits) && limits.every((line) => typeof line === "string" && line !== ""))
-  )
-    throw bad(id, "knownLimitations must be a list of non-empty texts");
+  if (!absentOr(input.knownLimitations, isTexts)) throw bad(id, "knownLimitations must be a list of non-empty texts");
 }
 
 function checkReadouts(id: string, readouts: readonly GroupReadoutInput[] | undefined): void {

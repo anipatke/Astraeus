@@ -27,7 +27,11 @@ function checkAnchor(id: string, anchor: unknown): void {
   const groups = "groups" in anchor;
   if (point === groups) throw bad(id, "anchor must be exactly one of { positionKm, plane } or { groups }");
   if (groups) return checkIds(id, "anchor.groups", anchor.groups);
-  const { positionKm, plane, center } = anchor;
+  checkPlace(id, anchor);
+}
+
+/** A fixed place: a position, the plane it is given in and what it is measured from. */
+function checkPlace(id: string, { positionKm, plane, center }: Record<string, unknown>): void {
   if (!Array.isArray(positionKm) || positionKm.length !== 3 || !positionKm.every(isNumber))
     throw bad(id, `anchor.positionKm must be three finite numbers, got ${JSON.stringify(positionKm)}`);
   if (plane !== "ecliptic-j2000" && plane !== "EQJ")
@@ -146,6 +150,16 @@ function checkNames({ id, anchor, selects }: LabelInput, scene: LabelScene): voi
     groups?.forEach((group, index) => {
       if (!scene.groupIds.has(group)) throw bad(id, `${field}[${index}] "${group}" is not a group of the scene`);
     });
+  checkSingles(id, anchor, selects, scene);
+}
+
+/** The one panel or body a label names. */
+function checkSingles(
+  id: string,
+  anchor: LabelInput["anchor"],
+  selects: LabelInput["selects"],
+  scene: LabelScene,
+): void {
   if (selects !== undefined && "panel" in selects && !scene.panelIds.has(selects.panel))
     throw bad(id, `selects.panel "${selects.panel}" is not a story or shelf panel of the scene`);
   if ("positionKm" in anchor && anchor.center !== undefined && !scene.bodyIds.includes(anchor.center))

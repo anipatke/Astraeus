@@ -20,7 +20,7 @@ import { traceOptionsOf, type SkyTraceOptions } from "./skyTraceInput";
 import type { CameraTarget } from "./viewerLink";
 import { rejectRenamed } from "./renamedInputs";
 import { toUtcMs, type TimeInput } from "./time";
-import { absentOr, isFlag } from "./inputChecks";
+import { absentOr, isFlag, isText, isPositive, isNumber } from "./inputChecks";
 import { given } from "./given";
 
 /** A timed event: a labelled moment on the timeline. The id is unique among the scene's events: a repeat throws `duplicate-id`. */
@@ -176,20 +176,16 @@ export function eventsOf(inputs: readonly EventInput[], known: readonly Timeline
   if (!Array.isArray(inputs)) throw new SceneError("bad-event", "addEvents: events must be a list");
   const ids = new Set(known.map((event) => event.id));
   const added = inputs.map((input): TimelineEvent => {
-    if (typeof input?.id !== "string" || input.id === "")
-      throw new SceneError("bad-event", "addEvents: every event needs a non-empty id");
-    if (typeof input.label !== "string" || input.label === "")
+    if (!isText(input?.id)) throw new SceneError("bad-event", "addEvents: every event needs a non-empty id");
+    if (!isText(input.label))
       throw new SceneError("bad-event", `addEvents: event "${input.id}" needs a non-empty label`);
     if (ids.has(input.id))
       throw new SceneError("duplicate-id", `addEvents: event "${input.id}" is already in the scene's events`);
     ids.add(input.id);
     const timeUtcMs = toUtcMs(input.time, `addEvents: event "${input.id}" time`);
-    if (input.object !== undefined && (typeof input.object !== "string" || input.object === ""))
+    if (!absentOr(input.object, isText))
       throw new SceneError("bad-event", `addEvents: event "${input.id}" object must be a non-empty id`);
-    if (
-      input.withinSeconds !== undefined &&
-      !(typeof input.withinSeconds === "number" && Number.isFinite(input.withinSeconds) && input.withinSeconds > 0)
-    )
+    if (!absentOr(input.withinSeconds, isPositive))
       throw new SceneError(
         "bad-event",
         `addEvents: event "${input.id}" withinSeconds must be a positive, finite number of seconds, got ${String(input.withinSeconds)}`,
@@ -227,6 +223,8 @@ function warnOfFastRates(
   );
 }
 
+const isRates = (value: unknown): boolean => Array.isArray(value) && value.length > 0 && value.every(isPositive);
+
 /** Checks a `setTimeline` argument and converts its moments. */
 export function timelineOf(input: TimelineInput): TimelineSetting {
   const bad = (message: string) => new SceneError("bad-timeline", `setTimeline: ${message}`);
@@ -246,11 +244,7 @@ export function timelineOf(input: TimelineInput): TimelineSetting {
   };
   if (window.endUtcMs <= window.startUtcMs) throw bad("end must be after start");
   const rates = input.rates;
-  if (
-    rates !== undefined &&
-    (!Array.isArray(rates) || rates.length === 0 || !rates.every((rate) => Number.isFinite(rate) && rate > 0))
-  )
-    throw bad("rates must be a non-empty list of positive numbers");
+  if (!absentOr(rates, isRates)) throw bad("rates must be a non-empty list of positive numbers");
   const pacing = pacingOf(input.pacing, bad);
   warnOfFastRates(window, input);
   return {
@@ -306,28 +300,35 @@ export function panelBatchOf(
   });
 }
 
+/** Runs `read`; a failure becomes the error `refusal` makes of its message. */
+function orRefuse<T>(read: () => T, refusal: (why: string) => SceneError): T {
+  try {
+    return read();
+  } catch (error) {
+    throw refusal(error instanceof Error ? error.message : String(error));
+  }
+}
+
 /** The actions of a panel (`camera`, `select`, `trace`), checked in shape; a mistake throws `bad-panels` naming the panel and field. What they name is checked when the scene is built. */
 function panelActionsOf(input: Record<string, unknown>, id: string, object: string | undefined): PanelActions {
   const bad = (field: string, why: string) =>
     new SceneError("bad-panels", `addStoryPanels: story panel ${id}: ${field} ${why}`);
-  let camera: PanelCameraRequest | undefined;
-  if (input.camera !== undefined) {
-    try {
-      camera = cameraRequestOf(input.camera, "camera", undefined, true) as PanelCameraRequest;
-    } catch (error) {
-      throw bad("camera", `is not a camera target (${error instanceof Error ? error.message : String(error)})`);
-    }
-  }
+  const camera =
+    input.camera === undefined
+      ? undefined
+      : orRefuse(
+          () => cameraRequestOf(input.camera, "camera", undefined, true) as PanelCameraRequest,
+          (why) => bad("camera", `is not a camera target (${why})`),
+        );
   if (!absentOr(input.select, isFlag)) throw bad("select", "must be true or false");
   if (input.select === true && object === undefined) throw bad("select", "needs an object to select");
   let trace: PanelActions["trace"];
   if (input.trace !== undefined && input.trace !== false) {
     if (object === undefined) throw bad("trace", "needs an object that names a sky figure");
-    try {
-      trace = traceOptionsOf(input.trace === true ? undefined : input.trace);
-    } catch (error) {
-      throw bad("trace", `is not true or trace options (${error instanceof Error ? error.message : String(error)})`);
-    }
+    trace = orRefuse(
+      () => traceOptionsOf(input.trace === true ? undefined : input.trace),
+      (why) => bad("trace", `is not true or trace options (${why})`),
+    );
   }
   return {
     ...given({ camera }),
@@ -344,6 +345,46 @@ export function panelPlaybackOf(input: StoryPanelPlaybackInput): PanelPlayback {
 /** The story panels resolved against the scene's events, anchors, objects and window; a mistake becomes a `bad-panels` SceneError. */
 export function panelsOf(panels: readonly CheckedPanel[], playback: PanelPlayback, lookup: PanelLookup): StoryPanelSet {
   return panelCheck("addStoryPanels", () => resolveStoryPanels(panels, playback, lookup));
+}
+
+const isRamp = (value: unknown): value is number | undefined => absentOr(value, (v) => isPositive(v) || v === 0);
+
+/** A rule that slows time near every event of a type. */
+function nearPiece(
+  at: string,
+  near: { type?: unknown; withinSeconds?: unknown },
+  rate: number,
+  rampSeconds: number | undefined,
+  bad: (message: string) => SceneError,
+): PacingPiece {
+  rejectRenamed("PacingNear", near, `setTimeline: ${at}.near`);
+  const { type, withinSeconds } = near;
+  if (!isText(type)) throw bad(`${at}.near.type must be a non-empty event type`);
+  if (!isNumber(withinSeconds) || withinSeconds <= 0)
+    throw bad(`${at}.near.withinSeconds must be a positive number of seconds, got ${String(withinSeconds)}`);
+  return { type, withinMs: withinSeconds * 1000, rate, rampMs: (rampSeconds ?? withinSeconds) * 1000 };
+}
+
+/** A stretch of time played at its own rate. */
+function spanPiece(
+  at: string,
+  start: TimeInput | undefined,
+  end: TimeInput | undefined,
+  rate: number,
+  rampSeconds: number | undefined,
+  bad: (message: string) => SceneError,
+): PacingPiece {
+  if (start === undefined || end === undefined)
+    throw bad(`${at} needs { start, end, rate } or { near: { type, withinSeconds }, rate }`);
+  const fromUtcMs = toUtcMs(start, `setTimeline ${at}.start`);
+  const toUtcMsValue = toUtcMs(end, `setTimeline ${at}.end`);
+  if (toUtcMsValue <= fromUtcMs) throw bad(`${at}.end must be after ${at}.start`);
+  return {
+    fromUtcMs,
+    toUtcMs: toUtcMsValue,
+    rate: rate,
+    rampMs: rampSeconds === undefined ? (toUtcMsValue - fromUtcMs) / 10 : rampSeconds * 1000,
+  };
 }
 
 /** Checks `pacing`: each piece names the field that is wrong (`pacing[2].rate`); spans must not overlap. */
@@ -365,35 +406,10 @@ function pacingOf(input: unknown, bad: (message: string) => SceneError): readonl
     };
     rejectRenamed(piece.near === undefined ? "PacingSpan" : "PacingRule", piece, `setTimeline: ${at}`);
     if (!positive(piece.rate)) throw bad(`${at}.rate must be a positive number, got ${String(piece.rate)}`);
-    if (
-      piece.rampSeconds !== undefined &&
-      !(typeof piece.rampSeconds === "number" && Number.isFinite(piece.rampSeconds) && piece.rampSeconds >= 0)
-    )
+    if (!isRamp(piece.rampSeconds))
       throw bad(`${at}.rampSeconds must be zero or more seconds, got ${String(piece.rampSeconds)}`);
-    if (piece.near !== undefined) {
-      rejectRenamed("PacingNear", piece.near, `setTimeline: ${at}.near`);
-      const { type, withinSeconds } = piece.near;
-      if (typeof type !== "string" || type === "") throw bad(`${at}.near.type must be a non-empty event type`);
-      if (!positive(withinSeconds))
-        throw bad(`${at}.near.withinSeconds must be a positive number of seconds, got ${String(withinSeconds)}`);
-      return {
-        type,
-        withinMs: withinSeconds * 1000,
-        rate: piece.rate,
-        rampMs: (piece.rampSeconds ?? withinSeconds) * 1000,
-      };
-    }
-    if (piece.start === undefined || piece.end === undefined)
-      throw bad(`${at} needs { start, end, rate } or { near: { type, withinSeconds }, rate }`);
-    const fromUtcMs = toUtcMs(piece.start, `setTimeline ${at}.start`);
-    const toUtcMsValue = toUtcMs(piece.end, `setTimeline ${at}.end`);
-    if (toUtcMsValue <= fromUtcMs) throw bad(`${at}.end must be after ${at}.start`);
-    return {
-      fromUtcMs,
-      toUtcMs: toUtcMsValue,
-      rate: piece.rate,
-      rampMs: piece.rampSeconds === undefined ? (toUtcMsValue - fromUtcMs) / 10 : piece.rampSeconds * 1000,
-    };
+    if (piece.near !== undefined) return nearPiece(at, piece.near, piece.rate, piece.rampSeconds, bad);
+    return spanPiece(at, piece.start, piece.end, piece.rate, piece.rampSeconds, bad);
   });
   const spans = pieces
     .flatMap((piece, index) => ("fromUtcMs" in piece ? [{ piece, index }] : []))

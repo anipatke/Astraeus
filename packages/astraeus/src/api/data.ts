@@ -56,12 +56,15 @@ export function checkDataSources(data: readonly DataSource[]): void {
     for (const [id, load] of Object.entries(source.bodyPositions ?? {}))
       if (typeof load !== "function")
         throw new SceneError("bad-data", `${source.name}: bodyPositions.${id} is not a function`);
-    const positions = source.moonPositions;
-    if (positions === undefined) continue;
-    rejectRenamed("MoonPositions", positions, `${source.name}: moonPositions`);
-    if (MOON_SYSTEMS[positions.center] === undefined)
-      throw new SceneError("bad-data", `${source.name}: no moon system for "${positions.center}"`);
+    checkMoonPositions(source);
   }
+}
+
+function checkMoonPositions({ name, moonPositions }: DataSource): void {
+  if (moonPositions === undefined) return;
+  rejectRenamed("MoonPositions", moonPositions, `${name}: moonPositions`);
+  if (MOON_SYSTEMS[moonPositions.center] === undefined)
+    throw new SceneError("bad-data", `${name}: no moon system for "${moonPositions.center}"`);
 }
 
 /** Whether a body the scene holds still waits for the series a data package hands in (`bodyPositions`): `installData` reads it in `prepare`, so nothing reads that body's states before. */

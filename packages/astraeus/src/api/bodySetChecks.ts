@@ -91,13 +91,16 @@ function checkMember(id: string, member: BodySetMemberInput, families: ReadonlyS
   return "elements";
 }
 
-/** Checks the bodies, centre gravity, history and balance point a set was given. */
-function checkExtras(id: string, input: BodySetInput, families: ReadonlySet<string>): void {
-  const bodies = input.bodies ?? [];
+function checkBodies(id: string, bodies: NonNullable<BodySetInput["bodies"]>, families: ReadonlySet<string>): void {
   if (!Array.isArray(bodies) || bodies.some((body) => !isText(idOf(body?.id)) || !families.has(body.family)))
     throw bad(id, "bodies must be a list of { id, family } with a family the set lists");
   if (new Set(bodies.map((body) => idOf(body.id))).size !== bodies.length)
     throw bad(id, "a body appears twice in bodies");
+}
+
+/** Checks the bodies, centre gravity, history and balance point a set was given. */
+function checkExtras(id: string, input: BodySetInput, families: ReadonlySet<string>): void {
+  checkBodies(id, input.bodies ?? [], families);
   if (!absentOr(input.centerGmKm3S2, isPositive)) throw bad(id, "centerGmKm3S2 must be above 0");
   if (input.orbitHistoryMs !== undefined && !(Number.isFinite(input.orbitHistoryMs) && input.orbitHistoryMs >= 0))
     throw bad(id, "orbitHistoryMs must be 0 or above");
@@ -110,11 +113,28 @@ function checkExtras(id: string, input: BodySetInput, families: ReadonlySet<stri
 export function checkInput(input: BodySetInput): "listed" | "elements" {
   const id = input?.id;
   if (!isText(id)) throw bad(id, "the set needs a non-empty id");
-  const { families, members } = input;
+  const familyIds = checkFamilies(id, input.families);
+  const kind = checkMembers(id, input.members, familyIds);
+  if (typeof input.provenance !== "object" || input.provenance === null) throw bad(id, "the set needs a provenance");
+  checkExtras(id, input, familyIds);
+  return kind;
+}
+
+/** Checks the families; returns their ids. */
+function checkFamilies(id: string, families: BodySetInput["families"]): Set<string> {
   if (!Array.isArray(families) || families.length === 0 || families.length > MAX_BODY_SET_FAMILIES)
     throw bad(id, `the set needs 1 to ${MAX_BODY_SET_FAMILIES} families`);
   const familyIds = new Set<string>();
   for (const family of families) checkFamily(id, family, familyIds);
+  return familyIds;
+}
+
+/** Checks the members; returns the one kind they all are. */
+function checkMembers(
+  id: string,
+  members: BodySetInput["members"],
+  familyIds: ReadonlySet<string>,
+): "listed" | "elements" {
   if (!Array.isArray(members) || members.length === 0)
     throw bad(id, "the set needs at least one member; the list is empty");
   const kinds = new Set(members.map((member) => checkMember(id, member, familyIds)));
@@ -125,7 +145,5 @@ export function checkInput(input: BodySetInput): "listed" | "elements" {
     );
   if (new Set(members.map((member) => member.id)).size !== members.length) throw bad(id, "a member id appears twice");
   if (members.some((member) => member.id === id)) throw bad(id, "a member cannot have the set's own id");
-  if (typeof input.provenance !== "object" || input.provenance === null) throw bad(id, "the set needs a provenance");
-  checkExtras(id, input, familyIds);
   return [...kinds][0]!;
 }

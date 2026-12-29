@@ -139,6 +139,19 @@ function checkSelectable(id: string, selectable: unknown, count: number, bad: Ba
   return ids;
 }
 
+/** What the viewer draws of a checked set, its number lists aside. */
+function layerOf({ id, sizeScale, picture, blending, flicker, selectable = [] }: FixedPointsInput) {
+  return {
+    id,
+    ...given({ sizeScale, picture }),
+    additive: blending === "additive",
+    ...given({
+      flicker: flicker && { amountFraction: flicker.amountFraction, periodSeconds: flicker.periodSeconds },
+    }),
+    members: selectable.map(({ id: member, index }) => ({ id: member, index })),
+  };
+}
+
 /** A checked set: what the viewer draws, and the card words of the set and its points. */
 interface CheckedSet {
   readonly input: FixedPointsInput;
@@ -189,27 +202,18 @@ export class FixedPointsPlan {
     const arrays = checkArrays(input, bad);
     checkLook(input, bad);
     if (typeof input.provenance !== "object" || input.provenance === null) throw bad("the set needs a provenance");
-    const ids = checkSelectable(id, input.selectable ?? [], arrays.positionsKm.length / 3, bad);
-    for (const each of ids)
-      if (this.#taken(each))
-        throw new SceneError("duplicate-id", `addFixedPoints("${id}"): "${each}" is already in the scene`);
+    const selectable = input.selectable ?? [];
+    const ids = checkSelectable(id, selectable, arrays.positionsKm.length / 3, bad);
+    const clash = [...ids].find(this.#taken);
+    if (clash !== undefined)
+      throw new SceneError("duplicate-id", `addFixedPoints("${id}"): "${clash}" is already in the scene`);
     for (const each of ids) this.#ids.add(each);
     const { positionsKm: _p, colors: _c, sizesPx: _s, sizeWeights: _w, ...rest } = input;
-    const copy: FixedPointsInput = { ...frozenCopy({ ...rest, selectable: input.selectable ?? [] }), ...arrays };
-    const flicker = copy.flicker;
+    const copy: FixedPointsInput = { ...frozenCopy({ ...rest, selectable }), ...arrays };
     this.#sets.set(id, {
       input: copy,
       center: copy.center === undefined ? undefined : (idOf(copy.center) as BodyId),
-      layer: {
-        id,
-        ...arrays,
-        ...given({ sizeScale: copy.sizeScale, picture: copy.picture }),
-        additive: copy.blending === "additive",
-        ...(flicker === undefined
-          ? {}
-          : { flicker: { amountFraction: flicker.amountFraction, periodSeconds: flicker.periodSeconds } }),
-        members: (copy.selectable ?? []).map(({ id: member, index }) => ({ id: member, index })),
-      },
+      layer: { ...layerOf(copy), ...arrays },
     });
   }
 

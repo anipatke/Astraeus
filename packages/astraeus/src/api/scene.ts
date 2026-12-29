@@ -786,13 +786,7 @@ export class Scene {
    */
   stateOf(id: string, time: TimeInput): State {
     const entry = this.#tracked.get(id);
-    if (entry === undefined && !this.#plan.bodies.has(id) && this.#bodySets.setOf(id) !== undefined)
-      return this.#bodySets.stateOf(id, toUtcMs(time, `stateOf("${id}") time`), this.#bodySetContext());
-    if (entry === undefined && !this.#plan.bodies.has(id))
-      throw new SceneError(
-        "unknown-body",
-        `stateOf("${id}"): no body or trajectory with that id has been added to the scene`,
-      );
+    if (entry === undefined && !this.#plan.bodies.has(id)) return this.#memberState(id, time);
     const timeUtcMs = toUtcMs(time, `stateOf("${id}") time`);
     const trajectory = entry?.body.trajectory ?? this.#catalogueSource(id);
     const bounds = trajectory?.bounds;
@@ -809,6 +803,16 @@ export class Scene {
       if (refusal !== undefined) throw refusal;
       throw error;
     }
+  }
+
+  /** The state of a body set's member; `unknown-body` for an id the scene does not hold. */
+  #memberState(id: string, time: TimeInput): State {
+    if (this.#bodySets.setOf(id) === undefined)
+      throw new SceneError(
+        "unknown-body",
+        `stateOf("${id}"): no body or trajectory with that id has been added to the scene`,
+      );
+    return this.#bodySets.stateOf(id, toUtcMs(time, `stateOf("${id}") time`), this.#bodySetContext());
   }
 
   /** A catalogue body's raw read failure as the public error: `missing-data` before load, `out-of-span` outside the years its data covers, `bad-time` outside the window the scene loaded; any other error gives none (the caller rethrows it). */

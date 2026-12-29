@@ -33,12 +33,14 @@ function checkFamily(family: MoonPanelFamilyInput, families: Set<string>, moons:
   if (!isText(family.label)) throw bad(`family "${family.id}" needs a label`);
   if (!isText(family.description)) throw bad(`family "${family.id}" needs a one-line description`);
   if (!Array.isArray(family.moons)) throw bad(`family "${family.id}": moons must be a list`);
-  for (const moon of family.moons) {
-    if (!isText(moon?.id)) throw bad(`family "${family.id}": every moon needs a non-empty id`);
-    if (moons.has(moon.id)) throw bad(`moon "${moon.id}" appears twice`);
-    moons.add(moon.id);
-    if (!absentOr(moon.named, isFlag)) throw bad(`moon "${moon.id}": named must be true or false`);
-  }
+  for (const moon of family.moons) checkMoon(family.id, moon, moons);
+}
+
+function checkMoon(family: string, moon: MoonPanelFamilyInput["moons"][number], moons: Set<string>): void {
+  if (!isText(moon?.id)) throw bad(`family "${family}": every moon needs a non-empty id`);
+  if (moons.has(moon.id)) throw bad(`moon "${moon.id}" appears twice`);
+  moons.add(moon.id);
+  if (!absentOr(moon.named, isFlag)) throw bad(`moon "${moon.id}": named must be true or false`);
 }
 
 /** Checks the panel's words, families, moons and list source and date; returns the list day. */

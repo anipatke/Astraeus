@@ -1,6 +1,7 @@
 import { SceneError } from "./errors";
 import { HEX } from "./group";
 import { isPlainObject } from "./plainObject";
+import { isNumber } from "./inputChecks";
 
 /** What `handle.setGroupLook` takes; a field left out keeps its value. */
 export interface GroupLookInput {
@@ -43,9 +44,13 @@ export function checkedGroupLook(
   for (const key of Object.keys(given))
     if (!FIELDS.includes(key)) throw bad(id, `"${key}" is not a group look field (${FIELDS.join(", ")})`);
   const { color = current.color, dotSizePx = current.dotSizePx } = given;
+  return checkedValues(id, color, dotSizePx);
+}
+
+function checkedValues(id: string, color: unknown, dotSizePx: unknown): GroupLookRead {
   if (typeof color !== "string" || !HEX.test(color))
     throw bad(id, `color "${String(color)}" is not a hex colour such as "#9de3a8"`);
-  if (typeof dotSizePx !== "number" || !Number.isFinite(dotSizePx) || dotSizePx <= 0)
+  if (!isNumber(dotSizePx) || dotSizePx <= 0)
     throw bad(id, `dotSizePx must be a finite number above 0, got ${String(dotSizePx)}`);
   return { color, dotSizePx };
 }

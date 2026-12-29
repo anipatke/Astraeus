@@ -6,6 +6,8 @@ import type { ResolvedView } from "../app/views";
 import type { ActionsData } from "../shelf/actions/factory";
 import type { SceneAidPart } from "../app/aidContract";
 
+const SHELF_KINDS: readonly unknown[] = ["panel", "readoutTile", "barButton"];
+
 /** What a `Scene` has planned for its shelf parts (`addParts`), in the order added. */
 export class PartPlan {
   readonly #parts: ShelfPart[] = [];
@@ -20,7 +22,7 @@ export class PartPlan {
     const aids: SceneAidPart[] = [];
     parts.forEach((part, index) => {
       const { kind, aid } = (isMade(part) ? part : {}) as { kind?: unknown; aid?: SceneAidPart };
-      if (!isMade(part) || (aid === undefined && kind !== "panel" && kind !== "readoutTile" && kind !== "barButton"))
+      if (!isMade(part) || (aid === undefined && !SHELF_KINDS.includes(kind)))
         throw badPart(
           "addParts",
           `parts[${index}] is not a part made by a shelf factory (a panel, a readoutTile or a barButton); blocks go in a panel's blocks`,
@@ -68,25 +70,23 @@ export class PartPlan {
 
   /** Build-time check: an action's camera may only name an object the scene has, or turn toward an object or a sky figure it has (`bad-part`, as a story panel's camera is checked). */
   checkCameras(objectIds: readonly string[], figureIds: readonly string[]): void {
-    for (const part of this.#parts) {
-      if (part.kind !== "panel") continue;
-      for (const block of part.blocks) {
-        if (block.kind !== "actions") continue;
-        for (const action of (block.data as ActionsData).actions) {
-          if (action.camera === undefined) continue;
-          const { bodies, toward } = cameraIdsOf(action.camera as Parameters<typeof cameraIdsOf>[0]);
-          for (const id of bodies)
-            if (!objectIds.includes(id))
-              throw new SceneError(
-                "bad-part",
-                `actions "${block.id}": action "${action.id}" camera names "${id}", which is not an object in the scene`,
-              );
-          if (toward !== undefined && !objectIds.includes(toward) && !figureIds.includes(toward))
-            throw new SceneError(
-              "bad-part",
-              `actions "${block.id}": action "${action.id}" camera turns toward "${toward}", which is neither an object nor a sky figure in the scene`,
-            );
-        }
+    const blocks = this.#parts.flatMap((part) => (part.kind === "panel" ? part.blocks : []));
+    for (const block of blocks) {
+      if (block.kind !== "actions") continue;
+      for (const { id: action, camera } of (block.data as ActionsData).actions) {
+        if (camera === undefined) continue;
+        const { bodies, toward } = cameraIdsOf(camera as Parameters<typeof cameraIdsOf>[0]);
+        const missing = bodies.find((id) => !objectIds.includes(id));
+        if (missing !== undefined)
+          throw new SceneError(
+            "bad-part",
+            `actions "${block.id}": action "${action}" camera names "${missing}", which is not an object in the scene`,
+          );
+        if (toward !== undefined && !objectIds.includes(toward) && !figureIds.includes(toward))
+          throw new SceneError(
+            "bad-part",
+            `actions "${block.id}": action "${action}" camera turns toward "${toward}", which is neither an object nor a sky figure in the scene`,
+          );
       }
     }
   }
