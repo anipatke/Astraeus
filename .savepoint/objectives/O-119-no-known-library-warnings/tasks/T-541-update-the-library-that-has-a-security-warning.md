@@ -2,8 +2,8 @@
 id: T-541
 objective: O-119
 title: Update the library that has a security warning
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-541, reason: 'Owner chose "Close, push, then investigate (Recommended)" (2026-12-29), told that this skips the optional extra task check; C-257 Full Objective Check is CLEAR.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T02:24:00Z'}
 depends_on: []
 owner_validation: {required: false}
 planned_by: {role: planner, session: check-o117-c254-20261229}

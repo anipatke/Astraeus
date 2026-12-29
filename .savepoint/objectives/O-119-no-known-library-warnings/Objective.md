@@ -1,11 +1,12 @@
 ---
 id: O-119
 title: No known library warnings
-status: in_progress
+status: done
 depends_on: []
 release: G-041
 priority: medium
 rank: 2
+last_check: C-257
 ---
 
 # O-119: No known library warnings
@@ -27,6 +28,10 @@ Two copies of the development-only library semver (6.3.1 and 7.8.5) have advisor
 ## Architectural Considerations
 
 - Compatible updates within the present major versions; no forced upgrades.
+
+## Decisions
+
+1. Closure, after C-257 CLEAR: "Close, push, then investigate (Recommended)" (owner, 2026-12-29): I-245 is looked into before O-120.
 
 ## Boundaries
 

@@ -13,6 +13,10 @@ history:
     actor: {role: executor, session: check-o117-c254-20261229}
     kind: observed
     note: 'Failed once in a full npm test run beside lint and typecheck during O-119 (load average about 12). Passed in the next full run, in 3 runs of its file, and in 120 repeats with 14 busy loops on 16 cores. Not reproduced.'
+  - at: '2026-12-29T02:22:38Z'
+    actor: {role: executor, session: check-o117-c254-20261229}
+    kind: observed
+    note: 'C-257 judged this unrelated to the semver update and noted that the wait is 10 seconds, not the 1 second first written here. Evidence section corrected.'
 ---
 
 # I-245: The Developer drawer reopen test failed once under load
@@ -23,7 +27,7 @@ history:
 
 ## Evidence
 
-One failure in the first O-119 gate run. The change under test was the semver lockfile update, which this test does not use. Possible cause, not proven: the reopened drawer took longer than the one second `vi.waitFor` allows by default. A click that did not reopen the drawer is not ruled out.
+One failure in the first O-119 gate run. The change under test was the semver lockfile update, which this test does not use. Cause not known. `vi.waitFor` waits 10 seconds here (`packages/astraeus/vitest.waits.setup.ts`), so a merely slow drawer is unlikely; a click that did not reopen the drawer is the first thing to look at, in the test and in the viewer.
 
 ## Proof Needed
 

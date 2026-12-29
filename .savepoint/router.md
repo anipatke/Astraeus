@@ -5,10 +5,10 @@ This file records state and selection only. `savepoint resume` computes the read
 ## Current state
 
 ```yaml
-state: check
-objective: O-119
-task: T-541
-issue: none
+state: task
+objective: none
+task: none
+issue: I-245
 release: G-041
 ```
 
