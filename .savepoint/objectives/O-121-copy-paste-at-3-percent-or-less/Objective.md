@@ -1,11 +1,12 @@
 ---
 id: O-121
 title: Copy-paste at 3 percent or less
-status: in_progress
+status: done
 depends_on: [O-120]
 release: G-041
 priority: medium
 rank: 4
+last_check: C-262
 ---
 
 # O-121: Copy-paste at 3 percent or less
@@ -29,6 +30,10 @@ It reads 3.7% (6,969 of 186,894 lines), up from 0.87% in nine weeks. Product cod
 - The engine tests must still run alone (`check:engine-alone`), so helpers they use stay inside the package.
 - `.claude/hooks/*.js` are Savepoint-managed (its manifest lists them) and cannot run here because the root is `type: module`; `.claude/settings.json` runs the `*.cjs` copies. They guard the owner's rules, so the owner approves any change to them.
 - The mirrored made-up scenes stay separate unless the package boundary tests allow sharing them.
+
+## Decisions
+
+1. Closure, after C-262 CLEAR: "Close, push, read coverage (Recommended)" (owner, 2026-12-29).
 
 ## Boundaries
 

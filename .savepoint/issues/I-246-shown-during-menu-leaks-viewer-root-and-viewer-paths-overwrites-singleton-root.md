@@ -2,15 +2,21 @@
 id: I-246
 title: "shownDuringMenu omits closeRoot() in afterEach and viewerPaths tracks only one module-level root"
 type: defect
-status: open
+status: resolved
 source:
   kind: check
   check: C-261
   actor: {role: checker, session: check-o121-c261-20261229}
   at: '2026-12-29T06:39:00Z'
 tasks: [T-546]
-checks: [C-261]
+checks: [C-261, C-262]
 severity: low
+resolution:
+  disposition: verified
+  check: C-262
+  actor: {role: checker, session: check-o121-c262-20261229}
+  at: '2026-12-29T07:03:00Z'
+  reason: 'C-262 is CLEAR: both reproductions failed on f132f983 and passed on 27aed4ac (hostChildren=0 and baseline document listeners across all 21 shownDuringMenu tests on mid-test failures in both halves; two viewers stop cleanly in either order and under repeated stops/closeRoots; planted faults and 85/85 test names match main).'
 history:
   - at: '2026-12-29T06:39:00Z'
     actor: {role: checker, session: check-o121-c261-20261229}
@@ -25,6 +31,11 @@ history:
     actor: {role: executor, session: check-o117-c254-20261229}
     kind: repair_attempted
     note: 'viewerPaths.ts keeps every open React root; each stop() closes its own and closeRoots() (was closeRoot) closes the rest. shownDuringMenu.test.ts calls it in afterEach, and its second half starts viewers with the helper instead of its own copy, so it tracks no root itself. Two leftover steps that never ran, on main either, are gone. New viewerPaths.test.ts: 2 cases, both failing on f132f983. The mid-test failure after pick("pa") now leaves 0 children after each of the 21 tests; document listeners were not counted. lint, typecheck, build, check:engine-alone pass; npm test 421 files, 6540 passed, 2 skipped. A viewer started with mount and left open by a failed test is still not closed, as on main.'
+  - at: '2026-12-29T07:03:00Z'
+    actor: {role: checker, session: check-o121-c262-20261229}
+    kind: rechecked
+    check: C-262
+    note: 'C-262 (CLEAR) at 27aed4ac: reproduced both failures on f132f983 and verified both repairs on HEAD. Mid-test failure after pick("pa") in shownDuringMenu.test.ts leaked hostChildren=1 and liveDocListeners=3 (keydown:1, pointerdown:1, selectionchange:1) through all 15 remaining tests on f132f983, and left hostChildren=0 and baseline liveDocListeners=1 across all 21 tests on main and HEAD (same for a second-half mid-test failure after aimAt). Two-viewer probe on viewerPaths.ts failed 5/5 on f132f983 (leaking host1 and accumulating +2 document listeners per test) and passed 5/5 on HEAD (first-then-second, second-then-first, repeated stop(), closeRoots() on both open roots, repeated closeRoots() + late stop(), and mount path in both orders). Replaying viewerPaths.test.ts on f132f983 failed 2/2. All 85 expanded test names across the 4 viewerPaths callers match main and f132f983; 2x shuffle runs passed 87/87 each; planted faults F18, F19, F19b (second half I-175), and F12-owner failed identical cases on main, f132f983, and HEAD. Resolved as verified.'
 ---
 
 # I-246: shownDuringMenu omits closeRoot() in afterEach and viewerPaths tracks only one module-level root

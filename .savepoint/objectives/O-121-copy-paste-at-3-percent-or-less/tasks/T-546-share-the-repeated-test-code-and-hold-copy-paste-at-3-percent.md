@@ -2,8 +2,8 @@
 id: T-546
 objective: O-121
 title: Share the repeated test code and hold copy-paste at 3 percent
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-546, reason: 'Owner chose "Close, push, read coverage (Recommended)" (2026-12-29), told that this skips the optional extra task check; C-262 Full Objective Check is CLEAR.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T07:29:35Z'}
 depends_on: []
 owner_validation: {required: false}
 planned_by: {role: planner, session: check-o117-c254-20261229}
