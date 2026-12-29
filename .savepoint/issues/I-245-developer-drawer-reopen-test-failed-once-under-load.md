@@ -8,7 +8,7 @@ source:
   actor: {role: executor, session: check-o117-c254-20261229}
   at: '2026-12-29T02:03:25Z'
 severity: low
-checks: [C-258]
+checks: [C-258, C-259]
 history:
   - at: '2026-12-29T02:03:25Z'
     actor: {role: executor, session: check-o117-c254-20261229}
@@ -27,6 +27,11 @@ history:
     kind: rechecked
     check: C-258
     note: 'C-258 independent audit at 583c9770: Proof Needed met. Reproduced stale-close self-shutting bug on main (wide & phone, ChildDrawer unmounts twice) and verified repair on HEAD (stays open, no spurious callback); verified phone rule closes developerMode for all 5 detail sheets (card, about, moons, tile, shelf:*) both initially and after surviving a close-reopen cycle; verified host-driven developerMode scenarios (initial true, rapid multi-toggle, StrictMode, wide-to-phone resize, card-developer-card, simultaneous updates); verified 6/6 parallel runs of developerDrawerFolds.test.ts + panelPlacementDom.test.ts under 8-worker CPU load plus sequential npm test (32/32, 12/12) and synthetic-journey browser step. Unverified: real phone, Firefox, Safari. Stays open only because C-258 is NEEDS WORK on the environment-blocked browser smoke step (Google Fonts TLS proxy error on 3 unmodified static pages); the next CLEAR Check closes I-245 as verified unless its files change.'
+  - at: '2026-12-29T04:07:00Z'
+    actor: {role: checker, session: check-o120-c259-20261229}
+    kind: rechecked
+    check: C-259
+    note: 'C-259 independent re-check at 8acdf276 (superseding C-258): packages/astraeus/src/shell/panels/usePanels.ts, developerDrawerFolds.test.ts, and panelPlacementDom.test.ts are unchanged since 583c9770; fresh npm test (developerDrawerFolds.test.ts 32/32, panelPlacementDom.test.ts 12/12) and check:engine-alone (330/330) pass. Technical Proof Needed remains met. Stays open solely because C-259 remains NEEDS WORK on O-120-SC6 (browser smoke step has not passed in an independent Check session outside the sandbox TLS proxy); per issue-capture.md, disposition verified requires a CLEAR Check.'
 ---
 
 # I-245: The Developer drawer reopen test failed once under load
