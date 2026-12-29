@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
-## 0.15.4 (unreleased)
+## 0.15.4 (2026-12-29)
 
 Smooth wheel zoom (O-117). Every `astraeus-data*` package keeps its `astraeus` peer `>=0.15.0 <0.16.0`.
 
