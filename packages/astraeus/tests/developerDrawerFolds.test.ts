@@ -372,4 +372,29 @@ describe.each(["mount", "AstraeusScene"] as const)("the Developer drawer, via %s
     toggle().click();
     await vi.waitFor(() => expect(sceneProps.controls!.frameStats).not.toBeNull());
   });
+
+  it("stays open when it is reopened in the instant it is still closing (I-245)", async () => {
+    await open(path, base(), false);
+    const toggle = () => host.querySelector<HTMLButtonElement>('button[aria-label="Developer mode"]')!;
+    await openDrawer();
+    const controls = sceneProps.controls!;
+    await vi.waitFor(() => expect(controls.frameStats).not.toBeNull());
+    // The drawer lets go of the counter as it leaves the page, before the panel rule has heard of the close: press again right there.
+    let held = controls.frameStats;
+    let pressed = 0;
+    Object.defineProperty(controls, "frameStats", {
+      configurable: true,
+      get: () => held,
+      set: (next: typeof held) => {
+        held = next;
+        if (next === null && pressed++ === 0) toggle().click();
+      },
+    });
+    toggle().click();
+    await vi.waitFor(() => expect(pressed).toBe(1));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(toggle().getAttribute("aria-pressed")).toBe("true");
+    expect(host.querySelector(".developer-heading h2")?.textContent).toBe("Developer tools");
+    expect(held).not.toBeNull();
+  });
 });

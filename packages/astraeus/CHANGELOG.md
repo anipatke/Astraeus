@@ -2,6 +2,16 @@
 
 Versions follow [semantic versioning](https://semver.org). While the version starts with `0.`, the public API (the names exported from `astraeus`) may still change between minor versions; each change is listed here.
 
+## 0.15.5 (unreleased)
+
+First download of the packed example (`npm run measure:example`): 1,877,156 bytes raw, 540,010 bytes gzip (+44 raw, +5 gzip against 0.15.4). The engine limit is 1,877,500 raw and 540,500 gzip.
+
+- Fixed (I-245): the Developer drawer stays open when it is reopened in the instant it is still closing; it could shut itself again.
+
+### Breaking changes in 0.15.5
+
+- None. No public name or type changes.
+
 ## 0.15.4 (2026-12-29)
 
 Smooth wheel zoom (O-117). Every `astraeus-data*` package keeps its `astraeus` peer `>=0.15.0 <0.16.0`.

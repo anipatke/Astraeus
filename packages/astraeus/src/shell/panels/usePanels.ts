@@ -149,13 +149,19 @@ export function useMirroredPanels(
 ): void {
   const { set } = panels;
   useEffect(() => set("story", storyOpen), [set, storyOpen]);
-  useEffect(() => set("developer", developerMode), [set, developerMode]);
   const wasOpen = useRef(false);
+  // The mode last mirrored in. Off: the panel closed because the mode did, and a mode switched on again since then stays on (I-245).
+  const mirrored = useRef(false);
   const developerOpen = panels.state.developer;
+  // Before the mirroring below, so it still sees the mode that closed the panel.
   useEffect(() => {
-    if (wasOpen.current && !developerOpen && developerMode) onDeveloperModeChange(false);
+    if (wasOpen.current && !developerOpen && developerMode && mirrored.current) onDeveloperModeChange(false);
     wasOpen.current = developerOpen;
     // Only the rule's change of the developer panel is followed; the mode and its setter are read as they are then.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the developer panel's open state is followed; developerMode and its setter are read as they are then
   }, [developerOpen]);
+  useEffect(() => {
+    mirrored.current = developerMode;
+    set("developer", developerMode);
+  }, [set, developerMode]);
 }
