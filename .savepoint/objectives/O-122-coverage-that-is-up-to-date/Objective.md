@@ -1,7 +1,7 @@
 ---
 id: O-122
 title: Coverage that is up to date
-status: planned
+status: in_progress
 depends_on: [O-118, O-119, O-120, O-121]
 release: G-041
 priority: medium
@@ -27,6 +27,10 @@ It reads 94% but dates from 7 December, because the full coverage run happens on
 ## Architectural Considerations
 
 - The coverage run takes about 80 s; O-094 took it out of every Objective Check to save time, so putting it back is the owner decision.
+
+## Decisions
+
+1. Refresh, owner, 2026-12-29: "At every independent check (Recommended)", told that each check takes about 10 to 25 seconds longer.
 
 ## Boundaries
 
