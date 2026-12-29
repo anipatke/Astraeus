@@ -13,7 +13,7 @@ import type { ViewerHandle } from "../src/api/viewerHandle";
 import type { SelectionChange } from "../src/api/viewerSelection";
 import { $, byLabel, change, drawn, press } from "./domSetup";
 import { closeOfflinePage, openOfflinePage } from "./helpers/offlinePage";
-import { closeRoot, VIEWER_PATHS } from "./helpers/viewerPaths";
+import { closeRoots, VIEWER_PATHS } from "./helpers/viewerPaths";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -58,7 +58,7 @@ beforeEach(() => {
   host = openOfflinePage();
 });
 afterEach(() => {
-  closeRoot();
+  closeRoots();
   closeOfflinePage(host);
 });
 

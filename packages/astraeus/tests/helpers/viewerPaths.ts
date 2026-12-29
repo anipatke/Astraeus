@@ -13,12 +13,12 @@ export interface Started {
   readonly ready: Promise<void>;
 }
 
-let root: Root | undefined;
-/** Closes the React root a test left open. */
-export function closeRoot(): void {
-  if (root) act(() => root!.unmount());
-  root = undefined;
+const open = new Set<Root>();
+function close(root: Root): void {
+  if (open.delete(root)) act(() => root.unmount());
 }
+/** Closes every React root still open: call it in `afterEach`, so a test that fails midway leaves no viewer behind (I-246). */
+export const closeRoots = (): void => open.forEach(close);
 
 function mounted(host: HTMLElement, scene: Scene): Started {
   const handle = mount(host, scene);
@@ -27,13 +27,14 @@ function mounted(host: HTMLElement, scene: Scene): Started {
 
 function rendered(host: HTMLElement, scene: Scene): Started {
   let got: ViewerHandle | undefined;
-  root = createRoot(host);
+  const root = createRoot(host);
+  open.add(root);
   const onReady = (handle: ViewerHandle) => {
     got = handle;
   };
-  act(() => root!.render(createElement(AstraeusScene, { scene, onReady })));
+  act(() => root.render(createElement(AstraeusScene, { scene, onReady })));
   const handle = new Proxy({} as ViewerHandle, { get: (_t, key) => Reflect.get(got!, key) });
-  return { handle, stop: closeRoot, ready: vi.waitFor(() => expect(got).toBeDefined()) };
+  return { handle, stop: () => close(root), ready: vi.waitFor(() => expect(got).toBeDefined()) };
 }
 
 /** Rows for `describe.each`: the path's name and how it starts a viewer. */

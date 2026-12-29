@@ -16,7 +16,7 @@ import { createSelection } from "../src/shell/selection/selection";
 import { $, byLabel, change, drawn, mountShell, press, pretendScreen } from "./domSetup";
 import { sceneProps } from "./helpers/sceneStandIn";
 import { closeOfflinePage, openOfflinePage } from "./helpers/offlinePage";
-import { closeRoot, VIEWER_PATHS } from "./helpers/viewerPaths";
+import { closeRoots, VIEWER_PATHS } from "./helpers/viewerPaths";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -86,7 +86,7 @@ beforeEach(() => {
   sceneProps.latest = null;
 });
 afterEach(() => {
-  closeRoot();
+  closeRoots();
   closeOfflinePage(host);
 });
 

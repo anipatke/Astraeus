@@ -61,6 +61,10 @@ Gates: `npm run lint`, `typecheck`, `build`, `check:engine-alone` pass; `npm tes
 
 Limits: the board's own reading uses the jscpd on the PATH (also 5.4.0 today), not the pinned one. No planted engine fault was run through the changed tests. Not run on Node 24 or GitHub.
 
+### Repair after C-261
+
+I-246 and I-247 repaired on f132f983; evidence is in their histories. Copy-paste now 2.68% (4,996 of 186,350 lines). lint, typecheck, build, check:engine-alone pass; npm test 421 files, 6540 passed, 2 skipped.
+
 ## Drift Notes
 
 Reflected in `docs/agents/build.md`; no architecture change.

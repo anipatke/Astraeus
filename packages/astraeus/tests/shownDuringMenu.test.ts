@@ -2,7 +2,6 @@
 // O-071 T-311: an object outside its `shownDuring` span leaves the object menu, cannot be selected or aimed at, and a selection it held is dropped with the move's cause.
 // The lifecycle runs on both embedding paths (mount and AstraeusScene, API-02) over made-up scenes only (ARCH-03); the 3D canvas is a stand-in.
 import { act, createElement } from "react";
-import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sceneProps = vi.hoisted(() => ({ latest: undefined as undefined | { controls: { cameraRequest?: unknown } } }));
@@ -15,7 +14,6 @@ vi.mock("../src/app/AstraeusScene", () => ({
 vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { earth } from "../src/api/bodies";
-import { AstraeusScene } from "../src/api/AstraeusScene";
 import { mount } from "../src/api/mount";
 import { Scene } from "../src/api/scene";
 import type { ViewerHandle } from "../src/api/viewerHandle";
@@ -23,7 +21,7 @@ import type { SelectionChange } from "../src/api/viewerSelection";
 import { syntheticDefinition } from "./synthetic/syntheticDefinition";
 import { $, byLabel, change, drawn, mountShell, pretendScreen } from "./domSetup";
 import { closeOfflinePage, openOfflinePage } from "./helpers/offlinePage";
-import { VIEWER_PATHS } from "./helpers/viewerPaths";
+import { closeRoots, VIEWER_PATHS } from "./helpers/viewerPaths";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -47,13 +45,11 @@ const makeScene = () =>
     .setTimeline({ start: T0, end: T0 + 100 * DAY, rate: 60, rates: [60, 86_400] });
 
 let host: HTMLElement;
-let root: Root | undefined;
 beforeEach(() => {
   host = openOfflinePage();
 });
 afterEach(() => {
-  if (root) act(() => root!.unmount());
-  root = undefined;
+  closeRoots();
   closeOfflinePage(host);
 });
 
@@ -161,9 +157,6 @@ describe.each(VIEWER_PATHS)("%s: an object's shown time", (_name, start) => {
       expect(menu(), name).not.toContain("pa");
       expect(JSON.stringify(handle.camera), name).toBe(pose);
       stop();
-      if (root) {
-        host.replaceChildren();
-      }
     }
   });
 });
@@ -252,7 +245,7 @@ describe("a story step's camera and an object outside its shown time", () => {
 });
 
 // I-175: a camera aimed by a host `setCamera` or a story panel's `camera` holds its pose and stops following when its object leaves its span, as the preset path does.
-describe.each(VIEWER_PATHS)("%s: a camera aimed at an object that leaves its span", (_name) => {
+describe.each(VIEWER_PATHS)("%s: a camera aimed at an object that leaves its span", (_name, start) => {
   const made = {
     sourceType: "illustrative",
     sources: ["Made up"],
@@ -306,35 +299,7 @@ describe.each(VIEWER_PATHS)("%s: a camera aimed at an object that leaves its spa
   it.each(cases.map((c) => ({ title: `${c[0]} then ${c[2]}`, c })))(
     "$title: the request becomes a hold",
     async ({ c: [aim, aimAt, move, doMove] }) => {
-      // The scene differs per aim, so it is started here rather than by `start`.
-      let handle: ViewerHandle;
-      let stop: () => void;
-      let ready: Promise<void>;
-      if (_name === "mount") {
-        const m = mount(host, aim === "setCamera" ? makeScene() : withStep());
-        handle = m;
-        stop = () => m.unmount();
-        ready = m.ready;
-      } else {
-        let got: ViewerHandle | undefined;
-        root = createRoot(host);
-        act(() =>
-          root!.render(
-            createElement(AstraeusScene, {
-              scene: aim === "setCamera" ? makeScene() : withStep(),
-              onReady: (h: ViewerHandle) => {
-                got = h;
-              },
-            }),
-          ),
-        );
-        handle = new Proxy({} as ViewerHandle, { get: (_t, key) => Reflect.get(got!, key) });
-        stop = () => {
-          act(() => root!.unmount());
-          root = undefined;
-        };
-        ready = vi.waitFor(() => expect(got).toBeDefined());
-      }
+      const { handle, stop, ready } = start(host, aim === "setCamera" ? makeScene() : withStep());
       await drawn({ ready });
       const request = () => sceneProps.latest!.controls.cameraRequest;
       act(() => {
@@ -346,7 +311,6 @@ describe.each(VIEWER_PATHS)("%s: a camera aimed at an object that leaves its spa
       doMove(handle, request);
       expect(request(), `${aim} then ${move}`).toEqual({ kind: "hold" });
       stop();
-      if (root) host.replaceChildren();
     },
   );
 });

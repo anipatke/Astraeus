@@ -9,8 +9,13 @@ import { fileURLToPath } from "node:url";
 /** The most that may be repeated, in percent of lines: the health config's Good line for duplication (owner, 2026-12-29). */
 const LIMIT = 3;
 const project = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const at = process.argv.indexOf("--root");
-const root = at === -1 ? project : resolve(process.argv[at + 1]);
+
+/** The folder to read: the whole project, or the one a test names. Anything else is refused, so a mistyped command never passes on the wrong folder (I-247). */
+function chosenRoot(args) {
+  if (args.length === 0) return project;
+  if (args.length === 2 && args[0] === "--root" && args[1] !== "") return resolve(args[1]);
+  throw new Error(`use --root <folder>, or nothing for the whole project; got ${JSON.stringify(args)}`);
+}
 
 /** The skip list is the health config's, so the gate and the board read the same files. */
 function skipped() {
@@ -19,8 +24,10 @@ function skipped() {
   return args[args.indexOf("--ignore") + 1];
 }
 
-const out = mkdtempSync(join(tmpdir(), "copy-paste-"));
+let out;
 try {
+  const root = chosenRoot(process.argv.slice(2));
+  out = mkdtempSync(join(tmpdir(), "copy-paste-"));
   const jscpd = join(project, "node_modules/jscpd/run-jscpd.js");
   const args = [jscpd, "--reporters", "json", "--output", out, "--workers", "1", "--ignore", skipped(), "."];
   const run = spawnSync("node", args, { cwd: root, encoding: "utf8" });
@@ -40,5 +47,5 @@ try {
   console.error(`copy-paste: ${error.message}`);
   process.exitCode = 1;
 } finally {
-  rmSync(out, { recursive: true });
+  if (out !== undefined) rmSync(out, { recursive: true });
 }
