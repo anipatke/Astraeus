@@ -26,23 +26,12 @@ import saturnIndex from "astraeus-data-saturn/index.json";
 import neptuneIndex from "astraeus-data-neptune/index.json";
 import plutoIndex from "astraeus-data-pluto/index.json";
 import { readBytes } from "../tools/import/test-io.mjs";
+import { angleDeg } from "./helpers/angle";
 
 // The generic moon-system loader and the mapped moons of Mars, Saturn, Neptune and Pluto (O-033 T-116). The facing tolerances are the largest
 // angles measured below (IAU linear prime meridian against the fitted direction to the planet), rounded up; the report's periodic libration terms
 // are left out of the orientation (ROTATION_LIMITATION), so they are the size of those terms.
 const adapter = createOrbAstronomyAdapter();
-const angleDeg = (a: ArrayLike<number>, b: ArrayLike<number>) =>
-  (Math.acos(
-    Math.max(
-      -1,
-      Math.min(
-        1,
-        (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(a[0], a[1], a[2]) * Math.hypot(b[0], b[1], b[2])),
-      ),
-    ),
-  ) *
-    180) /
-  Math.PI;
 
 /** The angle between the body's prime-meridian axis (body +X) and the direction to its planet, over the window the setup loaded (2016-02-10 to 2016-12-30). */
 function facingAngles(id: string): number[] {

@@ -29,7 +29,8 @@ import { Scene } from "../src/api/scene";
 import type { ViewerHandle } from "../src/api/viewerHandle";
 import { ViewerLink, type ViewerChange } from "../src/api/viewerLink";
 import { syntheticDefinition } from "./synthetic/syntheticDefinition";
-import { FAKE_PRESENTATION, FAKE_PRESENTATION_CONTROL } from "./helpers/viewerPresentation";
+import { FAKE_CONTROL, FAKE_PRESENTATION } from "./helpers/viewerPresentation";
+import { codeIfRefused as codeOf } from "./helpers/refusals";
 
 // A real host is outside act: React schedules and flushes by itself.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
@@ -52,14 +53,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const codeOf = (run: () => void): string | undefined => {
-  try {
-    run();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return undefined;
-};
 const view = (id: string) => ({
   id,
   label: id.toUpperCase(),
@@ -128,21 +121,10 @@ describe("mount: ready means usable", () => {
 
 describe("ViewerLink.whenAttached", () => {
   const control = {
-    events: [],
+    ...FAKE_CONTROL,
     window: { startUtcMs, endUtcMs },
     rates: RATES,
-    paced: false,
-    playable: true,
-    setPlaying: () => undefined,
     read: () => ({ timeUtcMs: MID, rate: RATES[0], playing: false, ...FAKE_PRESENTATION }),
-    seek: () => undefined,
-    setRate: () => undefined,
-    views: [],
-    setView: () => undefined,
-    cameraTargets: () => [],
-    readCamera: () => undefined,
-    setCamera: () => undefined,
-    ...FAKE_PRESENTATION_CONTROL,
   };
   const settled = async (promise: Promise<void>): Promise<boolean> =>
     Promise.race([promise.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 20))]);

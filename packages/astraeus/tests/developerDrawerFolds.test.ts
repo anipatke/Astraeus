@@ -8,23 +8,16 @@ import { flushSync } from "react-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SceneControls } from "../src/app/AstraeusScene";
 
-const sceneProps = vi.hoisted(() => ({ controls: null as null | import("../src/app/AstraeusScene").SceneControls }));
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: { controls: import("../src/app/AstraeusScene").SceneControls }) => {
-    sceneProps.controls = props.controls;
-    return createElement("div", { "data-testid": "scene" });
-  },
-}));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { Scene, earth, moon, saturn, type StoryPanelInput } from "astraeus";
 import { mount } from "../src/api/mount";
 import { AstraeusScene as ReactScene } from "../src/api/AstraeusScene";
 import { pretendScreen } from "./domSetup";
 import { waitForDeveloperDrawer } from "./helpers/developerDrawer";
+import { sceneProps } from "./helpers/sceneStandIn";
+import { swarmOf } from "./helpers/swarm";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
 
@@ -43,26 +36,7 @@ const panel = (id: string): StoryPanelInput => ({
   body: "A made-up line.",
   provenance: made,
 });
-const swarm = {
-  id: "swarm",
-  families: [{ id: "inner", label: "Inner swarm" }],
-  provenance: made,
-  members: [0, 1, 2].map((k) => ({
-    id: `bit-${k}`,
-    label: `Bit ${k}`,
-    radiusKm: 4,
-    family: "inner",
-    elements: {
-      semiMajorAxisKm: 30_000 + 4_000 * k,
-      eccentricity: 0.05,
-      inclinationDeg: 3,
-      raanDeg: 20,
-      argumentOfPeriapsisDeg: 40,
-      trueAnomalyDeg: 10 + 30 * k,
-    },
-  })),
-  centerGmKm3S2: 4.0e5,
-};
+const swarm = swarmOf(made);
 const kite = {
   id: "kite",
   label: "The Kite",
@@ -274,7 +248,7 @@ let stop: () => void;
 beforeEach(() => {
   pretendScreen({});
   window.localStorage.clear();
-  sceneProps.controls = null;
+  sceneProps.latest = null;
   host = document.createElement("div");
   document.body.append(host);
   stop = () => undefined;
@@ -357,27 +331,27 @@ describe.each(["mount", "AstraeusScene"] as const)("the Developer drawer, via %s
     for (const move of moves) {
       move.act(drawer);
       await pause();
-      expect(move.read(sceneProps.controls!, drawer), `${move.fold} (${kind.name})`).toEqual(move.expected);
+      expect(move.read(sceneProps.latest!.controls, drawer), `${move.fold} (${kind.name})`).toEqual(move.expected);
     }
   });
 
   it("stops collecting frame timing when the drawer closes, and starts again when it reopens", async () => {
     await open(path, base(), false);
-    expect(sceneProps.controls!.frameStats).toBeNull();
+    expect(sceneProps.latest!.controls.frameStats).toBeNull();
     const toggle = () => host.querySelector<HTMLButtonElement>('button[aria-label="Developer mode"]')!;
     await openDrawer();
-    await vi.waitFor(() => expect(sceneProps.controls!.frameStats).not.toBeNull());
+    await vi.waitFor(() => expect(sceneProps.latest!.controls.frameStats).not.toBeNull());
     toggle().click();
-    await vi.waitFor(() => expect(sceneProps.controls!.frameStats).toBeNull());
+    await vi.waitFor(() => expect(sceneProps.latest!.controls.frameStats).toBeNull());
     toggle().click();
-    await vi.waitFor(() => expect(sceneProps.controls!.frameStats).not.toBeNull());
+    await vi.waitFor(() => expect(sceneProps.latest!.controls.frameStats).not.toBeNull());
   });
 
   it("stays open when it is reopened in the instant it is still closing (I-245)", async () => {
     await open(path, base(), false);
     const toggle = () => host.querySelector<HTMLButtonElement>('button[aria-label="Developer mode"]')!;
     await openDrawer();
-    const controls = sceneProps.controls!;
+    const controls = sceneProps.latest!.controls;
     await vi.waitFor(() => expect(controls.frameStats).not.toBeNull());
     // The drawer lets go of the counter as it leaves the page, before the panel rule has heard of the close: press again right there.
     let held = controls.frameStats;

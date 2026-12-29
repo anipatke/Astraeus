@@ -1,25 +1,16 @@
 // @vitest-environment happy-dom
 // O-106 T-486: the Developer drawer's "Points" fold (TEST-01, TEST-03): the two size sliders and the brightness slider show whenever the scene holds a fixed-point set, whatever else it holds,
 // and not otherwise. One row per made-up scene kind, on `mount`; the scene component is a stand-in that records the live controls.
-import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const sceneProps = vi.hoisted(() => ({ controls: null as null | import("../src/app/AstraeusScene").SceneControls }));
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: { controls: import("../src/app/AstraeusScene").SceneControls }) => {
-    sceneProps.controls = props.controls;
-    return createElement("div", { "data-testid": "scene" });
-  },
-}));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { Scene, earth, sun } from "astraeus";
 import { mount } from "../src/api/mount";
 import { pretendScreen } from "./domSetup";
 import { waitForDeveloperDrawer } from "./helpers/developerDrawer";
+import { sceneProps } from "./helpers/sceneStandIn";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
 
@@ -51,7 +42,7 @@ let stop: () => void;
 beforeEach(() => {
   pretendScreen({});
   window.localStorage.clear();
-  sceneProps.controls = null;
+  sceneProps.latest = null;
   host = document.createElement("div");
   document.body.append(host);
   stop = () => undefined;
@@ -89,6 +80,6 @@ describe("the Developer drawer's Points fold", () => {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input) as object, "value")?.set?.call(input, "1.5");
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
     input.dispatchEvent(new window.Event("change", { bubbles: true }));
-    await vi.waitFor(() => expect(sceneProps.controls!.pointBrightness).toBe(1.5));
+    await vi.waitFor(() => expect(sceneProps.latest!.controls.pointBrightness).toBe(1.5));
   });
 });

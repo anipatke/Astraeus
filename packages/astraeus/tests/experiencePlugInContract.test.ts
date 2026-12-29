@@ -1,17 +1,14 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createOrbAstronomyAdapter } from "../src/core/astronomyAdapter";
 import { SimulationClock } from "../src/core/clock";
 import { catalogue } from "../src/assets/catalogue";
 import { createSceneResolver } from "../src/app/sceneLayout";
-import { trackedBodiesOf, type ExperienceDefinition } from "../src/app/experienceDefinition";
-import { AstraeusShell } from "../src/shell/AstraeusShell";
-import { createSelection } from "../src/shell/selection/selection";
+import { trackedBodiesOf } from "../src/app/experienceDefinition";
 import { syntheticDefinition } from "./synthetic/syntheticDefinition";
 import { provenanceAt, rateAt } from "../src/core/timeWindow";
 import { infoView } from "../src/shell/infoModel";
 import type { RateMetric } from "../src/shell/metrics";
+import { shellMarkup } from "./helpers/shellMarkup";
 
 // Moved from the site's tests (O-059 T-272): the experience plug-in contract is the engine's, held on the made-up definition. The Apollo and Perseids rows are held on those demos' scenes in the site (tests/demoScenes.test.ts).
 
@@ -24,28 +21,6 @@ const sources = import.meta.glob<string>(
   ],
   { query: "?raw", import: "default", eager: true },
 );
-
-const noop = () => undefined;
-
-function shellMarkup(definition: ExperienceDefinition): string {
-  const clock = new SimulationClock(definition.clock.startUtcMs);
-  return renderToStaticMarkup(
-    createElement(AstraeusShell, {
-      experience: definition.experience,
-      snapshot: clock.snapshot(),
-      developerMode: false,
-      onDeveloperModeChange: noop,
-      onTogglePlayback: noop,
-      onRateChange: noop,
-      onSeek: noop,
-      onCameraRequest: noop,
-      selection: createSelection(""),
-      scaleId: "true-scale",
-      onScaleChange: noop,
-      children: null,
-    }),
-  );
-}
 
 describe.each([["the synthetic experience", syntheticDefinition, "Survey marker"]] as const)(
   "%s through the plug-in contract",

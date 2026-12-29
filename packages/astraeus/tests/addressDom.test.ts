@@ -5,19 +5,8 @@ import { createElement, act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRoot, type Root } from "react-dom/client";
 
-const sceneProps = vi.hoisted(() => ({
-  latest: null as null | { controls: import("../src/app/AstraeusScene").SceneControls },
-}));
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: NonNullable<typeof sceneProps.latest>) => {
-    sceneProps.latest = props;
-    return createElement("div", { "data-testid": "scene" });
-  },
-}));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 const prepared = vi.hoisted(() => ({
   definition: null as null | import("../src/app/experienceDefinition").ExperienceDefinition,
 }));
@@ -32,6 +21,7 @@ import { mount } from "../src/api/mount";
 import { press, pretendScreen, drawn, byLabel } from "./domSetup";
 import { definitionOf } from "../src/api/definitionOf";
 import { preloadDeveloperDrawer } from "./helpers/developerDrawer";
+import { sceneProps } from "./helpers/sceneStandIn";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

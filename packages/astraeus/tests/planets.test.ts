@@ -7,6 +7,7 @@ import { BUILT_IN_BODIES, JUPITER, MARS, MERCURY, VENUS } from "../src/core/bodi
 import { createStateResolver } from "../src/core/stateResolver";
 import { trueScale } from "../src/presentation/scalePolicy";
 import { PLANETS, positionFixture } from "./planetFixtures";
+import { BUILT_IN_IDS } from "./helpers/builtInIds";
 
 const textureFiles = Object.keys(import.meta.glob("../src/assets/textures/*.jpg", { query: "?url" }));
 const adapter = createOrbAstronomyAdapter();
@@ -82,35 +83,7 @@ describe("planets in the catalogue", () => {
       expect(definition.accuracy.validUtc.startUtcMs).toBe(Date.UTC(1969, 6, 21));
       expect(definition.accuracy.validUtc.endUtcMs).toBe(Date.UTC(2030, 5, 1));
     }
-    expect(BUILT_IN_BODIES.map((definition) => definition.id)).toEqual([
-      "sun",
-      "earth",
-      "moon",
-      "mercury",
-      "venus",
-      "mars",
-      "jupiter",
-      "io",
-      "europa",
-      "ganymede",
-      "callisto",
-      "saturn",
-      "uranus",
-      "neptune",
-      "pluto",
-      "ceres",
-      "phobos",
-      "deimos",
-      "mimas",
-      "enceladus",
-      "tethys",
-      "dione",
-      "rhea",
-      "titan",
-      "iapetus",
-      "triton",
-      "charon",
-    ]);
+    expect(BUILT_IN_BODIES.map((definition) => definition.id)).toEqual(BUILT_IN_IDS);
   });
 
   it("carry the NASA fact-sheet dimensions, with both radii where flattening is visible", () => {

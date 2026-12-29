@@ -5,19 +5,8 @@ import { createElement, act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const sceneProps = vi.hoisted(() => ({
-  latest: null as null | { controls: import("../src/app/AstraeusScene").SceneControls },
-}));
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: NonNullable<typeof sceneProps.latest>) => {
-    sceneProps.latest = props;
-    return createElement("div", { "data-testid": "scene" });
-  },
-}));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { Scene, earth, moon, customBlock, panel, type GroupInput, type LabelInput } from "astraeus";
 import { App } from "../src/app/App";
@@ -27,6 +16,8 @@ import { pickCandidatesOf } from "../src/app/scenePicking";
 import { attachScenePointer, type PointerState } from "../src/app/scenePointer";
 import { definitionOf } from "../src/api/definitionOf";
 import { pretendScreen } from "./domSetup";
+import { sceneProps } from "./helpers/sceneStandIn";
+import { sized } from "./helpers/sizedCanvas";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -107,18 +98,7 @@ async function openWithPointer(): Promise<ReturnType<typeof createOrbitCameraSta
     container.querySelector<HTMLElement>('[aria-label="Close story panel"]')?.click();
   });
   canvas = document.createElement("canvas");
-  Object.assign(canvas, { setPointerCapture: vi.fn() });
-  vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
-    left: 0,
-    top: 0,
-    right: 800,
-    bottom: 600,
-    width: 800,
-    height: 600,
-    x: 0,
-    y: 0,
-    toJSON: () => ({}),
-  } as DOMRect);
+  sized(canvas);
   document.body.appendChild(canvas);
   const hostLabels = new HostLabelPlacer(controls().hostLabels!);
   const state: PointerState = {

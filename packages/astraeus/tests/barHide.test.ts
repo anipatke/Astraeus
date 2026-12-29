@@ -8,10 +8,7 @@ import { flushSync } from "react-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/app/AstraeusScene", () => ({ AstraeusScene: () => createElement("div", { "data-testid": "scene" }) }));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { BAR_HIDEABLE, KM_PER_LY, KM_PER_PC, Scene, SceneError, earth, formatDistance, moon } from "astraeus";
 import { mount } from "../src/api/mount";

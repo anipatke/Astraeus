@@ -2,21 +2,14 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, moon, type DataSource } from "astraeus";
+import { Scene, earth, moon, type DataSource } from "astraeus";
 import { catalogue } from "../src/assets/catalogue";
 import { definitionOf } from "../src/api/definitionOf";
 import { displaySwitchItems, type SwitchBindings } from "../src/app/displaySwitches";
 import { DisplaySwitches } from "../src/shell/DisplaySwitches";
 import { ObjectControls } from "../src/shell/ObjectControls";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const everything: DataSource = { name: "made-up", provides: catalogue.ids() };
 const base = () => new Scene().addBody(earth).addBody(moon);
 const opening = (open: "focus" | "follow", choose: "setFocusChoices" | "setFollowChoices") => {

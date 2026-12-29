@@ -1,18 +1,11 @@
 // Short labels (O-079 T-326): the optional `shortLabel` on a picker option and on a view. A good one is carried to the definition, a bad one is refused under
 // `bad-picker` / `bad-view` (one input changed alone, ARCH-03), and the phone row uses it. Made-up scenes only.
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, type PickerInput, type ViewInput } from "astraeus";
+import { Scene, earth, type PickerInput, type ViewInput } from "astraeus";
 import { definitionOf } from "../src/api/definitionOf";
 import { pickerSwitch } from "../src/app/listSwitch";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const picker: PickerInput = {
   id: "world",
   label: "World",

@@ -1,6 +1,6 @@
 // O-045 T-186: camera.fitOrbit sets the farthest zoom-out from a body's orbit and the live canvas shape (ARCH-03, TEST-03).
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, moon, sun, type ElementsBodyRecord } from "astraeus";
+import { Scene, SceneError, earth, moon, sun } from "astraeus";
 import { trueScale } from "../src/presentation/scalePolicy";
 import { createOrbitCameraState } from "../src/app/CameraController";
 import { stepCameraTarget, type CameraStepInput } from "../src/app/sceneCamera";
@@ -10,30 +10,10 @@ import { EQUATORIAL_UP } from "../src/app/viewUp";
 import type { SceneTargets } from "../src/app/sceneTargets";
 import type { RenderVector } from "../src/app/renderCoordinates";
 import { definitionOf } from "../src/api/definitionOf";
+import { ROCK as record } from "./helpers/rock";
+import { targetsAt } from "./helpers/sceneTargets";
 
 const AU_KM = 149_597_870.7;
-const record: ElementsBodyRecord = {
-  id: "rock",
-  label: "Rock",
-  elements: {
-    semiMajorAxisAu: 2.5,
-    eccentricity: 0.3,
-    inclinationDeg: 10,
-    ascendingNodeDeg: 40,
-    argumentOfPerihelionDeg: 70,
-    meanAnomalyDeg: 20,
-  },
-  epoch: { jd: 2461000.5, timeScale: "TDB", ttMinusUtcSeconds: 69.184 },
-  plane: "ecliptic-j2000",
-  source: { name: "Made up", url: "https://example.org/rock", solution: "S1", accessed: "2026-10-28" },
-  accuracy: {
-    classification: "indicative",
-    statement: "Made up.",
-    valid: { start: "2020-01-01T00:00:00Z", end: "2030-01-01T00:00:00Z" },
-    limitations: [],
-  },
-  marker: { color: "#aabbcc", sizePx: 6 },
-};
 const aphelionUnits = (2.5 * 1.3 * AU_KM) / 6371.0084;
 const code = (fn: () => unknown) => {
   try {
@@ -117,18 +97,7 @@ describe("the viewer re-fits when the canvas changes shape", () => {
     ["sun", [0, 0, 0]],
     ["rock", [10, 0, 0]],
   ]);
-  const targets: SceneTargets = {
-    bodyIdFor: (id) => id,
-    placed: positions as SceneTargets["placed"],
-    absoluteOf: (id) => positions.get(id) ?? [0, 0, 0],
-    groupViews: [],
-    sunCentredViews: [],
-    trackedViews: [],
-    bodySetViews: [],
-    timeUtcMs: 0,
-    policy: trueScale,
-    placement: {} as SceneTargets["placement"],
-  };
+  const targets: SceneTargets = { ...targetsAt(positions), bodyIdFor: (id) => id, policy: trueScale };
   const stepAt = (scene: Scene, aspect: number, distance: number) => {
     const input: CameraStepInput = {
       camState: createOrbitCameraState(distance, "sun"),

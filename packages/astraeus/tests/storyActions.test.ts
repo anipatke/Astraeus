@@ -7,7 +7,7 @@ import { definitionOf } from "../src/api/definitionOf";
 import { cameraRequestOf } from "../src/api/cameraRequest";
 import { ViewerLink } from "../src/api/viewerLink";
 import { aimAtFigure } from "../src/app/skyFigures";
-import { FAKE_PRESENTATION, FAKE_PRESENTATION_CONTROL } from "./helpers/viewerPresentation";
+import { FAKE_CONTROL } from "./helpers/viewerPresentation";
 import { mountShell, press } from "./domSetup";
 
 const T0 = Date.parse("2026-03-01T00:00:00Z");
@@ -166,20 +166,8 @@ describe("a look-out may turn toward a sky figure", () => {
     const link = new ViewerLink();
     const asked: unknown[] = [];
     link.attach({
-      ...FAKE_PRESENTATION_CONTROL,
-      window: { startUtcMs: 0, endUtcMs: 10 },
-      events: [],
-      rates: [1],
-      paced: false,
-      playable: true,
-      setPlaying: () => undefined,
-      read: () => ({ timeUtcMs: 1, rate: 1, playing: false, ...FAKE_PRESENTATION }),
-      seek: () => undefined,
-      setRate: () => undefined,
-      views: [],
-      setView: () => undefined,
+      ...FAKE_CONTROL,
       cameraTargets: () => ["earth", "moon"],
-      readCamera: () => undefined,
       setCamera: (request: unknown) => {
         asked.push(request);
       },

@@ -13,6 +13,7 @@ import { createProvenance } from "../src/core/provenance";
 import { createOrbTwoBodyAdapter } from "../src/core/twoBodyAdapter";
 import { createTwoBodyTrajectory } from "../src/core/sunCentredSources";
 import type { Trajectory } from "../src/core/trajectory";
+import { BUILT_IN_IDS } from "./helpers/builtInIds";
 
 const adapter = createOrbAstronomyAdapter();
 const real = createStateResolver(BUILT_IN_BODIES, BUILT_IN_BINDINGS, adapter);
@@ -28,35 +29,7 @@ const accuracy = {
 
 describe("built-in catalogue", () => {
   it("defines each body once with its parent, orientation model and accuracy record", () => {
-    expect(BUILT_IN_BODIES.map((body) => body.id)).toEqual([
-      "sun",
-      "earth",
-      "moon",
-      "mercury",
-      "venus",
-      "mars",
-      "jupiter",
-      "io",
-      "europa",
-      "ganymede",
-      "callisto",
-      "saturn",
-      "uranus",
-      "neptune",
-      "pluto",
-      "ceres",
-      "phobos",
-      "deimos",
-      "mimas",
-      "enceladus",
-      "tethys",
-      "dione",
-      "rhea",
-      "titan",
-      "iapetus",
-      "triton",
-      "charon",
-    ]);
+    expect(BUILT_IN_BODIES.map((body) => body.id)).toEqual(BUILT_IN_IDS);
     expect([SUN.parentId, EARTH.parentId, MOON.parentId]).toEqual([undefined, "sun", "earth"]);
     expect([SUN.orientation, EARTH.orientation, MOON.orientation]).toEqual(["none", "ecef", "iau-rotation"]);
     for (const body of BUILT_IN_BODIES) {

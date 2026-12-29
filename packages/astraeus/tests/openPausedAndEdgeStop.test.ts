@@ -1,26 +1,21 @@
 // @vitest-environment happy-dom
 // O-073 T-314: open paused, stop exactly on a timeline edge, a panel at the end, and a zero-length trace clear waking a redraw. Made-up scenes only (ARCH-03).
 import { act, createElement } from "react";
-import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/app/AstraeusScene", () => ({ AstraeusScene: () => createElement("div", { "data-testid": "scene" }) }));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { earth } from "../src/api/bodies";
-import { AstraeusScene } from "../src/api/AstraeusScene";
-import { mount } from "../src/api/mount";
 import { Scene } from "../src/api/scene";
-import type { ViewerHandle } from "../src/api/viewerHandle";
 import { SimulationClock } from "../src/core/clock";
 import { CrossingTracker } from "../src/shell/storyPanels";
 import { SkyFiguresView } from "../src/app/SkyFiguresView";
 import { advanceSkyTraces, type FrameContext } from "../src/app/sceneFrame";
 import { makeContext } from "./helpers/frameContext";
-import { drawn, pretendScreen } from "./domSetup";
+import { drawn } from "./domSetup";
+import { closeOfflinePage, openOfflinePage } from "./helpers/offlinePage";
+import { closeRoot, VIEWER_PATHS } from "./helpers/viewerPaths";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -58,65 +53,20 @@ describe("setTimeline playing", () => {
 });
 
 let host: HTMLElement;
-let root: Root | undefined;
 beforeEach(() => {
-  pretendScreen({});
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
-  host = document.createElement("div");
-  document.body.append(host);
+  host = openOfflinePage();
 });
 afterEach(() => {
-  if (root) act(() => root!.unmount());
-  root = undefined;
-  host.remove();
-  vi.unstubAllGlobals();
-  vi.useRealTimers();
+  closeRoot();
+  closeOfflinePage(host);
 });
 
-type Start = (playing: boolean | undefined) => { handle: ViewerHandle; stop: () => void; ready: Promise<void> };
-const PATHS: readonly (readonly [string, Start])[] = [
-  [
-    "mount",
-    (playing) => {
-      const m = mount(host, scene(playing));
-      return { handle: m, stop: () => m.unmount(), ready: m.ready };
-    },
-  ],
-  [
-    "AstraeusScene",
-    (playing) => {
-      let got: ViewerHandle | undefined;
-      root = createRoot(host);
-      act(() =>
-        root!.render(
-          createElement(AstraeusScene, {
-            scene: scene(playing),
-            onReady: (h: ViewerHandle) => {
-              got = h;
-            },
-          }),
-        ),
-      );
-      const handle = new Proxy({} as ViewerHandle, { get: (_t, key) => Reflect.get(got!, key) });
-      return {
-        handle,
-        stop: () => {
-          act(() => root!.unmount());
-          root = undefined;
-        },
-        ready: vi.waitFor(() => expect(got).toBeDefined()),
-      };
-    },
-  ],
-];
-
-describe.each(PATHS)("%s: the opening play state", (_name, start) => {
+describe.each(VIEWER_PATHS)("%s: the opening play state", (_name, start) => {
   it.each([
     [false, false],
     [undefined, true],
   ])("playing %s opens with the viewer playing = %s, the clock still on the opening time", async (given, expected) => {
-    const { handle, stop, ready } = start(given);
+    const { handle, stop, ready } = start(host, scene(given));
     await drawn({ ready });
     act(() => {
       vi.advanceTimersByTime(5_000);

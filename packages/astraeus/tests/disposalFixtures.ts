@@ -16,6 +16,7 @@ import { createOrbTwoBodyAdapter } from "../src/core/twoBodyAdapter";
 import { syntheticEccentricPath } from "./synthetic/syntheticEccentricDefinition";
 import type { RingBand } from "../src/assets/rings";
 import type { StarRow } from "../src/assets/sky";
+import { BELT_ORBITS } from "./helpers/beltOrbits";
 
 export type Disposable = BufferGeometry | Material | Texture;
 
@@ -72,22 +73,7 @@ export function belt(count: number): GroupLayer {
       provenance,
       seed: 11,
       bounds: { startUtcMs: T0, endUtcMs: T0 + 400 * DAY },
-      base: {
-        semiMajorAxisKm: 4.2e8,
-        eccentricity: 0.15,
-        inclinationDeg: 15,
-        raanDeg: 100,
-        argumentOfPeriapsisDeg: 200,
-        trueAnomalyDeg: 90,
-      },
-      spread: {
-        semiMajorAxisKm: 1e8,
-        eccentricity: 0.1,
-        inclinationDeg: 10,
-        raanDeg: 180,
-        argumentOfPeriapsisDeg: 180,
-        trueAnomalyDeg: 180,
-      },
+      ...BELT_ORBITS,
     },
     createOrbTwoBodyAdapter(),
   );

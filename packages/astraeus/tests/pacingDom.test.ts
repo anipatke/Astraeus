@@ -22,12 +22,12 @@ vi.mock("../src/api/prepared", async () => {
   };
 });
 
-import { SceneError } from "../src/api/errors";
 import { mount } from "../src/api/mount";
 import { Scene } from "../src/api/scene";
 import type { ViewerChange } from "../src/api/viewerLink";
 import { syntheticDefinition } from "./synthetic/syntheticDefinition";
 import { byLabel, change, drawn } from "./domSetup";
+import { codeIfRefused as codeOf } from "./helpers/refusals";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -47,14 +47,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const codeOf = (run: () => void): string | undefined => {
-  try {
-    run();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return undefined;
-};
 const menu = () => byLabel(host, "Playback speed") as HTMLSelectElement;
 
 describe("paced playback in the viewer", () => {

@@ -3,7 +3,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   Scene,
-  SceneError,
   earth,
   mars,
   mercury,
@@ -17,6 +16,7 @@ import { createOrbAstronomyAdapter } from "../src/core/astronomyAdapter";
 import { createStateResolver } from "../src/core/stateResolver";
 import { sunCentredOf, visualOverridesOf } from "../src/app/experienceDefinition";
 import { definitionOf } from "../src/api/definitionOf";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const T0 = Date.parse("2026-01-01T00:00:00Z");
 const DAY = 86_400_000;
@@ -49,14 +49,6 @@ const comet = (extra: Partial<ElementsBodyRecord> = {}): ElementsBodyRecord => (
   marker: { color: "#ff9966", sizePx: 8 },
   ...extra,
 });
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const solar = () => new Scene().addBody(sun).setTime(T0);
 
 describe("orbit lines round the Sun", () => {

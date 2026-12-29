@@ -3,7 +3,7 @@
 // the reads, the drawing at infinity above the Sun's glow, the switches, and the labels joining the one name layout.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PerspectiveCamera } from "three";
-import { Scene, SceneError, earth, moon } from "astraeus";
+import { Scene, earth, moon } from "astraeus";
 import { definitionOf } from "./definitionOf";
 import { starIdTable, type StarCatalogue } from "../src/assets/sky";
 import { FloatingOrigin } from "../src/app/floatingOrigin";
@@ -19,6 +19,7 @@ import {
 } from "../src/app/skyFigures";
 import { createOrbTwoBodyAdapter } from "../src/core/twoBodyAdapter";
 import { TRACK_LAYER } from "../src/app/TrackedBodyView";
+import { codeOf } from "./helpers/refusals";
 
 const catalogue: StarCatalogue = {
   stars: [
@@ -58,14 +59,6 @@ const ring = {
     { raDeg: 10, decDeg: 15 },
   ],
 } as const;
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 const call = (figure: unknown) => base().addSkyFigures([figure as never]);
 
 beforeEach(() => {

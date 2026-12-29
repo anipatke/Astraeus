@@ -13,10 +13,7 @@ vi.mock("../src/app/AstraeusScene", () => ({
     return createElement("canvas", { tabIndex: 0 });
   },
 }));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { AstraeusScene } from "../src/api/AstraeusScene";
 import { earth, moon } from "../src/api/bodies";

@@ -7,6 +7,7 @@ import { createOrbAstronomyAdapter } from "../src/core/astronomyAdapter";
 import { createStateResolver } from "../src/core/stateResolver";
 import { SceneCamera } from "../src/api/planCamera";
 import { definitionOf, missingDataOf } from "../src/api/definitionOf";
+import { swarmOf } from "./helpers/swarm";
 
 const T0 = Date.parse("2026-03-01T00:00:00Z");
 const MIN = 60_000;
@@ -25,26 +26,7 @@ const orbit = (k: number) => ({
   argumentOfPeriapsisDeg: 70,
 });
 const samples = () => [0, 1, 2, 3].map((i) => ({ time: T0 + i * 10 * MIN, positionKm: [10_000 + i * 1_000, 0, 0] }));
-const swarm = () => ({
-  id: "swarm",
-  families: [{ id: "inner", label: "Inner swarm" }],
-  provenance: prov(),
-  members: [0, 1, 2].map((k) => ({
-    id: `bit-${k}`,
-    label: `Bit ${k}`,
-    radiusKm: 4,
-    family: "inner",
-    elements: {
-      semiMajorAxisKm: 30_000 + 4_000 * k,
-      eccentricity: 0.05,
-      inclinationDeg: 3,
-      raanDeg: 20,
-      argumentOfPeriapsisDeg: 40,
-      trueAnomalyDeg: 10 + 30 * k,
-    },
-  })),
-  centerGmKm3S2: 4.0e5,
-});
+const swarm = () => swarmOf(prov());
 const record = () => ({
   id: "rock",
   label: "Rock",

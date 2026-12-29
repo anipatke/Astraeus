@@ -2,32 +2,21 @@
 // O-089 T-420: one table of the paths that change the selected object, on both embedding paths (`mount`, `AstraeusScene`), through the real App and shell on a made-up scene (ARCH-03).
 // Only the 3D canvas is a stand-in; it records the controls the page hands the scene, so each row reads what the scene would see. A row checks the handle's read, the `onSelect` reports (object and cause),
 // the scene's `selectedObjectId`, the object picker's value and whether the object's card is open.
-import { act, createElement } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const sceneProps = vi.hoisted(() => ({
-  latest: null as null | { controls: import("../src/app/AstraeusScene").SceneControls },
-}));
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: NonNullable<typeof sceneProps.latest>) => {
-    sceneProps.latest = props;
-    return createElement("div", { "data-testid": "scene" });
-  },
-}));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { earth } from "../src/api/bodies";
-import { AstraeusScene } from "../src/api/AstraeusScene";
-import { mount } from "../src/api/mount";
 import { Scene } from "../src/api/scene";
 import type { ViewerHandle } from "../src/api/viewerHandle";
 import type { SelectionChange } from "../src/api/viewerSelection";
 import { createSelection } from "../src/shell/selection/selection";
 import { $, byLabel, change, drawn, mountShell, press, pretendScreen } from "./domSetup";
+import { sceneProps } from "./helpers/sceneStandIn";
+import { closeOfflinePage, openOfflinePage } from "./helpers/offlinePage";
+import { closeRoot, VIEWER_PATHS } from "./helpers/viewerPaths";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -92,21 +81,13 @@ const makeScene = () =>
     .setTimeline({ start: T0, end: T0 + 100 * DAY, rate: 86_400, rates: [60, 86_400] });
 
 let host: HTMLElement;
-let root: Root | undefined;
 beforeEach(() => {
-  pretendScreen({});
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
-  host = document.createElement("div");
-  document.body.append(host);
+  host = openOfflinePage();
   sceneProps.latest = null;
 });
 afterEach(() => {
-  if (root) act(() => root!.unmount());
-  root = undefined;
-  host.remove();
-  vi.unstubAllGlobals();
-  vi.useRealTimers();
+  closeRoot();
+  closeOfflinePage(host);
 });
 
 const controls = () => sceneProps.latest!.controls;
@@ -264,46 +245,10 @@ const ROWS: readonly Row[] = [
   },
 ];
 
-const PATHS = [
-  [
-    "mount",
-    (): { handle: ViewerHandle; stop: () => void; ready: Promise<void> } => {
-      const m = mount(host, makeScene());
-      return { handle: m, stop: () => m.unmount(), ready: m.ready };
-    },
-  ],
-  [
-    "AstraeusScene",
-    (): { handle: ViewerHandle; stop: () => void; ready: Promise<void> } => {
-      let got: ViewerHandle | undefined;
-      root = createRoot(host);
-      act(() =>
-        root!.render(
-          createElement(AstraeusScene, {
-            scene: makeScene(),
-            onReady: (h: ViewerHandle) => {
-              got = h;
-            },
-          }),
-        ),
-      );
-      const handle = new Proxy({} as ViewerHandle, { get: (_t, key) => Reflect.get(got!, key) });
-      return {
-        handle,
-        stop: () => {
-          act(() => root!.unmount());
-          root = undefined;
-        },
-        ready: vi.waitFor(() => expect(got).toBeDefined()),
-      };
-    },
-  ],
-] as const;
-
-describe.each(PATHS)("%s: who owns the selection", (_name, start) => {
+describe.each(VIEWER_PATHS)("%s: who owns the selection", (_name, start) => {
   it.each(ROWS)("$name", async ({ run, expected, phone }) => {
     pretendScreen({ phone: phone === true });
-    const { handle, stop, ready } = start();
+    const { handle, stop, ready } = start(host, makeScene());
     await drawn({ ready });
     paused(handle);
     pick("earth"); // every row starts from the same other object, card closed: the scene opens on pa
@@ -317,9 +262,9 @@ describe.each(PATHS)("%s: who owns the selection", (_name, start) => {
   });
 });
 
-describe.each(PATHS)("%s: the scene's read of the selection", (_name, start) => {
+describe.each(VIEWER_PATHS)("%s: the scene's read of the selection", (_name, start) => {
   it("is an own enumerable control that follows a host setSelected made while the clock is paused (the draw rule walks the controls with for...in)", async () => {
-    const { handle, stop, ready } = start();
+    const { handle, stop, ready } = start(host, makeScene());
     await drawn({ ready });
     paused(handle);
     expect(Object.keys(controls())).toContain("selectedObjectId");

@@ -2,22 +2,15 @@
 // through `toDefinition`, which `mount` and `AstraeusScene` both use, so one path covers both). Defaults are asserted beside each setting.
 import type { StartView } from "../src/presentation/startView";
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, moon, sun, type DataSource } from "astraeus";
+import { Scene, earth, moon, sun, type DataSource } from "astraeus";
 import { catalogue } from "../src/assets/catalogue";
 import { createOrbAstronomyAdapter } from "../src/core/astronomyAdapter";
 import { createStateResolver } from "../src/core/stateResolver";
 import { listedObjects } from "../src/shell/objectModel";
 import { definitionOf } from "../src/api/definitionOf";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const DAY_MS = 86_400_000;
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const everything: DataSource = { name: "made-up", provides: catalogue.ids() };
 const objectOf = (scene: Scene, id: string) =>
   definitionOf(scene, [everything]).experience.objects.find((object) => object.id === id)!;

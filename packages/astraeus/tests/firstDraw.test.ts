@@ -13,10 +13,7 @@ vi.mock("@react-three/fiber", async (orig) => ({
     return null;
   },
 }));
-vi.mock("../src/assets/sky", async (orig) => ({
-  ...(await orig<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 vi.mock("../src/api/prepared", async () => {
   const { syntheticDefinition } = await import("./synthetic/syntheticDefinition");
   return { prepareScene: () => ({ definition: { ...syntheticDefinition }, ready: Promise.resolve() }) };

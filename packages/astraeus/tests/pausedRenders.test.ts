@@ -12,17 +12,15 @@ vi.mock("../src/app/AstraeusScene", () => ({
     return createElement("div", { "data-testid": "scene" });
   },
 }));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { AstraeusScene } from "../src/api/AstraeusScene";
 import { mount } from "../src/api/mount";
 import { Scene } from "../src/api/scene";
 import { earth, moon } from "../src/api/bodies";
 import type { ViewerHandle } from "../src/api/viewerHandle";
-import { $, drawn, pretendScreen } from "./domSetup";
+import { $, drawn } from "./domSetup";
+import { closeOfflinePage, openOfflinePage } from "./helpers/offlinePage";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -47,19 +45,13 @@ const makeScene = () =>
 let host: HTMLElement;
 let root: Root | undefined;
 beforeEach(() => {
-  pretendScreen({});
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
-  host = document.createElement("div");
-  document.body.append(host);
+  host = openOfflinePage();
   renders.scene = 0;
 });
 afterEach(() => {
   if (root) act(() => root!.unmount());
   root = undefined;
-  host.remove();
-  vi.unstubAllGlobals();
-  vi.useRealTimers();
+  closeOfflinePage(host);
 });
 
 const settle = () =>

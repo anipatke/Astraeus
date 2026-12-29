@@ -21,6 +21,7 @@
     "check:three-newest": "node tools/check-engine-alone.mjs --three newest",
     "check:pack": "node tools/check-packs.mjs",
     "check:public-build": "node tools/check-public-build.mjs",
+    "check:copy-paste": "node tools/health/copy-paste.mjs",
     "check:shelf-split": "node tools/check-shelf-split.mjs",
     "check:node-consumer": "node tools/check-node-consumer.mjs",
     "check:react-consumer": "node tools/check-react-consumer.mjs",
@@ -31,7 +32,7 @@
     "api:errors": "node tools/api-rules.mjs readme",
     "format": "prettier --write --cache .",
     "format:check": "prettier --check --cache .",
-    "lint": "node --require ./tools/lint/use-typescript6.cjs node_modules/eslint/bin/eslint.js packages tools && prettier --check --cache ."
+    "lint": "node --require ./tools/lint/use-typescript6.cjs node_modules/eslint/bin/eslint.js packages tools && prettier --check --cache . && node tools/health/copy-paste.mjs"
   },
   "dependencies": {
     "@lizard-isana/orb": "3.1.1"
@@ -45,6 +46,7 @@
     "eslint": "10.12.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "happy-dom": "^21.0.4",
+    "jscpd": "5.4.0",
     "playwright-core": "1.59.1",
     "prettier": "3.9.10",
     "react": "^19.2.0",

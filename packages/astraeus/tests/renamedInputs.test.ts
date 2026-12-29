@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { mount } from "../src/api/mount";
 import { Scene, SceneError, earth, jupiter, moon, sun } from "astraeus";
 import { RENAMED_INPUTS, rejectRenamed } from "../src/api/renamedInputs";
+import { ROCK } from "./helpers/rock";
 
 const DAY = 86_400_000;
 const T0 = Date.UTC(2030, 0, 1);
@@ -29,27 +30,8 @@ const timeline = (pacing: unknown[]) => () =>
     .setTimeline({ start: at(0), end: at(10), pacing: pacing as never });
 // A made-up elements record, valid under its new names (ARCH-03); a driver below swaps one new name for the old one.
 const record = (change: (copy: Record<string, any>) => void = () => {}) => {
-  const copy: Record<string, any> = {
-    id: "rock",
-    label: "Rock",
-    elements: {
-      semiMajorAxisAu: 2.5,
-      eccentricity: 0.3,
-      inclinationDeg: 10,
-      ascendingNodeDeg: 40,
-      argumentOfPerihelionDeg: 70,
-      meanAnomalyDeg: 20,
-    },
-    epoch: { jd: 2461000.5, timeScale: "TDB", ttMinusUtcSeconds: 69.184 },
-    plane: "ecliptic-j2000",
-    source: { name: "Made up", url: "https://example.org/rock", solution: "S1", accessed: "2026-10-28" },
-    accuracy: {
-      classification: "indicative",
-      statement: "Made up.",
-      valid: { start: "2020-01-01T00:00:00Z", end: "2030-01-01T00:00:00Z" },
-      limitations: [],
-    },
-  };
+  const { marker: _, ...plain } = ROCK;
+  const copy: Record<string, any> = structuredClone(plain);
   change(copy);
   return copy as never;
 };

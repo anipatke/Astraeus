@@ -2,21 +2,14 @@
 // O-081 T-338: the readout tile. The factory refuses a malformed field alone with `bad-part` naming it, the descriptor is frozen and shared, `addParts` takes it (ids unique, a tile never in a panel, at most one tile in a view),
 // and the shell draws it in its own place: the card on a wide viewer, the strip and the sheet on a phone. Made-up parts on the pretend page (ARCH-03). Both embedding paths and two viewers: lifecycle.test.ts, twoViewers.test.ts.
 import { afterEach, describe, expect, it } from "vitest";
-import { Scene, SceneError, customBlock, earth, explainer, panel, readoutTile } from "astraeus";
+import { Scene, customBlock, earth, explainer, panel, readoutTile } from "astraeus";
 import { definitionOf } from "../src/api/definitionOf";
 import { blockOf, partOf } from "../src/shelf/part";
 import { $, mountShell, press, pressKey, type Mounted } from "./domSetup";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const made = [{ name: "made-up", provides: ["earth"] }] as const;
 const base = () => new Scene().addBody(earth);
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const scale = { low: 1, high: 100, value: 10, stretch: "log", marks: [{ value: 50, label: "Half" }] } as const;
 const make = (change: Record<string, unknown> = {}) =>
   readoutTile({

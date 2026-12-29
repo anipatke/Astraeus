@@ -1,18 +1,9 @@
 // @vitest-environment happy-dom
 // One lifecycle contract, run against both embedding paths (`mount` and `<AstraeusScene>`) from one case list (O-054 T-243, API-02), so the two cannot drift apart again.
 // A host page is outside React's `act`: nothing here flushes effects for the viewer.
-import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const sceneProps = vi.hoisted(() => ({
-  latest: null as null | { controls: import("../src/app/AstraeusScene").SceneControls },
-}));
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: NonNullable<typeof sceneProps.latest>) => {
-    sceneProps.latest = props;
-    return createElement("div", { "data-testid": "scene" });
-  },
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
 const prepared = vi.hoisted(() => ({ fail: false, gate: undefined as undefined | Promise<void>, real: false }));
 vi.mock("../src/api/prepared", async () => {
   const { syntheticDefinition } = await import("./synthetic/syntheticDefinition");
@@ -54,6 +45,7 @@ import type { FrameStatsReading } from "../src/api/viewerFrameStats";
 import { ViewerLink, type CameraPose, type CameraTarget, type ViewerChange } from "../src/api/viewerLink";
 import { syntheticDefinition } from "./synthetic/syntheticDefinition";
 import { definitionOf, missingDataOf } from "../src/api/definitionOf";
+import { sceneProps } from "./helpers/sceneStandIn";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
 

@@ -9,15 +9,9 @@ import { ENGINE_VERSION, BUILT_WITH_URL } from "../src/app/engineVersion";
 import { NO_PANELS, reducePanels, topmost, type Layout } from "../src/shell/panels/panelRule";
 import enginePackage from "../package.json" with { type: "json" };
 import { $, mountShell, press, pressKey, selectObject, type Mounted } from "./domSetup";
+import { refusalOf as codeOf } from "./helpers/refusals";
+import { laidOut } from "./helpers/barLayout";
 
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const about: AboutInput = {
   title: "The asteroid belt",
   shortTitle: "Belt",
@@ -127,17 +121,6 @@ const left = () => $(shown().container, '[data-area="left"]');
 const card = () => shown().container.querySelector<HTMLElement>(".info-panel[data-info-kind]");
 
 /** The row is `width` px wide; every ghost is as wide as its text says (10 px per character plus 20). */
-function laidOut(width: number): void {
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const ghost = this.hasAttribute("data-ghost-id");
-    const w = ghost
-      ? [...this.children].reduce((sum, child) => sum + (child.textContent ?? "").length * 10 + 20, 0)
-      : this.classList.contains("top-bar")
-        ? width
-        : 0;
-    return { width: w, height: 0, top: 0, left: 0, right: w, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-  });
-}
 
 describe("the title item and the About panel on a wide screen", () => {
   it("shows the title at the bar's left; pressing it opens About in the left place, pressing again closes it, and the title names the panel it opens", () => {

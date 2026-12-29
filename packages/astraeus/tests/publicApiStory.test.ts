@@ -2,12 +2,13 @@
 // The story calls of the public API (O-041 T-167), proved on a made-up probe (ARCH-03): events with provenance, story panels, the timeline's span and speeds or no timeline,
 // a true-scale-only choice, an opening view that does not follow, a camera menu per body and path, and the state a story quotes.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Scene, SceneError, earth, moon, readableScale, trueScale, type StoryPanelInput } from "astraeus";
+import { Scene, earth, moon, readableScale, trueScale, type StoryPanelInput } from "astraeus";
 import { infoView } from "../src/shell/infoModel";
 import { openClock } from "../src/app/openClock";
 import { scaleChoiceIdsOf } from "../src/app/experienceDefinition";
 import { $, mountShell, press, type Mounted } from "./domSetup";
 import { definitionOf } from "../src/api/definitionOf";
+import { codeOf } from "./helpers/refusals";
 
 const T0 = Date.parse("2026-03-01T00:00:00Z");
 const MIN = 60_000;
@@ -18,14 +19,6 @@ const samples = [0, 1, 2, 3].map((i) => ({
 }));
 const probe = { id: "probe", label: "Probe", samples, anchors: [{ id: "fix-a", time: T0 + 10 * MIN }] };
 const base = () => new Scene().addBody(earth).addBody(moon).addTrajectory(probe);
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 const messageOf = (fn: () => unknown) => {
   try {
     fn();

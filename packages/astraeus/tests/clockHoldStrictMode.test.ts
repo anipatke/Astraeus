@@ -14,10 +14,7 @@ vi.mock("@react-three/fiber", async (orig) => ({
     return null;
   },
 }));
-vi.mock("../src/assets/sky", async (orig) => ({
-  ...(await orig<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { AstraeusScene as HostScene } from "../src/api/AstraeusScene";
 import type { ViewerHandle } from "../src/api/viewerHandle";

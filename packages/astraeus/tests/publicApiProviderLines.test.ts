@@ -1,7 +1,7 @@
 // I-128: a provider path's drawn times are whole milliseconds, so every `lineFixedTo` form builds and draws. Made-up configurations only (ARCH-03).
 import { describe, expect, it } from "vitest";
 import { PerspectiveCamera } from "three";
-import { Scene, SceneError, earth, mars, sun } from "astraeus";
+import { Scene, earth, mars, sun } from "astraeus";
 import { createState } from "../src/core/state";
 import { trueScale } from "../src/presentation/scalePolicy";
 import { FloatingOrigin } from "../src/app/floatingOrigin";
@@ -9,18 +9,11 @@ import { TrackedBodyView } from "../src/app/TrackedBodyView";
 import { trackedBodiesOf } from "../src/app/experienceDefinition";
 import { placementAbout } from "./scenePlacement";
 import { definitionOf } from "../src/api/definitionOf";
+import { codeOf } from "./helpers/refusals";
 
 const T0 = Date.parse("2026-01-01T00:00:00Z");
 const DAY = 86_400_000;
 const at = (day: number) => new Date(T0 + day * DAY).toISOString();
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 // A made-up straight cruise about the Sun; a 2-day span is not a multiple of 127 ms.
 const provider = {
   stateAt: (t: number) =>

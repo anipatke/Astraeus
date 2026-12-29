@@ -1,7 +1,7 @@
 // O-046 T-189: a path in a Sun-centred scene, with its line fixed to a chosen body. Proved on a made-up probe flying a made-up transfer between two planets (ARCH-03).
 import { describe, expect, it } from "vitest";
 import { PerspectiveCamera } from "three";
-import { Scene, SceneError, earth, mars, moon, sun } from "astraeus";
+import { Scene, earth, mars, moon, sun } from "astraeus";
 import { catalogue } from "../src/assets/catalogue";
 import { createOrbAstronomyAdapter } from "../src/core/astronomyAdapter";
 import { createStateResolver } from "../src/core/stateResolver";
@@ -17,19 +17,12 @@ import { bodyAbsolute } from "../src/app/sceneLayout";
 import { placementAbout } from "./scenePlacement";
 import { solarSystemPolicyForTest } from "./scalePolicies";
 import { definitionOf } from "../src/api/definitionOf";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const T0 = Date.parse("2026-01-01T00:00:00Z");
 const DAY = 86_400_000;
 const FLYBY = T0 + 200 * DAY;
 const resolver = () => createStateResolver(catalogue.definitions(), catalogue.sources(), createOrbAstronomyAdapter());
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 
 /** A made-up transfer: from Earth's place at T0 in a straight line to Mars's place at the flyby time, measured from the Sun (km, 11 samples). */
 const transfer = () => {

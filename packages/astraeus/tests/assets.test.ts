@@ -11,6 +11,7 @@ import { createMarker, describeBody, drawnRadii, markerOf } from "../src/app/bod
 import { EARTH_ATMOSPHERE, EARTH_MATERIAL } from "../src/assets/bodies/earth";
 import { MOON_MATERIAL } from "../src/assets/bodies/moon";
 import type { BodyVisual } from "../src/assets/visual";
+import { BUILT_IN_IDS } from "./helpers/builtInIds";
 
 const provenance = createProvenance({ sourceType: "illustrative", sources: ["made up"], accuracy: "none", notes: "" });
 const accuracy = {
@@ -37,35 +38,7 @@ const binding = (body: string): StateSourceBinding => ({
 
 describe("body catalogue", () => {
   it("builds from the built-in records and hands the resolver exactly its inputs", () => {
-    expect(catalogue.ids()).toEqual([
-      "sun",
-      "earth",
-      "moon",
-      "mercury",
-      "venus",
-      "mars",
-      "jupiter",
-      "io",
-      "europa",
-      "ganymede",
-      "callisto",
-      "saturn",
-      "uranus",
-      "neptune",
-      "pluto",
-      "ceres",
-      "phobos",
-      "deimos",
-      "mimas",
-      "enceladus",
-      "tethys",
-      "dione",
-      "rhea",
-      "titan",
-      "iapetus",
-      "triton",
-      "charon",
-    ]);
+    expect(catalogue.ids()).toEqual(BUILT_IN_IDS);
     expect(catalogue.definitions()).toEqual(BUILT_IN_BODIES);
     expect(catalogue.sources()).toEqual(BUILT_IN_BINDINGS);
     expect(catalogue.get("sun").source).toBeUndefined();

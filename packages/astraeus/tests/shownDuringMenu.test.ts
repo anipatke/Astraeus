@@ -12,10 +12,7 @@ vi.mock("../src/app/AstraeusScene", () => ({
     return createElement("div", { "data-testid": "scene" });
   },
 }));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { earth } from "../src/api/bodies";
 import { AstraeusScene } from "../src/api/AstraeusScene";
@@ -25,6 +22,8 @@ import type { ViewerHandle } from "../src/api/viewerHandle";
 import type { SelectionChange } from "../src/api/viewerSelection";
 import { syntheticDefinition } from "./synthetic/syntheticDefinition";
 import { $, byLabel, change, drawn, mountShell, pretendScreen } from "./domSetup";
+import { closeOfflinePage, openOfflinePage } from "./helpers/offlinePage";
+import { VIEWER_PATHS } from "./helpers/viewerPaths";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -50,18 +49,12 @@ const makeScene = () =>
 let host: HTMLElement;
 let root: Root | undefined;
 beforeEach(() => {
-  pretendScreen({});
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
-  host = document.createElement("div");
-  document.body.append(host);
+  host = openOfflinePage();
 });
 afterEach(() => {
   if (root) act(() => root!.unmount());
   root = undefined;
-  host.remove();
-  vi.unstubAllGlobals();
-  vi.useRealTimers();
+  closeOfflinePage(host);
 });
 
 const menu = () => [...(byLabel(host, "Select object") as HTMLSelectElement).options].map((option) => option.value);
@@ -75,46 +68,9 @@ const codeOf = (fn: () => unknown) => {
   return "no error";
 };
 
-type Start = () => { handle: ViewerHandle; stop: () => void; ready: Promise<void> };
-const PATHS: readonly (readonly [string, Start])[] = [
-  [
-    "mount",
-    () => {
-      const m = mount(host, makeScene());
-      return { handle: m, stop: () => m.unmount(), ready: m.ready };
-    },
-  ],
-  [
-    "AstraeusScene",
-    () => {
-      let got: ViewerHandle | undefined;
-      root = createRoot(host);
-      act(() =>
-        root!.render(
-          createElement(AstraeusScene, {
-            scene: makeScene(),
-            onReady: (h: ViewerHandle) => {
-              got = h;
-            },
-          }),
-        ),
-      );
-      const handle = new Proxy({} as ViewerHandle, { get: (_t, key) => Reflect.get(got!, key) });
-      return {
-        handle,
-        stop: () => {
-          act(() => root!.unmount());
-          root = undefined;
-        },
-        ready: vi.waitFor(() => expect(got).toBeDefined()),
-      };
-    },
-  ],
-];
-
-describe.each(PATHS)("%s: an object's shown time", (_name, start) => {
+describe.each(VIEWER_PATHS)("%s: an object's shown time", (_name, start) => {
   it("lists only the objects shown at the clock time, before, at and after the edge", async () => {
-    const { handle, stop, ready } = start();
+    const { handle, stop, ready } = start(host, makeScene());
     await drawn({ ready });
     act(() => {
       handle.setPlaying(false);
@@ -133,7 +89,7 @@ describe.each(PATHS)("%s: an object's shown time", (_name, start) => {
   });
 
   it("refuses setSelected and setCamera for an object outside its span, as for a view-hidden one", async () => {
-    const { handle, stop, ready } = start();
+    const { handle, stop, ready } = start(host, makeScene());
     await drawn({ ready });
     act(() => {
       handle.setPlaying(false);
@@ -181,7 +137,7 @@ describe.each(PATHS)("%s: an object's shown time", (_name, start) => {
       ],
     ];
     for (const [name, move, cause] of drops) {
-      const { handle, stop, ready } = start();
+      const { handle, stop, ready } = start(host, makeScene());
       await drawn({ ready });
       const heard: SelectionChange[] = [];
       handle.onSelect((c) => heard.push(c));
@@ -296,7 +252,7 @@ describe("a story step's camera and an object outside its shown time", () => {
 });
 
 // I-175: a camera aimed by a host `setCamera` or a story panel's `camera` holds its pose and stops following when its object leaves its span, as the preset path does.
-describe.each(PATHS)("%s: a camera aimed at an object that leaves its span", (_name) => {
+describe.each(VIEWER_PATHS)("%s: a camera aimed at an object that leaves its span", (_name) => {
   const made = {
     sourceType: "illustrative",
     sources: ["Made up"],

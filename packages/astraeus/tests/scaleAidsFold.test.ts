@@ -1,25 +1,16 @@
 // @vitest-environment happy-dom
 // O-112 T-523 (TEST-01, TEST-03): the Developer drawer's "Scale aids" fold. It shows only when the scene holds an aid, with each present kind's on/off and opacity slider;
 // the controls are the live switches and looks (a press sets the switch, `setSwitch` and `setLook` move the drawer). The scene component is a stand-in that records the live controls.
-import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const sceneProps = vi.hoisted(() => ({ controls: null as null | import("../src/app/AstraeusScene").SceneControls }));
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: { controls: import("../src/app/AstraeusScene").SceneControls }) => {
-    sceneProps.controls = props.controls;
-    return createElement("div", { "data-testid": "scene" });
-  },
-}));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { KM_PER_PC, Scene, boundarySphere, distanceLine, sun, type FixedPointsInput } from "astraeus";
 import { mount } from "../src/api/mount";
 import { pretendScreen } from "./domSetup";
 import { waitForDeveloperDrawer } from "./helpers/developerDrawer";
+import { sceneProps } from "./helpers/sceneStandIn";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
 
@@ -47,7 +38,7 @@ let stop: () => void;
 beforeEach(() => {
   pretendScreen({});
   window.localStorage.clear();
-  sceneProps.controls = null;
+  sceneProps.latest = null;
   host = document.createElement("div");
   document.body.append(host);
   stop = () => undefined;
@@ -111,10 +102,10 @@ describe("the Developer drawer's Scale aids fold", () => {
     expect(button("Boundary spheres").getAttribute("aria-pressed")).toBe("true");
     button("Boundary spheres").click();
     await vi.waitFor(() => expect(button("Boundary spheres").getAttribute("aria-pressed")).toBe("false"));
-    expect(sceneProps.controls!.aidLook!.boundarySpheres.on).toBe(false);
+    expect(sceneProps.latest!.controls.aidLook!.boundarySpheres.on).toBe(false);
     expect(mounted.look?.boundarySpheres?.on).toBe(false);
     slide("Distance line opacity", "0.4");
-    await vi.waitFor(() => expect(sceneProps.controls!.aidLook!.distanceLines.opacity).toBe(0.4));
+    await vi.waitFor(() => expect(sceneProps.latest!.controls.aidLook!.distanceLines.opacity).toBe(0.4));
     expect(fold()!.querySelector('[data-testid="aid-distanceLines-opacity-value"]')!.textContent).toBe("0.40");
   });
 
@@ -124,14 +115,14 @@ describe("the Developer drawer's Scale aids fold", () => {
     expect(button("Distance line").getAttribute("aria-pressed")).toBe("true");
     button("Distance line").click();
     await vi.waitFor(() => expect(mounted.switches!.distanceLines).toBe(false));
-    expect(sceneProps.controls!.aidLook!.distanceLines.on).toBe(false);
+    expect(sceneProps.latest!.controls.aidLook!.distanceLines.on).toBe(false);
     expect(button("Distance line").getAttribute("aria-pressed")).toBe("false");
 
     mounted.setSwitch("boundarySpheres", false);
     await vi.waitFor(() => expect(button("Boundary spheres").getAttribute("aria-pressed")).toBe("false"));
 
     slide("Boundary spheres opacity", "0.5");
-    await vi.waitFor(() => expect(sceneProps.controls!.aidLook!.boundarySpheres.opacity).toBe(0.5));
+    await vi.waitFor(() => expect(sceneProps.latest!.controls.aidLook!.boundarySpheres.opacity).toBe(0.5));
     mounted.setLook({ distanceLines: { opacity: 0.3 } });
     await vi.waitFor(() =>
       expect(fold()!.querySelector<HTMLInputElement>('input[aria-label="Distance line opacity"]')!.value).toBe("0.3"),

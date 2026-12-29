@@ -47,6 +47,7 @@ import {
 } from "../src/app/sceneContentsHooks";
 import { useSceneViews, useSkyStars } from "../src/app/sceneHooks";
 import { SkyView } from "../src/app/SkyView";
+import { sized } from "./helpers/sizedCanvas";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -316,18 +317,7 @@ describe("useScenePointer", () => {
     canvas.dispatchEvent(event);
   }
   beforeEach(() => {
-    Object.assign(canvas, { setPointerCapture: vi.fn() });
-    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      right: 800,
-      bottom: 600,
-      width: 800,
-      height: 600,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    } as DOMRect);
+    sized(canvas);
   });
 
   it("reports the body under a tap to the scene's pick handler, and stops listening on unmount", () => {

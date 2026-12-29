@@ -7,6 +7,7 @@ import { partOf } from "../src/shelf/part";
 import type { ShelfPart } from "../src/app/shelfContract";
 import { NO_PANELS, reducePanels, topmost, type Layout, type PanelState } from "../src/shell/panels/panelRule";
 import { $, mountShell, press, pressKey, type Mounted } from "./domSetup";
+import { laidOut } from "./helpers/barLayout";
 
 let m: Mounted;
 afterEach(() => {
@@ -31,18 +32,6 @@ const buttons = (scope: ParentNode) =>
 const left = () => m.container.querySelector<HTMLElement>('[data-area="left"] [data-shelf-panel]');
 const button = (id: string) => $(m.container, `[data-story-button="${id}"]`);
 const about = { title: "The belt", status: "Now" };
-
-function laidOut(width: number): void {
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const ghost = this.hasAttribute("data-ghost-id");
-    const w = ghost
-      ? [...this.children].reduce((sum, child) => sum + (child.textContent ?? "").length * 10 + 20, 0)
-      : this.classList.contains("top-bar")
-        ? width
-        : 0;
-    return { width: w, height: 0, top: 0, left: 0, right: w, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-  });
-}
 
 describe("the story buttons", () => {
   it("wide: two buttons in the row, in the scene's order, with their full labels, and no menu", () => {

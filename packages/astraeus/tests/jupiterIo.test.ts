@@ -25,6 +25,7 @@ import { catalogue } from "../src/assets/catalogue";
 import moonFixture from "./fixtures/jupiter-moons-horizons.json";
 import { jupiterIoSystem } from "../src/assets/compositions";
 import { bodyLightDirections } from "../src/app/lighting";
+import { angleDeg } from "./helpers/angle";
 
 const adapter = createOrbAstronomyAdapter();
 const resolver = createStateResolver(BUILT_IN_BODIES, BUILT_IN_BINDINGS, adapter);
@@ -37,18 +38,6 @@ const rows2016 = (
   .map((row) => ({ utcMs: Date.parse(row.utc), positionKm: row.positionKm }));
 
 const distance = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const angleDeg = (a: ArrayLike<number>, b: ArrayLike<number>) =>
-  (Math.acos(
-    Math.max(
-      -1,
-      Math.min(
-        1,
-        (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(a[0], a[1], a[2]) * Math.hypot(b[0], b[1], b[2])),
-      ),
-    ),
-  ) *
-    180) /
-  Math.PI;
 
 describe("Io about Jupiter", () => {
   it("is defined once: Jupiter-parented, tidally locked, with the Horizons radius and GM", () => {

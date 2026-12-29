@@ -13,10 +13,7 @@ vi.mock("../src/app/AstraeusScene", () => ({
       },
     }),
 }));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { io, jupiter, sun } from "../src/api/bodies";
 import type { DataSource } from "../src/api/data";

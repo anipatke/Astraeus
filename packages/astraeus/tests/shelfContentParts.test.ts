@@ -2,21 +2,14 @@
 // copies its input and is shared between scenes, and an action's camera is checked as a story panel's is (shape at the call, ids when the scene is built), each on a made-up scene (ARCH-03).
 // The viewer, the handle and the two embedding paths run in lifecycle.test.ts and twoViewers.test.ts.
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, actions, chart, colourKey, earth, explainer, filterChips, panel } from "astraeus";
+import { Scene, actions, chart, colourKey, earth, explainer, filterChips, panel } from "astraeus";
 import { definitionOf } from "../src/api/definitionOf";
 import { blockOf } from "../src/shelf/part";
 import type { ActionsData } from "../src/shelf/actions/factory";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const made = [{ name: "made-up", provides: ["earth"] }] as const;
 const base = () => new Scene().addBody(earth);
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const holding = (...blocks: Parameters<typeof panel>[0]["blocks"]) =>
   panel({ id: "p", button: { label: "P" }, title: "P", blocks });
 

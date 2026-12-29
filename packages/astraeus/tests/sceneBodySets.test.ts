@@ -3,7 +3,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Scene,
-  SceneError,
   sun,
   earth,
   io,
@@ -25,6 +24,7 @@ import { prepareScene } from "../src/api/prepared";
 import { readBytes, readJson } from "../tools/import/test-io.mjs";
 import { moonDataFolder } from "./moonData";
 import { definitionOf, missingDataOf } from "../src/api/definitionOf";
+import { codeOf } from "./helpers/refusals";
 
 const T0 = Date.parse("2026-01-01T00:00:00Z");
 const DAY = 86_400_000;
@@ -94,14 +94,6 @@ const base = () =>
     .setTime(T0)
     .setTimeline({ start: T0, end: T0 + 60 * DAY });
 const layerOf = (scene: Scene, data: readonly DataSource[] = []) => bodySetsOf(definitionOf(scene, data))[0]!;
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 
 describe("addBodySet with made-up members (elements)", () => {
   it("builds the internal body set: group, members, families with palette colours, centre gravity, no balance point", () => {

@@ -14,24 +14,14 @@ import { focusLimits } from "../src/app/sceneFraming";
 import { FloatingOrigin } from "../src/app/floatingOrigin";
 import { EQUATORIAL_UP } from "../src/app/viewUp";
 import { viewFromAngles, type StartView } from "../src/app/viewLink";
+import { targetsAt } from "./helpers/sceneTargets";
 
 const positions = new Map<string, RenderVector>([
   ["earth", [0, 0, 0]],
   ["moon", [60, 0, 0]],
   ["sun", [0, 0, 20000]],
 ]);
-const targets: SceneTargets = {
-  bodyIdFor: (id) => (catalogue.has(id) ? id : null),
-  placed: positions as SceneTargets["placed"],
-  absoluteOf: (id) => positions.get(id) ?? [0, 0, 0],
-  groupViews: [],
-  sunCentredViews: [],
-  trackedViews: [],
-  bodySetViews: [],
-  timeUtcMs: 0,
-  policy: readableScale,
-  placement: {} as SceneTargets["placement"],
-};
+const targets = targetsAt(positions);
 const frame = { centre: "earth", span: 60, bodies: catalogue } as const;
 
 function input(

@@ -2,22 +2,18 @@
 // O-054 I-137 (table-driven, one row per path that changes the selected object):  the cause onSelect names for a selection that time drops, on a real Scene and the real prepareScene (only the 3D canvas is a stand-in): a path whose samples
 // span 30 minutes on a 100-day timeline loses its selection when the clock leaves it. The cause is whatever moved the clock, the one onChange names.
 import { act, createElement } from "react";
-import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/app/AstraeusScene", () => ({ AstraeusScene: () => createElement("div", { "data-testid": "scene" }) }));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { earth } from "../src/api/bodies";
-import { AstraeusScene } from "../src/api/AstraeusScene";
-import { mount } from "../src/api/mount";
 import { Scene } from "../src/api/scene";
 import type { ViewerHandle } from "../src/api/viewerHandle";
 import type { SelectionChange } from "../src/api/viewerSelection";
-import { $, byLabel, change, drawn, press, pretendScreen } from "./domSetup";
+import { $, byLabel, change, drawn, press } from "./domSetup";
+import { closeOfflinePage, openOfflinePage } from "./helpers/offlinePage";
+import { closeRoot, VIEWER_PATHS } from "./helpers/viewerPaths";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -58,20 +54,12 @@ const makeScene = () =>
     .setTimeline({ start: T0, end: T0 + 100 * DAY, rate: 86_400, rates: [60, 86_400] });
 
 let host: HTMLElement;
-let root: Root | undefined;
 beforeEach(() => {
-  pretendScreen({});
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
-  host = document.createElement("div");
-  document.body.append(host);
+  host = openOfflinePage();
 });
 afterEach(() => {
-  if (root) act(() => root!.unmount());
-  root = undefined;
-  host.remove();
-  vi.unstubAllGlobals();
-  vi.useRealTimers();
+  closeRoot();
+  closeOfflinePage(host);
 });
 
 const pick = (id: string) => change(byLabel(host, "Select object") as HTMLSelectElement, id);
@@ -192,43 +180,9 @@ const ROWS: readonly Row[] = [
   },
 ];
 
-describe.each([
-  [
-    "mount",
-    (): { handle: ViewerHandle; stop: () => void; ready: Promise<void> } => {
-      const m = mount(host, makeScene());
-      return { handle: m, stop: () => m.unmount(), ready: m.ready };
-    },
-  ],
-  [
-    "AstraeusScene",
-    (): { handle: ViewerHandle; stop: () => void; ready: Promise<void> } => {
-      let got: ViewerHandle | undefined;
-      root = createRoot(host);
-      act(() =>
-        root!.render(
-          createElement(AstraeusScene, {
-            scene: makeScene(),
-            onReady: (h: ViewerHandle) => {
-              got = h;
-            },
-          }),
-        ),
-      );
-      const handle = new Proxy({} as ViewerHandle, { get: (_t, key) => Reflect.get(got!, key) });
-      return {
-        handle,
-        stop: () => {
-          act(() => root!.unmount());
-          root = undefined;
-        },
-        ready: vi.waitFor(() => expect(got).toBeDefined()),
-      };
-    },
-  ],
-] as const)("%s: who moved the selection", (_name, start) => {
+describe.each(VIEWER_PATHS)("%s: who moved the selection", (_name, start) => {
   it.each(ROWS)("$name", async ({ run, expected }) => {
-    const { handle, stop, ready } = start();
+    const { handle, stop, ready } = start(host, makeScene());
     await drawn({ ready });
     const heard: SelectionChange[] = [];
     run(handle, heard);

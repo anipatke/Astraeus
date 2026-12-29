@@ -1,23 +1,12 @@
 // @vitest-environment happy-dom
 // O-101 T-462: a host label that selects several groups (`addLabels`) is a selection of its own, on both embedding paths (API-02, TEST-01, ARCH-03; made-up scenes only).
 // The 3D scene is a stand-in that records the controls the page hands it; the shell, the host handle and the picking rule are real.
-import { createElement, createElement as h } from "react";
+import { createElement as h } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushSync as flush } from "react-dom";
 
-const sceneProps = vi.hoisted(() => ({
-  latest: null as null | { controls: import("../src/app/AstraeusScene").SceneControls },
-}));
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: NonNullable<typeof sceneProps.latest>) => {
-    sceneProps.latest = props;
-    return createElement("div", { "data-testid": "scene" });
-  },
-}));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { createRoot } from "react-dom/client";
 import { AstraeusScene } from "../src/api/AstraeusScene";
@@ -36,6 +25,8 @@ import { attachScenePointer, type PointerState } from "../src/app/scenePointer";
 import { focusAbsoluteOf, framedViewOf, type SceneTargets } from "../src/app/sceneTargets";
 import { trueScale } from "../src/presentation/scalePolicy";
 import { pretendScreen } from "./domSetup";
+import { sceneProps } from "./helpers/sceneStandIn";
+import { sized } from "./helpers/sizedCanvas";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
 
@@ -150,18 +141,7 @@ function canvasWithLabel(): {
   detach: () => void;
 } {
   const canvas = document.createElement("canvas");
-  Object.assign(canvas, { setPointerCapture: vi.fn() });
-  vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
-    left: 0,
-    top: 0,
-    right: 800,
-    bottom: 600,
-    width: 800,
-    height: 600,
-    x: 0,
-    y: 0,
-    toJSON: () => ({}),
-  } as DOMRect);
+  sized(canvas);
   document.body.appendChild(canvas);
   const state: PointerState = {
     pickables: pickCandidatesOf({

@@ -3,7 +3,7 @@
 // (a ghost is 10 px per character plus 20). The handle and both embedding paths (a press heard once per press) run in lifecycle.test.ts.
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SceneError, barButton, customBlock, panel } from "astraeus";
+import { barButton, customBlock, panel } from "astraeus";
 import {
   makeCell,
   type ShelfBarButton,
@@ -13,6 +13,8 @@ import {
   type ShelfRuntime,
 } from "../src/app/shelfContract";
 import { $, mountShell, press, type Mounted } from "./domSetup";
+import { refusalOf as codeOf } from "./helpers/refusals";
+import { laidOut } from "./helpers/barLayout";
 
 let m: Mounted | undefined;
 afterEach(() => {
@@ -64,18 +66,6 @@ const about = { title: "The belt", status: "Now" };
 const row = () => $(m!.container, '[data-area="bar"] .top-bar');
 const buttons = (scope: ParentNode) =>
   [...scope.querySelectorAll<HTMLElement>("[data-story-button]")].map((b) => b.getAttribute("data-story-button"));
-
-function laidOut(width: number): void {
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const ghost = this.hasAttribute("data-ghost-id");
-    const w = ghost
-      ? [...this.children].reduce((sum, child) => sum + (child.textContent ?? "").length * 10 + 20, 0)
-      : this.classList.contains("top-bar")
-        ? width
-        : 0;
-    return { width: w, height: 0, top: 0, left: 0, right: w, bottom: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-  });
-}
 
 describe.each([
   { name: "desktop 1280x720", phone: false, width: 1280 - 36 },
@@ -133,15 +123,6 @@ describe("the label", () => {
     expect($(row(), '[data-story-button="two"] [aria-hidden]').textContent).toBe("Two");
   });
 });
-
-const codeOf = (fn: () => unknown): string => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 
 describe("a bad input is refused with bad-part naming the field", () => {
   it.each([

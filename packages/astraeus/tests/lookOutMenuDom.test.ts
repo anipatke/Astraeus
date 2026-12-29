@@ -2,21 +2,14 @@
 // O-064 T-293: the camera menu's "Look out from" entry on made-up scenes: the entries come from `scene.camera.setLookOutChoices`, sit with Focus and Follow on the bar,
 // ask the viewer for a look-out request, and every other camera entry asks for its own request, which leaves the sky view (the viewer's own handling is in lookOut.test.ts).
 import { afterEach, describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, mars, moon, type DataSource } from "astraeus";
+import { Scene, earth, mars, moon, type DataSource } from "astraeus";
 import { catalogue } from "../src/assets/catalogue";
 import { definitionOf } from "../src/api/definitionOf";
 import { eqjUnitVector } from "../src/presentation/startView";
 import { $, press, mountShell, type Mounted } from "./domSetup";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const everything: DataSource = { name: "made-up", provides: catalogue.ids() };
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const scene = () => new Scene().addBody(earth).addBody(mars).addBody(moon);
 const presetsOf = (s: Scene) => definitionOf(s, [everything]).experience.cameraPresets;
 

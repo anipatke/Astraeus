@@ -1,15 +1,10 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GM } from "@lizard-isana/orb/kepler";
 import { experienceWithGroups, groupsOf } from "../src/app/experienceDefinition";
 import { FloatingOrigin } from "../src/app/floatingOrigin";
 import { PointsView } from "../src/app/PointsView";
-import { SimulationClock } from "../src/core/clock";
 import { createOrbAstronomyAdapter } from "../src/core/astronomyAdapter";
 import { trueScale } from "../src/presentation/scalePolicy";
-import { AstraeusShell } from "../src/shell/AstraeusShell";
-import { createSelection } from "../src/shell/selection/selection";
 import { findCameraPreset } from "../src/shell/objectModel";
 import {
   LISTED_LOOK,
@@ -25,6 +20,7 @@ import { GroupBoundsError, GroupCountError, GroupElementsError } from "../src/co
 import { createProvenance } from "../src/core/provenance";
 import { createTwoBodyTrajectory } from "../src/core/sunCentredSources";
 import { createOrbTwoBodyAdapter } from "../src/core/twoBodyAdapter";
+import { shellMarkup } from "./helpers/shellMarkup";
 
 const adapter = createOrbTwoBodyAdapter();
 const REFERENCE = Date.UTC(2027, 7, 13);
@@ -485,24 +481,7 @@ describe("listed orbit group performance (T-052 Done When 4)", () => {
 });
 
 describe("the made-up listed experience (T-052 Done When 5)", () => {
-  const noop = () => undefined;
-  const markup = () =>
-    renderToStaticMarkup(
-      createElement(AstraeusShell, {
-        experience: experienceWithGroups(syntheticListedDefinition),
-        snapshot: new SimulationClock(syntheticListedDefinition.clock.startUtcMs).snapshot(),
-        developerMode: false,
-        onDeveloperModeChange: noop,
-        onTogglePlayback: noop,
-        onRateChange: noop,
-        onSeek: noop,
-        onCameraRequest: noop,
-        selection: createSelection(""),
-        scaleId: "true-scale",
-        onScaleChange: noop,
-        children: null,
-      }),
-    );
+  const markup = () => shellMarkup(syntheticListedDefinition, experienceWithGroups(syntheticListedDefinition));
 
   it("mounts one group through the points layer, with illustrative provenance and focus and follow presets", () => {
     expect(syntheticListedDefinition.sceneLayers).toContain("points");

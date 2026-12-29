@@ -8,10 +8,7 @@ import { flushSync } from "react-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/app/AstraeusScene", () => ({ AstraeusScene: () => createElement("div", { "data-testid": "scene" }) }));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import {
   DEVELOPER_SECTIONS,
@@ -31,6 +28,7 @@ import { mount } from "../src/api/mount";
 import { AstraeusScene as ReactScene } from "../src/api/AstraeusScene";
 import { pretendScreen } from "./domSetup";
 import { waitForDeveloperDrawer } from "./helpers/developerDrawer";
+import { swarmOf } from "./helpers/swarm";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
 
@@ -50,26 +48,7 @@ const cluster = {
   sizesPx: [2, 3],
   provenance: made,
 } as FixedPointsInput;
-const swarm = {
-  id: "swarm",
-  families: [{ id: "inner", label: "Inner swarm" }],
-  provenance: made,
-  members: [0, 1].map((k) => ({
-    id: `bit-${k}`,
-    label: `Bit ${k}`,
-    radiusKm: 4,
-    family: "inner",
-    elements: {
-      semiMajorAxisKm: 30_000 + 4_000 * k,
-      eccentricity: 0.05,
-      inclinationDeg: 3,
-      raanDeg: 20,
-      argumentOfPeriapsisDeg: 40,
-      trueAnomalyDeg: 10 + 30 * k,
-    },
-  })),
-  centerGmKm3S2: 4.0e5,
-};
+const swarm = swarmOf(made, 2);
 /** The Sun, a cluster with both scale aids and story panels: most of the drawer. */
 const sunScene = () =>
   new Scene()

@@ -19,6 +19,7 @@ import {
   type IauRotationElements,
   type IauRotationRecord,
 } from "../src/core/iauRotation";
+import { angleDeg } from "./helpers/angle";
 
 // A moon's orientation label names the model its state source runs (O-083 Decision 9; AH-05 part 1). The model is observed, not read from a table:
 // the state source's orientation is compared with the IAU record's (`data/orbits/<id>.json`, the one source), and the label and card sentence must follow.
@@ -35,18 +36,6 @@ const SYSTEMS = {
 const DATES = [Date.UTC(2016, 2, 3, 5), Date.UTC(2016, 10, 17, 19)];
 const quaternionGap = (a: ArrayLike<number>, b: ArrayLike<number>): number =>
   1 - Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]);
-const angleDeg = (a: ArrayLike<number>, b: ArrayLike<number>) =>
-  (Math.acos(
-    Math.max(
-      -1,
-      Math.min(
-        1,
-        (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(a[0], a[1], a[2]) * Math.hypot(b[0], b[1], b[2])),
-      ),
-    ),
-  ) *
-    180) /
-  Math.PI;
 
 /** The IAU rotation record saved with a moon's orbit; undefined when the moon has none (its orbit turns it). */
 function recordOf(id: string): IauRotationRecord | undefined {

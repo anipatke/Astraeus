@@ -1,16 +1,10 @@
 // @vitest-environment happy-dom
 // O-106 T-491: the `lookSliders` part (TEST-01, TEST-03, API-04, API-05). One table of inputs (the default block, renamed entries, re-ranged entries, and the bad ones), then a live viewer on a made-up scene:
 // a slider move changes `handle.look` at once, and a `setLook` from code moves the slider. The scene component is a stand-in; the part's own view and the viewer's look path are real.
-import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: () => createElement("div", { "data-testid": "scene" }),
-}));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { Scene, SceneError, earth, lookSliders, panel, sun } from "astraeus";
 import { mount } from "../src/api/mount";

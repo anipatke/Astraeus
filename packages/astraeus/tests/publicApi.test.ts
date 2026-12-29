@@ -32,6 +32,7 @@ import {
   trackedBodiesOf,
 } from "../src/app/experienceDefinition";
 import { definitionOf, registerDefinition } from "../src/api/definitionOf";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 /** Counts how many times the viewer builds the scene's definition (the engine-only route `mount` and `AstraeusScene` share). */
 function countBuilds(scene: Scene): { readonly calls: number } {
@@ -55,14 +56,6 @@ const samples = [0, 1, 2].map((minute) => ({
   velocityKmS: [1, 0, 0],
 }));
 const apollo = { id: "apollo11", label: "Apollo 11", samples };
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 
 describe("Scene", () => {
   it("addBody takes a colour and known limits for the info card, and rejects bad ones with bad-body", () => {

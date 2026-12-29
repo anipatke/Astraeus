@@ -14,6 +14,7 @@ import { trueScale, type ScalePolicy } from "../src/presentation/scalePolicy";
 import { createOrbTwoBodyAdapter } from "../src/core/twoBodyAdapter";
 import { checkedGroupLook } from "../src/api/groupLookInput";
 import { placementAbout } from "./scenePlacement";
+import { BELT_ORBITS } from "./helpers/beltOrbits";
 
 const DAY = 86_400_000;
 const START = Date.UTC(2030, 0, 1);
@@ -44,22 +45,7 @@ function belt(id: string, count: number, color = "#7fe3c4", pointSizePx?: number
       provenance,
       seed: 11,
       bounds: BOUNDS,
-      base: {
-        semiMajorAxisKm: 4.2e8,
-        eccentricity: 0.15,
-        inclinationDeg: 15,
-        raanDeg: 100,
-        argumentOfPeriapsisDeg: 200,
-        trueAnomalyDeg: 90,
-      },
-      spread: {
-        semiMajorAxisKm: 1e8,
-        eccentricity: 0.1,
-        inclinationDeg: 10,
-        raanDeg: 180,
-        argumentOfPeriapsisDeg: 180,
-        trueAnomalyDeg: 180,
-      },
+      ...BELT_ORBITS,
     },
     createOrbTwoBodyAdapter(),
   );

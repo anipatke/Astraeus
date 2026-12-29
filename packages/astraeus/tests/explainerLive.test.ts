@@ -1,11 +1,8 @@
 // @vitest-environment happy-dom
 // The explainer's paragraphs are a polite live region that exists from the first draw (O-098 T-452, belt #21).
-import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: () => createElement("div", { "data-testid": "scene" }),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
 vi.mock("../src/api/prepared", async () => {
   const actual = await vi.importActual<typeof import("../src/api/prepared")>("../src/api/prepared");
   return { prepareScene: actual.prepareScene };

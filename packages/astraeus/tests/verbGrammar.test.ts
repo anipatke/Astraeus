@@ -1,7 +1,8 @@
 // O-057 T-278: the verb grammar in Design, "Public API shape", called twice on made-up scenes (ARCH-03): `add*` appends and a repeated id throws `duplicate-id`; `set*` replaces the whole setting.
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, moon } from "astraeus";
+import { Scene, earth, moon } from "astraeus";
 import { definitionOf } from "../src/api/definitionOf";
+import { codeOf } from "./helpers/refusals";
 
 const T0 = Date.UTC(2026, 2, 1);
 const MIN = 60_000;
@@ -31,14 +32,6 @@ const activity = (id: string) => ({
     { time: T0 + 20 * MIN, value: 2 },
   ],
 });
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 
 /** One `add*` call: `add` makes the call with an id, `ids` reads what the scene holds. */
 interface AddRow {

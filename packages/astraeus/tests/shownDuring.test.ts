@@ -1,22 +1,15 @@
 // @vitest-environment happy-dom
 // O-071 T-310: `shownDuring` on bodies and paths: input checks, the one shown rule, the frame's hidden set. Made-up configurations only (ARCH-03).
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, moon, sun } from "astraeus";
+import { Scene, earth, moon, sun } from "astraeus";
 import { definitionOf } from "../src/api/definitionOf";
 import { applyViewVisibility, hiddenOf, shownUnderView, type FrameContext } from "../src/app/sceneFrame";
 import { hiddenWithShownSpans, shownAt } from "../src/app/viewHiding";
 import type { ExperienceObject } from "../src/shell/experience";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const T0 = Date.parse("2026-01-01T00:00:00Z");
 const DAY = 86_400_000;
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const samples = () =>
   Array.from({ length: 5 }, (_, i) => ({ time: T0 + i * 10 * DAY, positionKm: [1.2e8 + i * 1e6, 2e7 * i, 5e6] }));
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, type DataSource } from "astraeus";
+import { Scene, type DataSource } from "astraeus";
 import { catalogue } from "../src/assets/catalogue";
 import { IO_PERIOD_DAYS } from "../src/core/bodies/io";
 import { SIDEREAL_MONTH_MS } from "../src/assets/compositions";
@@ -7,16 +7,9 @@ import europaOrbit from "../data/orbits/europa.json";
 import titanOrbit from "../data/orbits/titan.json";
 import mimasOrbit from "../data/orbits/mimas.json";
 import { definitionOf } from "../src/api/definitionOf";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const DAY_MS = 86_400_000;
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 // A made-up data source that provides every catalogued body, so the scene builds without the data packages (only the orbit lines are read).
 const everything: DataSource = { name: "made-up", provides: catalogue.ids() };
 const pathsOf = (scene: Scene) => definitionOf(scene, [everything]).composition?.paths ?? [];

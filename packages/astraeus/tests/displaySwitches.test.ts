@@ -2,7 +2,7 @@
 // Display switches a story places (O-041 T-170), proved on made-up scenes and a made-up shell (ARCH-03): the Scene call and its refusals, each place, each starting state, the
 // switch and the Developer drawer's own buttons staying in step, and the top bar and phone drawer showing them.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Scene, SceneError, earth, moon } from "astraeus";
+import { Scene, earth, moon } from "astraeus";
 import {
   displaySwitchItems,
   labelsOn,
@@ -17,15 +17,8 @@ import { hiddenLabelsFrom, unnamedPointIds } from "../src/app/App";
 import type { DisplaySwitchItem } from "../src/shell/DisplaySwitches";
 import { $, byLabel, mountShell, press, pressKey, type Mounted } from "./domSetup";
 import { definitionOf } from "../src/api/definitionOf";
+import { codeOf } from "./helpers/refusals";
 
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 const noSkyLines: SwitchBindings["skyLines"] = {
   figures: false,
   boundaries: false,

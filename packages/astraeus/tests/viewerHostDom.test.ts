@@ -53,6 +53,7 @@ import { syntheticDefinition } from "./synthetic/syntheticDefinition";
 import { speedsOf } from "../src/shell/timelineModel";
 import { $, byLabel, change, drawn, press } from "./domSetup";
 import { FAKE_PRESENTATION, FAKE_PRESENTATION_CONTROL } from "./helpers/viewerPresentation";
+import { codeIfRefused as codeOf } from "./helpers/refusals";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -79,15 +80,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
-
-const codeOf = (run: () => void): string | undefined => {
-  try {
-    run();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return undefined;
-};
 
 describe("presentation through the host (O-056 T-262)", () => {
   it("a visitor's scale choice is read back by handle.scale and heard once with cause visitor; the host's own is heard with cause host", async () => {

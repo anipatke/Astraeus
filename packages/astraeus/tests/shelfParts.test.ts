@@ -1,20 +1,13 @@
 // O-080 T-333: the shelf's groundwork, first parts: `panel` and `customBlock` factories, `Scene.addParts` and view scoping. Each input is changed alone on a made-up scene (ARCH-03).
 // The handle (`handle.part`) and the viewer run on both embedding paths in lifecycle.test.ts and twoViewers.test.ts; the bar and the panel in shelfBar.test.ts and panelRule.test.ts.
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, customBlock, earth, panel, type PanelInput } from "astraeus";
+import { Scene, customBlock, earth, panel, type PanelInput } from "astraeus";
 import { definitionOf } from "../src/api/definitionOf";
 import { partOf } from "../src/shelf/part";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const made = [{ name: "made-up", provides: ["earth"] }] as const;
 const base = () => new Scene().addBody(earth);
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const gaps = () =>
   panel({
     id: "gaps",

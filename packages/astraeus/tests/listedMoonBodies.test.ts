@@ -10,17 +10,10 @@ import { moonDataFolder } from "./moonData";
 import { readBytes, readJson } from "../tools/import/test-io.mjs";
 import uranusIndex from "astraeus-data-uranus/index.json";
 import { definitionOf } from "../src/api/definitionOf";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 // O-049 T-211: addBody takes any listed moon by one rule; detailed definitions win; an unused moon costs nothing. Made-up Sun-first scenes, no browser.
 const DAY_MS = 86_400_000;
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const uranusData: DataSource = { name: "astraeus-data-uranus", provides: [] };
 const scene = (...ids: string[]) => ids.reduce((s, id) => s.addBody(id), new Scene());
 

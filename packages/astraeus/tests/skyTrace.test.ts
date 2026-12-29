@@ -1,6 +1,5 @@
 // O-065 T-297: tracing a sky figure when the app asks. Made-up figures only (ARCH-03); the frame stage is tested on its own (CODE-02).
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SceneError } from "astraeus";
 import { checkedClear, checkedTrace } from "../src/api/skyTraceInput";
 import { ViewerLink } from "../src/api/viewerLink";
 import {
@@ -18,19 +17,12 @@ import { DEFAULT_SKY_COLOURS, prefersReducedMotion } from "../src/app/skyFigures
 import { eqjToRenderVector } from "../src/app/renderCoordinates";
 import { SkyFiguresView } from "../src/app/SkyFiguresView";
 import { advanceSkyTraces, type FrameContext } from "../src/app/sceneFrame";
-import { FAKE_PRESENTATION } from "./helpers/viewerPresentation";
+import { FAKE_CONTROL } from "./helpers/viewerPresentation";
 import { makeContext } from "./helpers/frameContext";
+import { codeOf } from "./helpers/refusals";
 
 afterEach(() => vi.unstubAllGlobals());
 
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 const run = (over: Partial<SkyTraceRun> = {}): SkyTraceRun => ({
   seconds: 4,
   after: "stay",
@@ -156,26 +148,7 @@ describe("the host link's traceSkyFigure", () => {
     expect(codeOf(() => link.traceSkyFigure("kite"))).toBe("not-mounted");
     const heard: unknown[] = [];
     link.attach({
-      ...(FAKE_PRESENTATION as object),
-      window: { startUtcMs: 0, endUtcMs: 10 },
-      events: [],
-      rates: [1],
-      paced: false,
-      playable: true,
-      setPlaying: () => undefined,
-      read: () => ({ timeUtcMs: 1, rate: 1, playing: false, ...FAKE_PRESENTATION }),
-      seek: () => undefined,
-      setRate: () => undefined,
-      views: [],
-      setView: () => undefined,
-      cameraTargets: () => [],
-      readCamera: () => undefined,
-      setSelected: () => undefined,
-      setCamera: () => undefined,
-      scales: [],
-      setScale: () => undefined,
-      setLook: () => undefined,
-      setSwitch: () => undefined,
+      ...FAKE_CONTROL,
       skyFigures: [{ id: "kite", label: "The Kite", kind: "figure" }],
       traceSkyFigure: (...args: unknown[]) => heard.push(args),
     } as never);
@@ -192,26 +165,7 @@ describe("the host link's traceSkyFigure", () => {
     expect(codeOf(() => link.clearSkyTrace("kite"))).toBe("not-mounted");
     const heard: unknown[] = [];
     link.attach({
-      ...(FAKE_PRESENTATION as object),
-      window: { startUtcMs: 0, endUtcMs: 10 },
-      events: [],
-      rates: [1],
-      paced: false,
-      playable: true,
-      setPlaying: () => undefined,
-      read: () => ({ timeUtcMs: 1, rate: 1, playing: false, ...FAKE_PRESENTATION }),
-      seek: () => undefined,
-      setRate: () => undefined,
-      views: [],
-      setView: () => undefined,
-      cameraTargets: () => [],
-      readCamera: () => undefined,
-      setSelected: () => undefined,
-      setCamera: () => undefined,
-      scales: [],
-      setScale: () => undefined,
-      setLook: () => undefined,
-      setSwitch: () => undefined,
+      ...FAKE_CONTROL,
       skyFigures: [{ id: "kite", label: "The Kite", kind: "figure" }],
       clearSkyTrace: (...args: unknown[]) => heard.push(args),
     } as never);

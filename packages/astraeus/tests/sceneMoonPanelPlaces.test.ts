@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 import {
   Scene,
-  SceneError,
   earth,
   moon,
   type BodySetInput,
@@ -15,6 +14,8 @@ import { prepareScene } from "../src/api/prepared";
 import { featureColor, findFeature } from "../src/shell/bodyFeatures";
 import { moonListSummary } from "../src/shell/moonFamilies";
 import { definitionOf } from "../src/api/definitionOf";
+import { codeOf } from "./helpers/refusals";
+import { swarmOf } from "./helpers/swarm";
 
 const T0 = Date.parse("2026-01-01T00:00:00Z");
 const DAY = 86_400_000;
@@ -24,26 +25,7 @@ const PROVENANCE = {
   accuracy: "Not real.",
   notes: "Invented.",
 } as const;
-const swarm = (): BodySetInput => ({
-  id: "swarm",
-  families: [{ id: "inner", label: "Inner swarm" }],
-  members: [0, 1, 2].map((k) => ({
-    id: `bit-${k}`,
-    label: `Bit ${k}`,
-    radiusKm: 4,
-    family: "inner",
-    elements: {
-      semiMajorAxisKm: 30_000 + 4_000 * k,
-      eccentricity: 0.05,
-      inclinationDeg: 3,
-      raanDeg: 20,
-      argumentOfPeriapsisDeg: 40,
-      trueAnomalyDeg: 10 + 30 * k,
-    },
-  })),
-  provenance: PROVENANCE,
-  centerGmKm3S2: 4.0e5,
-});
+const swarm = (): BodySetInput => swarmOf(PROVENANCE);
 const base = () =>
   new Scene()
     .addBody(earth)
@@ -101,14 +83,6 @@ const picture = { url: "/made-up/moon.jpg", licence: { name: "Invented", credit:
 const data: DataSource = { name: "made-up-pictures", provides: [], pictures: { moon: picture } };
 const experienceOf = (scene: Scene, sources: readonly DataSource[] = []) =>
   prepareScene(scene, sources).definition.experience;
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 
 describe("setMoonPanel on a made-up system", () => {
   it("builds the panel list: heading, families, labels from the scene, the featured family, the source and the day", () => {

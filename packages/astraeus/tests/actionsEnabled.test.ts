@@ -4,21 +4,12 @@ import { createElement as h } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SceneError } from "../src/api/errors";
 import { makeCell, type ShelfBlock, type ShelfRuntime } from "../src/app/shelfContract";
 import { actions, type ActionsControl } from "../src/shelf/actions/factory";
 import { blockOf } from "../src/shelf/part";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
-
-const codeOf = (run: () => void): string => {
-  try {
-    run();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 
 function draw() {
   const block: ShelfBlock = blockOf(

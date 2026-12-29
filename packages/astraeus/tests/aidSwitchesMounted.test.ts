@@ -3,16 +3,10 @@
 // handle lists the switch, the Display panel draws its row and a press sets the switch (the aid's look `on` follows), `setSwitch` moves the row, and `on: false` starts it off;
 // placed "top-bar" it draws its bar button; placed "developer" it is listed but has no row in the panel. T-522 (owner, 2026-12-06: "just in a settings panel is fine with
 // everything else"): the rows are the Display panel's, not a `switchToggles` block's. Unit tests fed `present` directly; this mounts the scene so the App binding is under test.
-import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: () => createElement("div", { "data-testid": "scene" }),
-}));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { KM_PER_PC, Scene, boundarySphere, distanceLine, sun, type FixedPointsInput } from "astraeus";
 import { mount } from "../src/api/mount";

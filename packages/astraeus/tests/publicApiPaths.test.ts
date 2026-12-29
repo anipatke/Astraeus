@@ -1,12 +1,13 @@
 // O-041 T-166: what a path can carry through the public API (anchors, notes, readouts) and what bodies carry, proved on a made-up path about a made-up centre, not Apollo (ARCH-03).
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, moon, type Provenance, type ReadoutInput } from "astraeus";
+import { Scene, earth, moon, type Provenance, type ReadoutInput } from "astraeus";
 import { catalogue } from "../src/assets/catalogue";
 import { createOrbAstronomyAdapter } from "../src/core/astronomyAdapter";
 import { createStateResolver } from "../src/core/stateResolver";
 import { trackedBodiesOf } from "../src/app/experienceDefinition";
 import { infoView, PROVENANCE_STATUS } from "../src/shell/infoModel";
 import { definitionOf } from "../src/api/definitionOf";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 const T0 = Date.UTC(2026, 3, 1);
 const MIN = 60_000;
@@ -16,14 +17,6 @@ const samples = [0, 1, 2, 3].map((minute) => ({
   velocityKmS: [2 + minute, 0, 0],
 }));
 const probe = { id: "probe", label: "Probe", samples };
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const resolver = () => createStateResolver(catalogue.definitions(), catalogue.sources(), createOrbAstronomyAdapter());
 const metricsOf = (scene: Scene, objectId: string, timeUtcMs: number) =>
   definitionOf(scene).createMetrics({ resolver: resolver(), catalogue, clock: undefined as never })(

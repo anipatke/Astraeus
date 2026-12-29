@@ -5,22 +5,15 @@ import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Scene, SceneError, earth, type PickerInput } from "astraeus";
+import { Scene, earth, type PickerInput } from "astraeus";
 import { ViewerLink } from "../src/api/viewerLink";
 import { pickerSwitch } from "../src/app/listSwitch";
 import { SwitchControl } from "../src/shell/SwitchControl";
 import { definitionOf } from "../src/api/definitionOf";
+import { refusalOf as codeOf } from "./helpers/refusals";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? `${error.code}: ${error.message}` : String(error);
-  }
-  return "no error";
-};
 const picker: PickerInput = {
   id: "world",
   label: "World",

@@ -1,5 +1,3 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { experienceWithGroups, groupsOf, type ExperienceDefinition } from "../src/app/experienceDefinition";
 import { FloatingOrigin } from "../src/app/floatingOrigin";
@@ -7,11 +5,8 @@ import { PointsView } from "../src/app/PointsView";
 import { hasEarthMoon, placementAbout } from "./scenePlacement";
 import { eqjToRenderVector } from "../src/app/renderCoordinates";
 import { createOrbAstronomyAdapter } from "../src/core/astronomyAdapter";
-import { SimulationClock } from "../src/core/clock";
 import { composeCenteredPositions, sunPositionFromEarthAt } from "../src/core/referenceCenters";
 import { readableScale, trueScale } from "../src/presentation/scalePolicy";
-import { AstraeusShell } from "../src/shell/AstraeusShell";
-import { createSelection } from "../src/shell/selection/selection";
 import { findCameraPreset } from "../src/shell/objectModel";
 import {
   BELT_MEMBER_COUNT,
@@ -21,30 +16,11 @@ import {
   syntheticRingDefinition,
   syntheticRingLayer,
 } from "./synthetic/syntheticRingDefinition";
+import { shellMarkup } from "./helpers/shellMarkup";
 
 const adapter = createOrbAstronomyAdapter();
 const earthPlacement = placementAbout("earth", adapter);
 const { startUtcMs, endUtcMs } = syntheticRingDefinition.experience.window;
-const noop = () => undefined;
-
-function shellMarkup(definition: ExperienceDefinition): string {
-  return renderToStaticMarkup(
-    createElement(AstraeusShell, {
-      experience: experienceWithGroups(definition),
-      snapshot: new SimulationClock(definition.clock.startUtcMs).snapshot(),
-      developerMode: false,
-      onDeveloperModeChange: noop,
-      onTogglePlayback: noop,
-      onRateChange: noop,
-      onSeek: noop,
-      onCameraRequest: noop,
-      selection: createSelection(""),
-      scaleId: "true-scale",
-      onScaleChange: noop,
-      children: null,
-    }),
-  );
-}
 
 // The Sun-centred group goes through the same definition path as the ring.
 const beltDefinition: ExperienceDefinition = {
@@ -77,14 +53,18 @@ describe("the made-up debris ring through the plug-in contract", () => {
     const items = experience.objects.filter((object) => object.id === "debris-ring");
     expect(items).toHaveLength(1);
     expect(items[0].provenance?.sourceType).toBe("illustrative");
-    expect(shellMarkup(syntheticRingDefinition).match(/Debris ring/g)?.length).toBeGreaterThan(0);
+    expect(
+      shellMarkup(syntheticRingDefinition, experienceWithGroups(syntheticRingDefinition)).match(/Debris ring/g)?.length,
+    ).toBeGreaterThan(0);
     expect(findCameraPreset(experience, "focus", "debris-ring")).toBeDefined();
     expect(findCameraPreset(experience, "follow", "debris-ring")).toBeDefined();
     expect(hasEarthMoon(syntheticRingDefinition)).toBe(true);
   });
 
   it("names no meteor, shower or Apollo object", () => {
-    expect(shellMarkup(syntheticRingDefinition)).not.toMatch(/columbia|eagle|apollo|meteor|shower|perseid/i);
+    expect(shellMarkup(syntheticRingDefinition, experienceWithGroups(syntheticRingDefinition))).not.toMatch(
+      /columbia|eagle|apollo|meteor|shower|perseid/i,
+    );
   });
 
   it("gives the same positions for the same time and keeps every member near its Earth-centred shell", () => {
@@ -172,6 +152,6 @@ describe("the made-up belt as a mounted experience", () => {
     expect(experience.objects.filter((object) => object.id === "dust-belt")).toHaveLength(1);
     expect(findCameraPreset(experience, "focus", "dust-belt")).toBeDefined();
     expect(findCameraPreset(experience, "follow", "dust-belt")).toBeDefined();
-    expect(shellMarkup(syntheticBeltDefinition)).toContain("Dust belt");
+    expect(shellMarkup(syntheticBeltDefinition, experienceWithGroups(syntheticBeltDefinition))).toContain("Dust belt");
   });
 });

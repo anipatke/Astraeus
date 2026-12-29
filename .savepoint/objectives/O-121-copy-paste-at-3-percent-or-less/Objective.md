@@ -1,7 +1,7 @@
 ---
 id: O-121
 title: Copy-paste at 3 percent or less
-status: planned
+status: in_progress
 depends_on: [O-120]
 release: G-041
 priority: medium

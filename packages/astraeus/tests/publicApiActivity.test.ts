@@ -1,11 +1,12 @@
 // The activity, loop and view calls of the public API (O-042 T-175), proved on a made-up burst of activity (ARCH-03): a rate curve with a peak and sources on the timeline,
 // a group's live rate bar (at, before and after the peak and outside the window), looping, the ecliptic up and the camera's reach.
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, moon, type ActivityInput, type GroupInput } from "astraeus";
+import { Scene, earth, moon, type ActivityInput, type GroupInput } from "astraeus";
 import { viewUpVector } from "../src/app/viewUp";
 import { cameraReachOf } from "../src/app/experienceDefinition";
 import type { RateMetric } from "../src/shell/metrics";
 import { definitionOf } from "../src/api/definitionOf";
+import { codeOf } from "./helpers/refusals";
 
 const DAY = 86_400_000;
 const T0 = Date.parse("2026-08-01T00:00:00Z");
@@ -50,14 +51,6 @@ const group = (extra: Partial<GroupInput> = {}): GroupInput => ({
   ...extra,
 });
 const base = () => new Scene().addBody(earth).addBody(moon).setTime(day(5));
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 const rateAtTime = (scene: Scene, time: number): RateMetric => {
   const metrics = definitionOf(scene).createMetrics({ resolver: undefined as never } as never);
   return metrics("ring", time)[0] as RateMetric;

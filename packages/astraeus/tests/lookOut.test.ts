@@ -1,7 +1,6 @@
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { catalogue } from "../src/assets/catalogue";
-import { readableScale } from "../src/presentation/scalePolicy";
 import { createOrbitCameraState, poseCamera, resolveCamera, type CameraRequest } from "../src/app/CameraController";
 import { FloatingOrigin } from "../src/app/floatingOrigin";
 import {
@@ -15,9 +14,9 @@ import {
 import { eqjUnitVector } from "../src/presentation/startView";
 import { eqjToRenderVector, type RenderVector } from "../src/app/renderCoordinates";
 import { stepCameraTarget, type CameraStepInput } from "../src/app/sceneCamera";
-import type { SceneTargets } from "../src/app/sceneTargets";
 import { EQUATORIAL_UP, viewUpVector } from "../src/app/viewUp";
 import { hiddenWithLookOut } from "../src/app/viewHiding";
+import { targetsAt } from "./helpers/sceneTargets";
 
 const positions = new Map<string, RenderVector>([
   ["earth", [0, 0, 0]],
@@ -25,18 +24,7 @@ const positions = new Map<string, RenderVector>([
   ["mars", [1000, 200, -3000]],
   ["sun", [0, 0, 20000]],
 ]);
-const targets: SceneTargets = {
-  bodyIdFor: (id) => (catalogue.has(id) ? id : null),
-  placed: positions as SceneTargets["placed"],
-  absoluteOf: (id) => positions.get(id) ?? [0, 0, 0],
-  groupViews: [],
-  sunCentredViews: [],
-  trackedViews: [],
-  bodySetViews: [],
-  timeUtcMs: 0,
-  policy: readableScale,
-  placement: {} as SceneTargets["placement"],
-};
+const targets = targetsAt(positions);
 const frame = { centre: "earth", span: 60, bodies: catalogue } as const;
 const EQJ_X: [number, number, number] = [1, 0, 0];
 

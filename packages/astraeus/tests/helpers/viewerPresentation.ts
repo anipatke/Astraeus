@@ -46,3 +46,22 @@ export const FAKE_PRESENTATION_CONTROL = {
   panels: () => [],
   setPanel: () => undefined,
 } as const;
+
+/** A stand-in `ViewerControl` that shows one paused moment and answers nothing; a test spreads its own answers over it. */
+export const FAKE_CONTROL = {
+  ...FAKE_PRESENTATION_CONTROL,
+  window: { startUtcMs: 0, endUtcMs: 10 },
+  events: [],
+  rates: [1],
+  paced: false,
+  playable: true,
+  setPlaying: () => undefined,
+  read: () => ({ timeUtcMs: 1, rate: 1, playing: false, ...FAKE_PRESENTATION }),
+  seek: () => undefined,
+  setRate: () => undefined,
+  views: [],
+  setView: () => undefined,
+  cameraTargets: (): string[] => [],
+  readCamera: () => undefined,
+  setCamera: () => undefined,
+};

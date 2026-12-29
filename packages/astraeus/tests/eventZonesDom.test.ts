@@ -5,22 +5,16 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const sceneProps = vi.hoisted(() => ({
-  latest: null as null | { controls: import("../src/app/AstraeusScene").SceneControls },
-}));
-vi.mock("../src/app/AstraeusScene", () => ({
-  AstraeusScene: (props: NonNullable<typeof sceneProps.latest>) => {
-    sceneProps.latest = props;
-    return createElement("div", { "data-testid": "scene" });
-  },
-}));
+vi.mock("../src/app/AstraeusScene", () => import("./helpers/sceneStandIn"));
 
 import { AstraeusScene } from "../src/api/AstraeusScene";
 import { mount } from "../src/api/mount";
 import { Scene } from "../src/api/scene";
 import { earth } from "../src/api/bodies";
 import type { EventZoneChange } from "../src/api/viewerLink";
-import { $, byLabel, change, drawn, pretendScreen } from "./domSetup";
+import { $, byLabel, change, drawn } from "./domSetup";
+import { sceneProps } from "./helpers/sceneStandIn";
+import { closeOfflinePage, openOfflinePage } from "./helpers/offlinePage";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -60,19 +54,13 @@ const plain = () =>
 let host: HTMLElement;
 let root: Root | undefined;
 beforeEach(() => {
-  pretendScreen({});
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
-  host = document.createElement("div");
-  document.body.append(host);
+  host = openOfflinePage();
 });
 afterEach(() => {
   if (root) act(() => root!.unmount());
   root = undefined;
-  host.remove();
+  closeOfflinePage(host);
   sceneProps.latest = null;
-  vi.unstubAllGlobals();
-  vi.useRealTimers();
 });
 const tick = (ms: number) =>
   act(() => {

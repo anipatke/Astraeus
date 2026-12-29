@@ -2,31 +2,20 @@
 // T-313 (O-073): a look-out turn made while already looking out glides, and a tap in a look-out camera keeps the sky.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogue } from "../src/assets/catalogue";
-import { readableScale } from "../src/presentation/scalePolicy";
 import { createOrbitCameraState, resolveCamera } from "../src/app/CameraController";
 import { cameraTargetAbsolute, stepCameraTarget, type CameraStepInput } from "../src/app/sceneCamera";
-import type { SceneTargets } from "../src/app/sceneTargets";
 import type { RenderVector } from "../src/app/renderCoordinates";
 import { FloatingOrigin } from "../src/app/floatingOrigin";
 import { EQUATORIAL_UP } from "../src/app/viewUp";
 import { attachScenePointer, type PointerState } from "../src/app/scenePointer";
+import { targetsAt } from "./helpers/sceneTargets";
+import { sized } from "./helpers/sizedCanvas";
 
 const positions = new Map<string, RenderVector>([
   ["earth", [0, 0, 0]],
   ["moon", [60, 0, 0]],
 ]);
-const targets: SceneTargets = {
-  bodyIdFor: (id) => (catalogue.has(id) ? id : null),
-  placed: positions as SceneTargets["placed"],
-  absoluteOf: (id) => positions.get(id) ?? [0, 0, 0],
-  groupViews: [],
-  sunCentredViews: [],
-  trackedViews: [],
-  bodySetViews: [],
-  timeUtcMs: 0,
-  policy: readableScale,
-  placement: {} as SceneTargets["placement"],
-};
+const targets = targetsAt(positions);
 const frame = { centre: "earth", span: 60, bodies: catalogue } as const;
 const step = (
   camState: CameraStepInput["camState"],
@@ -103,18 +92,7 @@ describe("a tap in a look-out camera", () => {
   let canvas: HTMLCanvasElement;
   beforeEach(() => {
     canvas = document.createElement("canvas");
-    Object.assign(canvas, { setPointerCapture: vi.fn() });
-    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      right: 800,
-      bottom: 600,
-      width: 800,
-      height: 600,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    } as DOMRect);
+    sized(canvas);
     document.body.appendChild(canvas);
   });
   afterEach(() => {

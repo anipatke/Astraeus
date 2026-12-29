@@ -2,13 +2,14 @@
 // Story steps through the public API (O-066 T-300), on a made-up probe (ARCH-03): `at` left out makes a step, steps keep the order added across calls, `scene.panels` reads them,
 // and the handle's `panel`, `setPanel` and `onPanel` check, report and keep call order. The two embedding paths share one handle builder (`viewerHandleOf`), as twoViewers.test.ts runs.
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, moon, type StoryPanelInput } from "astraeus";
+import { Scene, earth, moon, type StoryPanelInput } from "astraeus";
 import { definitionOf } from "../src/api/definitionOf";
 import { experienceInView, viewById } from "../src/app/viewHiding";
 import { ViewerLink } from "../src/api/viewerLink";
 import { viewerHandleOf } from "../src/api/viewerHandle";
 import type { ViewerControl, ViewerState } from "../src/app/viewerPort";
-import { FAKE_PRESENTATION, FAKE_PRESENTATION_CONTROL } from "./helpers/viewerPresentation";
+import { FAKE_CONTROL, FAKE_PRESENTATION } from "./helpers/viewerPresentation";
+import { codeOf } from "./helpers/refusals";
 
 const T0 = Date.parse("2026-03-01T00:00:00Z");
 const MIN = 60_000;
@@ -32,14 +33,6 @@ const entry = (id: string, at?: StoryPanelInput["at"], extra: Partial<StoryPanel
   provenance: made,
   ...extra,
 });
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 
 describe("addStoryPanels: steps", () => {
   it("keeps steps in the order added across calls, after the moment panels, and reads them with no time", () => {
@@ -113,21 +106,9 @@ describe("the handle's panel calls", () => {
     let state: ViewerState = { timeUtcMs: T0, rate: 1, playing: false, ...FAKE_PRESENTATION, panel: "s1" };
     const asked: (string | undefined)[] = [];
     const control: ViewerControl = {
+      ...FAKE_CONTROL,
       window: { startUtcMs: T0, endUtcMs: T0 + 60 * MIN },
-      events: [],
-      rates: [1],
-      paced: false,
-      playable: true,
-      setPlaying: () => undefined,
       read: () => state,
-      seek: () => undefined,
-      setRate: () => undefined,
-      views: [],
-      setView: () => undefined,
-      cameraTargets: () => [],
-      readCamera: () => undefined,
-      setCamera: () => undefined,
-      ...FAKE_PRESENTATION_CONTROL,
       panels: () => ["s1", "s2", "m1"],
       setPanel: (id) => {
         asked.push(id);

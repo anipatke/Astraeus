@@ -3,7 +3,7 @@
 // colour of the selected figure, and the object-menu rule. Made-up figures only (ARCH-03); the tap rule itself is in scenePicking.test.ts and the full path in lifecycle.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PerspectiveCamera, type LineBasicMaterial, type LineSegments } from "three";
-import { Scene, SceneError, earth } from "astraeus";
+import { Scene, earth } from "astraeus";
 import { definitionOf } from "./definitionOf";
 import { FloatingOrigin } from "../src/app/floatingOrigin";
 import { SceneLabelLayer } from "../src/app/SceneLabels";
@@ -12,6 +12,7 @@ import { DEFAULT_SKY_COLOURS, DEFAULT_SKY_LINES, type SkyFigureLayer } from "../
 import { listedFigures, skyFigureById } from "../src/shell/objectModel";
 import { infoView } from "../src/shell/infoModel";
 import { pickSkyFigure } from "../src/app/scenePicking";
+import { codeOf } from "./helpers/refusals";
 
 const kite = {
   id: "kite",
@@ -24,14 +25,6 @@ const kite = {
   ],
 } as const;
 const base = () => new Scene().addBody(earth);
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 const call = (extra: object) => () => base().addSkyFigures([{ ...kite, ...extra } as never]);
 
 describe("addSkyFigures: the card fields", () => {

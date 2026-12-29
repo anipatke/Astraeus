@@ -17,10 +17,7 @@ vi.mock("../src/app/AstraeusScene", () => ({
     return createElement("div", { "data-testid": "scene" });
   },
 }));
-vi.mock("../src/assets/sky", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/assets/sky")>()),
-  loadStarCatalogue: vi.fn().mockResolvedValue(null),
-}));
+vi.mock("../src/assets/sky", async (original) => (await import("./helpers/skyOffline")).skyOffline(original));
 
 import { Scene, earth, moon } from "astraeus";
 import { App } from "../src/app/App";

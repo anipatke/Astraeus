@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { Scene, SceneError, earth, moon, type StoryPanelInput } from "astraeus";
 import { definitionOf } from "../src/api/definitionOf";
 import { ViewerLink } from "../src/api/viewerLink";
-import { FAKE_PRESENTATION, FAKE_PRESENTATION_CONTROL } from "./helpers/viewerPresentation";
+import { FAKE_CONTROL } from "./helpers/viewerPresentation";
 
 const kite = {
   id: "kite",
@@ -69,21 +69,8 @@ const FORMS: readonly { readonly name: string; readonly fields: Record<string, u
 const setCamera = (fields: Record<string, unknown>): void => {
   const link = new ViewerLink();
   link.attach({
-    ...FAKE_PRESENTATION_CONTROL,
-    window: { startUtcMs: 0, endUtcMs: 10 },
-    events: [],
-    rates: [1],
-    paced: false,
-    playable: true,
-    setPlaying: () => undefined,
-    read: () => ({ timeUtcMs: 1, rate: 1, playing: false, ...FAKE_PRESENTATION }),
-    seek: () => undefined,
-    setRate: () => undefined,
-    views: [],
-    setView: () => undefined,
+    ...FAKE_CONTROL,
     cameraTargets: () => ["earth", "moon", "pa"],
-    readCamera: () => undefined,
-    setCamera: () => undefined,
     skyFigures: [{ id: "kite", label: "The Kite", kind: "figure", listed: true, provenance: made }],
   } as never);
   link.setCamera({ lookOut: "earth", ...fields } as never);

@@ -1,10 +1,11 @@
 // The group call of the public API (O-042 T-173), proved on a made-up ring of orbits (ARCH-03): a group draws as one set of dots on the points layer, with one menu item,
 // info card, provenance and known limits, joins the camera menu and story panels, places dots reproducibly, clumps near a body, and refuses bad input with `bad-group`.
 import { describe, expect, it } from "vitest";
-import { Scene, SceneError, earth, moon, type GroupInput } from "astraeus";
+import { Scene, earth, moon, type GroupInput } from "astraeus";
 import { experienceWithGroups, groupsOf } from "../src/app/experienceDefinition";
 import type { ExperienceDefinition } from "../src/app/experienceDefinition";
 import { definitionOf } from "../src/api/definitionOf";
+import { codeOf } from "./helpers/refusals";
 
 const T0 = Date.parse("2026-01-01T00:00:00Z");
 const orbit = (k: number) => ({
@@ -22,14 +23,6 @@ const ring = (extra: Partial<GroupInput> = {}): GroupInput => ({
   ...extra,
 });
 const base = () => new Scene().addBody(earth).addBody(moon).setTime(T0);
-const codeOf = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (error) {
-    return error instanceof SceneError ? error.code : String(error);
-  }
-  return "no error";
-};
 const positions = (definition: ExperienceDefinition, time = T0 + 3_600_000) => {
   const out = new Float64Array(18);
   groupsOf(definition)[0]!.group.fillPositionsKm(time, out);
