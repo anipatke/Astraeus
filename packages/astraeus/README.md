@@ -92,6 +92,19 @@ The short form. Each call's options, defaults, ranges and errors are on the [API
 | `scene.addPlaces(body, places)` | Tagged surface places on one body, as markers with cards. | [`PlacesInput`](https://astraeus.anipatke.com/api/#placesinput) |
 | `scene.addGroup(group)` | A list of orbits drawn as one group of dots, placed from catalogue mean anomalies or marked illustrative. | [`GroupInput`](https://astraeus.anipatke.com/api/#groupinput) |
 
+#### How close together samples must be
+
+Between two samples of a recorded path, the object follows a smooth curve that matches both positions and both speeds when the samples carry `velocityKmS` (every sample, or none). Without it, the object moves in a straight line at a steady speed. The drawn line is straight from sample to sample either way, so few samples also show as corners.
+
+On a cruise, samples can be far apart. In a close flyby they cannot: daily samples of Voyager 1 passing Jupiter, velocities included, put it about 180,000 km from the planet instead of 348,000 km. To choose a spacing, divide the closest distance by the speed there. For that flyby it is 349,000 km ÷ 29 km/s, about 3.3 hours. The path then strays from the true motion by at most this share of the closest distance:
+
+| Samples no farther apart than | With `velocityKmS` | Without it, and the drawn line |
+|---|---|---|
+| that time | 0.3% | 7% |
+| a quarter of it | under 0.01% | 0.5% |
+
+Samples need not be evenly spaced: put them close together near the flyby and far apart elsewhere.
+
 A shown name is a tap target: a tap or click on a body's or a group's name selects it exactly as choosing it from the object list does (a drag that starts on a name still turns or pans the camera); a tap on the body the camera already frames selects it and leaves the camera still. Names stay out of the tab order; the object list is the keyboard path. A body whose glow is drawn can be tapped on its picture only within the glow's reach, so the glow caps how far from the Sun a tap on the sky reaches, while a shown name stays a tap target wherever it is.
 
 ### Time, events and story

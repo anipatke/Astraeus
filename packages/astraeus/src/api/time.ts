@@ -2,7 +2,7 @@ import { SceneError } from "./errors";
 import { isUtcUnixMs } from "../core/state";
 import { isZonelessDateTime, timeInputMs, type TimeInput } from "../core/timeInput";
 
-/** A moment: a Date, Unix milliseconds, or ISO text, which is `YYYY-MM-DD` (midnight UTC) or `YYYY-MM-DDTHH:MM[:SS[.fraction]]` followed by `Z` or a `±HH:MM` offset. Date-time text without a zone is refused (`bad-time`), never read in the visitor's local zone. */
+/** A moment: a Date, Unix milliseconds, or ISO text, which is `YYYY-MM-DD` (midnight UTC) or `YYYY-MM-DDTHH:MM[:SS[.fraction]]` followed by `Z` or a `±HH:MM` offset. Text without a zone or with no such day is refused (`bad-time`), never read in the visitor's local zone. */
 export type { TimeInput };
 
 /** Converts a moment to Unix milliseconds, or throws a `bad-time` SceneError naming it: not a moment, not a whole number of milliseconds (a fractional time is refused, never floored; I-177) or outside the Date range. */

@@ -33,3 +33,7 @@ Owner, 2026-12-29:
 **In scope:** the five measures, their gates, and the code changes they need.
 
 **Out of scope:** new engine features, changes in the apps' repos, publishing without the owner's go, complexity 10 outside `src/api/` (owner, 2026-12-29, after the trial).
+
+## Workflow Review
+
+2026-12-29. Two things went well: plan reviews by two other models corrected a wrong cause (O-118) before any code, and independent Checks found faults the executor had missed (I-246, I-247). Two cost time: a checker's sandbox that blocks Google Fonts cannot pass the `smoke` browser step (C-258, C-259), so a Check that needs it is best run outside such a sandbox; and coverage copied into a clone reads as unknown, which O-122 settles by measuring it in the Check. No change to Guardrails or gates beyond O-120 to O-122.

@@ -4,13 +4,15 @@ Versions follow [semantic versioning](https://semver.org). While the version sta
 
 ## 0.15.5 (unreleased)
 
-First download of the packed example (`npm run measure:example`): 1,874,173 bytes raw, 539,996 bytes gzip (-2,939 raw, -9 gzip against 0.15.4). The engine limit is 1,877,500 raw and 540,500 gzip.
+First download of the packed example (`npm run measure:example`): 1,874,289 bytes raw, 540,041 bytes gzip (-2,823 raw, +36 gzip against 0.15.4). The engine limit is 1,877,500 raw and 540,500 gzip.
 
 - Fixed (I-245): the Developer drawer stays open when it is reopened in the instant it is still closing; it could shut itself again.
+- Fixed (O-123, I-226): text that names a day which does not exist, such as `"2026-02-30"` or `"2026-04-31T00:00:00Z"`, is refused with the error that call gives for a bad time. It was read as a later day (2 March, 1 May).
+- Docs (O-123, I-101): the README says how a recorded path runs between its samples and how close together they must be for a flyby.
 
 ### Breaking changes in 0.15.5
 
-- None. No public name or type changes.
+- No public name or type changes. One behaviour changes: a time with a day that does not exist now throws (`bad-time`, or the code the call uses for a bad time). Migration: correct the date.
 
 ## 0.15.4 (2026-12-29)
 
