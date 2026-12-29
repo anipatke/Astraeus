@@ -53,6 +53,17 @@ function checkMemberCard(id: string, member: BodySetMemberInput): void {
   if (member.radiusKm !== undefined && !isPositive(member.radiusKm)) throw bad(id, `${at}: radiusKm must be above 0`);
 }
 
+/** Checks the orbit's size, shape, tilt and plane; `at` names the member. */
+function checkOrbit(id: string, at: string, elements: NonNullable<BodySetMemberInput["elements"]>): void {
+  if (!(elements.semiMajorAxisKm > 0)) throw bad(id, `${at}: elements.semiMajorAxisKm must be above 0`);
+  if (!(elements.eccentricity >= 0 && elements.eccentricity < 1))
+    throw bad(id, `${at}: elements.eccentricity must be at least 0 and below 1`);
+  if (!(elements.inclinationDeg >= 0 && elements.inclinationDeg <= 180))
+    throw bad(id, `${at}: elements.inclinationDeg must be from 0 to 180`);
+  if (elements.plane !== undefined && elements.plane !== "ecliptic-j2000" && elements.plane !== "EQJ")
+    throw bad(id, `${at}: elements.plane "${String(elements.plane)}" is not "ecliptic-j2000" or "EQJ"`);
+}
+
 /** Checks the elements of a made-up member: finite numbers, a bound orbit, a known plane and a valid moment. */
 function checkElements(id: string, member: BodySetMemberInput): void {
   const at = `member "${member.id}"`;
@@ -62,13 +73,7 @@ function checkElements(id: string, member: BodySetMemberInput): void {
   for (const key of ELEMENT_KEYS)
     if (!(typeof elements[key] === "number" && Number.isFinite(elements[key])))
       throw bad(id, `${at}: elements.${key} must be a finite number`);
-  if (!(elements.semiMajorAxisKm > 0)) throw bad(id, `${at}: elements.semiMajorAxisKm must be above 0`);
-  if (!(elements.eccentricity >= 0 && elements.eccentricity < 1))
-    throw bad(id, `${at}: elements.eccentricity must be at least 0 and below 1`);
-  if (!(elements.inclinationDeg >= 0 && elements.inclinationDeg <= 180))
-    throw bad(id, `${at}: elements.inclinationDeg must be from 0 to 180`);
-  if (elements.plane !== undefined && elements.plane !== "ecliptic-j2000" && elements.plane !== "EQJ")
-    throw bad(id, `${at}: elements.plane "${String(elements.plane)}" is not "ecliptic-j2000" or "EQJ"`);
+  checkOrbit(id, at, elements);
   if (elements.time !== undefined) toUtcMs(elements.time, `addBodySet("${id}") member "${member.id}" elements.time`);
 }
 
