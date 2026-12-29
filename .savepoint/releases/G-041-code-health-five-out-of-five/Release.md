@@ -1,7 +1,7 @@
 ---
 id: G-041
 title: "Code Health at 5 out of 5"
-status: planned
+status: done
 ---
 
 ## Outcome
@@ -25,6 +25,8 @@ Owner, 2026-12-29:
 1. Complexity: "20 now, then trial 10 (Recommended)", after three independent analyses (Claude Opus, Fable, Gemini) that all advised against 10 everywhere, and told that the line moves from 10 to 20.
 2. Plan: "approve the plan once both reviews are in" (Fable and Gemini, plan reviews of 2026-12-29; corrections from both applied).
 3. Told that a newly announced library warning can lower the score with no code change.
+
+4. Closure, after C-263 CLEAR with all five measures and the overall badge Good: "Close the goal and push (Recommended)" (owner, 2026-12-29).
 
 ## Boundaries
 

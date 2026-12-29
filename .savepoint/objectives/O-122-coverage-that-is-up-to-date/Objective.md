@@ -1,11 +1,12 @@
 ---
 id: O-122
 title: Coverage that is up to date
-status: in_progress
+status: done
 depends_on: [O-118, O-119, O-120, O-121]
 release: G-041
 priority: medium
 rank: 5
+last_check: C-263
 ---
 
 # O-122: Coverage that is up to date
@@ -31,6 +32,8 @@ It reads 94% but dates from 7 December, because the full coverage run happens on
 ## Decisions
 
 1. Refresh, owner, 2026-12-29: "At every independent check (Recommended)", told that each check takes about 10 to 25 seconds longer.
+
+2. Closure, after C-263 CLEAR: "Close the goal and push (Recommended)" (owner, 2026-12-29).
 
 ## Boundaries
 

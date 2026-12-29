@@ -34,6 +34,7 @@ The measure reads Good, but "two viewers on a page keep their own" failed on mai
 ## Decisions
 
 1. Closure, after C-256 CLEAR: "Close it and push (Recommended)" (owner, 2026-12-29), told that GitHub's confirmation comes with the push.
+2. Condition 4, the part owed at the push: CI run 52429237206 on 2935acaf passed on Node 22 and 24, 2026-12-29.
 
 ## Boundaries
 

@@ -2,8 +2,8 @@
 id: T-547
 objective: O-122
 title: Take a fresh coverage reading and keep it fresh
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-547, reason: 'Owner chose "Close the goal and push (Recommended)" (2026-12-29), told that this skips the optional extra task check; C-263 Full Objective Check is CLEAR.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T08:19:35Z'}
 depends_on: []
 owner_validation: {required: false}
 planned_by: {role: planner, session: check-o117-c254-20261229}
