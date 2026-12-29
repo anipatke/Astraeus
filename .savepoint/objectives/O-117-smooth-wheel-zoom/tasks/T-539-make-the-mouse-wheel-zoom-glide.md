@@ -2,10 +2,10 @@
 id: T-539
 objective: O-117
 title: Make the mouse wheel zoom glide
-status: in_progress
-stage: audit
+status: done
+check_waiver: {task: T-539, reason: 'Asked to skip the optional extra task check, mark the task and O-117 as done and commit, the owner said "mark objective as done first, commit with all doco changes" (2026-12-29); C-255 Full Objective re-check is CLEAR.', actor: {role: owner, session: check-o117-c254-20261229}, recorded_at: '2026-12-29T00:07:05Z'}
 depends_on: []
-owner_validation: {required: true}
+owner_validation: {required: true, accepted_check: C-255, accepted_by: {role: owner, session: check-o117-c254-20261229}}
 planned_by: {role: planner, session: wheel-zoom-20261229}
 ---
 

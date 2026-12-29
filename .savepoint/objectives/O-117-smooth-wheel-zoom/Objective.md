@@ -1,11 +1,12 @@
 ---
 id: O-117
 title: Smooth wheel zoom
-status: in_progress
+status: done
 depends_on: []
 release: G-040
 priority: medium
 rank: 1
+last_check: C-255
 ---
 
 # O-117: Smooth wheel zoom
@@ -48,6 +49,9 @@ Owner, 2026-12-29 (session wheel-zoom-20261229):
 3. "About 0.3 seconds (Recommended)".
 4. "New goal for 0.15.4 (Recommended)".
 5. Design approval: "Approve the design (Recommended)", told that a prototype exists and is 570 bytes over the raw limit, that the limit stays for now, and that the build looks for savings first.
+
+6. After C-254 (I-242): "Fix it first (Recommended)".
+7. Closure, after C-255 CLEAR: "mark objective as done first, commit with all doco changes", told that Firefox, Safari and phones remain untested.
 
 ## Boundaries
 

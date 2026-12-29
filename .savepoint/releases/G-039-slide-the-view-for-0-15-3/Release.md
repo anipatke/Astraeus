@@ -1,7 +1,7 @@
 ---
 id: G-039
 title: "Slide the view, for 0.15.3"
-status: planned
+status: done
 ---
 
 ## Outcome
